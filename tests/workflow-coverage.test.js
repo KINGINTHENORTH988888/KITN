@@ -37,7 +37,7 @@ test("the dedicated Python test workflow runs when scripts, tests or documentati
 
 test("pull-request validation is read-only and never runs the collection job", () => {
   assert.match(workflow, /permissions:\n  contents: read/);
-  const collectionJob = workflow.match(/  collect-and-update:\n([\\s\\S]*)$/)?.[1] || "";
+  const collectionJob = workflow.match(/  collect-and-update:\n([\s\S]*)$/)?.[1] || "";
   assert.ok(collectionJob, "collection job must be present");
   assert.match(collectionJob, /github\.event_name == 'schedule'/);
   assert.match(collectionJob, /github\.event_name == 'workflow_dispatch'/);

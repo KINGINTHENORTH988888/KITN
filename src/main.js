@@ -11,6 +11,7 @@ import configuredSources from "../data/sources.json";
 import { getLibraryQualitySummary } from "./library-quality.js";
 import { findRelatedKnowledgeItems } from "./knowledge-connections.js";
 import { getSpaceNavigationTarget, getThemePoleFilterState } from "./navigation.js";
+import { getFavoriteStorageKey } from "./favorites.js";
 
 const FAVORITES_KEY = "kitn_favorites_v1";
 const MANUAL_ITEMS_KEY = "kitn_manual_items_v1";
@@ -850,7 +851,7 @@ function matchesSpace(item, space) {
 }
 
 function toggleFavorite(item) {
-  const key = getItemKey(item);
+  const key = getFavoriteStorageKey(item?.id) || getItemKey(item);
   if (!key) return;
   const nextFavorites = favorites.includes(key)
     ? favorites.filter((k) => k !== key)

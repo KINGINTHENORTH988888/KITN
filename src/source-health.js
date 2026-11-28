@@ -62,12 +62,15 @@ function firstNonEmptySourceId(...values) {
 }
 
 export function reconcileSourceHealth(configuredSources, reportSources) {
-  const reportById = new Map(
-    (Array.isArray(reportSources) ? reportSources : [])
-      .filter((source) => source && typeof source === "object")
-      .map((source) => [firstNonEmptySourceId(source.source_id, source.id), source])
-      .filter(([id]) => id)
-  );
+  const reportRowsById = new Map();
+  for (const source of Array.isArray(reportSources) ? reportSources : []) {
+    if (!source || typeof source !== "object" || Array.isArray(source)) continue;
+    const id = firstNonEmptySourceId(source.source_id, source.id);
+    if (!id) continue;
+    const matches = reportRowsById.get(id) || [];
+    matches.push(source);
+    reportRowsById.set(id, matches);
+  }
 
   return (Array.isArray(configuredSources) ? configuredSources : [])
     .filter((source) => source && typeof source === "object" && source.enabled !== false)
@@ -75,21 +78,28 @@ export function reconcileSourceHealth(configuredSources, reportSources) {
       const sourceId = firstNonEmptySourceId(source.id, source.source_id);
       if (!sourceId) return null;
 
-      const report = reportById.get(sourceId);
+      const matchingReports = reportRowsById.get(sourceId) || [];
+      const report = matchingReports.length === 1 ? matchingReports[0] : null;
+      const ambiguousReport = matchingReports.length > 1;
       return {
         ...source,
         source_id: sourceId,
         source_name: source.name || source.source_name || report?.source_name || sourceId,
         enabled: true,
-        status: report && ["ok", "warning", "error"].includes(report.status)
-          ? report.status
-          : "unknown",
-        stage: report?.stage || "non_verifie",
+        status: ambiguousReport
+          ? "unknown"
+          : report && ["ok", "warning", "error"].includes(report.status)
+            ? report.status
+            : "unknown",
+        stage: ambiguousReport ? "rapport_ambigu" : report?.stage || "non_verifie",
         fetched: report ? nonNegativeCount(report.fetched) : 0,
         accepted: report ? nonNegativeCount(report.accepted) : 0,
-        error: report?.error || report?.message || null,
+        error: ambiguousReport
+          ? "Plusieurs lignes de santé portent le même identifiant ; statut non vérifiable."
+          : report?.error || report?.message || null,
         checked_at: report?.checked_at || null,
-        reported: Boolean(report)
+        reported: matchingReports.length > 0,
+        duplicate_report_rows: ambiguousReport ? matchingReports.length : 0
       };
     })
     .filter(Boolean);

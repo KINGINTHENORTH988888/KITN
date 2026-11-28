@@ -327,6 +327,36 @@ class HcpEmoRegionalParserTests(unittest.TestCase):
             [("T2/2026", 42.2), ("T3/2026", 41.8)],
         )
 
+    def test_pipeline_merge_rejects_unrepresentably_large_numeric_values(self):
+        existing = {
+            "id": "HCP_EMO_REGIONAL_TEST:all:MAR",
+            "series_key": "HCP_EMO_REGIONAL_TEST:all:MAR",
+            "history": [
+                {"year": "T1/2026", "value": 10 ** 10000},
+                {"year": "T2/2026", "value": 42.2},
+            ],
+        }
+        incoming = {
+            "id": "HCP_EMO_REGIONAL_TEST:all:MAR",
+            "series_key": "HCP_EMO_REGIONAL_TEST:all:MAR",
+            "history": [{"year": "T3/2026", "value": 41.8}],
+        }
+
+        merged = _merge_regional_statistics_series(
+            existing, incoming, "2026-11-28T12:00:00Z"
+        )
+        self.assertEqual(
+            [(point["year"], point["value"]) for point in merged["history"]],
+            [("T2/2026", 42.2), ("T3/2026", 41.8)],
+        )
+
+        incoming["history"] = [{"year": "T3/2026", "value": 10 ** 10000}]
+        self.assertIsNone(
+            _merge_regional_statistics_series(
+                existing, incoming, "2026-11-28T12:00:00Z"
+            )
+        )
+
     def test_pipeline_merge_rejects_empty_incoming_history_even_when_old_history_exists(self):
         existing = {
             "id": "HCP_EMO_REGIONAL_TEST:all:MAR",

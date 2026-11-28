@@ -263,5 +263,20 @@ class TestSourceHealthCoverage(unittest.TestCase):
         self.assertEqual(excessive_offset["freshness_status"], "invalid_timestamp")
 
 
+    def test_rejects_invalid_freshness_thresholds(self):
+        for threshold in (float("nan"), float("inf"), float("-inf"), -1, True, "24"):
+            with self.subTest(threshold=threshold):
+                with self.assertRaises(ValueError):
+                    compare_source_health([], {"sources": []}, max_age_hours=threshold)
+
+    def test_rejects_naive_or_non_datetime_reference_clock(self):
+        with self.assertRaises(ValueError):
+            compare_source_health(
+                [], {"sources": []}, now=datetime(2026, 11, 28, 12)
+            )
+        with self.assertRaises(TypeError):
+            compare_source_health([], {"sources": []}, now="2026-11-28T12:00:00Z")
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -88,7 +88,7 @@ def main(*, write_output: bool = False) -> None:
                 raise SystemExit(
                     f"HCP regional series[{index}].history[{point_index}].year must be a non-empty string"
                 )
-            if not re.fullmatch(r"T[1-4]/20\\d{2}", year):
+            if not re.fullmatch(r"T[1-4]/20\d{2}", year):
                 raise SystemExit(
                     f"HCP regional series[{index}].history[{point_index}].year has an invalid quarter"
                 )

@@ -149,6 +149,29 @@ class TestOpenAlexPagination(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "n'est pas activée"):
                 _fetch_text("https://api.openalex.org/works")
 
+    def test_shared_circuit_breaker_marks_later_sources_as_deferred(self):
+        source = {
+            "url": "https://api.openalex.org/works?search=Morocco&per-page=1",
+            "max_items": 3,
+            "lang_hint": "en",
+        }
+        circuit_error = HTTPError(
+            "https://api.openalex.org/",
+            429,
+            "OpenAlex rate-limit circuit is open; remaining sources were skipped for this run",
+            None,
+            None,
+        )
+        with (
+            patch.dict("os.environ", {"OPENALEX_API_KEY": "test-openalex-key"}),
+            patch("pipeline.collectors._fetch_text", side_effect=circuit_error),
+        ):
+            items = collect_openalex(source)
+
+        self.assertEqual(len(items), 1)
+        self.assertIn("différée", items[0]["statistics_collection_warnings"][0])
+        self.assertEqual(items[0]["source_lang_hint"], "en")
+
     def test_rate_limit_without_key_reports_required_secret(self):
         source = {
             "url": "https://api.openalex.org/works?search=Morocco&per-page=1",

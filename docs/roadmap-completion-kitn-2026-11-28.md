@@ -908,3 +908,14 @@ Lecture statique du snapshot de la branche d'audit (aucun appel aux fournisseurs
 4. Vérifier la qualité métier des séries nationales/régionales et des jeux BAM, puis la bibliothèque/index documentaire.
 5. Finaliser les espaces publics, Academy, navigation, mobile, RTL arabe, accessibilité et sécurité.
 6. Audit de performance, configuration Cloudflare, sauvegardes, préproduction ; fusion et déploiement seulement avec autorisation explicite.
+
+
+## Durcissement complémentaire HCP et workflow manuel (28 novembre 2026)
+
+- Le contrôle régional vérifie désormais l'unicité et l'exhaustivité des combinaisons indicateur × périmètre × région, et vérifie la série témoin de Dakhla avant toute écriture.
+- Le workflow `HCP EMO Live Validation` avait un déclencheur `workflow_dispatch` mais son unique job était conditionné uniquement aux événements `pull_request` : le lancement manuel ne faisait donc rien. La condition accepte maintenant `workflow_dispatch` et le checkout utilise `github.head_ref || github.ref_name`.
+- Tests ajoutés/renforcés : quatre tests Python pour le validateur régional ; tests Node pour la voie de déclenchement manuel et l'option `--write` explicite.
+- Le workflow de validation PR reste sans écriture de fichiers versionnés ; le workflow de prévisualisation HCP utilise `--write` pour produire les artefacts de revue.
+- Relecture statique du script, des tests et des workflows effectuée. Aucune exécution CI ni lancement manuel n'a été observé sur le SHA courant.
+- Progression globale maintenue à **43 %** : amélioration fonctionnelle et tests ajoutés, mais validation automatisée toujours en attente.
+

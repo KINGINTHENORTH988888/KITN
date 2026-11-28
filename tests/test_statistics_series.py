@@ -196,6 +196,45 @@ class TestStatisticsSeriesMerge(unittest.TestCase):
         self.assertEqual(merged["latest"], {"year": "2025", "value": 20.0, "quality_flag": "verified"})
         self.assertEqual(merged["previous"], {"year": "2024", "value": 10.0})
 
+    def test_single_point_history_drops_future_or_stale_previous_pointer(self):
+        incoming = {
+            "indicator_code": "TEST_STALE_PREVIOUS",
+            "history": [{"year": "2025", "value": 50.0}],
+            "latest": {"year": "2025", "value": 50.0},
+            "previous": {"year": "2027", "value": 70.0},
+        }
+        existing = {
+            "indicator_code": "TEST_STALE_PREVIOUS",
+            "history": [{"year": "2024", "value": 40.0}],
+            "previous": {"year": "2023", "value": 30.0},
+        }
+
+        merged = _merge_statistics_series(
+            existing, incoming, "2026-11-28T23:00:00Z"
+        )
+
+        self.assertEqual(merged["history"], [{"year": "2025", "value": 50.0}])
+        self.assertEqual(merged["latest"], {"year": "2025", "value": 50.0})
+        self.assertNotIn("previous", merged)
+
+    def test_history_period_whitespace_is_normalized(self):
+        incoming = {
+            "indicator_code": "TEST_PERIOD_NORMALIZATION",
+            "history": [
+                {"year": " 2024 ", "value": 10.0},
+                {"year": "2025", "value": 11.0},
+            ],
+        }
+
+        merged = _merge_statistics_series(
+            None, incoming, "2026-11-28T23:00:00Z"
+        )
+
+        self.assertEqual(
+            [point["year"] for point in merged["history"]],
+            ["2024", "2025"],
+        )
+
     def test_single_point_daily_history_still_accepts_earlier_previous_pointer(self):
         incoming = {
             "indicator_code": "BAM_FX_EUR",

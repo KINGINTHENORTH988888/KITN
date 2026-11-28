@@ -84,3 +84,22 @@ test("related knowledge respects the requested result limit and invalid inputs",
   assert.deepEqual(findRelatedKnowledgeItems(null, source), []);
   assert.deepEqual(related([source], source, { limit: 0 }), []);
 });
+
+test("repeated contextual terms are counted only once in recommendation scores", () => {
+  const source = {
+    id: "a",
+    espace: "bibliotheque",
+    titre_original: "Transition énergétique",
+    resume: "Transition énergétique"
+  };
+  const candidate = {
+    id: "b",
+    espace: "veille",
+    titre_original: "Transition énergétique",
+    resume: "Transition énergétique"
+  };
+  const result = related([source, candidate], source);
+  assert.equal(result.length, 1);
+  assert.deepEqual(result[0].sharedContext.sort(), ["energetique", "transition"]);
+  assert.equal(result[0].score, 10);
+});

@@ -63,7 +63,8 @@ def validate_regional_dataset(dataset: Any) -> list[str]:
                 errors.append(f"{prefix}.series_key is duplicated: {key}")
             seen_keys.add(key)
 
-        if item.get("geography_level") not in {"region", "country"}:
+        geography_level = item.get("geography_level")
+        if not isinstance(geography_level, str) or geography_level not in {"region", "country"}:
             errors.append(f"{prefix}.geography_level must be region or country")
         source_url = item.get("source_url")
         if isinstance(source_url, str) and not source_url.startswith("https://"):

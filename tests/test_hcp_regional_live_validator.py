@@ -59,6 +59,7 @@ class HcpRegionalLiveValidatorTests(unittest.TestCase):
                 validator.main(write_output=True)
 
         write_dataset.assert_not_called()
+
     def test_main_writes_only_when_write_output_is_true(self):
         with (
             patch.object(Path, "read_text", return_value='[{"id":"hcp_labour_statistics"}]'),

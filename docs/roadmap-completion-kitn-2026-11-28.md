@@ -1166,3 +1166,13 @@ Priorité inchangée : obtenir une exécution CI sur une tête actuelle, puis po
 - Contrôle statique des fichiers après écriture : les garde-fous et les tests attendus sont présents. Les tests Python n'ont pas été exécutés dans cette session ; aucun statut CI ni workflow Actions n'est associé au SHA courant `8a28626d882faf3fd50866aa1ff07945cfd1e42c`.
 - PR #22 reste ouverte, en brouillon, non fusionnée et non mergeable. La branche est divergente de `main` : 968 commits en avance et 2 en retard ; 96 fichiers modifiés. Aucun rebase, merge, changement de `main` ou déploiement de production.
 - Estimation globale conservée à **48 %** : ce lot traite plusieurs défauts réels de validation numérique sur trois familles de collecteurs, mais la collecte live, l'exactitude métier, l'interface complète et la validation CI restent à faire.
+
+
+## Cohérence des pointeurs latest/previous dans les historiques statistiques (28 novembre 2026)
+
+- Audit de `pipeline/run_pipeline.py` : `_merge_statistics_series` ajoutait systématiquement les objets `latest` et `previous` à l'historique, même si leurs périodes étaient absentes de `history`. Un pointeur `latest` portant une valeur différente pouvait également écraser l'observation détaillée de la même période. Un `previous` périmé pouvait réintroduire une période absente.
+- Correction : `history` est désormais la source de vérité quand elle est fournie. Les pointeurs d'une période déjà présente ne l'écrasent plus ; les pointeurs non présents ne sont pas injectés dans les historiques multi-périodes. L'exception nécessaire aux flux quotidiens est conservée : un unique point « Aujourd'hui » peut être complété par un `previous` antérieur (« Veille »). Les pointeurs peuvent toujours initialiser une série lorsqu'aucun historique entrant n'est fourni.
+- Deux tests ajoutés à `tests/test_statistics_series.py` : protection contre l'écrasement et la réinjection d'une période périmée ; conservation du cas quotidien BAM « Veille/Aujourd'hui ». Le fichier contient maintenant 35 méthodes de test déclarées.
+- Vérification statique après écriture : garde-fous et tests attendus présents. Les tests n'ont pas été exécutés sur le dernier SHA ; aucun statut CI ne doit être considéré comme une validation de cette correction.
+- Commit de correction `24824f7e704ca8d9f2fd2e220c1ffa25d9556a1b` ; commit de tests `876dafb3361030fcd845a904a0462ec2886f0097`.
+- Progression globale maintenue à **49 %** : correction de cohérence au niveau de la fusion des séries statistiques, en plus du durcissement des collecteurs du lot précédent. La validation réelle et CI reste en attente.

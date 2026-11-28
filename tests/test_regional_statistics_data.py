@@ -1,0 +1,100 @@
+import json
+import unittest
+from pathlib import Path
+
+from scripts.validate_regional_statistics import (
+    DATA_FILE,
+    PUBLIC_FILE,
+    validate_public_mirror,
+    validate_regional_dataset,
+)
+
+
+class RegionalStatisticsSnapshotTests(unittest.TestCase):
+    def test_published_regional_snapshot_passes_structural_validation(self):
+        dataset = json.loads(DATA_FILE.read_text(encoding="utf-8"))
+        self.assertEqual(validate_regional_dataset(dataset), [])
+
+    def test_published_regional_snapshot_has_byte_identical_public_mirror(self):
+        self.assertEqual(validate_public_mirror(DATA_FILE, PUBLIC_FILE), [])
+
+    def test_rejects_declared_series_count_mismatch(self):
+        dataset = {
+            "series_count": 2,
+            "series": [],
+        }
+        self.assertIn(
+            "series_count mismatch: declared 2, actual 0",
+            validate_regional_dataset(dataset),
+        )
+
+    def test_rejects_duplicate_series_keys(self):
+        series = {
+            "id": "same",
+            "series_key": "same",
+            "indicator_code": "TEST",
+            "label_fr": "Test",
+            "label_ar": "اختبار",
+            "unit_fr": "%",
+            "frequency": "annual",
+            "geography_level": "country",
+            "geography_code": "MAR",
+            "geography_name_fr": "Maroc",
+            "residence_scope": "all",
+            "source_name": "Source",
+            "source_url": "https://example.org/data",
+            "history": [{"year": "2024", "value": 1.0}],
+            "latest": {"year": "2024", "value": 1.0},
+        }
+        errors = validate_regional_dataset({"series_count": 2, "series": [series, dict(series)]})
+        self.assertTrue(any("series_key is duplicated" in error for error in errors))
+
+    def test_rejects_boolean_and_non_finite_observations(self):
+        base = {
+            "id": "test",
+            "series_key": "test",
+            "indicator_code": "TEST",
+            "label_fr": "Test",
+            "label_ar": "اختبار",
+            "unit_fr": "%",
+            "frequency": "annual",
+            "geography_level": "country",
+            "geography_code": "MAR",
+            "geography_name_fr": "Maroc",
+            "residence_scope": "all",
+            "source_name": "Source",
+            "source_url": "https://example.org/data",
+            "history": [{"year": "2024", "value": True}],
+            "latest": {"year": "2024", "value": True},
+        }
+        errors = validate_regional_dataset({"series_count": 1, "series": [base]})
+        self.assertTrue(any("finite number or null" in error for error in errors))
+
+    def test_rejects_duplicate_periods_and_stale_latest(self):
+        series = {
+            "id": "test",
+            "series_key": "test",
+            "indicator_code": "TEST",
+            "label_fr": "Test",
+            "label_ar": "اختبار",
+            "unit_fr": "%",
+            "frequency": "annual",
+            "geography_level": "country",
+            "geography_code": "MAR",
+            "geography_name_fr": "Maroc",
+            "residence_scope": "all",
+            "source_name": "Source",
+            "source_url": "https://example.org/data",
+            "history": [
+                {"year": "2024", "value": 1.0},
+                {"year": "2024", "value": 2.0},
+            ],
+            "latest": {"year": "2024", "value": 1.0},
+        }
+        errors = validate_regional_dataset({"series_count": 1, "series": [series]})
+        self.assertTrue(any("duplicate periods" in error for error in errors))
+        self.assertTrue(any("latest does not match" in error for error in errors))
+
+
+if __name__ == "__main__":
+    unittest.main()

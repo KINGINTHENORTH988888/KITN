@@ -62,3 +62,17 @@ test("does not count credential-bearing publication or PDF URLs as usable links"
   assert.equal(summary.withPdf, 1);
   assert.equal(summary.duplicateRecords, 0);
 });
+test("publication URL identity preserves case-sensitive paths and meaningful query parameters", () => {
+  const items = [
+    { url_publication: "https://example.org/Report" },
+    { url_publication: "https://example.org/report" },
+    { url_publication: "https://example.org/item?id=1" },
+    { url_publication: "https://example.org/item?id=2" },
+    { url_publication: "https://example.org/item?utm_source=news&id=3#section" },
+    { url_publication: "https://example.org/item?id=3" },
+    { url_publication: "https://example.org/item?b=2&a=1" },
+    { url_publication: "https://example.org/item?a=1&b=2" }
+  ];
+
+  assert.equal(getLibraryQualitySummary(items).duplicateRecords, 2);
+});

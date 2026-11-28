@@ -478,6 +478,25 @@ def _merge_regional_statistics_series(
     if not key or not isinstance(history, list) or not history:
         return None
 
+    # A stable series key does not guarantee stable semantics. Never append
+    # observations across a known unit, frequency, geography or methodology change.
+    if isinstance(existing, dict):
+        compatibility_fields = (
+            "unit_fr",
+            "unit_ar",
+            "frequency",
+            "geography_level",
+            "geography_code",
+            "residence_scope",
+            "comparability_group",
+        )
+        for field in compatibility_fields:
+            old_value = existing.get(field)
+            new_value = incoming.get(field)
+            if old_value not in (None, "") and new_value not in (None, ""):
+                if str(old_value).strip().casefold() != str(new_value).strip().casefold():
+                    return None
+
     merged = dict(existing or {})
     for field, value in incoming.items():
         if field != "history" and value is not None:

@@ -19,6 +19,24 @@ SOURCES_FILE = ROOT / "data" / "sources.json"
 OUTPUT_FILE = ROOT / "data" / "bam-monia-preview.json"
 
 
+def index_monia_series(series: list[dict]) -> dict[str, dict]:
+    """Index MONIA series without silently overwriting duplicate indicator codes."""
+    expected_codes = {"BAM_MONIA_RATE", "BAM_MONIA_VOLUME"}
+    by_code: dict[str, dict] = {}
+    for item in series:
+        code = str(item.get("indicator_code") or "").strip()
+        if not code:
+            raise RuntimeError("Une série MONIA ne possède pas de code indicateur.")
+        if code in by_code:
+            raise RuntimeError(f"Code indicateur MONIA dupliqué : {code}")
+        by_code[code] = item
+
+    missing = sorted(expected_codes - set(by_code))
+    if missing:
+        raise RuntimeError("Séries MONIA manquantes : " + ", ".join(missing))
+    return by_code
+
+
 def main() -> int:
     sources = json.loads(SOURCES_FILE.read_text(encoding="utf-8"))
     source = next((item for item in sources if item.get("id") == "bank_al_maghrib_monia"), None)
@@ -54,11 +72,7 @@ def main() -> int:
     if not series:
         raise RuntimeError("Le tableau officiel MONIA n'a produit aucune série statistique.")
 
-    expected_codes = {"BAM_MONIA_RATE", "BAM_MONIA_VOLUME"}
-    by_code = {str(item.get("indicator_code") or ""): item for item in series}
-    missing = sorted(expected_codes - set(by_code))
-    if missing:
-        raise RuntimeError("Séries MONIA manquantes : " + ", ".join(missing))
+    by_code = index_monia_series(series)
 
     for code, item in by_code.items():
         if not _is_valid_statistics_series(item):

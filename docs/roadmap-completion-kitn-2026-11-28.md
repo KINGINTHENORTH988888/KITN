@@ -409,3 +409,10 @@ La validation de report couvre désormais les séries nationales et régionales.
 - Commits : 24a0a8d (correctif), 55d48ea (tests).
 - Vérification du contenu distant effectuée. Les tests Python n'ont pas été exécutés dans cette session ; CI exacte non confirmée.
 - Source de référence : OpenAlex Help Center, Authentication et Error Handling, consultés le 28 novembre 2026.
+
+
+## 18. OpenAlex — plafond officiel de pagination — 28 novembre 2026
+
+- La documentation OpenAlex actuelle fixe per_page à 100 maximum. Le collecteur acceptait une configuration jusqu'à 200, ce qui pouvait provoquer une requête invalide si une source était configurée au-delà de 100.
+- Le plafond est maintenant aligné sur 100 ; ajout d'un test vérifiant qu'une configuration à 150 produit une requête à 100.
+- Commits : bad1e54 (correctif), 58a2f0d (test). Vérification distante du code et du test uniquement ; aucun résultat d'exécution Python/CI n'est revendiqué.

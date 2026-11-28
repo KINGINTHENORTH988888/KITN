@@ -76,3 +76,13 @@ test("publication URL identity preserves case-sensitive paths and meaningful que
 
   assert.equal(getLibraryQualitySummary(items).duplicateRecords, 2);
 });
+
+test("falls back to a non-empty source name when the source ID contains only whitespace", () => {
+  const summary = getLibraryQualitySummary([
+    { source_id: "   ", source_nom: "Haut-Commissariat au Plan" },
+    { source_id: "", source_name: "Bank Al-Maghrib" },
+    { source_id: "   ", source_nom: "  ", source_name: "" },
+    { source_id: 0 }
+  ]);
+  assert.equal(summary.missingSource, 1);
+});

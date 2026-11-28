@@ -29,6 +29,26 @@ class TestOpenAlexPagination(unittest.TestCase):
         self.assertEqual(query["cursor"], ["*"])
         self.assertEqual(query["search"], ["Morocco"])
 
+    def test_configured_page_size_is_clamped_to_openalex_maximum(self):
+        page = {
+            "meta": {"next_cursor": None},
+            "results": [_work("Résultat avec page size plafonnée")],
+        }
+        source = {
+            "url": "https://api.openalex.org/works?search=Morocco&per-page=150",
+            "page_size": 150,
+            "max_items": 150,
+        }
+
+        with (
+            patch.dict("os.environ", {"OPENALEX_API_KEY": "test-openalex-key"}),
+            patch("pipeline.collectors._fetch_text", return_value=json.dumps(page)) as fetch,
+        ):
+            collect_openalex(source)
+
+        query = parse_qs(urlsplit(fetch.call_args.args[0]).query)
+        self.assertEqual(query["per-page"], ["100"])
+
     def test_collects_multiple_cursor_pages_up_to_source_limit(self):
         pages = [
             {

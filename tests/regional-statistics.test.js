@@ -263,3 +263,19 @@ test("sorts annual, monthly, daily and quarterly labels in calendar order", () =
   const model = buildRegionalStatisticsModel(mixedPayload, "HCP_EMO_REGIONAL_STRICT_UNEMPLOYMENT", "all");
   assert.deepEqual(model.periods, ["2025", "2026-01", "2026-09-15", "T3/2026", "2026-10", "2026-02-31"]);
 });
+
+
+test("ignores malformed period labels when calculating latest regional coverage and average", () => {
+  const malformedPayload = structuredClone(payload);
+  const regionalSeries = malformedPayload.series.find((item) => item.geography_code === "DAKHLA_OUED_ED_DAHAB" && item.residence_scope === "all");
+  const nationalSeries = malformedPayload.series.find((item) => item.geography_code === "MAR" && item.residence_scope === "all");
+  regionalSeries.history.push({ year: "2026-02-31", value: 999 });
+  nationalSeries.history.push({ year: "2026-02-31", value: 999 });
+
+  const model = buildRegionalStatisticsModel(malformedPayload, "HCP_EMO_REGIONAL_STRICT_UNEMPLOYMENT", "all");
+  assert.equal(model.latestPeriod, "T3/2026");
+  assert.equal(model.latestAvailableCount, 1);
+  assert.equal(model.latestMissingCount, 0);
+  assert.equal(model.latestAverage, 4.6);
+  assert.equal(model.periods.at(-1), "2026-02-31");
+});

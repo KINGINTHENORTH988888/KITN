@@ -6,9 +6,9 @@ const TRACKING_QUERY_KEYS = new Set([
 
 function normalizeDoi(value) {
   const doi = String(value || "").trim()
-    .replace(/^https?:\\/\\/(?:dx\\.)?doi\\.org\\//i, "")
-    .replace(/^doi:\\s*/i, "");
-  return /^10\\.\\d{4,9}\\/\\S+$/i.test(doi) ? doi.toLowerCase() : "";
+    .replace(/^https?:\/\/(?:dx\.)?doi\.org\//i, "")
+    .replace(/^doi:\s*/i, "");
+  return /^10\.\d{4,9}\/\S+$/i.test(doi) ? doi.toLowerCase() : "";
 }
 
 function canonicalPublicationUrl(value) {
@@ -33,9 +33,9 @@ export function getLibraryQualitySummary(items, isFutureDate = () => false) {
   const isHttpUrl = (value) => Boolean(safeExternalUrl(value));
   const documentIdentity = (item) => {
     const doi = normalizeDoi(item.doi) || normalizeDoi(item.url_publication);
-    if (doi) return `doi:${doi}`;
+    if (doi) return \`doi:\${doi}\`;
     const url = canonicalPublicationUrl(item.url_publication);
-    return url ? `url:${url}` : "";
+    return url ? \`url:\${url}\` : "";
   };
 
   const seenIdentities = new Set();

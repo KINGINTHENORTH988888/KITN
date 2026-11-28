@@ -34,6 +34,16 @@ class TestSourceHealthCoverage(unittest.TestCase):
         self.assertEqual(result["unexpected_source_ids"], ["retired"])
         self.assertFalse(result["coverage_complete"])
 
+    def test_rejects_active_source_without_id(self):
+        result = compare_source_health([{"enabled": True}], {"sources": []})
+        self.assertEqual(result["active_rows_without_id"], [0])
+        self.assertFalse(result["coverage_complete"])
+
+    def test_rejects_inconsistent_declared_active_count(self):
+        result = compare_source_health([{"id": "a"}], {"active_sources": 2, "sources": [{"source_id": "a"}]})
+        self.assertFalse(result["declared_count_matches"])
+        self.assertFalse(result["coverage_complete"])
+
     def test_accepts_complete_one_to_one_coverage(self):
         result = compare_source_health(
             [{"id": "a"}, {"id": "b"}],

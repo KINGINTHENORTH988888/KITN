@@ -418,15 +418,42 @@ def _merge_statistics_series(existing: dict | None, incoming: dict, collected_at
         # for the same period while preserving every other historical point.
         points_by_period[str(point["year"])] = dict(point)
 
+    incoming_periods = {
+        str(point.get("year")).strip()
+        for point in new_history
+        if isinstance(point, dict)
+        and point.get("year") is not None
+        and str(point.get("year")).strip()
+    }
     for field in ("previous", "latest"):
         point = incoming.get(field)
         if (
-            isinstance(point, dict)
-            and point.get("year") is not None
-            and str(point.get("year")).strip()
-            and _is_finite_statistics_value(point.get("value"))
+            not isinstance(point, dict)
+            or point.get("year") is None
+            or not str(point.get("year")).strip()
+            or not _is_finite_statistics_value(point.get("value"))
         ):
-            points_by_period[str(point["year"])] = dict(point)
+            continue
+
+        period = str(point["year"]).strip()
+        # The observation list is the source of truth whenever it exists.
+        # A summary pointer for an already-listed period must never overwrite
+        # the value or quality metadata carried by that observation.
+        if period in incoming_periods:
+            continue
+        if new_history:
+            # Some daily feeds publish only today's point in history and expose
+            # yesterday separately as "previous". Keep that one legitimate
+            # adjacent observation, but do not inject stale pointers into a
+            # multi-period history or invent an unlisted latest observation.
+            if field != "previous" or len(incoming_periods) != 1:
+                continue
+            latest_period = next(iter(incoming_periods))
+            if _statistics_period_sort_key(period, collected_at) >= _statistics_period_sort_key(latest_period, collected_at):
+                continue
+        # With no incoming history, valid summary points may seed a new series.
+        # Otherwise only the single-point previous fallback above is accepted.
+        points_by_period[period] = dict(point)
 
     if points_by_period:
         merged["history"] = [

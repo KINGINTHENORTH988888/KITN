@@ -959,6 +959,6 @@ Lecture statique du snapshot de la branche d'audit (aucun appel aux fournisseurs
 - Le validateur Python n'acceptait pas uniquement les dates ISO complètes avec fuseau : datetime.fromisoformat pouvait aussi interpréter une date seule ou une heure locale sans fuseau comme un instant exploitable.
 - Le contrôle exige désormais une date-heure complète avec secondes et fuseau explicite (Z ou décalage ±HH:MM). Les dates seules et horodatages naïfs deviennent invalid_timestamp et ne sont jamais évalués comme frais.
 - Les décalages horaires explicites restent acceptés et sont comparés correctement en UTC.
-- Trois tests de non-régression ajoutés : date seule refusée, horodatage sans fuseau refusé, décalage explicite accepté.
+- Quatre tests de non-régression ajoutés : date seule refusée, horodatage sans fuseau refusé, décalage explicite accepté, date calendrier impossible et décalage horaire invalide refusés.
 - Vérification de code distante effectuée sur la branche. Les tests ne sont pas exécutés localement dans cette session ; aucun statut CI n'est revendiqué tant qu'un workflow n'a pas confirmé le SHA exact.
 - Progression globale maintenue à **43 %** : durcissement ciblé du contrat temporel, sans preuve nouvelle sur la collecte réelle ni sur le fonctionnement complet du site.

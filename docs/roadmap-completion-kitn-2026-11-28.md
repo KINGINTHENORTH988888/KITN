@@ -820,3 +820,16 @@ Lecture statique du snapshot de la branche d'audit (aucun appel aux fournisseurs
 - Les endpoints GitHub de statuts et de workflows ne retournent aucun résultat pour cette tête ; aucun succès CI n'est revendiqué.
 - Progression globale inchangée : **41 %**. Le correctif renforce les garde-fous mais ne remplace pas l'exécution CI ni la validation des sources et données en conditions réelles.
 - Aucun merge, rebase, changement de `main`, déploiement de production, achat ou service payant.
+
+
+## Correctif du contrôle de couverture du rapport de santé — 28 novembre 2026
+
+- Défaut identifié : `active_sources` dans `sources-health.json` est le nombre de lignes réellement enregistrées dans le rapport d'exécution (20), et non le nombre de sources actuellement activées dans `sources.json` (22).
+- L'ancien validateur comparait ce compteur à la configuration (22) au lieu du nombre de lignes du rapport (20). Le snapshot partiel connu déclenchait donc à tort une erreur bloquante, alors que la documentation prévoyait de signaler les deux sources absentes comme avertissement.
+- Correction : le compteur déclaré est désormais comparé au nombre de lignes de santé. La couverture des sources configurées reste contrôlée séparément par `missing_source_ids` et reste incomplète tant que les deux sources ne sont pas rapportées.
+- Tests ajoutés : distinguer un rapport partiel correctement compté d'un compteur incohérent, et vérifier le snapshot versionné (20 lignes, 20 déclarées, deux sources manquantes).
+- Fichiers : `scripts/validate_sources_health.py`, `tests/test_sources_health.py`.
+- Commits : `9d8ac5a`, `35f6be1`, `e1e5f16`.
+- Relecture des fichiers et du snapshot effectuée sur la branche. Exécution Python/CI sur la tête exacte encore à obtenir ; aucune réussite de test n'est revendiquée.
+- Impact : ce correctif retire un faux échec sur le compteur du rapport, sans masquer l'absence de `alalam_ar` et `hcp_social_indicators_2026`.
+- Progression globale inchangée à ce stade : **41 %**.

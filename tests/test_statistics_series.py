@@ -468,6 +468,48 @@ class TestStatisticsSeriesMerge(unittest.TestCase):
             carried["last_successful_collection_at"], "2026-11-20T00:00:00Z"
         )
 
+    def test_regional_merge_rebuilds_previous_from_merged_chronological_history(self):
+        existing = {
+            "series_key": "HCP_TEST:all:MAR",
+            "history": [
+                {"year": "2022", "value": 2.0},
+                {"year": "2024", "value": 4.0},
+            ],
+            "previous": {"year": "2022", "value": 2.0},
+            "latest": {"year": "2024", "value": 4.0},
+        }
+        incoming = {
+            "series_key": "HCP_TEST:all:MAR",
+            "history": [{"year": "2023", "value": 3.0}],
+            # This stale pointer must not override the merged history.
+            "previous": {"year": "2021", "value": 1.0},
+        }
+
+        merged = _merge_regional_statistics_series(
+            existing, incoming, "2026-11-28T17:00:00Z"
+        )
+
+        self.assertEqual(
+            [(point["year"], point["value"]) for point in merged["history"]],
+            [("2022", 2.0), ("2023", 3.0), ("2024", 4.0)],
+        )
+        self.assertEqual(merged["latest"], {"year": "2024", "value": 4.0})
+        self.assertEqual(merged["previous"], {"year": "2023", "value": 3.0})
+
+    def test_regional_merge_rejects_non_object_observation_rows(self):
+        incoming = {
+            "series_key": "HCP_TEST:all:MAR",
+            "history": [
+                {"year": "2024", "value": 12.0},
+                ["2025", 13.0],
+            ],
+        }
+        self.assertIsNone(
+            _merge_regional_statistics_series(
+                None, incoming, "2026-11-28T17:00:00Z"
+            )
+        )
+
     def test_regional_collection_rejects_all_missing_or_malformed_periods(self):
         all_missing = {
             "series_key": "HCP_TEST:all:MAR",

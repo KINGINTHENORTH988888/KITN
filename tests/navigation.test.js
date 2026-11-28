@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { getSpaceNavigationTarget } from "../src/navigation.js";
 import { readFile } from "node:fs/promises";
 
 const source = await readFile(new URL("../src/main.js", import.meta.url), "utf8");
@@ -372,4 +373,32 @@ test("document detail modal lets readers follow a related item into its full pag
   assert.match(modal, /event\.shiftKey && \(document\.activeElement === first/);
   assert.match(modal, /document\.activeElement === last/);
   assert.match(modal, /modalReturnFocus\?\.isConnected/);
+});
+
+
+test("home space shortcuts update the canonical URL and browser history", () => {
+  const handler = source.slice(source.indexOf('document.querySelectorAll("[data-jump-space]")'), source.indexOf('document.querySelectorAll("[data-theme-idx]")'));
+  assert.match(handler, /getSpaceNavigationTarget\(btn\.getAttribute\("data-jump-space"\), SPACE_PATHS\)/);
+  assert.match(handler, /window\.history\.pushState\(\{ kitnSpace: target\.space \}, "", target\.path\)/);
+  assert.match(handler, /activeArticleId = null/);
+});
+
+test("space navigation resolves known routes and safely rejects unknown keys", () => {
+  const paths = { all: "/", chiffres: "/maroc-en-chiffres", academy: "/academy" };
+  assert.deepEqual(getSpaceNavigationTarget("chiffres", paths), {
+    space: "chiffres",
+    path: "/maroc-en-chiffres",
+  });
+  assert.deepEqual(getSpaceNavigationTarget("toString", paths), {
+    space: "all",
+    path: "/",
+  });
+  assert.deepEqual(getSpaceNavigationTarget("unknown", paths), {
+    space: "all",
+    path: "/",
+  });
+  assert.deepEqual(getSpaceNavigationTarget("academy", null), {
+    space: "all",
+    path: "/",
+  });
 });

@@ -51,3 +51,17 @@ test("generated data pushes do not recursively trigger another collection", () =
   assert.doesNotMatch(pushBlock, /- "data\/\*\*"/);
   assert.doesNotMatch(pushBlock, /- "public\/data\/\*\*"/);
 });
+
+test("the full PR workflow runs every publication validator and frontend build", () => {
+  for (const command of [
+    "scripts/validate_sources_health.py",
+    "scripts/validate_statistics_data.py",
+    "scripts/validate_regional_statistics.py",
+    "scripts/validate_search_index.py",
+    "npm run test:frontend",
+    "npm run build",
+    "npm --prefix web run build",
+  ]) {
+    assert.ok(workflow.includes(command), `main workflow must run ${command}`);
+  }
+});

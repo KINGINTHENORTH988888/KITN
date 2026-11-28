@@ -580,3 +580,15 @@ La validation de report couvre désormais les séries nationales et régionales.
 - Extraction de `summarize_monia_series` et correction du total ; test unitaire couvrant deux séries et cinq observations.
 - Commits : `0f95604` (correctif), `b62d686` (test).
 - Les tests MONIA couvrent désormais les codes vides, les codes dupliqués, les séries attendues manquantes et le comptage total des observations. Exécution CI sur le SHA final encore à confirmer.
+
+
+## 31. Contrôle de couverture du rapport de santé des sources — 28 novembre 2026
+
+- Ajout d'un validateur en lecture seule : `scripts/validate_sources_health.py`.
+- Le validateur compare les sources activées de `data/sources.json` aux lignes de `data/sources-health.json`, et détecte les IDs manquants, inattendus ou dupliqués.
+- Six tests unitaires ajoutés dans `tests/test_sources_health.py`.
+- Le workflow `KITN Veille Automatisée` exécute désormais ce contrôle après les tests Python. Les sources manquantes dans un snapshot ancien restent un avertissement explicite ; les doublons et lignes inattendues font échouer le contrôle.
+- Sur les données actuelles de la branche : 22 sources activées contre 20 lignes de santé ; `alalam_ar` et `hcp_social_indicators_2026` sont absentes du snapshot du 27 novembre.
+- Commits : `0962774` (validateur), `0bc833e` (tests), `cefa09d` (workflow), puis mise à jour documentaire.
+- Vérification GitHub : scripts, tests et étape CI présents sur la branche. Les tests n'ont pas été exécutés localement ; attendre les workflows déclenchés par le dernier commit pour confirmer leur réussite.
+- Aucun appel réseau de collecte, aucune modification de `main`, aucun merge ni déploiement de production.

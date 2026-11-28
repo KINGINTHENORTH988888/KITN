@@ -543,3 +543,13 @@ La validation de report couvre désormais les séries nationales et régionales.
 - Test national ajouté dans `tests/published-data.test.js` : compteur déclaré, unicité des IDs/codes, provenance HTTPS, historique non vide, périodes uniques, valeurs numériques finies ou `null`, cohérence de `latest` et `previous`. L'audit statique du snapshot de 853 indicateurs satisfait ces contrôles ; l'exécution de la suite Node sur la tête finale reste à obtenir via CI.
 - Contrôle national sur la branche d'audit : 853 IDs/codes uniques, aucun historique vide, aucune période dupliquée ou non triée, aucun décalage entre `latest` et la dernière observation ni entre `previous` et l'avant-dernière, aucune URL source non HTTP(S), aucune valeur numérique invalide détectée. 845 séries n'ont pas de champ `frequency` renseigné ; cette métadonnée ne doit pas être inventée et reste à compléter à partir des sources.
 - Aucun changement de `main`, aucune fusion et aucun déploiement de production.
+
+
+## 29. Renforcement des invariants des séries régionales — 28 novembre 2026
+
+- Le contrôle des historiques régionaux acceptait des périodes égales consécutives : il vérifiait un ordre non décroissant, pas une chronologie strictement croissante. Deux observations de la même série sur la même période pouvaient donc passer le test.
+- Le contrôle d'inventaire vérifiait l'unicité des `id`, mais pas celle des `series_key` ni leur présence.
+- Renforcement de `tests/published-data.test.js` : chaque série doit posséder une `series_key` non vide et unique ; les périodes d'un historique doivent être strictement croissantes, ce qui exclut les doublons.
+- Commit du test : `ce8e7da90e7dbf7e9517a73ca223ca239ed301f5`.
+- Vérification GitHub : le fichier modifié est bien présent sur la branche. Aucun workflow PR ni status check n'a été retourné pour ce commit ; l'exécution du test et la CI ne sont donc pas revendiquées.
+- Aucun changement des données, de `main`, aucun merge ni déploiement.

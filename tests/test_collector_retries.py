@@ -213,5 +213,14 @@ class TestCollectorRetries(unittest.TestCase):
         self.assertIsNone(_retry_delay_seconds("300", 0))
 
 
+
+
+    def test_non_finite_retry_after_uses_bounded_backoff(self):
+        with patch("pipeline.collectors.random.uniform", return_value=0):
+            self.assertEqual(_retry_delay_seconds("NaN", attempt=1), 4)
+            self.assertEqual(_retry_delay_seconds("Infinity", attempt=1), 4)
+            self.assertEqual(_retry_delay_seconds("-Infinity", attempt=1), 4)
+
+
 if __name__ == "__main__":
     unittest.main()

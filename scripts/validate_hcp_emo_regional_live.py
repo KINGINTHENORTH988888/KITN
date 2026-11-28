@@ -1,5 +1,6 @@
 import argparse
 import json
+import math
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -76,6 +77,20 @@ def main(*, write_output: bool = False) -> None:
             if not isinstance(year, str) or not year.strip():
                 raise SystemExit(
                     f"HCP regional series[{index}].history[{point_index}].year must be a non-empty string"
+                )
+            if not re.fullmatch(r"T[1-4]/20\\d{2}", year):
+                raise SystemExit(
+                    f"HCP regional series[{index}].history[{point_index}].year has an invalid quarter"
+                )
+            value = point.get("value")
+            if value is not None and (
+                isinstance(value, bool)
+                or not isinstance(value, (int, float))
+                or not math.isfinite(value)
+            ):
+                raise SystemExit(
+                    f"HCP regional series[{index}].history[{point_index}].value "
+                    "must be a finite number or null"
                 )
         latest = series.get("latest")
         if not isinstance(latest, dict) or latest != history[-1]:

@@ -364,3 +364,15 @@ La validation de report couvre désormais les séries nationales et régionales.
 - Commits : `883262a` (correctif pipeline) et `72eb0ce` (tests).
 - Validation : modifications et tests écrits sur la branche d'audit. L'exécution Python et la CI sur la nouvelle tête restent à obtenir ; aucun résultat de test n'est revendiqué.
 - Aucun merge, rebase ou déploiement de production.
+
+
+## 14. Compatibilité sémantique des séries régionales — 28 novembre 2026
+
+- L'audit a identifié un risque de mélange historique : une clé de série stable ne garantit pas que l'unité, la fréquence, la géographie ou le groupe de comparabilité soient restés identiques.
+- La fusion régionale refuse maintenant de raccorder les historiques lorsque deux métadonnées renseignées divergent parmi : unités FR/AR, fréquence, niveau/code géographique, champ de résidence et groupe de comparabilité. La collecte courante reste disponible sans être mélangée à l'ancien historique.
+- La projection des séries nationales HCP utilise désormais le point previous réellement immédiat. Si cette période est explicitement manquante, KITN n'ignore plus cette absence pour afficher une valeur numérique plus ancienne comme comparaison.
+- Trois tests de non-régression ajoutés : changement d'unité, changement de fréquence et période précédente explicitement manquante.
+- Commits : ca78972 (garde de compatibilité), e9c92dc (tests), b438284 (projection du point précédent), c792451 (test du point précédent).
+- Vérification distante : les fonctions et les trois tests sont présents sur la branche. La suite Python et la CI sur la tête exacte restent à exécuter/confirmer.
+- Limite à traiter dans le contrat de données : les anciennes observations d'une série dont les métadonnées changent ne sont pas fusionnées dans la nouvelle série ; leur archivage/versionnement explicite reste à concevoir. Ce choix évite de publier une comparaison numériquement fausse.
+- Aucun merge, rebase ou déploiement de production.

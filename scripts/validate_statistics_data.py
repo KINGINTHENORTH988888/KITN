@@ -17,6 +17,16 @@ REQUIRED_INDICATOR_FIELDS = (
 )
 
 
+def _is_finite_number(value: Any) -> bool:
+    """Return False for booleans, non-numbers, non-finite and unrepresentably large ints."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return False
+    try:
+        return math.isfinite(value)
+    except (OverflowError, TypeError, ValueError):
+        return False
+
+
 def validate_statistics_dataset(dataset: Any) -> list[str]:
     """Return structural and historical-consistency errors without mutating data."""
     errors: list[str] = []
@@ -93,11 +103,7 @@ def validate_statistics_dataset(dataset: Any) -> list[str]:
             else:
                 periods.append(str(period))
             value = point.get("value")
-            if value is not None and (
-                isinstance(value, bool)
-                or not isinstance(value, (int, float))
-                or not math.isfinite(value)
-            ):
+            if value is not None and not _is_finite_number(value):
                 errors.append(f"{point_prefix}.value must be a finite number or null")
 
         if len(periods) == len(history):

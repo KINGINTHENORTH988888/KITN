@@ -873,3 +873,17 @@ Lecture statique du snapshot de la branche d'audit (aucun appel aux fournisseurs
 
 ### Commits de cette séquence
 `0d040cf`, `2f4233e`, `b6687b3`, `1661f1b`, `cef39b2`, `9d8ac5a`, `35f6be1`, `e1e5f16`, `85f60fd`, `f3b36b4`, `6b92dbe`, `dba45c2`, `4e598b6`, `07dcfa0`, `32678c4`.
+
+
+## Extension du contrôle de couverture — identifiants et compteurs incomplets (28 novembre 2026)
+
+- Les identifiants de source doivent maintenant être de véritables chaînes non vides. Les nombres, listes et autres types JSON ne sont plus convertis silencieusement en identifiants textuels.
+- Quand un total global `total_fetched` ou `total_accepted` est déclaré, chaque ligne du rapport doit fournir le compteur correspondant. Une ligne manquante ne peut plus désactiver implicitement la vérification de somme.
+- `coverage_complete` tient désormais compte des compteurs invalides et des agrégats incohérents, en plus de l'alignement des identifiants.
+- Trois tests supplémentaires couvrent les identifiants non textuels, les compteurs par ligne manquants et la couverture faussement complète malgré un total incohérent.
+- `tests/test_sources_health.py` compte maintenant 24 méthodes de test.
+- Vérification statique du snapshot : 20 lignes ; 20 compteurs déclarés ; 662 éléments récupérés (somme des lignes = 662) ; 120 acceptés (somme des lignes = 120) ; aucune ligne sans compteur fetched/accepted.
+- Fichiers : `scripts/validate_sources_health.py`, `tests/test_sources_health.py`.
+- Commits de correction : `e1b861c`, `7ead7de`, `e54405c`.
+- Le code et les tests ont été relus sur la branche ; l'exécution des tests et la CI sur la tête courante restent à obtenir.
+- Progression globale : **42 %** (inchangée ; correctif de qualité additionnel, non validé par exécution).

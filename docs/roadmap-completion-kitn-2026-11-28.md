@@ -1176,3 +1176,14 @@ Priorité inchangée : obtenir une exécution CI sur une tête actuelle, puis po
 - Vérification statique après écriture : garde-fous et tests attendus présents. Les tests n'ont pas été exécutés sur le dernier SHA ; aucun statut CI ne doit être considéré comme une validation de cette correction.
 - Commit de correction `24824f7e704ca8d9f2fd2e220c1ffa25d9556a1b` ; commit de tests `876dafb3361030fcd845a904a0462ec2886f0097`.
 - Progression globale maintenue à **49 %** : correction de cohérence au niveau de la fusion des séries statistiques, en plus du durcissement des collecteurs du lot précédent. La validation réelle et CI reste en attente.
+
+
+## Validation des périodes et suppression des pointeurs précédents périmés (28 novembre 2026)
+
+- Extension de l'audit de fusion : les périodes statistiques nationales acceptaient des booléens, listes, objets ou nombres décimaux via une conversion implicite en chaîne. Ces valeurs pouvaient être triées comme des périodes apparemment valides.
+- `pipeline/run_pipeline.py` : `_is_valid_statistics_series` exige maintenant une période de type chaîne ou entier (booléen exclu). La fusion nettoie les anciennes périodes mal typées, normalise les espaces autour des périodes et applique la même validation aux pointeurs `latest` / `previous`.
+- Un historique entrant reste prioritaire. Les pointeurs ne peuvent plus écraser ses observations. Un pointeur `previous` n'est admis en complément que pour un historique entrant réduit à un seul point et s'il est chronologiquement antérieur. Si l'historique fusionné ne comporte qu'un seul point, aucun `previous` périmé n'est conservé.
+- Tests supplémentaires dans `tests/test_statistics_series.py` : périodes booléennes/objets/listes/flottantes rejetées, anciennes périodes mal typées supprimées, pointeur `previous` futur écarté, normalisation des espaces. Le fichier contient maintenant 39 méthodes de test déclarées.
+- Vérification statique des blocs et tests ajoutés effectuée via GitHub. Aucun test n'a été exécuté ; aucune CI verte n'est disponible sur le dernier SHA.
+- Commits : `cbd8790e5644ccb8080eee769fa88ba7f735d52d`, `d940a0a1f49859f0bf80a9a363a5f387f84a7b16`, `3385b3c9b7476a7381f511e571cd98d06739a6b5`, `c8f70d409d5195345c64e3a03aa70b53ac0b6282`, `aa58ecbf4cf40750287b1a4dcea107d03f5fc4f6`.
+- Progression globale conservée à **49 %** : durcissement supplémentaire de l'intégrité des historiques nationaux ; le niveau de confiance reste limité par l'absence d'exécution des tests et de CI sur le SHA courant.

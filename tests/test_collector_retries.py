@@ -97,7 +97,7 @@ class TestCollectorRetries(unittest.TestCase):
             429,
             "Too Many Requests",
             Message(),
-            None,
+            __import__("io").BytesIO(b'{"reason":"daily_budget"}'),
         )
         with (
             patch.object(collectors, "_OPENALEX_RATE_LIMITED_UNTIL", 0),
@@ -116,6 +116,54 @@ class TestCollectorRetries(unittest.TestCase):
             )
 
         self.assertEqual(mocked.call_count, 1)
+
+    def test_openalex_first_dollar_429_retries_after_provider_delay(self):
+        headers = Message()
+        headers["Retry-After"] = "5"
+        error = HTTPError(
+            "https://api.openalex.org/works",
+            429,
+            "Too Many Requests",
+            headers,
+            __import__("io").BytesIO(b'{"reason":"first_dollar"}'),
+        )
+        with (
+            patch.object(collectors, "_OPENALEX_RATE_LIMITED_UNTIL", 0),
+            patch.object(collectors, "_OPENALEX_LAST_REQUEST_AT", 0),
+            patch("pipeline.collectors.time.monotonic", return_value=100.0),
+            patch("pipeline.collectors.urlopen", side_effect=[error, FakeResponse()]) as mocked,
+            patch("pipeline.collectors.time.sleep") as sleep,
+            patch("pipeline.collectors.random.uniform", return_value=0),
+        ):
+            result = _fetch_text("https://api.openalex.org/works?search=Morocco")
+
+        self.assertEqual(result, '{"ok": true}')
+        self.assertEqual(mocked.call_count, 2)
+        self.assertEqual([call.args[0] for call in sleep.call_args_list], [5.0, 3.0])
+        self.assertEqual(collectors._OPENALEX_RATE_LIMITED_UNTIL, 0)
+
+    def test_openalex_unclassified_429_uses_bounded_backoff(self):
+        error = HTTPError(
+            "https://api.openalex.org/works",
+            429,
+            "Too Many Requests",
+            Message(),
+            __import__("io").BytesIO(b'{"error":"temporarily throttled"}'),
+        )
+        with (
+            patch.object(collectors, "_OPENALEX_RATE_LIMITED_UNTIL", 0),
+            patch.object(collectors, "_OPENALEX_LAST_REQUEST_AT", 0),
+            patch("pipeline.collectors.time.monotonic", return_value=100.0),
+            patch("pipeline.collectors.urlopen", side_effect=[error, FakeResponse()]) as mocked,
+            patch("pipeline.collectors.time.sleep") as sleep,
+            patch("pipeline.collectors.random.uniform", return_value=0),
+        ):
+            result = _fetch_text("https://api.openalex.org/works?search=Morocco")
+
+        self.assertEqual(result, '{"ok": true}')
+        self.assertEqual(mocked.call_count, 2)
+        self.assertEqual([call.args[0] for call in sleep.call_args_list], [2.0, 3.0])
+        self.assertEqual(collectors._OPENALEX_RATE_LIMITED_UNTIL, 0)
 
     def test_monia_reads_public_html_table_without_blocked_csv_export(self):
         source = {

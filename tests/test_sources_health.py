@@ -175,7 +175,7 @@ class TestSourceHealthCoverage(unittest.TestCase):
             [{"id": 123}],
             {"sources": [{"source_id": ["a"]}]},
         )
-        self.assertEqual(result["active_missing_ids"], [0])
+        self.assertEqual(result["active_rows_without_id"], [0])
         self.assertEqual(result["health_rows_without_id"], [0])
         self.assertFalse(result["coverage_complete"])
 

@@ -1153,3 +1153,16 @@ Priorité inchangée : obtenir une exécution CI sur une tête actuelle, puis po
 - Vérification des miroirs : les fichiers régionaux `data/regional-statistics.json` et `public/data/regional-statistics.json` ont le même SHA Git et le même contenu (662 631 caractères). Les fichiers nationaux `data/statistics.json` et `public/data/statistics.json` ont également le même SHA Git ; le connecteur n'a pas restitué leur contenu volumineux, donc aucune conclusion de comparaison textuelle indépendante n'est ajoutée.
 - Le dépôt suit 191 fichiers sous `node_modules/`, mais les mêmes 191 chemins sont déjà présents sur `main`. `.gitignore` exclut déjà `node_modules/` pour les nouveaux fichiers ; leur suppression de cette seule branche ne serait pas une correction autonome et n'a pas été effectuée.
 - Aucun endpoint live supplémentaire n'a été interrogé : les résultats historiques HTTP 429 OpenAlex et HTTP 403 MONIA ne sont pas présentés comme résolus.
+
+
+## Collecteurs numériques — Banque mondiale, BAM et MEF (28 novembre 2026)
+
+- `pipeline/collectors.py` / `collect_world_bank_api` : les observations booléennes, non numériques et non finies (`NaN`, `Infinity`, `-Infinity`) sont ignorées. Le collecteur émet un diagnostic par indicateur avec le nombre de lignes invalides ; si aucune observation valide ne reste, aucune série statistique n'est fabriquée.
+- `pipeline/collectors.py` / `collect_bank_al_maghrib_api` : le cours courant doit être numérique, non booléen et fini. Un cours courant invalide ne produit aucune série. Un cours de la veille invalide est écarté sans supprimer un cours courant valide, et le problème est signalé dans les avertissements de collecte.
+- Les parseurs numériques `_bam_number` et `_mef_number` rejettent maintenant les conversions qui débordent vers l'infini, au lieu de renvoyer une valeur non finie.
+- `tests/test_world_bank_social_config.py` : deux tests supplémentaires couvrent un mélange de valeurs finies/invalides et le cas où toutes les observations sont invalides. Six méthodes de test sont maintenant déclarées dans ce fichier.
+- `tests/test_collector_numeric_parsing.py` : nouveau fichier de trois tests pour les débordements BAM/MEF, le cours BAM courant non fini et le cours précédent non fini.
+- Le durcissement World Bank est dans le commit `7b7dfaa3957eacb8a064933914970c3ad3c68525`, le durcissement BAM/MEF dans `168afb0a81b009ead5e078cc7816450b3f9d48d6`, et les tests World Bank/numeriques dans `d207e7bc0c468ebc5b3209609a81e77f34a61d18` et `8a28626d882faf3fd50866aa1ff07945cfd1e42c`.
+- Contrôle statique des fichiers après écriture : les garde-fous et les tests attendus sont présents. Les tests Python n'ont pas été exécutés dans cette session ; aucun statut CI ni workflow Actions n'est associé au SHA courant `8a28626d882faf3fd50866aa1ff07945cfd1e42c`.
+- PR #22 reste ouverte, en brouillon, non fusionnée et non mergeable. La branche est divergente de `main` : 968 commits en avance et 2 en retard ; 96 fichiers modifiés. Aucun rebase, merge, changement de `main` ou déploiement de production.
+- Estimation globale conservée à **48 %** : ce lot traite plusieurs défauts réels de validation numérique sur trois familles de collecteurs, mais la collecte live, l'exactitude métier, l'interface complète et la validation CI restent à faire.

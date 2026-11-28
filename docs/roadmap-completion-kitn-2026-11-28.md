@@ -1239,3 +1239,10 @@ Priorité inchangée : obtenir une exécution CI sur une tête actuelle, puis po
 - Priorité A reste la résolution sûre de la divergence et la CI sur le SHA exact. Priorité B reste la validation réelle des sources et la fraîcheur des données.
 - Aucun changement de données, aucune requête de collecte, aucun accès secret, aucun merge et aucun déploiement de production n'ont été effectués pendant ce contrôle.
 - Progression globale conservée à **50 %** : audit de reprise et clarification des preuves, sans livraison fonctionnelle supplémentaire validée.
+
+
+### Vérification croisée de l'affichage des sources non rapportées
+- Inspection statique de `src/source-health.js`, `src/main.js` et `tests/source-health.test.js` : le frontend réconcilie la liste complète `data/sources.json` avec les lignes du rapport ; une source activée sans ligne reste affichée avec statut `unknown`, étape `non_verifie`, compteurs à zéro et `reported=false`. Les sources désactivées sont exclues.
+- Les tests frontend couvrent explicitement une source activée absente du rapport, la conservation des erreurs/avertissements, le déclassement des anciens statuts `ok` et la détection des lignes dupliquées ambiguës.
+- Le tableau de bord calcule le nombre de sources à surveiller sur la liste réconciliée, et affiche l'avertissement de rapport périmé au-delà de 24 h. Le rapport actuel, âgé d'environ 30 h 39 au contrôle, ne peut donc pas présenter ses anciens `ok` comme preuve d'un état actuel.
+- Conclusion : le défaut « source activée absente du rapport et invisible dans l'interface » est déjà couvert dans le code et par des tests déclarés. Pas de modification fonctionnelle nécessaire sur ce point ; l'exécution CI sur le SHA courant reste toutefois absente.

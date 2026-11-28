@@ -31,6 +31,13 @@ def _unique_ids(items: list[Any], key: str) -> tuple[list[str], list[str]]:
     return values, duplicates
 
 
+
+def _is_finite_threshold(value: int | float) -> bool:
+    try:
+        return math.isfinite(float(value))
+    except (OverflowError, TypeError, ValueError):
+        return False
+
 def compare_source_health(
     sources: list[Any],
     report: dict[str, Any],
@@ -130,7 +137,7 @@ def compare_source_health(
     if (
         isinstance(max_age_hours, bool)
         or not isinstance(max_age_hours, (int, float))
-        or not math.isfinite(max_age_hours)
+        or not _is_finite_threshold(max_age_hours)
         or max_age_hours < 0
     ):
         raise ValueError("max_age_hours doit être un nombre fini positif ou nul.")

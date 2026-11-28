@@ -138,7 +138,7 @@ def compare_source_health(
         # date or a timezone-naive local clock. Require seconds and an explicit
         # UTC marker/offset so freshness checks cannot silently assume a zone.
         if not re.fullmatch(
-            r"\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})",
+            r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]+)?(?:Z|[+-][0-9]{2}:[0-9]{2})",
             timestamp,
         ):
             freshness_status = "invalid_timestamp"

@@ -487,28 +487,48 @@ def _merge_regional_statistics_series(
     existing_history = (existing or {}).get("history")
     if isinstance(existing_history, list):
         for point in existing_history:
-            if not isinstance(point, dict) or not point.get("year"):
+            if not isinstance(point, dict):
+                continue
+            raw_period = point.get("year")
+            if isinstance(raw_period, bool) or not isinstance(raw_period, (str, int)):
+                continue
+            period = str(raw_period).strip()
+            if not period:
                 continue
             value = point.get("value")
             # Sanitize carried-forward history too: old snapshots may predate
             # the incoming-value guard and can contain booleans or invalid numbers.
             if not _is_finite_statistics_value(value):
                 continue
-            points_by_period[str(point["year"])] = dict(point)
+            normalized = dict(point)
+            normalized["year"] = period
+            points_by_period[period] = normalized
     incoming_valid_count = 0
+    incoming_numeric_count = 0
     for point in history:
-        if isinstance(point, dict) and point.get("year"):
-            value = point.get("value")
-            # bool is a subclass of int in Python, but True/False are not
-            # valid statistical observations and must never become 1/0.
-            if not _is_finite_statistics_value(value):
-                return None
-            points_by_period[str(point["year"])] = dict(point)
-            incoming_valid_count += 1
+        if not isinstance(point, dict):
+            continue
+        raw_period = point.get("year")
+        if isinstance(raw_period, bool) or not isinstance(raw_period, (str, int)):
+            return None
+        period = str(raw_period).strip()
+        if not period:
+            return None
+        value = point.get("value")
+        # bool is a subclass of int in Python, but True/False are not
+        # valid statistical observations and must never become 1/0.
+        if not _is_finite_statistics_value(value):
+            return None
+        normalized = dict(point)
+        normalized["year"] = period
+        points_by_period[period] = normalized
+        incoming_valid_count += 1
+        if value is not None:
+            incoming_numeric_count += 1
 
-    # A pre-existing history must not make an empty or malformed new collection
-    # appear successful.
-    if incoming_valid_count == 0 or not points_by_period:
+    # An old history must not turn an empty, malformed or all-missing new
+    # collection into a successful collection.
+    if incoming_valid_count == 0 or incoming_numeric_count == 0 or not points_by_period:
         return None
     merged_history = sorted(
         points_by_period.values(),

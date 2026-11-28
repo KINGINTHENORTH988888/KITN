@@ -96,7 +96,7 @@ def main(*, write_output: bool = False) -> None:
                 )
             period_keys.append((int(period_match.group(2)), int(period_match.group(1))))
             quality_flag = point.get("quality_flag")
-            if quality_flag not in {
+            if not isinstance(quality_flag, str) or quality_flag not in {
                 "standard", "medium_significance", "not_available", "insufficient_significance"
             }:
                 raise SystemExit(

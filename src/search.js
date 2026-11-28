@@ -1,6 +1,7 @@
 export function normalizeSearchText(value) {
-  return String(value || "")
+  return String(value ?? "")
     .normalize("NFD")
+    .replaceAll(/[\u0640]/gu, "")
     .replaceAll(/\p{M}+/gu, "")
     .toLocaleLowerCase()
     .replaceAll(/[^\p{L}\p{N}\s]+/gu, " ")

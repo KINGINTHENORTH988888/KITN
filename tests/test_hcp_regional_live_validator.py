@@ -58,10 +58,14 @@ class HcpRegionalLiveValidatorTests(unittest.TestCase):
         write_dataset.assert_called_once()
         payload, paths = write_dataset.call_args.args
         self.assertEqual(payload["series_count"], 234)
-        self.assertEqual([path.as_posix() for path in paths], [
-            "data/regional-statistics.json",
-            "public/data/regional-statistics.json",
-        ])
+        self.assertEqual(
+            [path.as_posix() for path in paths],
+            [
+                "data/regional-statistics.json",
+                "public/data/regional-statistics.json",
+            ],
+        )
+
     def test_explicit_dataset_writer_keeps_source_and_public_mirror_identical(self):
         with tempfile.TemporaryDirectory() as temporary_directory:
             first = Path(temporary_directory) / "data" / "regional-statistics.json"

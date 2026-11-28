@@ -412,6 +412,19 @@ def _merge_valid_statistics_series(existing: dict | None, incoming: dict, collec
 
 
 
+def _is_finite_statistics_value(value: object) -> bool:
+    """Accept explicit missing values and finite numeric observations, never booleans."""
+    if value is None:
+        return True
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return False
+    try:
+        return math.isfinite(float(value))
+    except (OverflowError, TypeError, ValueError):
+        # Extremely large integers cannot be represented as finite JSON numbers.
+        return False
+
+
 def _merge_regional_statistics_series(
     existing: dict | None,
     incoming: dict,
@@ -437,11 +450,7 @@ def _merge_regional_statistics_series(
             value = point.get("value")
             # Sanitize carried-forward history too: old snapshots may predate
             # the incoming-value guard and can contain booleans or invalid numbers.
-            if isinstance(value, bool):
-                continue
-            if value is not None and not isinstance(value, (int, float)):
-                continue
-            if isinstance(value, (int, float)) and not math.isfinite(float(value)):
+            if not _is_finite_statistics_value(value):
                 continue
             points_by_period[str(point["year"])] = dict(point)
     incoming_valid_count = 0
@@ -450,11 +459,7 @@ def _merge_regional_statistics_series(
             value = point.get("value")
             # bool is a subclass of int in Python, but True/False are not
             # valid statistical observations and must never become 1/0.
-            if isinstance(value, bool):
-                return None
-            if value is not None and not isinstance(value, (int, float)):
-                return None
-            if isinstance(value, (int, float)) and not math.isfinite(float(value)):
+            if not _is_finite_statistics_value(value):
                 return None
             points_by_period[str(point["year"])] = dict(point)
             incoming_valid_count += 1

@@ -496,6 +496,52 @@ class TestStatisticsSeriesMerge(unittest.TestCase):
         self.assertEqual(merged["latest"], {"year": "2024", "value": 4.0})
         self.assertEqual(merged["previous"], {"year": "2023", "value": 3.0})
 
+    def test_regional_merge_refuses_to_mix_different_units(self):
+        existing = {
+            "series_key": "HCP_TEST:all:MAR",
+            "unit_fr": "%",
+            "frequency": "quarterly",
+            "geography_code": "MAR",
+            "residence_scope": "all",
+            "history": [{"year": "2024", "value": 10.0}],
+        }
+        incoming = {
+            "series_key": "HCP_TEST:all:MAR",
+            "unit_fr": "milliers de personnes",
+            "frequency": "quarterly",
+            "geography_code": "MAR",
+            "residence_scope": "all",
+            "history": [{"year": "2025", "value": 12.0}],
+        }
+        self.assertIsNone(
+            _merge_regional_statistics_series(
+                existing, incoming, "2026-11-28T18:00:00Z"
+            )
+        )
+
+    def test_regional_merge_refuses_to_mix_different_frequencies(self):
+        existing = {
+            "series_key": "HCP_TEST:all:MAR",
+            "unit_fr": "%",
+            "frequency": "annual",
+            "geography_code": "MAR",
+            "residence_scope": "all",
+            "history": [{"year": "2024", "value": 10.0}],
+        }
+        incoming = {
+            "series_key": "HCP_TEST:all:MAR",
+            "unit_fr": "%",
+            "frequency": "quarterly",
+            "geography_code": "MAR",
+            "residence_scope": "all",
+            "history": [{"year": "2025-T1", "value": 12.0}],
+        }
+        self.assertIsNone(
+            _merge_regional_statistics_series(
+                existing, incoming, "2026-11-28T18:00:00Z"
+            )
+        )
+
     def test_regional_merge_rejects_non_object_observation_rows(self):
         incoming = {
             "series_key": "HCP_TEST:all:MAR",

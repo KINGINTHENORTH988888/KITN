@@ -6,6 +6,7 @@ import json
 import math
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA_FILE = ROOT / "data" / "regional-statistics.json"
@@ -17,6 +18,17 @@ REQUIRED_SERIES_FIELDS = (
     "geography_name_fr", "residence_scope", "source_name", "source_url",
     "history", "latest",
 )
+
+
+def _is_absolute_https_url(value: Any) -> bool:
+    """Reject malformed, hostless and non-HTTPS source URLs without crashing."""
+    if not isinstance(value, str) or not value.strip():
+        return False
+    try:
+        parsed = urlparse(value.strip())
+        return parsed.scheme == "https" and bool(parsed.hostname)
+    except ValueError:
+        return False
 
 
 def _is_finite_number(value: Any) -> bool:
@@ -67,8 +79,8 @@ def validate_regional_dataset(dataset: Any) -> list[str]:
         if not isinstance(geography_level, str) or geography_level not in {"region", "country"}:
             errors.append(f"{prefix}.geography_level must be region or country")
         source_url = item.get("source_url")
-        if isinstance(source_url, str) and not source_url.startswith("https://"):
-            errors.append(f"{prefix}.source_url must use HTTPS")
+        if not _is_absolute_https_url(source_url):
+            errors.append(f"{prefix}.source_url must be an absolute HTTPS URL")
 
         history = item.get("history")
         if not isinstance(history, list) or not history:

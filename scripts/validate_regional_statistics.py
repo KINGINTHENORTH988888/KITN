@@ -101,6 +101,16 @@ def validate_regional_dataset(dataset: Any) -> list[str]:
             value = point.get("value")
             if value is not None and not _is_finite_number(value):
                 errors.append(f"{point_prefix}.value must be a finite number or null")
+            quality_flag = point.get("quality_flag")
+            if value is None and quality_flag not in {"not_available", "insufficient_significance"}:
+                errors.append(
+                    f"{point_prefix}.quality_flag must explain a null observation "
+                    "with not_available or insufficient_significance"
+                )
+            elif value is not None and quality_flag in {"not_available", "insufficient_significance"}:
+                errors.append(
+                    f"{point_prefix}.quality_flag cannot mark a numeric observation as unavailable"
+                )
 
         if len(periods) == len(history):
             if len(periods) != len(set(periods)):

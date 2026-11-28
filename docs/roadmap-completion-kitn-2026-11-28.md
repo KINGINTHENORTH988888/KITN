@@ -353,3 +353,14 @@ La suite recommandée reste l'audit du contrat statistique et de la traçabilit�
 ### État actualisé
 
 La validation de report couvre désormais les séries nationales et régionales. Cela renforce l'intégrité des snapshots existants, mais ne remplace pas l'audit complet du schéma, de la provenance et des collecteurs prévu dans les phases B et C.
+
+
+## 13. Cohérence des pointeurs régionaux — 28 novembre 2026
+
+- Audit complémentaire de `_merge_regional_statistics_series` : la fusion reconstruisait `history` et `latest`, mais pouvait conserver un champ `previous` copié de l'ancien snapshot ou fourni par le collecteur. Ce pointeur pouvait donc ne plus correspondre à l'avant-dernière observation de l'historique fusionné.
+- Correction : `previous` est maintenant recalculé depuis l'avant-dernière ligne chronologique de `history`; il est supprimé lorsqu'il n'existe qu'une observation.
+- Durcissement : une ligne entrante qui n'est pas un objet invalide désormais toute la collecte régionale au lieu d'être silencieusement ignorée et de produire une série partielle présentée comme valide.
+- Deux tests de non-régression ajoutés : pointeur `previous` périmé avec historique fusionné, et ligne d'observation malformée.
+- Commits : `883262a` (correctif pipeline) et `72eb0ce` (tests).
+- Validation : modifications et tests écrits sur la branche d'audit. L'exécution Python et la CI sur la nouvelle tête restent à obtenir ; aucun résultat de test n'est revendiqué.
+- Aucun merge, rebase ou déploiement de production.

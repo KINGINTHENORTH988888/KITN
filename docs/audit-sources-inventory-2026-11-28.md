@@ -218,3 +218,8 @@ Le snapshot comporte 342 séries (234 trimestrielles EMO et 108 HCP Social), 930
 ### Qualité de l'index de recherche
 
 L'index contient 269 documents, sans doublon d'identifiant, DOI ou URL. Les 24 dates futures sont toutes signalées pour vérification. Trois documents internes `manual_studio` n'ont pas d'URL publique ; les autres documents en ont une. Les lacunes restantes concernent notamment les DOI (156), les dates (20), les auteurs (58), les résumés (32) et 27 classifications à faible confiance. Un validateur automatisé contrôle désormais ces points et l'identité du miroir public.
+
+
+## Correction du compteur du rapport de santé — 28 novembre 2026
+
+Le champ `active_sources` du rapport compte les lignes effectivement présentes dans le rapport (20), et non toutes les sources activées dans le registre de configuration (22). Le validateur comparait à tort ces deux nombres et pouvait donc faire échouer la CI pour un rapport partiel pourtant explicitement toléré. Il compare maintenant le compteur au nombre de lignes du rapport ; les deux sources configurées mais absentes restent signalées comme couverture incomplète, sans être déclarées opérationnelles. Tests de non-régression ajoutés, dont un test sur le snapshot actuellement versionné. Tests non encore exécutés sur la tête exacte.

@@ -1,6 +1,6 @@
 import unittest
 
-from pipeline.run_pipeline import _carry_forward_regional_statistics_series, _carry_forward_statistics_series, _merge_regional_statistics_series, _merge_statistics_series, _merge_valid_statistics_series, _statistics_period_sort_key
+from pipeline.run_pipeline import _carry_forward_regional_statistics_series, _carry_forward_statistics_series, _merge_regional_statistics_series, _merge_statistics_series, _merge_valid_statistics_series, _statistics_period_sort_key, _regional_previous_numeric_point
 from pipeline.collectors import _bam_ckan_number, _bam_ckan_period, _bam_ckan_series_from_rows, _split_xlsx_sheets
 from pipeline.run_pipeline import _is_superseded_legacy_bam_series, _is_valid_statistics_series
 
@@ -495,6 +495,18 @@ class TestStatisticsSeriesMerge(unittest.TestCase):
         )
         self.assertEqual(merged["latest"], {"year": "2024", "value": 4.0})
         self.assertEqual(merged["previous"], {"year": "2023", "value": 3.0})
+
+    def test_regional_previous_point_does_not_skip_an_explicit_missing_period(self):
+        self.assertIsNone(
+            _regional_previous_numeric_point({"year": "2025-T2", "value": None})
+        )
+        self.assertIsNone(
+            _regional_previous_numeric_point({"year": "2025-T2", "value": True})
+        )
+        self.assertEqual(
+            _regional_previous_numeric_point({"year": "2025-T2", "value": 12.5}),
+            {"year": "2025-T2", "value": 12.5},
+        )
 
     def test_regional_merge_refuses_to_mix_different_units(self):
         existing = {

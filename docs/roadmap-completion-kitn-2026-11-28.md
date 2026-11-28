@@ -1041,3 +1041,34 @@ Une consultation de la liste complète des exécutions par branche apporte une n
 **Limite essentielle :** la tête documentaire actuelle `a071665b817db88dfcc7e9c03d53056c78194e5d` a été créée à **22:36:39 UTC**, soit bien après ces exécutions de 04:25 UTC. Les trois succès attestent donc une révision antérieure, pas le commit actuel. Le contrôle de statuts sur `a071665...` renvoie toujours zéro status check. Le connecteur de recherche par SHA ne retrouve pas les runs PR parce que GitHub rattache ces exécutions à un SHA de merge synthétique ; la liste par branche est nécessaire pour retrouver l'historique, mais ne transforme pas ces anciens succès en validation de la tête courante.
 
 **Conclusion CI exacte :** les suites et builds ont déjà réussi sur une révision antérieure de la PR ; ils restent à relancer et à obtenir verts sur `a071665...` ou une tête ultérieure. Ne pas dire « aucun workflow n'a jamais tourné », et ne pas dire « la tête actuelle est validée ».
+
+
+
+## Audit complémentaire des dates et horodatages — 28 novembre 2026
+
+### Défauts concrets corrigés
+1. `scripts/validate_search_index.py` ne validait auparavant que les dix premiers caractères d'une date longue. Des valeurs telles que `2026-01-01garbage` ou `2026-01-01T12:30:00Zjunk` pouvaient donc être interprétées comme une date valide après troncature.
+2. Les timestamps complets du moteur documentaire acceptent désormais une syntaxe stricte avec secondes et fuseau explicite (`Z` ou `±HH:MM`). Les dates année (`YYYY`), mois (`YYYY-MM`) et jour (`YYYY-MM-DD`) restent acceptées à leur précision déclarée. Les timestamps sans fuseau et les offsets au-delà de ±14:00 sont refusés.
+3. `scripts/validate_statistics_data.py` acceptait auparavant les dates seules et les datetimes sans fuseau pour `generated_at`. Il exige désormais un timestamp ISO-8601 avec fuseau explicite et un offset borné à ±14:00.
+4. Tests ajoutés :
+   - `tests/test_search_index_quality.py` : 4 cas supplémentaires, soit 11 méthodes au total ; suffixes parasites, précision supportée, timestamps naïfs, offsets invalides et timestamp sans secondes.
+   - `tests/test_statistics_data_quality.py` : 2 cas supplémentaires, soit 14 méthodes au total ; date seule/naïve/offset hors plage et timestamp valide avec fuseau.
+
+### Contrôle statique du véritable index publié
+- Le fichier `data/index/search-index.json` a été relu intégralement : `total=269` et 269 éléments réels.
+- Les 249 dates renseignées ont été contrôlées avec une vérification indépendante de la grammaire prise en charge : **0 date malformée**.
+- Les dates futures présentes dans cet instantané sont explicitement signalées comme anomalies à vérifier : **0 date future non signalée**.
+- Cette vérification du contenu réel est statique ; elle ne remplace pas l'exécution du validateur Python.
+
+### Validation d'exécution et limite de déclenchement
+- Les workflows verts retrouvés précédemment restent rattachés à une ancienne révision PR. Ils ne valident pas les commits ci-dessus.
+- Le connecteur GitHub disponible ici permet de lire les workflows et de modifier les fichiers, mais ne fournit pas d'action de déclenchement `workflow_dispatch`. Les commits réalisés via l'intégration ne génèrent pas de nouveaux runs observables dans l'historique consulté.
+- Les tests Python/Node et les builds restent donc à confirmer sur la tête actuelle. Ne pas présenter les contrôles statiques comme une exécution des tests.
+
+### Commits de ce lot
+- `7fc6cf2` — correction initiale du parseur des dates de publication.
+- `c53be1c` — syntaxe stricte des timestamps.
+- `ef19e22` — correction de l'expression régulière stricte.
+- `867d6f6` — fuseau obligatoire pour `generated_at` national.
+- `5a53658` — tests de timestamp national.
+- `6555b19` — tests de dates et timestamps de l'index.

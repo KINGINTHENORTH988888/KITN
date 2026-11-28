@@ -1,0 +1,73 @@
+import json
+import unittest
+from datetime import date
+from pathlib import Path
+
+from scripts.validate_search_index import (
+    DATA_FILE,
+    PUBLIC_FILE,
+    validate_public_mirror,
+    validate_search_index,
+)
+
+
+class SearchIndexQualityTests(unittest.TestCase):
+    def test_published_search_index_passes_quality_validation(self):
+        index = json.loads(DATA_FILE.read_text(encoding="utf-8"))
+        self.assertEqual(validate_search_index(index, today=date(2026, 11, 28)), [])
+
+    def test_published_search_index_has_byte_identical_public_mirror(self):
+        self.assertEqual(validate_public_mirror(DATA_FILE, PUBLIC_FILE), [])
+
+    def test_rejects_future_publication_date_without_review_flag(self):
+        item = {
+            "id": "future",
+            "titre_original": "Future item",
+            "source_id": "source",
+            "source_nom": "Source",
+            "pole": "institutions_gouvernance",
+            "url_publication": "https://example.org/item",
+            "confiance_classification": "moyen",
+            "date_publication": "2027-01-15",
+            "date_anomalie": False,
+            "date_statut": "valide",
+        }
+        errors = validate_search_index({"total": 1, "items": [item]}, today=date(2026, 11, 28))
+        self.assertTrue(any("future publication date is not flagged" in error for error in errors))
+
+    def test_allows_internal_manual_studio_records_without_public_url(self):
+        item = {
+            "id": "manual",
+            "titre_original": "Internal document",
+            "source_id": "manual_studio",
+            "source_nom": "KITN Studio",
+            "pole": "institutions_gouvernance",
+            "url_publication": None,
+            "confiance_classification": "eleve",
+            "date_anomalie": False,
+        }
+        self.assertEqual(validate_search_index({"total": 1, "items": [item]}, today=date(2026, 11, 28)), [])
+
+    def test_rejects_duplicate_ids_dois_and_urls(self):
+        base = {
+            "id": "duplicate",
+            "titre_original": "Document",
+            "source_id": "source",
+            "source_nom": "Source",
+            "pole": "institutions_gouvernance",
+            "url_publication": "https://example.org/item",
+            "doi": "10.1000/example",
+            "confiance_classification": "moyen",
+            "date_anomalie": False,
+        }
+        errors = validate_search_index(
+            {"total": 2, "items": [base, dict(base)]},
+            today=date(2026, 11, 28),
+        )
+        self.assertTrue(any("id is duplicated" in error for error in errors))
+        self.assertTrue(any("doi is duplicated" in error for error in errors))
+        self.assertTrue(any("url_publication is duplicated" in error for error in errors))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -125,6 +125,34 @@ class TestSourceHealthCoverage(unittest.TestCase):
         self.assertEqual(missing["freshness_status"], "unknown")
         self.assertEqual(invalid["freshness_status"], "invalid_timestamp")
 
+    def test_rejects_invalid_report_totals_and_row_counts(self):
+        result = compare_source_health(
+            [{"id": "a"}],
+            {
+                "active_sources": 1,
+                "total_fetched": True,
+                "total_accepted": 3,
+                "sources": [{"source_id": "a", "fetched": 2, "accepted": 3}],
+            },
+        )
+        self.assertEqual(result["invalid_report_count_fields"], ["total_fetched"])
+        self.assertEqual(
+            result["invalid_health_row_count_fields"],
+            ["0.accepted_exceeds_fetched"],
+        )
+
+    def test_detects_report_aggregate_count_mismatch(self):
+        result = compare_source_health(
+            [{"id": "a"}],
+            {
+                "active_sources": 1,
+                "total_fetched": 9,
+                "total_accepted": 2,
+                "sources": [{"source_id": "a", "fetched": 8, "accepted": 2}],
+            },
+        )
+        self.assertEqual(result["aggregate_count_mismatches"], ["total_fetched"])
+
     def test_repository_snapshot_declared_count_matches_report_rows(self):
         import json
         from pathlib import Path

@@ -264,7 +264,7 @@ class TestSourceHealthCoverage(unittest.TestCase):
 
 
     def test_rejects_invalid_freshness_thresholds(self):
-        for threshold in (float("nan"), float("inf"), float("-inf"), -1, True, "24"):
+        for threshold in (float("nan"), float("inf"), float("-inf"), -1, True, "24", 10**1000):
             with self.subTest(threshold=threshold):
                 with self.assertRaises(ValueError):
                     compare_source_health([], {"sources": []}, max_age_hours=threshold)

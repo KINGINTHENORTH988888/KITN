@@ -1201,3 +1201,5 @@ Priorité inchangée : obtenir une exécution CI sur une tête actuelle, puis po
 - Contrôle statique et audit JSON effectués ; le validateur Python et les tests n'ont pas été exécutés dans cette session. La CI du dernier SHA reste à vérifier.
 - Commit validateur `fc46f1fec8f0396f2dc1be66b251d72b6830d077`, tests `aa3408f4602a626071ff5e2dd369768183fb6359`, borne des pourcentages `dffd0d990cf0cc98c9041a6d9479a51db923ca78`, tests de bornes `33af00b94d0bc42ec4dbe84a06215195ddf491d2`.
 - Progression globale estimée à **50 %** : audit direct des 930 observations régionales et renforcement des règles de publication des valeurs manquantes et des pourcentages. La vérification de la provenance HCP et la validation d'exécution restent ouvertes.
+
+- Revue défensive supplémentaire du validateur régional : un `quality_flag` malformé sous forme de liste, objet, booléen ou entier ne doit pas faire planter le validateur. Le contrôle utilise désormais une validation de type avant comparaison ; test de non-régression ajouté. Commits : `a1fd29d574a0f3b711f695437e2c1a18d6a6f657` et `7987fc53b2430117d0f3ea4ada5f7e3c1991fdc0`.

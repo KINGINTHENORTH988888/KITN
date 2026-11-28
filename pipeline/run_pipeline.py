@@ -506,8 +506,10 @@ def _merge_regional_statistics_series(
     incoming_valid_count = 0
     incoming_numeric_count = 0
     for point in history:
+        # A malformed row invalidates the incoming collection; silently skipping
+        # it could publish an incomplete regional series as if it were complete.
         if not isinstance(point, dict):
-            continue
+            return None
         raw_period = point.get("year")
         if isinstance(raw_period, bool) or not isinstance(raw_period, (str, int)):
             return None
@@ -536,6 +538,10 @@ def _merge_regional_statistics_series(
     )
     merged["history"] = merged_history
     merged["latest"] = merged_history[-1]
+    if len(merged_history) > 1:
+        merged["previous"] = merged_history[-2]
+    else:
+        merged.pop("previous", None)
     merged["last_successful_collection_at"] = collected_at
     merged["collection_status"] = "collected"
     return merged

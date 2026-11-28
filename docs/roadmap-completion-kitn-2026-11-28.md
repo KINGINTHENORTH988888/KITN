@@ -952,3 +952,13 @@ Lecture statique du snapshot de la branche d'audit (aucun appel aux fournisseurs
 - **Complément HCP EMO live** : validation de la chronologie de chaque historique (périodes uniques et ordonnées) et des indicateurs de qualité (standard, medium_significance, not_available, insufficient_significance). Les types non textuels sont rejetés proprement avant écriture.
 - Trois tests supplémentaires couvrent les périodes dupliquées/désordonnées, un indicateur de qualité inconnu et un indicateur de qualité non hashable. Les fixtures utilisent désormais les métadonnées de qualité réellement produites par le parseur PDF.
 - Le fichier tests/test_hcp_regional_live_validator.py contient maintenant **16 méthodes de test**. Relecture distante du code et des fixtures effectuée ; aucune exécution de la suite ou CI sur la tête exacte n'est revendiquée.
+
+
+## Horodatages du rapport de santé — contrat strict (28 novembre 2026)
+
+- Le validateur Python n'acceptait pas uniquement les dates ISO complètes avec fuseau : datetime.fromisoformat pouvait aussi interpréter une date seule ou une heure locale sans fuseau comme un instant exploitable.
+- Le contrôle exige désormais une date-heure complète avec secondes et fuseau explicite (Z ou décalage ±HH:MM). Les dates seules et horodatages naïfs deviennent invalid_timestamp et ne sont jamais évalués comme frais.
+- Les décalages horaires explicites restent acceptés et sont comparés correctement en UTC.
+- Trois tests de non-régression ajoutés : date seule refusée, horodatage sans fuseau refusé, décalage explicite accepté.
+- Vérification de code distante effectuée sur la branche. Les tests ne sont pas exécutés localement dans cette session ; aucun statut CI n'est revendiqué tant qu'un workflow n'a pas confirmé le SHA exact.
+- Progression globale maintenue à **43 %** : durcissement ciblé du contrat temporel, sans preuve nouvelle sur la collecte réelle ni sur le fonctionnement complet du site.

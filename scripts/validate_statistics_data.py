@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -62,8 +63,14 @@ def validate_statistics_dataset(dataset: Any) -> list[str]:
         errors.append("generated_at is missing")
     else:
         try:
+            raw_generated_at = generated_at.strip()
+            if not re.fullmatch(
+                r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})",
+                raw_generated_at,
+            ):
+                raise ValueError("timestamp syntax is invalid")
             parsed_generated_at = datetime.fromisoformat(
-                generated_at.strip().replace("Z", "+00:00")
+                raw_generated_at.replace("Z", "+00:00")
             )
             if parsed_generated_at.tzinfo is None or parsed_generated_at.utcoffset() is None:
                 raise ValueError("timezone is required")

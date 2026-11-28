@@ -30,8 +30,11 @@ test("favorite removal clears canonical and legacy forms without touching other 
 });
 
 test("main interface stores favorites using the canonical shared id key", () => {
-  assert.match(mainSource, /import \{ getFavoriteStorageKey \} from "\.\/favorites\.js"/);
+  assert.match(mainSource, /import \{ getFavoriteStorageKey, hasFavorite, removeFavorite \} from "\.\/favorites\.js"/);
   assert.match(mainSource, /getFavoriteStorageKey\(item\?\.id\) \|\| getItemKey\(item\)/);
+  assert.match(mainSource, /hasFavorite\(favorites, item\?\.id\)/);
+  assert.match(mainSource, /removeFavorite\(favorites, item\.id\)/);
+  assert.match(mainSource, /hasFavorite\(favorites, item\?\.id\).*getItemKey/s);
 });
 
 test("Astro favorites page recognizes canonical keys and removes legacy keys", () => {

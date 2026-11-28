@@ -71,6 +71,9 @@ jobs:
       - name: Run unit tests
         run: PYTHONPATH=. python -m unittest discover -s tests -v
 
+      - name: Check configured source health coverage
+        run: PYTHONPATH=. python scripts/validate_sources_health.py
+
       - name: Validate current HCP regional PDF (read-only)
         run: PYTHONPATH=. python scripts/validate_hcp_emo_regional_live.py
 

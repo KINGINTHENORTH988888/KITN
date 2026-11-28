@@ -795,3 +795,28 @@ Lecture statique du snapshot de la branche d'audit (aucun appel aux fournisseurs
 - Comparaison Git recalculée : 869 commits en avance sur `main`, 2 commits de `main` absents de la branche ; état `diverged`.
 - Le endpoint de statuts ne retourne aucun check et le endpoint de runs associé à ce SHA ne retourne aucun workflow. Aucun résultat CI vert ou rouge n'est donc disponible à ce point de contrôle.
 - La hausse de l'estimation globale reste limitée à 41 % : le durcissement du code est réel, mais l'exécution effective de la suite et les chantiers de validation/production restent à accomplir.
+
+
+
+## Mise à jour — validation stricte des URL sources statistiques (28 novembre 2026)
+
+### Défaut corrigé
+- Les validateurs national et régional vérifiaient uniquement que `source_url` commençait par le texte `https://`. Cette vérification acceptait des valeurs sans hôte (ex. `https:///missing-host`) et pouvait laisser passer des chaînes malformées.
+- Ajout d'un parseur défensif fondé sur `urllib.parse.urlparse` : une URL doit être une chaîne non vide, utiliser HTTPS et contenir un nom d'hôte ; les URL malformées qui déclenchent `ValueError` sont rejetées sans interrompre le validateur.
+- Les deux validateurs utilisent maintenant la même règle de qualité pour les URL des sources statistiques.
+- Tests de non-régression ajoutés pour HTTP, URL HTTPS sans hôte, IPv6 malformé et type JSON non textuel.
+- Les URL officielles HCP déjà présentes dans les 342 séries restent inchangées ; aucune donnée ni provenance n'a été réécrite.
+
+### Fichiers et commits
+- `scripts/validate_statistics_data.py` — `0d040cf`
+- `scripts/validate_regional_statistics.py` — `2f4233e`
+- `tests/test_statistics_data_quality.py` — `b6687b3`
+- `tests/test_regional_statistics_data.py` — `1661f1b`
+- Les quatre fichiers ont été relus sur la branche et la présence des helpers/tests a été vérifiée. Les tests Python n'ont pas été exécutés dans cet environnement.
+
+### État de validation et progression
+- Tête de PR après ces changements : `1661f1b5ca2cec84a8e1f4ecf81db814375a102b`.
+- PR #22 : 874 commits en avance sur `main` (à recalculer si de nouveaux commits arrivent), 2 commits en retard, 94 fichiers modifiés, brouillon et non fusionnée.
+- Les endpoints GitHub de statuts et de workflows ne retournent aucun résultat pour cette tête ; aucun succès CI n'est revendiqué.
+- Progression globale inchangée : **41 %**. Le correctif renforce les garde-fous mais ne remplace pas l'exécution CI ni la validation des sources et données en conditions réelles.
+- Aucun merge, rebase, changement de `main`, déploiement de production, achat ou service payant.

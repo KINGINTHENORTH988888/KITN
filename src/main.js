@@ -2425,6 +2425,13 @@ function render() {
 
   document.getElementById("lang-toggle")?.addEventListener("click", () => {
     lang = lang === "fr" ? "ar" : "fr";
+    if (Array.isArray(selectedPolesFilter) && selectedPolesFilter.length) {
+      const localizedTheme = THEMES[lang].find((theme) =>
+        theme.poles.length === selectedPolesFilter.length
+        && theme.poles.every((pole, index) => pole === selectedPolesFilter[index])
+      );
+      if (localizedTheme) activePoleLabel = localizedTheme.title;
+    }
     render();
   });
 

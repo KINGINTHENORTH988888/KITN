@@ -1,3 +1,4 @@
+import argparse
 import json
 from datetime import datetime, timezone
 from pathlib import Path
@@ -7,7 +8,16 @@ from pipeline.collectors import collect_hcp_labour_statistics
 # One-off, read-only live check after hardening the HCP article-body parser.
 
 
-def main() -> None:
+def _write_regional_dataset(payload: dict, output_paths: tuple[Path, ...]) -> None:
+    """Write a validated live snapshot only when explicitly requested."""
+    serialized = json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
+    for output_path in output_paths:
+        output_path.parent.mkdir(parents=True, exist_ok=True)
+        output_path.write_text(serialized, encoding="utf-8")
+        print("HCP REGIONAL DATASET WRITTEN:", output_path, "| bytes:", output_path.stat().st_size)
+
+
+def main(*, write_output: bool = False) -> None:
     sources = json.loads(Path("data/sources.json").read_text(encoding="utf-8"))
     source = next(item for item in sources if item.get("id") == "hcp_labour_statistics")
 
@@ -67,16 +77,16 @@ def main() -> None:
         "series_count": len(regional_series),
         "series": regional_series,
     }
-    for output_path in (
-        Path("data/regional-statistics.json"),
-        Path("public/data/regional-statistics.json"),
-    ):
-        output_path.parent.mkdir(parents=True, exist_ok=True)
-        output_path.write_text(
-            json.dumps(payload, ensure_ascii=False, indent=2) + "\n",
-            encoding="utf-8",
+    if write_output:
+        _write_regional_dataset(
+            payload,
+            (
+                Path("data/regional-statistics.json"),
+                Path("public/data/regional-statistics.json"),
+            ),
         )
-        print("HCP REGIONAL DATASET WRITTEN:", output_path, "| bytes:", output_path.stat().st_size)
+    else:
+        print("HCP REGIONAL DATASET: validation only; no repository files modified.")
 
     sample = next(
         series for series in regional
@@ -88,4 +98,11 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description="Validate the live HCP EMO regional PDF.")
+    parser.add_argument(
+        "--write",
+        action="store_true",
+        help="Write the validated dataset to data/ and public/data/ (disabled by default).",
+    )
+    args = parser.parse_args()
+    main(write_output=args.write)

@@ -592,3 +592,12 @@ La validation de report couvre désormais les séries nationales et régionales.
 - Commits : `0962774` (validateur), `0bc833e` (tests), `cefa09d` (workflow), puis mise à jour documentaire.
 - Vérification GitHub : scripts, tests et étape CI présents sur la branche. Les tests n'ont pas été exécutés localement ; attendre les workflows déclenchés par le dernier commit pour confirmer leur réussite.
 - Aucun appel réseau de collecte, aucune modification de `main`, aucun merge ni déploiement de production.
+
+
+### Durcissement du validateur de couverture — complément du 28 novembre 2026
+
+- Le contrôle détecte aussi les sources activées sans identifiant, les lignes de santé sans `source_id` et un compteur `active_sources` incohérent avec la configuration.
+- Deux tests supplémentaires couvrent l'identifiant absent et le compteur déclaré incorrect.
+- Commits : `e38b54e` (validateur renforcé), `b5f9324` (tests).
+- Le dernier SHA de la PR est `b5f9324` au moment de cette mise à jour. Aucun workflow ni status check n'est actuellement associé à ce SHA ; les tests ne sont donc pas déclarés réussis.
+- Les trois workflows verts précédemment visibles sont attachés à `465fb1b`, pas à cette tête récente.

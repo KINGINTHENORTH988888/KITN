@@ -1,4 +1,5 @@
 import unittest
+from datetime import datetime, timezone
 
 from scripts.validate_sources_health import compare_source_health
 
@@ -43,6 +44,22 @@ class TestSourceHealthCoverage(unittest.TestCase):
         result = compare_source_health([{"id": "a"}], {"active_sources": 2, "sources": [{"source_id": "a"}]})
         self.assertFalse(result["declared_count_matches"])
         self.assertFalse(result["coverage_complete"])
+
+    def test_marks_old_health_snapshot_as_stale(self):
+        result = compare_source_health(
+            [{"id": "a"}],
+            {"active_sources": 1, "updated_at": "2026-11-26T00:00:00Z", "sources": [{"source_id": "a"}]},
+            now=datetime(2026, 11, 28, tzinfo=timezone.utc),
+        )
+        self.assertEqual(result["freshness_status"], "stale")
+        self.assertEqual(result["report_age_hours"], 48.0)
+
+    def test_marks_missing_or_invalid_timestamp_as_unknown_or_invalid(self):
+        now = datetime(2026, 11, 28, tzinfo=timezone.utc)
+        missing = compare_source_health([{"id": "a"}], {"sources": [{"source_id": "a"}]}, now=now)
+        invalid = compare_source_health([{"id": "a"}], {"updated_at": "not-a-date", "sources": [{"source_id": "a"}]}, now=now)
+        self.assertEqual(missing["freshness_status"], "unknown")
+        self.assertEqual(invalid["freshness_status"], "invalid_timestamp")
 
     def test_accepts_complete_one_to_one_coverage(self):
         result = compare_source_health(

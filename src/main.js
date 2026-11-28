@@ -611,7 +611,11 @@ function loadJsonStorage(key, fallback) {
 function loadAcademyProgress() {
   try {
     const raw = localStorage.getItem(ACADEMY_PROGRESS_KEY);
-    return parseAcademyProgressStorage(raw, ACADEMY_TRACKS[lang]);
+    // The full Academy catalogue is loaded asynchronously. Validate the
+    // answer shape now, but defer question/option validation until that
+    // catalogue has arrived so valid answers beyond the fallback questions
+    // are not discarded during startup.
+    return parseAcademyProgressStorage(raw);
   } catch {
     return {};
   }
@@ -2880,6 +2884,11 @@ async function initAcademy() {
       if (Array.isArray(data.tracks.ar) && data.tracks.ar.length) {
         ACADEMY_TRACKS.ar = data.tracks.ar;
       }
+      // Reconcile saved answers only after the real catalogue is available.
+      // This removes obsolete question/option indexes without losing valid
+      // progress while the application is still using its fallback tracks.
+      quizAnswers = normalizeAcademyProgress(quizAnswers, ACADEMY_TRACKS[lang]);
+      saveJsonStorage(ACADEMY_PROGRESS_KEY, quizAnswers);
       render();
     }
   } catch {

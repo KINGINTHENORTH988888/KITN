@@ -214,3 +214,7 @@ La configuration des sources doit contenir des objets avec un champ `enabled` bo
 ### Contrôle du snapshot régional
 
 Le snapshot comporte 342 séries (234 trimestrielles EMO et 108 HCP Social), 930 observations et 342 clés uniques. L'audit statique n'a détecté ni champ obligatoire manquant, ni période dupliquée/désordonnée, ni valeur invalide, ni décalage du dernier point. Les miroirs source/public partagent le même SHA Git. Un validateur automatisé et des tests ont été ajoutés ; la fraîcheur auprès du HCP reste un contrôle distinct.
+
+### Qualité de l'index de recherche
+
+L'index contient 269 documents, sans doublon d'identifiant, DOI ou URL. Les 24 dates futures sont toutes signalées pour vérification. Trois documents internes `manual_studio` n'ont pas d'URL publique ; les autres documents en ont une. Les lacunes restantes concernent notamment les DOI (156), les dates (20), les auteurs (58), les résumés (32) et 27 classifications à faible confiance. Un validateur automatisé contrôle désormais ces points et l'identité du miroir public.

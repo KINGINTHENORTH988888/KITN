@@ -1,6 +1,6 @@
 import unittest
 
-from pipeline.run_pipeline import _carry_forward_regional_statistics_series, _carry_forward_statistics_series, _merge_statistics_series, _merge_valid_statistics_series, _statistics_period_sort_key
+from pipeline.run_pipeline import _carry_forward_regional_statistics_series, _carry_forward_statistics_series, _merge_regional_statistics_series, _merge_statistics_series, _merge_valid_statistics_series, _statistics_period_sort_key
 from pipeline.collectors import _bam_ckan_number, _bam_ckan_period, _bam_ckan_series_from_rows, _split_xlsx_sheets
 from pipeline.run_pipeline import _is_superseded_legacy_bam_series, _is_valid_statistics_series
 
@@ -466,6 +466,44 @@ class TestStatisticsSeriesMerge(unittest.TestCase):
         self.assertEqual(carried["collection_status"], "carried_forward")
         self.assertEqual(
             carried["last_successful_collection_at"], "2026-11-20T00:00:00Z"
+        )
+
+    def test_regional_collection_rejects_all_missing_or_malformed_periods(self):
+        all_missing = {
+            "series_key": "HCP_TEST:all:MAR",
+            "history": [
+                {"year": "2024", "value": None},
+                {"year": "2025", "value": None},
+            ],
+        }
+        malformed_period = {
+            "series_key": "HCP_TEST:all:MAR",
+            "history": [{"year": ["2025"], "value": 12.0}],
+        }
+
+        self.assertIsNone(
+            _merge_regional_statistics_series(
+                None, all_missing, "2026-11-28T16:00:00Z"
+            )
+        )
+        self.assertIsNone(
+            _merge_regional_statistics_series(
+                None, malformed_period, "2026-11-28T16:00:00Z"
+            )
+        )
+
+    def test_regional_collection_rejects_boolean_observations(self):
+        incoming = {
+            "series_key": "HCP_TEST:all:MAR",
+            "history": [
+                {"year": "2024", "value": 12.0},
+                {"year": "2025", "value": True},
+            ],
+        }
+        self.assertIsNone(
+            _merge_regional_statistics_series(
+                None, incoming, "2026-11-28T16:00:00Z"
+            )
         )
 
     def test_regional_carried_forward_series_sanitizes_history_and_preserves_collection_date(self):

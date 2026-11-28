@@ -103,5 +103,59 @@ class TestWorldBankSocialConfiguration(unittest.TestCase):
         ])
 
 
+    def test_non_finite_and_boolean_values_are_excluded_and_reported(self):
+        source = {
+            "id": "world_bank_maroc",
+            "url": "https://api.worldbank.org/v2/country/MAR/indicator/",
+            "max_items": 1,
+            "indicators": [{"code": "TEST.NONFINITE", "label_fr": "Test"}],
+        }
+        payload = [
+            {"lastupdated": "2026-11-11"},
+            [
+                {"date": "2025", "value": 12.5},
+                {"date": "2024", "value": "NaN"},
+                {"date": "2023", "value": "Infinity"},
+                {"date": "2022", "value": "-Infinity"},
+                {"date": "2021", "value": True},
+                {"date": "2020", "value": "not-a-number"},
+            ],
+        ]
+
+        with patch("pipeline.collectors._fetch_text", return_value=json.dumps(payload)):
+            items = collect_world_bank_api(source)
+
+        series = next(item["statistics_series"] for item in items if "statistics_series" in item)
+        warning = next(item["statistics_collection_warnings"][0] for item in items if "statistics_collection_warnings" in item)
+        self.assertEqual(series["history"], [{"year": 2025, "value": 12.5}])
+        self.assertEqual(series["latest"], {"year": 2025, "value": 12.5})
+        self.assertIn("5 observation(s)", warning)
+        self.assertIn("non finie(s)", warning)
+
+    def test_only_non_finite_world_bank_values_produce_warning_without_series(self):
+        source = {
+            "id": "world_bank_maroc",
+            "url": "https://api.worldbank.org/v2/country/MAR/indicator/",
+            "max_items": 1,
+            "indicators": [{"code": "TEST.NONFINITE", "label_fr": "Test"}],
+        }
+        payload = [
+            {"lastupdated": "2026-11-11"},
+            [
+                {"date": "2025", "value": "NaN"},
+                {"date": "2024", "value": "Infinity"},
+                {"date": "2023", "value": True},
+            ],
+        ]
+
+        with patch("pipeline.collectors._fetch_text", return_value=json.dumps(payload)):
+            items = collect_world_bank_api(source)
+
+        self.assertEqual(len(items), 1)
+        self.assertNotIn("statistics_series", items[0])
+        self.assertIn("3 observation(s)", items[0]["statistics_collection_warnings"][0])
+        self.assertIn("aucune observation numérique", items[0]["statistics_collection_warnings"][0])
+
+
 if __name__ == "__main__":
     unittest.main()

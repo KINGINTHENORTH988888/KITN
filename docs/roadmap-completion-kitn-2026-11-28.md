@@ -696,3 +696,18 @@ Lecture statique du snapshot de la branche d'audit (aucun appel aux fournisseurs
 - Les miroirs `data/index/search-index.json` et `public/data/index/search-index.json` ont le même SHA Git.
 - Ajout du validateur `scripts/validate_search_index.py` et des tests `tests/test_search_index_quality.py`.
 - Commits : `65634e2`, `3aa83f2`.
+
+
+### Audit du jeu national de statistiques — 28 novembre 2026
+
+- Lecture complète du blob Git du snapshot national (sans appel aux fournisseurs) : 853 indicateurs déclarés et 853 objets présents ; 80 186 observations historiques.
+- Répartition : 842 indicateurs économie/finances publiques et 11 indicateurs société/développement humain. Les cinq sources déclarées sont représentées.
+- Identifiants et codes d'indicateur uniques ; aucun champ essentiel manquant ; toutes les URL de source sont en HTTPS.
+- Aucun historique vide, aucune période dupliquée ou désordonnée, aucune valeur non numérique/non finie, aucun décalage entre `latest` et la dernière observation ni entre `previous` et l'avant-dernière.
+- Les formats de période réellement présents sont hétérogènes et légitimes : années numériques, années textuelles, périodes scolaires, trimestres, mois et dates journalières. Le validateur les traite comme des clés de période textuelles sans les convertir arbitrairement en nombres.
+- Les blobs de `data/statistics.json` et `public/data/statistics.json` ont exactement le même SHA Git : les deux snapshots sont identiques.
+- Snapshot daté du 27 novembre 2026 à 20:01:29 UTC : audit structurel uniquement, pas une preuve de fraîcheur auprès de chaque fournisseur.
+- Ajout de `scripts/validate_statistics_data.py` et de 10 tests dans `tests/test_statistics_data_quality.py`.
+- Le workflow PR exécute désormais explicitement les validateurs national, régional et index de recherche après la suite unitaire.
+- Commits : `8e5d740` (validateur), `7d77def` (tests), puis mise à jour du workflow et de cette feuille de route.
+- Les tests Python et la CI sur la tête courante ne sont pas encore confirmés ; le build Cloudflare Pages est en cours de vérification.

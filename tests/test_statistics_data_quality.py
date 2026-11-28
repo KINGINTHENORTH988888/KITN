@@ -97,6 +97,20 @@ class NationalStatisticsValidationTests(unittest.TestCase):
         data["indicators"][0]["previous"]["value"] = None
         self.assertEqual(validate_statistics_dataset(data), [])
 
+    def test_rejects_date_only_and_timezone_naive_generation_timestamps(self):
+        for invalid in ("2026-11-27", "2026-11-27T20:01:29", "2026-11-27T20:01:29+14:30"):
+            data = sample_dataset()
+            data["generated_at"] = invalid
+            self.assertTrue(
+                any("explicit timezone" in error for error in validate_statistics_dataset(data)),
+                msg=invalid,
+            )
+
+    def test_accepts_timezone_aware_generation_timestamp(self):
+        data = sample_dataset()
+        data["generated_at"] = "2026-11-27T20:01:29+01:00"
+        self.assertEqual(validate_statistics_dataset(data), [])
+
 
 if __name__ == "__main__":
     unittest.main()

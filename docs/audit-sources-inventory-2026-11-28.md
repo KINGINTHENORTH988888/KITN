@@ -243,3 +243,8 @@ Les identifiants de source non textuels sont désormais rejetés au lieu d'être
 ## Contrôle HCP régional — effets de bord et couverture des combinaisons
 
 Le validateur `scripts/validate_hcp_emo_regional_live.py` est désormais en lecture seule par défaut. La production des fichiers de prévisualisation nécessite `--write`, utilisé explicitement par le workflow HCP qui téléverse les fichiers comme artefacts. Avant toute écriture, le script vérifie qu'il existe exactement une ligne pour chacune des combinaisons observées indicateur × périmètre × région et que la série témoin de Dakhla est présente. Les tests couvrent l'absence d'écriture par défaut, l'opt-in, l'identité des miroirs et le rejet d'un doublon. Les tests restent à exécuter sur la tête exacte.
+
+
+## Contrôle des combinaisons régionales et déclenchement manuel HCP
+
+Le validateur HCP régional compare les 234 lignes attendues aux combinaisons uniques indicateur × périmètre × région ; les doublons, absences et combinaisons inattendues bloquent la publication. La série témoin de Dakhla est vérifiée avant l'écriture. Le workflow `HCP EMO Live Validation` accepte maintenant réellement le déclenchement manuel : son job n'est plus limité aux événements PR et le checkout sélectionne la branche du dispatch. La génération des fichiers d'aperçu demeure explicitement opt-in via `--write`. Tests ajoutés ; exécution CI et dispatch manuel à confirmer.

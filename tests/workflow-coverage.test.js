@@ -6,16 +6,47 @@ const workflow = readFileSync(
   new URL("../.github/workflows/main.yml", import.meta.url),
   "utf8",
 );
+const pythonWorkflow = readFileSync(
+  new URL("../.github/workflows/tests.yml", import.meta.url),
+  "utf8",
+);
 
-test("pull requests validate source and published data changes", () => {
-  const pullRequestBlock = workflow.match(/  pull_request:\n([\s\S]*?)\n  push:/)?.[1] || "";
+test("pull requests validate source, code, documentation and published data changes", () => {
+  const pullRequestBlock = workflow.match(/  pull_request:\n([\\s\\S]*?)\n  push:/)?.[1] || "";
   assert.ok(pullRequestBlock, "main workflow must define a pull_request trigger");
-  assert.match(pullRequestBlock, /- "data\/\*\*"/);
-  assert.match(pullRequestBlock, /- "public\/data\/\*\*"/);
+  for (const path of [
+    '"pipeline/**"',
+    '"scripts/**"',
+    '"tests/**"',
+    '"docs/**"',
+    '"data/**"',
+    '"public/data/**"',
+  ]) {
+    assert.ok(pullRequestBlock.includes(path), `main PR trigger must include ${path}`);
+  }
+});
+
+test("the dedicated Python test workflow runs when scripts, tests or documentation change", () => {
+  const pullRequestBlock = pythonWorkflow.match(/  pull_request:\n([\\s\\S]*?)\n  push:/)?.[1] || "";
+  assert.ok(pullRequestBlock, "Python workflow must define a pull_request trigger");
+  for (const path of ['"scripts/**"', '"tests/**"', '"docs/**"']) {
+    assert.ok(pullRequestBlock.includes(path), `Python PR trigger must include ${path}`);
+  }
+  assert.match(pythonWorkflow, /python -m unittest discover -s tests -v/);
+});
+
+test("pull-request validation is read-only and never runs the collection job", () => {
+  assert.match(workflow, /permissions:\n  contents: read/);
+  const collectionJob = workflow.match(/  collect-and-update:\n([\\s\\S]*?)\n\s{2}[a-zA-Z0-9_-]+:/)?.[1] || "";
+  assert.ok(collectionJob, "collection job must be present");
+  assert.match(collectionJob, /github\.event_name == 'schedule'/);
+  assert.match(collectionJob, /github\.event_name == 'workflow_dispatch'/);
+  assert.match(collectionJob, /github\.ref == 'refs\/heads\/main'/);
+  assert.doesNotMatch(collectionJob, /pull_request/);
 });
 
 test("generated data pushes do not recursively trigger another collection", () => {
-  const pushBlock = workflow.match(/  push:\n([\s\S]*?)\n\n# Les vérifications/)?.[1] || "";
+  const pushBlock = workflow.match(/  push:\n([\\s\\S]*?)\n\n# Les vérifications/)?.[1] || "";
   assert.ok(pushBlock, "main workflow must define a push trigger");
   assert.doesNotMatch(pushBlock, /- "data\/\*\*"/);
   assert.doesNotMatch(pushBlock, /- "public\/data\/\*\*"/);

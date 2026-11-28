@@ -253,8 +253,14 @@ class TestSourceHealthCoverage(unittest.TestCase):
             {"updated_at": "2026-11-28T10:00:00+25:00", "sources": [{"source_id": "a"}]},
             now=now,
         )
+        excessive_offset = compare_source_health(
+            [{"id": "a"}],
+            {"updated_at": "2026-11-28T10:00:00+14:30", "sources": [{"source_id": "a"}]},
+            now=now,
+        )
         self.assertEqual(invalid_date["freshness_status"], "invalid_timestamp")
         self.assertEqual(invalid_offset["freshness_status"], "invalid_timestamp")
+        self.assertEqual(excessive_offset["freshness_status"], "invalid_timestamp")
 
 
 if __name__ == "__main__":

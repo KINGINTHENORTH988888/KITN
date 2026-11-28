@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 import re
 from datetime import datetime, timezone
 from pathlib import Path
@@ -126,9 +127,19 @@ def compare_source_health(
             if total_field not in invalid_report_count_fields and report[total_field] != sum(row[row_field] for row in rows):
                 aggregate_count_mismatches.append(total_field)
 
+    if (
+        isinstance(max_age_hours, bool)
+        or not isinstance(max_age_hours, (int, float))
+        or not math.isfinite(max_age_hours)
+        or max_age_hours < 0
+    ):
+        raise ValueError("max_age_hours doit être un nombre fini positif ou nul.")
+    if now is not None and not isinstance(now, datetime):
+        raise TypeError("now doit être un datetime conscient du fuseau horaire.")
     checked_now = now or datetime.now(timezone.utc)
-    if checked_now.tzinfo is None:
-        checked_now = checked_now.replace(tzinfo=timezone.utc)
+    if checked_now.tzinfo is None or checked_now.utcoffset() is None:
+        raise ValueError("now doit inclure un fuseau horaire explicite.")
+    checked_now = checked_now.astimezone(timezone.utc)
     updated_at = report.get("updated_at")
     report_age_hours = None
     freshness_status = "unknown"

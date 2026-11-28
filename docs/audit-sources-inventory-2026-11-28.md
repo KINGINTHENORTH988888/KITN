@@ -176,3 +176,14 @@ Exécution réussie du workflow de validation live sur le commit `ec2c957` (arte
 Le correctif de reprise BAM a ensuite été couvert par deux tests unitaires. Le premier passage de ces tests a révélé un problème dans l'affichage du chemin de sortie lorsque le fichier était placé dans un dossier temporaire ; ce problème a été corrigé en commit `50795da`. Les tests Python sont maintenant verts sur ce commit. Les workflows de validation HCP et de build associés à ce dernier commit sont encore en cours.
 
 Aucun merge, aucune modification de `main` et aucun déploiement en production.
+
+
+## Contrôle automatisé de couverture du rapport de santé — 28 novembre 2026
+
+- Ajout de `scripts/validate_sources_health.py`, un contrôle statique en lecture seule qui compare les IDs des sources activées avec les lignes du rapport de santé.
+- Le contrôle détecte les sources activées absentes, les lignes inattendues et les IDs dupliqués dans la configuration ou le rapport.
+- Une couverture incomplète est signalée comme avertissement — pas comme une collecte réussie et pas comme une erreur bloquante de CI : le snapshot du 27 novembre est connu pour être ancien. Les doublons et les lignes inattendues sont bloquants.
+- Résultat attendu sur le snapshot actuellement versionné : 22 sources activées, 20 lignes de santé, sources manquantes `alalam_ar` et `hcp_social_indicators_2026`.
+- Six tests unitaires couvrent la couverture complète, les sources désactivées, les absences, les doublons et les lignes inattendues.
+- Le contrôle est ajouté au workflow `KITN Veille Automatisée`, juste après la suite Python.
+- Cette vérification ne lance aucun appel réseau et ne rafraîchit pas les données ; une collecte planifiée/manuelle reste nécessaire.

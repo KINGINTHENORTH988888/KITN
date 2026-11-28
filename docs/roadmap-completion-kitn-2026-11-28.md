@@ -632,3 +632,13 @@ La validation de report couvre désormais les séries nationales et régionales.
 - Référence : https://help.openalex.org/api/authentication/
 - Commits : `ca3abed` (classification des sources différées), `6878294` (test).
 - Les tests du nouveau correctif ne sont pas encore confirmés par CI sur la tête actuelle ; aucun appel OpenAlex réel n'a été déclenché par cette modification.
+
+
+### Optimisation OpenAlex des appels gratuits — 28 novembre 2026
+
+- Les six requêtes thématiques utilisaient `per-page=15` ou `25`, alors que l'API autorise jusqu'à 100 résultats par requête.
+- Passage des six requêtes à `per-page=100`, tout en conservant les plafonds applicatifs `max_items` (50 pour la requête générale, 30 pour chaque requête thématique). Le collecteur récupère ainsi davantage de résultats dans le même appel, sans ajouter de pagination ni augmenter le nombre de requêtes par source.
+- Test de configuration ajouté pour vérifier les six URLs et le respect du plafond de 100.
+- Cette optimisation suit la recommandation officielle OpenAlex d'utiliser `per_page=100` pour mieux utiliser le budget gratuit : https://help.openalex.org/api/authentication/#rate-limits
+- Commits : `522b7e2` (configuration), `f1996af` (test).
+- Pas de collecte réseau déclenchée par cette modification ; le résultat doit être confirmé dans une exécution du pipeline sur la branche d'audit.

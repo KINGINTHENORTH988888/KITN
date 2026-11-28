@@ -86,7 +86,12 @@ test("published regional dataset has the expected complete series inventory", ()
   );
 
   const ids = regional.series.map((item) => item.id);
+  assert.ok(ids.every(Boolean), "every regional series needs a stable ID");
   assert.equal(new Set(ids).size, ids.length, "series IDs must be unique");
+
+  const seriesKeys = regional.series.map((item) => item.series_key);
+  assert.ok(seriesKeys.every(Boolean), "every regional series needs a stable series_key");
+  assert.equal(new Set(seriesKeys).size, seriesKeys.length, "regional series keys must be unique");
 
   const counts = new Map();
   for (const item of regional.series) {
@@ -122,7 +127,10 @@ test("regional series preserve source, chronology and explicit missing values", 
     const history = item.history || [];
     const keys = history.map((point) => periodKey(point.year));
     assert.ok(keys.every(Number.isFinite), `${item.id} has an unsupported period label`);
-    assert.ok(keys.every((key, index) => index === 0 || key >= keys[index - 1]), `${item.id} history must be chronological`);
+    assert.ok(
+      keys.every((key, index) => index === 0 || key > keys[index - 1]),
+      `${item.id} history periods must be strictly chronological and unique`,
+    );
 
     if (item.latest) {
       assert.ok(history.length > 0, `${item.id} has a latest value without history`);

@@ -202,3 +202,7 @@ Les sources `alalam_ar` et `hcp_social_indicators_2026` sont activées dans la c
 ## OpenAlex — sources différées après limitation
 
 Le collecteur applique un coupe-circuit commun après un HTTP 429. Les autres requêtes thématiques OpenAlex interrompues avant leur envoi sont maintenant classées comme différées avec avertissement, et non comme erreurs fournisseur indépendantes. Une clé API gratuite activée augmente le budget quotidien et autorise la pagination ; elle doit être stockée uniquement dans le secret GitHub `OPENALEX_API_KEY`. Documentation officielle : https://help.openalex.org/api/authentication/.
+
+### Tests de robustesse OpenAlex
+
+Le jeu de tests couvre désormais les deux formats de `Retry-After`, le plafond de délai, le backoff en cas d'en-tête invalide et l'arrêt immédiat en cas de budget quotidien épuisé. Ces tests doivent encore être exécutés par CI sur le commit exact.

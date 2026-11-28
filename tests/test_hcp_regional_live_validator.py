@@ -131,6 +131,44 @@ class HcpRegionalLiveValidatorTests(unittest.TestCase):
 
         write_dataset.assert_not_called()
 
+    def test_non_numeric_observation_is_rejected_before_writing(self):
+        items = self._complete_live_items()
+        items[0]["regional_statistics"][0]["history"][0]["value"] = "10.5"
+        with (
+            patch.object(Path, "read_text", return_value='[{"id":"hcp_labour_statistics"}]'),
+            patch.object(validator, "collect_hcp_labour_statistics", return_value=items),
+            patch.object(validator, "_write_regional_dataset") as write_dataset,
+        ):
+            with self.assertRaisesRegex(SystemExit, "finite number or null"):
+                validator.main(write_output=True)
+        write_dataset.assert_not_called()
+
+    def test_boolean_or_non_finite_observation_is_rejected_before_writing(self):
+        for invalid_value in (True, float("nan"), float("inf")):
+            with self.subTest(value=invalid_value):
+                items = self._complete_live_items()
+                items[0]["regional_statistics"][0]["history"][0]["value"] = invalid_value
+                with (
+                    patch.object(Path, "read_text", return_value='[{"id":"hcp_labour_statistics"}]'),
+                    patch.object(validator, "collect_hcp_labour_statistics", return_value=items),
+                    patch.object(validator, "_write_regional_dataset") as write_dataset,
+                ):
+                    with self.assertRaisesRegex(SystemExit, "finite number or null"):
+                        validator.main(write_output=True)
+                write_dataset.assert_not_called()
+
+    def test_malformed_quarter_label_is_rejected_before_writing(self):
+        items = self._complete_live_items()
+        items[0]["regional_statistics"][0]["history"][0]["year"] = "2026-Q1"
+        with (
+            patch.object(Path, "read_text", return_value='[{"id":"hcp_labour_statistics"}]'),
+            patch.object(validator, "collect_hcp_labour_statistics", return_value=items),
+            patch.object(validator, "_write_regional_dataset") as write_dataset,
+        ):
+            with self.assertRaisesRegex(SystemExit, "invalid quarter"):
+                validator.main(write_output=True)
+        write_dataset.assert_not_called()
+
     def test_stale_latest_pointer_is_rejected_before_writing(self):
         items = self._complete_live_items()
         items[0]["regional_statistics"][0]["latest"] = {"year": "T2/2026", "value": 10.0}

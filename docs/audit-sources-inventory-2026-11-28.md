@@ -187,3 +187,8 @@ Aucun merge, aucune modification de `main` et aucun déploiement en production.
 - Six tests unitaires couvrent la couverture complète, les sources désactivées, les absences, les doublons et les lignes inattendues.
 - Le contrôle est ajouté au workflow `KITN Veille Automatisée`, juste après la suite Python.
 - Cette vérification ne lance aucun appel réseau et ne rafraîchit pas les données ; une collecte planifiée/manuelle reste nécessaire.
+
+
+## Fraîcheur des rapports de santé
+
+Le validateur `scripts/validate_sources_health.py` vérifie maintenant également que le rapport a moins de 24 heures. Les dates absentes, illisibles, futures ou dépassant ce seuil sont signalées explicitement sans faire échouer la CI à elles seules. Ce contrôle est statique et n'actualise pas le rapport.

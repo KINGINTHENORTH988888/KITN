@@ -110,7 +110,7 @@ def compare_source_health(
             and row.get(row_field) >= 0
             for row in rows
         ):
-            if report[total_field] not in invalid_report_count_fields and report[total_field] != sum(row[row_field] for row in rows):
+            if total_field not in invalid_report_count_fields and report[total_field] != sum(row[row_field] for row in rows):
                 aggregate_count_mismatches.append(total_field)
 
     checked_now = now or datetime.now(timezone.utc)

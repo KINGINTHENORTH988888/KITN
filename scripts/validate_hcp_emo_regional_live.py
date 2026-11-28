@@ -1,12 +1,22 @@
 import argparse
 import json
 import math
+import re
 from datetime import datetime, timezone
 from pathlib import Path
 
 from pipeline.collectors import collect_hcp_labour_statistics
 
 # One-off, read-only live check after hardening the HCP article-body parser.
+
+
+def _is_finite_number(value: object) -> bool:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return False
+    try:
+        return math.isfinite(value)
+    except OverflowError:
+        return False
 
 
 def _write_regional_dataset(payload: dict, output_paths: tuple[Path, ...]) -> None:
@@ -83,11 +93,7 @@ def main(*, write_output: bool = False) -> None:
                     f"HCP regional series[{index}].history[{point_index}].year has an invalid quarter"
                 )
             value = point.get("value")
-            if value is not None and (
-                isinstance(value, bool)
-                or not isinstance(value, (int, float))
-                or not math.isfinite(value)
-            ):
+            if value is not None and not _is_finite_number(value):
                 raise SystemExit(
                     f"HCP regional series[{index}].history[{point_index}].value "
                     "must be a finite number or null"

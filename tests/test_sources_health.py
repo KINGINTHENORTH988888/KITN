@@ -69,6 +69,27 @@ class TestSourceHealthCoverage(unittest.TestCase):
         self.assertFalse(result["declared_count_matches"])
         self.assertFalse(result["coverage_complete"])
 
+    def test_declared_active_count_matches_report_rows_not_configured_sources(self):
+        result = compare_source_health(
+            [
+                {"id": "a", "enabled": True},
+                {"id": "b", "enabled": True},
+                {"id": "off", "enabled": False},
+            ],
+            {"active_sources": 1, "sources": [{"source_id": "a"}]},
+        )
+        self.assertTrue(result["declared_count_matches"])
+        self.assertEqual(result["missing_source_ids"], ["b"])
+        self.assertFalse(result["coverage_complete"])
+
+    def test_rejects_report_count_that_matches_config_but_not_health_rows(self):
+        result = compare_source_health(
+            [{"id": "a", "enabled": True}, {"id": "b", "enabled": True}],
+            {"active_sources": 2, "sources": [{"source_id": "a"}]},
+        )
+        self.assertFalse(result["declared_count_matches"])
+        self.assertEqual(result["missing_source_ids"], ["b"])
+
     def test_rejects_non_list_health_rows(self):
         result = compare_source_health([{"id": "a"}], {"sources": {"source_id": "a"}})
         self.assertFalse(result["health_rows_is_list"])

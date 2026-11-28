@@ -1,5 +1,6 @@
 import json
 import unittest
+from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 from unittest.mock import patch
 from urllib.error import HTTPError
@@ -28,6 +29,17 @@ class TestOpenAlexPagination(unittest.TestCase):
         self.assertEqual(query["per-page"], ["10"])
         self.assertEqual(query["cursor"], ["*"])
         self.assertEqual(query["search"], ["Morocco"])
+
+    def test_all_configured_openalex_sources_request_one_hundred_results_per_call(self):
+        sources = json.loads(
+            (Path(__file__).resolve().parents[1] / "data" / "sources.json").read_text(encoding="utf-8")
+        )
+        openalex_sources = [source for source in sources if source.get("type") == "openalex"]
+        self.assertEqual(len(openalex_sources), 6)
+        for source in openalex_sources:
+            query = parse_qs(urlsplit(source["url"]).query)
+            self.assertEqual(query["per-page"], ["100"], source["id"])
+            self.assertLessEqual(source["max_items"], 100)
 
     def test_configured_page_size_is_clamped_to_openalex_maximum(self):
         page = {

@@ -19,6 +19,16 @@ REQUIRED_SERIES_FIELDS = (
 )
 
 
+def _is_finite_number(value: Any) -> bool:
+    """Return False for booleans, non-numbers, non-finite and unrepresentably large ints."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return False
+    try:
+        return math.isfinite(value)
+    except (OverflowError, TypeError, ValueError):
+        return False
+
+
 def validate_regional_dataset(dataset: Any) -> list[str]:
     """Return structural/data-quality errors without changing published data."""
     errors: list[str] = []
@@ -76,11 +86,7 @@ def validate_regional_dataset(dataset: Any) -> list[str]:
             else:
                 periods.append(period)
             value = point.get("value")
-            if value is not None and (
-                isinstance(value, bool)
-                or not isinstance(value, (int, float))
-                or not math.isfinite(value)
-            ):
+            if value is not None and not _is_finite_number(value):
                 errors.append(f"{point_prefix}.value must be a finite number or null")
 
         if len(periods) == len(history):
@@ -89,10 +95,17 @@ def validate_regional_dataset(dataset: Any) -> list[str]:
             if periods != sorted(periods):
                 errors.append(f"{prefix}.history periods are not chronological")
 
-        if isinstance(item.get("latest"), dict) and item["latest"] != history[-1]:
+        latest = item.get("latest")
+        if not isinstance(latest, dict):
+            errors.append(f"{prefix}.latest must be an observation object")
+        elif latest != history[-1]:
             errors.append(f"{prefix}.latest does not match the final history observation")
-        if len(history) > 1 and item.get("previous") is not None:
-            if item["previous"] != history[-2]:
+
+        previous = item.get("previous")
+        if previous is not None:
+            if not isinstance(previous, dict):
+                errors.append(f"{prefix}.previous must be an observation object or null")
+            elif len(history) < 2 or previous != history[-2]:
                 errors.append(f"{prefix}.previous does not match the penultimate observation")
 
     return errors

@@ -653,3 +653,10 @@ La validation de report couvre désormais les séries nationales et régionales.
 - Le second diff inclut environ 107 746 ajouts et 107 746 suppressions dans chacun des deux snapshots statistiques (source et miroir), ainsi que 422 ajouts / 53 suppressions dans le rapport de santé.
 - Ce sont des données générées, pas deux correctifs de code. Les intégrer mécaniquement pourrait écraser les snapshots spécifiques à la branche d'audit ou provoquer des conflits volumineux. Aucune synchronisation, fusion ou rebase n'a été tentée.
 - Une réconciliation dédiée devra comparer les indicateurs et historiques série par série, intégrer les ajouts HCP/BAM validés et vérifier la cohérence source/public avant toute décision de fusion.
+
+### OpenAlex — tests des délais et des budgets — 28 novembre 2026
+
+- Cinq tests supplémentaires couvrent désormais : `Retry-After` en secondes, `Retry-After` au format HTTP-date, le refus d'attendre plus de 120 secondes, le backoff borné lorsque l'en-tête est invalide et le cas de budget quotidien épuisé.
+- Le test de budget quotidien vérifie qu'aucune nouvelle attente/requête n'est lancée et que le coupe-circuit est enregistré.
+- Ces tests sont ajoutés au fichier `tests/test_openalex_pagination.py`. Ils ne sont pas déclarés exécutés : aucun statut ni workflow n'est attaché au SHA courant.
+- Commit : `511fd8c`.

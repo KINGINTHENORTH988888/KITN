@@ -80,9 +80,14 @@ export function buildRegionalStatisticsModel(payload, indicatorCode = "", reside
   }));
 
   const selectedIndicator = indicatorOptions.find((item) => item.code === activeIndicatorCode) || null;
-  const latestPeriod = periods[periods.length - 1] || "";
+  // Unknown or malformed labels stay visible in the table for traceability,
+  // but must never be mistaken for the latest chronological observation.
+  const latestPeriod = periods.filter((period) => periodSortKey(period) !== Number.MAX_SAFE_INTEGER).at(-1) || "";
+  const latestPeriodIndex = latestPeriod ? periods.indexOf(latestPeriod) : -1;
   const regionalRows = rows.filter((row) => row.geographyCode !== "MAR");
-  const latestValues = regionalRows.map((row) => row.points[row.points.length - 1]).filter((point) => point && isFiniteObservationValue(point.value));
+  const latestValues = latestPeriodIndex >= 0
+    ? regionalRows.map((row) => row.points[latestPeriodIndex]).filter((point) => point && isFiniteObservationValue(point.value))
+    : [];
   const latestMissing = regionalRows.length - latestValues.length;
   const firstSeries = selectedSeries[0] || indicatorSeries[0] || null;
   const sourceSeries = selectedSeries.find((item) => item.source_name_ar) ||

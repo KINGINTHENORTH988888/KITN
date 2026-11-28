@@ -157,6 +157,18 @@ class HcpRegionalLiveValidatorTests(unittest.TestCase):
                         validator.main(write_output=True)
                 write_dataset.assert_not_called()
 
+    def test_extremely_large_integer_is_rejected_without_overflow(self):
+        items = self._complete_live_items()
+        items[0]["regional_statistics"][0]["history"][0]["value"] = 10 ** 10000
+        with (
+            patch.object(Path, "read_text", return_value='[{"id":"hcp_labour_statistics"}]'),
+            patch.object(validator, "collect_hcp_labour_statistics", return_value=items),
+            patch.object(validator, "_write_regional_dataset") as write_dataset,
+        ):
+            with self.assertRaisesRegex(SystemExit, "finite number or null"):
+                validator.main(write_output=True)
+        write_dataset.assert_not_called()
+
     def test_malformed_quarter_label_is_rejected_before_writing(self):
         items = self._complete_live_items()
         items[0]["regional_statistics"][0]["history"][0]["year"] = "2026-Q1"

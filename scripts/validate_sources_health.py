@@ -111,6 +111,9 @@ def compare_source_health(
             and not duplicate_report
             and not active_missing_ids
             and not health_missing_ids
+            and not non_object_source_rows
+            and not invalid_enabled_flags
+            and declared_count_is_valid
             and declared_count_matches
         ),
     }

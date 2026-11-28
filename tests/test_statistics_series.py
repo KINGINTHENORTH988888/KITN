@@ -169,6 +169,55 @@ class TestStatisticsSeriesMerge(unittest.TestCase):
         self.assertEqual(merged["latest"], {"year": "2025", "value": 50})
         self.assertEqual(merged["previous"], {"year": "2022", "value": 30})
 
+    def test_summary_pointers_cannot_overwrite_history_or_inject_stale_periods(self):
+        incoming = {
+            "indicator_code": "TEST_POINTER_CONSISTENCY",
+            "history": [
+                {"year": "2024", "value": 10.0},
+                {"year": "2025", "value": 20.0, "quality_flag": "verified"},
+            ],
+            # These summary fields conflict with the authoritative history:
+            # latest changes the 2025 value and previous points to an absent 2023.
+            "latest": {"year": "2025", "value": 999.0},
+            "previous": {"year": "2023", "value": 3.0},
+        }
+
+        merged = _merge_statistics_series(
+            None, incoming, "2026-11-28T23:00:00Z"
+        )
+
+        self.assertEqual(
+            merged["history"],
+            [
+                {"year": "2024", "value": 10.0},
+                {"year": "2025", "value": 20.0, "quality_flag": "verified"},
+            ],
+        )
+        self.assertEqual(merged["latest"], {"year": "2025", "value": 20.0, "quality_flag": "verified"})
+        self.assertEqual(merged["previous"], {"year": "2024", "value": 10.0})
+
+    def test_single_point_daily_history_still_accepts_earlier_previous_pointer(self):
+        incoming = {
+            "indicator_code": "BAM_FX_EUR",
+            "history": [{"year": "Aujourd'hui", "value": 10.5}],
+            "latest": {"year": "Aujourd'hui", "value": 10.5},
+            "previous": {"year": "Veille", "value": 10.4},
+        }
+
+        merged = _merge_statistics_series(
+            None, incoming, "2026-11-28T23:00:00Z"
+        )
+
+        self.assertEqual(
+            merged["history"],
+            [
+                {"year": "Veille", "value": 10.4},
+                {"year": "Aujourd'hui", "value": 10.5},
+            ],
+        )
+        self.assertEqual(merged["latest"]["value"], 10.5)
+        self.assertEqual(merged["previous"]["value"], 10.4)
+
     def test_daily_previous_point_is_kept_and_sorted_before_today(self):
         incoming = {
             "indicator_code": "BAM_FX_EUR",

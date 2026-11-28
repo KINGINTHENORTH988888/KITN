@@ -37,6 +37,24 @@ def index_monia_series(series: list[dict]) -> dict[str, dict]:
     return by_code
 
 
+def summarize_monia_series(series: list[dict]) -> dict:
+    """Summarize series using the total number of observations, not the longest history."""
+    histories = [
+        point
+        for item in series
+        for point in (item.get("history") or [])
+        if isinstance(point, dict)
+    ]
+    return {
+        "series_count": len(series),
+        "observation_count": len(histories),
+        "latest_reference_date": max(
+            (str(point.get("year")) for point in histories if point.get("year") is not None),
+            default="",
+        ),
+    }
+
+
 def main() -> int:
     sources = json.loads(SOURCES_FILE.read_text(encoding="utf-8"))
     source = next((item for item in sources if item.get("id") == "bank_al_maghrib_monia"), None)
@@ -86,16 +104,7 @@ def main() -> int:
         "source_id": source["id"],
         "source_name": source.get("name"),
         "source_url": source.get("statistics_pages", [{}])[0].get("url"),
-        "summary": {
-            "series_count": len(series),
-            "observation_count": max(len(item.get("history", [])) for item in series),
-            "latest_reference_date": max(
-                str(point.get("year"))
-                for item in series
-                for point in item.get("history", [])
-                if isinstance(point, dict)
-            ),
-        },
+        "summary": summarize_monia_series(series),
         "series": series,
     }
     OUTPUT_FILE.parent.mkdir(parents=True, exist_ok=True)

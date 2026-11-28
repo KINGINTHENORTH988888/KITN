@@ -78,6 +78,7 @@ def main(*, write_output: bool = False) -> None:
         history = series.get("history")
         if not isinstance(history, list) or not history:
             raise SystemExit(f"HCP regional series[{index}].history must be a non-empty list")
+        period_keys = []
         for point_index, point in enumerate(history):
             if not isinstance(point, dict):
                 raise SystemExit(
@@ -88,9 +89,18 @@ def main(*, write_output: bool = False) -> None:
                 raise SystemExit(
                     f"HCP regional series[{index}].history[{point_index}].year must be a non-empty string"
                 )
-            if not re.fullmatch(r"T[1-4]/20\d{2}", year):
+            period_match = re.fullmatch(r"T([1-4])/(20\d{2})", year)
+            if not period_match:
                 raise SystemExit(
                     f"HCP regional series[{index}].history[{point_index}].year has an invalid quarter"
+                )
+            period_keys.append((int(period_match.group(2)), int(period_match.group(1))))
+            quality_flag = point.get("quality_flag")
+            if quality_flag not in {
+                "standard", "medium_significance", "not_available", "insufficient_significance"
+            }:
+                raise SystemExit(
+                    f"HCP regional series[{index}].history[{point_index}].quality_flag is invalid"
                 )
             value = point.get("value")
             if value is not None and not _is_finite_number(value):
@@ -98,6 +108,10 @@ def main(*, write_output: bool = False) -> None:
                     f"HCP regional series[{index}].history[{point_index}].value "
                     "must be a finite number or null"
                 )
+        if len(period_keys) != len(set(period_keys)) or period_keys != sorted(period_keys):
+            raise SystemExit(
+                f"HCP regional series[{index}].history periods must be unique and chronological"
+            )
         latest = series.get("latest")
         if not isinstance(latest, dict) or latest != history[-1]:
             raise SystemExit(

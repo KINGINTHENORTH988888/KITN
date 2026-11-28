@@ -99,6 +99,22 @@ class RegionalStatisticsSnapshotTests(unittest.TestCase):
         errors = validate_regional_dataset({"series_count": 1, "series": [base]})
         self.assertTrue(any("finite number or null" in error for error in errors))
 
+    def test_rejects_percentage_values_outside_zero_to_one_hundred(self):
+        for value in (-0.1, 100.01):
+            series = {
+                "id": "percentage-range", "series_key": "percentage-range", "indicator_code": "TEST",
+                "label_fr": "Test", "label_ar": "اختبار", "unit_fr": "%",
+                "frequency": "quarterly", "geography_level": "region",
+                "geography_code": "TEST_REGION", "geography_name_fr": "Région test",
+                "residence_scope": "all", "source_name": "Source",
+                "source_url": "https://example.org/data",
+                "history": [{"year": "T1/2026", "value": value}],
+                "latest": {"year": "T1/2026", "value": value},
+            }
+            with self.subTest(value=value):
+                errors = validate_regional_dataset({"series_count": 1, "series": [series]})
+                self.assertTrue(any("between 0 and 100" in error for error in errors))
+
     def test_rejects_null_observation_without_unavailability_quality_flag(self):
         series = {
             "id": "null-without-flag", "series_key": "null-without-flag", "indicator_code": "TEST",

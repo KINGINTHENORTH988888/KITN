@@ -45,6 +45,20 @@ class TestSourceHealthCoverage(unittest.TestCase):
         self.assertFalse(result["declared_count_matches"])
         self.assertFalse(result["coverage_complete"])
 
+    def test_rejects_health_rows_without_source_id(self):
+        result = compare_source_health([{"id": "a"}], {"sources": [{"status": "ok"}]})
+        self.assertEqual(result["health_rows_without_id"], [0])
+        self.assertFalse(result["coverage_complete"])
+
+    def test_marks_future_timestamp_as_invalid(self):
+        now = datetime(2026, 11, 28, tzinfo=timezone.utc)
+        result = compare_source_health(
+            [{"id": "a"}],
+            {"updated_at": "2026-11-29T00:00:00Z", "sources": [{"source_id": "a"}]},
+            now=now,
+        )
+        self.assertEqual(result["freshness_status"], "invalid_future_timestamp")
+
     def test_marks_old_health_snapshot_as_stale(self):
         result = compare_source_health(
             [{"id": "a"}],

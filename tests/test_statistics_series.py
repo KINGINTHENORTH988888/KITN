@@ -1,6 +1,6 @@
 import unittest
 
-from pipeline.run_pipeline import _merge_statistics_series, _merge_valid_statistics_series, _statistics_period_sort_key
+from pipeline.run_pipeline import _carry_forward_statistics_series, _merge_statistics_series, _merge_valid_statistics_series, _statistics_period_sort_key
 from pipeline.collectors import _bam_ckan_number, _bam_ckan_period, _bam_ckan_series_from_rows, _split_xlsx_sheets
 from pipeline.run_pipeline import _is_superseded_legacy_bam_series, _is_valid_statistics_series
 
@@ -440,6 +440,32 @@ class TestStatisticsSeriesMerge(unittest.TestCase):
             _merge_valid_statistics_series(
                 None, incoming, "2026-11-28T12:00:00Z"
             )
+        )
+
+    def test_carried_forward_series_is_sanitized_without_faking_a_new_collection(self):
+        previous = {
+            "indicator_code": "GENERIC_TEST_INDICATOR",
+            "history": [
+                {"year": "2022", "value": 12.0},
+                {"year": "2023", "value": True},
+                {"year": "2024", "value": None, "quality_flag": "not_available"},
+                {"year": "2025", "value": float("inf")},
+            ],
+            "last_successful_collection_at": "2026-11-20T00:00:00Z",
+            "collection_status": "collected",
+        }
+
+        carried = _carry_forward_statistics_series(
+            previous, "2026-11-28T12:00:00Z"
+        )
+
+        self.assertEqual(
+            [(point["year"], point["value"]) for point in carried["history"]],
+            [("2022", 12.0), ("2024", None)],
+        )
+        self.assertEqual(carried["collection_status"], "carried_forward")
+        self.assertEqual(
+            carried["last_successful_collection_at"], "2026-11-20T00:00:00Z"
         )
 
     def test_new_series_is_initialized_without_existing_history(self):

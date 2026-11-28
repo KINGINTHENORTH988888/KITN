@@ -387,3 +387,14 @@ La validation de report couvre désormais les séries nationales et régionales.
 - Commits : `4bbb03a` (correctif), `bebbda3` (test).
 - Vérification distante du contenu des commits effectuée. La suite Python/CI sur la nouvelle tête n'a pas encore été exécutée ou confirmée ; aucun résultat de test n'est revendiqué.
 - Aucun merge, rebase ou déploiement de production.
+
+
+## 16. Audit de configuration des sources et fraîcheur du rapport — 28 novembre 2026
+
+- `data/sources.json` contient 64 définitions, dont 22 sources activées sur la tête auditée. Le rapport `data/sources-health.json` date du 27 novembre 2026 à 16:33:58Z et annonce 20 sources actives : il est donc antérieur à l'état de configuration observé et ne doit pas être présenté comme un état temps réel de ces 22 sources.
+- Deux sources activées dans la configuration n'apparaissent pas dans ce snapshot historique : `alalam_ar` et `hcp_social_indicators_2026`. Ce constat est compatible avec un snapshot ancien ; une nouvelle collecte cohérente est nécessaire avant de conclure à une panne.
+- Le snapshot ancien documente 6 collecteurs OpenAlex en HTTP 429, MONIA en HTTP 403, HCP marché du travail sans document exploitable, MEF avec 9 éléments collectés et 0 notice documentaire acceptée (les séries statistiques sont un flux distinct), et BAM CKAN avec 543 éléments parcourus / 34 acceptés. Ne pas confondre les notices acceptées et les séries statistiques valides.
+- Les workflows définissent déjà une validation PR avec tests Python, validation live HCP/BAM et build Vite/Astro. Toutefois, aucun workflow ni status check n'est actuellement attaché à la tête audit `7f2e6b3` ; l'exécution réelle reste à obtenir.
+- Les copies publiques de `sources-health.json`, `regional-statistics.json` et `search-index.json` sont identiques aux fichiers sources dans cette branche. La lecture du gros `statistics.json` par le connecteur a renvoyé un contenu vide pour les deux chemins : leur parité complète reste non vérifiée.
+- Aucun secret GitHub n'a été lu. L'existence, l'activation et le quota de `OPENALEX_API_KEY` ne sont pas vérifiables depuis cet audit ; ne pas en déduire que la clé est absente ou invalide.
+- Aucun changement de configuration ni de données générées n'a été effectué ; aucune source n'a été désactivée pour masquer les erreurs.

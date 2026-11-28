@@ -498,3 +498,12 @@ La validation de report couvre désormais les séries nationales et régionales.
 - Commits : helper, intégration, tests et documentation enregistrés sur la branche d'audit.
 - Limite de validation : le code et les tests sont écrits sur GitHub ; l'exécution complète de `npm run test:frontend`, le build et la CI sur le SHA final restent à obtenir. Aucun succès d'exécution n'est revendiqué.
 - Aucun merge, rebase ou déploiement ; `main` et `https://kitn.pages.dev/` restent intacts.
+
+
+## 25. Libellé de thème synchronisé avec la langue de l'interface — 28 novembre 2026
+
+- Défaut d'interface confirmé : après l'application d'un filtre thématique en français, le changement de langue vers l'arabe rerendait les contenus traduits, mais conservait le libellé français du filtre actif (et inversement).
+- Correction : lors du changement de langue, KITN retrouve le thème actif à partir de ses pôles et actualise le libellé dans la langue sélectionnée. Les filtres de pôle simples ne sont pas affectés.
+- Test statique de non-régression ajouté pour vérifier le recalcul du libellé depuis la configuration linguistique active.
+- Vérification distante du raccordement et du test à effectuer après écriture. La suite Node, le build et la CI sur le SHA final restent non exécutés/non confirmés.
+- Aucun merge, rebase ou déploiement ; `main` et le site public restent intacts.

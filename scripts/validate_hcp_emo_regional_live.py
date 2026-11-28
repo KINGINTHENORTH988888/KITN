@@ -22,16 +22,36 @@ def main(*, write_output: bool = False) -> None:
     source = next(item for item in sources if item.get("id") == "hcp_labour_statistics")
 
     items = collect_hcp_labour_statistics(source)
-    regional = [
-        series
-        for item in items
-        for series in (item.get("regional_statistics") or [])
-    ]
-    warnings = sorted({
-        warning
-        for item in items
-        for warning in (item.get("statistics_collection_warnings") or [])
-    })
+    if not isinstance(items, list):
+        raise SystemExit("The HCP labour collector must return a list of result objects")
+
+    regional = []
+    collected_warnings = []
+    for item_index, item in enumerate(items):
+        if not isinstance(item, dict):
+            raise SystemExit(f"HCP labour result[{item_index}] must be an object")
+        item_series = item.get("regional_statistics") or []
+        if not isinstance(item_series, list):
+            raise SystemExit(
+                f"HCP labour result[{item_index}].regional_statistics must be a list"
+            )
+        regional.extend(item_series)
+
+        item_warnings = item.get("statistics_collection_warnings") or []
+        if not isinstance(item_warnings, list):
+            raise SystemExit(
+                f"HCP labour result[{item_index}].statistics_collection_warnings must be a list"
+            )
+        for warning_index, warning in enumerate(item_warnings):
+            if not isinstance(warning, str) or not warning.strip():
+                raise SystemExit(
+                    "HCP labour result"
+                    f"[{item_index}].statistics_collection_warnings[{warning_index}] "
+                    "must be a non-empty string"
+                )
+            collected_warnings.append(warning)
+
+    warnings = sorted(set(collected_warnings))
 
     # Treat collector output as untrusted: malformed values must fail closed,
     # not crash while building sets or accidentally reach the writer.

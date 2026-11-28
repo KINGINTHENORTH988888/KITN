@@ -217,3 +217,31 @@ class TestSourceHealthCoverage(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+    def test_rejects_date_only_health_timestamp(self):
+        result = compare_source_health(
+            [{"id": "a"}],
+            {"updated_at": "2026-11-28", "sources": [{"source_id": "a"}]},
+            now=datetime(2026, 11, 28, tzinfo=timezone.utc),
+        )
+        self.assertEqual(result["freshness_status"], "invalid_timestamp")
+        self.assertIsNone(result["report_age_hours"])
+
+    def test_rejects_timezone_naive_health_timestamp(self):
+        result = compare_source_health(
+            [{"id": "a"}],
+            {"updated_at": "2026-11-28T10:00:00", "sources": [{"source_id": "a"}]},
+            now=datetime(2026, 11, 28, 12, tzinfo=timezone.utc),
+        )
+        self.assertEqual(result["freshness_status"], "invalid_timestamp")
+        self.assertIsNone(result["report_age_hours"])
+
+    def test_accepts_explicit_offset_health_timestamp(self):
+        result = compare_source_health(
+            [{"id": "a"}],
+            {"updated_at": "2026-11-27T18:00:00+02:00", "sources": [{"source_id": "a"}]},
+            now=datetime(2026, 11, 27, 17, tzinfo=timezone.utc),
+        )
+        self.assertEqual(result["freshness_status"], "fresh")
+        self.assertEqual(result["report_age_hours"], 1.0)

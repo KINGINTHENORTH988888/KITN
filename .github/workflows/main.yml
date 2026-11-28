@@ -8,8 +8,9 @@ on:
   pull_request:
     branches:
       - main
-    # Les publications automatiques de fichiers JSON générés ne doivent pas
-    # relancer une validation complète ni annuler un build déjà en cours.
+    # Les changements de données publiées doivent aussi exécuter les tests
+    # de cohérence des miroirs et le build frontend. Les filtres du push restent
+    # volontairement plus ciblés pour éviter de relancer la collecte sur ses propres sorties.
     paths:
       - ".github/workflows/**"
       - "pipeline/**"
@@ -17,8 +18,8 @@ on:
       - "tests/**"
       - "src/**"
       - "web/**"
-      - "data/sources.json"
-      - "data/academy/**"
+      - "data/**"
+      - "public/data/**"
       - "requirements.txt"
       - "package.json"
       - "package-lock.json"

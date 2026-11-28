@@ -275,3 +275,15 @@ Le snapshot de la branche est daté du 27 novembre à 16:33:58 UTC (662 récupé
 - Correction : au moins une observation entrante valide est désormais obligatoire pour déclarer la fusion réussie.
 - Test ajouté : un historique antérieur valide ne doit pas transformer une collecte entrante vide/inexploitable en succès.
 - Commits : `12be926de8be0868a899b9911c292d1a003f2ca8` (correction) et `2553f1adb3458a4fbc7eada3816d583153bbaf8b` (test).
+
+
+
+## 9. Contrôle numérique extrême des séries régionales — 28 novembre 2026
+
+- Un cas limite supplémentaire a été identifié dans la validation des observations : la conversion `float(value)` d'un entier Python arbitrairement grand peut lever `OverflowError` avant que `math.isfinite` puisse décider si la valeur est publiable.
+- Correction : ajout de `_is_finite_statistics_value`, qui accepte les valeurs manquantes explicites (`None`), les nombres finis et rejette les booléens, les types non numériques, les valeurs non finies et les entiers impossibles à représenter en nombre flottant JSON. Les valeurs historiques invalides sont écartées ; une valeur entrante invalide fait rejeter la série.
+- Test de non-régression : un historique contenant un entier de 10 000 chiffres est assaini sans interrompre la fusion, et une observation entrante du même type est rejetée.
+- Commits : `0da483c` (correctif) et `6121a0e` (test).
+- Vérification distante : les deux fichiers contiennent le helper et le test sur la tête `6121a0e`. **Aucun workflow CI ni status check n'est associé à cette tête à l'instant du contrôle** ; l'exécution réelle des tests reste à confirmer.
+- Revue des workflows : les workflows de validation PR déclarent `permissions: contents: read`. Le job de collecte avec écriture est limité aux événements planifiés, `workflow_dispatch` et aux pushes sur `main`; le job de collecte ne s'exécute pas sur les PR. Le workflow de collecte n'écoute pas les pushes sur la branche d'audit.
+- Limite opérationnelle : le connecteur disponible permet de lire les exécutions et de relancer des jobs existants, mais ne fournit pas d'action de déclenchement manuel d'un nouveau workflow. Les validations ne sont donc pas présentées comme réussies.

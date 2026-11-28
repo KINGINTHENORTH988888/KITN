@@ -107,6 +107,17 @@ class SearchIndexQualityTests(unittest.TestCase):
             errors = validate_search_index({"total": 1, "items": [item]}, today=date(2026, 11, 28))
             self.assertTrue(any("date_publication is invalid" in error for error in errors), msg=invalid)
 
+    def test_rejects_timestamp_without_seconds(self):
+        item = {
+            "id": "short-timestamp", "titre_original": "Document", "source_id": "source",
+            "source_nom": "Source", "pole": "institutions_gouvernance",
+            "url_publication": "https://example.org/item",
+            "confiance_classification": "moyen", "date_publication": "2026-11-28T12:30Z",
+            "date_anomalie": False,
+        }
+        errors = validate_search_index({"total": 1, "items": [item]}, today=date(2026, 11, 28))
+        self.assertTrue(any("date_publication is invalid" in error for error in errors))
+
 
 if __name__ == "__main__":
     unittest.main()

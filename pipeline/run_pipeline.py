@@ -245,6 +245,20 @@ def _is_superseded_legacy_bam_series(previous: dict, current_series: dict) -> bo
 
 
 
+def _carry_forward_statistics_series(series: dict, generated_at: str) -> dict | None:
+    """Retain a stale series only after sanitizing its published history."""
+    if not isinstance(series, dict):
+        return None
+    last_successful = series.get("last_successful_collection_at")
+    carried = _merge_statistics_series(None, series, generated_at)
+    carried["collection_status"] = "carried_forward"
+    if last_successful is None:
+        carried.pop("last_successful_collection_at", None)
+    else:
+        carried["last_successful_collection_at"] = last_successful
+    return carried if _is_valid_statistics_series(carried) else None
+
+
 def _is_finite_statistics_value(value: object) -> bool:
     """Accept explicit missing values and finite numeric observations, never booleans."""
     if value is None:
@@ -427,11 +441,10 @@ def _merge_statistics_series(existing: dict | None, incoming: dict, collected_at
         elif isinstance(incoming.get("previous"), dict):
             merged["previous"] = incoming["previous"]
     elif old_history or new_history:
-        merged["history"] = old_history or new_history
-        if isinstance(incoming.get("latest"), dict):
-            merged["latest"] = incoming["latest"]
-        if isinstance(incoming.get("previous"), dict):
-            merged["previous"] = incoming["previous"]
+        # Never fall back to an unvalidated raw list when every point was rejected.
+        merged.pop("history", None)
+        merged.pop("latest", None)
+        merged.pop("previous", None)
     else:
         if isinstance(incoming.get("latest"), dict):
             merged["latest"] = incoming["latest"]
@@ -865,9 +878,9 @@ def run() -> dict:
                         previous, statistics_series[code], now_iso
                     )
                 else:
-                    carried = dict(previous)
-                    carried["collection_status"] = "carried_forward"
-                    statistics_series[code] = carried
+                    carried = _carry_forward_statistics_series(previous, now_iso)
+                    if carried is not None:
+                        statistics_series[code] = carried
         except (OSError, json.JSONDecodeError, AttributeError):
             pass
     statistics_series = {

@@ -1216,3 +1216,26 @@ Priorité inchangée : obtenir une exécution CI sur une tête actuelle, puis po
 - La suite Python `tests.yml` couvre les chemins `pipeline/`, `scripts/`, `tests/`, `docs/`, `data/sources.json` et `requirements.txt`. Le workflow principal de PR couvre aussi les validateurs de données, les tests frontend, le build Vite et le build Astro/Worker.
 - Prochaine validation : obtenir les résultats CI sur un nouveau SHA de la branche, corriger les échecs réels, puis relancer. Le présent ajout documentaire sert à déclencher les workflows de PR sans modifier les données, le pipeline, les collecteurs ou la production.
 - Estimation globale conservée à **50 %** : cette reprise et ce déclenchement ne constituent pas une fonctionnalité terminée. Le pourcentage ne sera augmenté qu'après validation technique ou livraison fonctionnelle vérifiable.
+
+
+## Contrôle approfondi de reprise — état réel après commit 383e318 (28 novembre 2026)
+
+### État GitHub vérifié
+- Tête actuelle de la PR #22 : `383e318eb22e439c1f0f4ff5d95aa8183942024e`; PR ouverte et en brouillon, branche `audit/kitn-quality-review-2026-11` vers `main`.
+- Métadonnées GitHub : 987 commits en avance sur `main`, 2 commits en retard, 96 fichiers modifiés, état de fusion `dirty` / non fusionnable au moment du contrôle. Aucun merge/rebase n'a été tenté.
+- Le commit documentaire `383e318` n'a aucun workflow ni status check associé. Les trois workflows verts les plus récents identifiés sur la branche sont attachés au SHA antérieur `465fb1b32ce9f90a69410a47b099faca694b8b28` (28 novembre, 04:25 UTC) : Tests, KITN Veille Automatisée et HCP EMO Live Validation. Ces résultats ne valident pas `383e318`.
+- Correction de formulation : le commit documentaire précédent n'a pas « déclenché » les validations ; il a seulement consigné les étapes et la structure des workflows. Aucun déclenchement manuel n'a été réalisé.
+
+### Recalcul indépendant du registre des sources et du rapport de santé
+- Lecture et parsing directs des deux JSON versionnés, sans requête réseau aux sources : 64 entrées configurées, 22 activées, 42 désactivées ; rapport de santé de 20 lignes.
+- Les 20 lignes du rapport sont réparties en 12 `ok`, 7 `error` et 1 `warning`. Totaux déclarés : 662 récupérés et 120 acceptés.
+- Deux sources activées n'ont aucune ligne dans ce rapport ancien : `alalam_ar` (RSS arabe) et `hcp_social_indicators_2026` (PDF social HCP 2026). Aucune source inattendue n'est présente. Cela signifie « non représentée dans ce snapshot », pas « source inaccessible » ni « échec de collecte ».
+- Horodatage du rapport : `2026-11-27T16:33:58Z`. À la vérification du 28 novembre vers 23:13 UTC, il a environ 30 h 39 min : il est périmé au seuil de 24 h. Le rapport doit être régénéré par une collecte autorisée avant de juger le statut actuel de ces deux sources.
+- Le validateur `scripts/validate_sources_health.py` marque la couverture comme incomplète et émet un avertissement pour les sources manquantes ; le code de sortie reste 0 pour cette seule situation. Ce comportement évite de confondre un rapport partiel ancien avec un défaut structurel fatal. Il ne faut pas supprimer cet avertissement ni déclarer la couverture complète.
+
+### Décision et prochaines actions
+- Ne pas créer de fausses lignes de santé, ne pas marquer les deux sources comme opérationnelles et ne pas activer/désactiver arbitrairement les entrées.
+- Obtenir une nouvelle exécution du pipeline sur la branche d'audit, puis vérifier si les deux sources apparaissent avec un résultat explicite. La source HCP PDF doit aussi être vérifiée via son workflow live en lecture seule.
+- Priorité A reste la résolution sûre de la divergence et la CI sur le SHA exact. Priorité B reste la validation réelle des sources et la fraîcheur des données.
+- Aucun changement de données, aucune requête de collecte, aucun accès secret, aucun merge et aucun déploiement de production n'ont été effectués pendant ce contrôle.
+- Progression globale conservée à **50 %** : audit de reprise et clarification des preuves, sans livraison fonctionnelle supplémentaire validée.

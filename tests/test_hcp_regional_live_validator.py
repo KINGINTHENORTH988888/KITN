@@ -79,6 +79,32 @@ class HcpRegionalLiveValidatorTests(unittest.TestCase):
             ],
         )
 
+    def test_non_object_collector_result_is_rejected_before_writing(self):
+        items = self._complete_live_items()
+        items[0] = ["malformed"]
+        with (
+            patch.object(Path, "read_text", return_value='[{"id":"hcp_labour_statistics"}]'),
+            patch.object(validator, "collect_hcp_labour_statistics", return_value=items),
+            patch.object(validator, "_write_regional_dataset") as write_dataset,
+        ):
+            with self.assertRaisesRegex(SystemExit, "result\\[0\\] must be an object"):
+                validator.main(write_output=True)
+
+        write_dataset.assert_not_called()
+
+    def test_non_string_collection_warning_is_rejected_before_writing(self):
+        items = self._complete_live_items()
+        items[0]["statistics_collection_warnings"] = [{"warning": "bad"}]
+        with (
+            patch.object(Path, "read_text", return_value='[{"id":"hcp_labour_statistics"}]'),
+            patch.object(validator, "collect_hcp_labour_statistics", return_value=items),
+            patch.object(validator, "_write_regional_dataset") as write_dataset,
+        ):
+            with self.assertRaisesRegex(SystemExit, "must be a non-empty string"):
+                validator.main(write_output=True)
+
+        write_dataset.assert_not_called()
+
     def test_unhashable_dimension_is_rejected_cleanly_before_writing(self):
         items = self._complete_live_items()
         items[0]["regional_statistics"][0]["residence_scope"] = ["all"]

@@ -307,22 +307,22 @@ def _is_valid_statistics_series(series: dict) -> bool:
     valid_periods = set()
     for point in points:
         period = str(point.get("year") or "").strip()
-        year_match = re.match(r"^(20\\d{2}|19\\d{2})", period)
+        year_match = re.match(r"^(20\d{2}|19\d{2})", period)
         if not year_match or int(year_match.group(1)) > current_year or point.get("value") is None:
             return False
 
-        if re.fullmatch(r"(?:19|20)\\d{2}", period):
+        if re.fullmatch(r"(?:19|20)\d{2}", period):
             pass
-        elif re.fullmatch(r"(?:19|20)\\d{2}-(?:0[1-9]|1[0-2])", period):
+        elif re.fullmatch(r"(?:19|20)\d{2}-(?:0[1-9]|1[0-2])", period):
             pass
-        elif re.fullmatch(r"(?:19|20)\\d{2}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\\d|3[01])", period):
+        elif re.fullmatch(r"(?:19|20)\d{2}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])", period):
             try:
                 datetime.strptime(period, "%Y-%m-%d")
             except ValueError:
                 return False
-        elif re.fullmatch(r"(?:19|20)\\d{2}-T[1-4]", period, re.IGNORECASE):
+        elif re.fullmatch(r"(?:19|20)\d{2}-T[1-4]", period, re.IGNORECASE):
             pass
-        elif re.fullmatch(r"(?:19|20)\\d{2}-S[12]", period, re.IGNORECASE):
+        elif re.fullmatch(r"(?:19|20)\d{2}-S[12]", period, re.IGNORECASE):
             pass
         else:
             return False

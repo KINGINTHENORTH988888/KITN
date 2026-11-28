@@ -1203,3 +1203,16 @@ Priorité inchangée : obtenir une exécution CI sur une tête actuelle, puis po
 - Progression globale estimée à **50 %** : audit direct des 930 observations régionales et renforcement des règles de publication des valeurs manquantes et des pourcentages. La vérification de la provenance HCP et la validation d'exécution restent ouvertes.
 
 - Revue défensive supplémentaire du validateur régional : un `quality_flag` malformé sous forme de liste, objet, booléen ou entier ne doit pas faire planter le validateur. Le contrôle utilise désormais une validation de type avant comparaison ; test de non-régression ajouté. Commits : `a1fd29d574a0f3b711f695437e2c1a18d6a6f657` et `7987fc53b2430117d0f3ea4ada5f7e3c1991fdc0`.
+
+
+## Reprise contrôlée et déclenchement des validations — 28 novembre 2026, 23:xx UTC
+
+- Reconnexion au dépôt et lecture de la présente feuille de route avant tout nouveau travail : aucune reprise à zéro.
+- Tête de branche vérifiée par résolution GitHub du nom de branche : `f89dc7c57be2c0015da1fd2ee73bc0999719af7e`.
+- Comparaison GitHub de `main` et de `audit/kitn-quality-review-2026-11` : état `diverged`, 986 commits en avance et 2 en retard. La comparaison identifie notamment les snapshots automatiques de données sur `main` ; ils ne doivent pas être cherry-pickés isolément.
+- PR #22 toujours ouverte en brouillon ; aucun merge, rebase, changement de `main` ou déploiement de production effectué.
+- Aucun workflow GitHub Actions n'était associé au SHA `f89dc7c57be2c0015da1fd2ee73bc0999719af7e` au moment du contrôle.
+- Lecture des workflows : les PR déclenchent les validations en lecture seule ; le job `collect-and-update` de `main.yml` ne s'exécute pas sur les événements `pull_request`. Le workflow HCP live est séparé et possède un déclencheur manuel, mais aucune action de collecte ou d'écriture n'est lancée par cette reprise.
+- La suite Python `tests.yml` couvre les chemins `pipeline/`, `scripts/`, `tests/`, `docs/`, `data/sources.json` et `requirements.txt`. Le workflow principal de PR couvre aussi les validateurs de données, les tests frontend, le build Vite et le build Astro/Worker.
+- Prochaine validation : obtenir les résultats CI sur un nouveau SHA de la branche, corriger les échecs réels, puis relancer. Le présent ajout documentaire sert à déclencher les workflows de PR sans modifier les données, le pipeline, les collecteurs ou la production.
+- Estimation globale conservée à **50 %** : cette reprise et ce déclenchement ne constituent pas une fonctionnalité terminée. Le pourcentage ne sera augmenté qu'après validation technique ou livraison fonctionnelle vérifiable.

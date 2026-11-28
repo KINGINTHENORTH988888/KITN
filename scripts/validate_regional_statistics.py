@@ -104,12 +104,17 @@ def validate_regional_dataset(dataset: Any) -> list[str]:
             elif value is not None and item.get("unit_fr") == "%" and not 0 <= value <= 100:
                 errors.append(f"{point_prefix}.value must be between 0 and 100 for percentage units")
             quality_flag = point.get("quality_flag")
-            if value is None and quality_flag not in {"not_available", "insufficient_significance"}:
+            if value is None and (
+                not isinstance(quality_flag, str)
+                or quality_flag not in ("not_available", "insufficient_significance")
+            ):
                 errors.append(
                     f"{point_prefix}.quality_flag must explain a null observation "
                     "with not_available or insufficient_significance"
                 )
-            elif value is not None and quality_flag in {"not_available", "insufficient_significance"}:
+            elif value is not None and isinstance(quality_flag, str) and quality_flag in (
+                "not_available", "insufficient_significance"
+            ):
                 errors.append(
                     f"{point_prefix}.quality_flag cannot mark a numeric observation as unavailable"
                 )

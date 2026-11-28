@@ -529,3 +529,15 @@ La validation de report couvre désormais les séries nationales et régionales.
 - Garde anti-régression ajoutée dans `tests/workflow-coverage.test.js` : vérifie statiquement que les PR couvrent les deux arbres de données et que les filtres de push ne s'élargissent pas à ces sorties générées (prévention des relances de collecte en boucle). Cette vérification doit encore être exécutée par la suite Node/CI.
  Les tests frontend et les builds restent à exécuter par GitHub Actions.
 - Aucun merge, rebase ou déploiement ; `main` et `https://kitn.pages.dev/` restent intacts.
+
+
+## 28. Écart de fraîcheur entre la branche d'audit et main — 28 novembre 2026
+
+- Comparaison en lecture seule des arbres Git actuels : les snapshots de `main` sont plus récents que ceux de la branche d'audit. Le dernier snapshot `main` a été généré le 28 novembre à 16:19:02 UTC ; les jeux correspondants de la branche d'audit portent le 27 novembre à 20:01:29 UTC.
+- Statistiques nationales : `main` contient 845 indicateurs ; la branche d'audit en contient 853, dont huit indicateurs sociaux HCP ajoutés. Les deux fichiers ont des compteurs cohérents avec la longueur réelle de leur tableau.
+- Séries régionales : la branche d'audit contient 342 séries (234 EMO + 108 sociales). Aucun `data/regional-statistics.json` n'a été trouvé dans l'arbre actuel de `main` : ce jeu régional reste donc un apport propre à la PR.
+- Index documentaire : 269 notices sur les deux branches ; le snapshot `main` est plus récent. Rapport de santé : 20 lignes sur les deux branches, mais le snapshot `main` est plus récent (16:19 UTC contre 27 novembre 16:33 UTC sur la branche d'audit).
+- Décision de sécurité : aucun cherry-pick isolé, rebase, fusion ou remplacement des données de la PR n'est effectué. Il faut conserver les ajouts HCP et les 342 séries régionales, puis effectuer une collecte cohérente sur la branche ou préparer une synchronisation contrôlée avant toute fusion.
+- CI : les trois workflows PR (KITN Veille Automatisée, Tests et HCP EMO Live Validation) sont verts sur l'ancien SHA `465fb1b32ce9f90a69410a47b099faca694b8b28` (28 novembre 04:25 UTC). Aucun workflow PR ni status check n'est associé à la nouvelle tête après les commits de correction du filtre CI et du test de non-régression. La validation du SHA final reste donc ouverte.
+- Contrôle national sur la branche d'audit : 853 IDs/codes uniques, aucun historique vide, aucune période dupliquée ou non triée, aucun décalage entre `latest` et la dernière observation ni entre `previous` et l'avant-dernière, aucune URL source non HTTP(S), aucune valeur numérique invalide détectée. 845 séries n'ont pas de champ `frequency` renseigné ; cette métadonnée ne doit pas être inventée et reste à compléter à partir des sources.
+- Aucun changement de `main`, aucune fusion et aucun déploiement de production.

@@ -683,3 +683,16 @@ Lecture statique du snapshot de la branche d'audit (aucun appel aux fournisseurs
 - Ajout de `scripts/validate_regional_statistics.py` et de tests de snapshot pour automatiser ces contrôles.
 - Commits : `472f7e9`, `db85379`.
 - Le snapshot analysé est daté du 27 novembre 2026 à 20:01 UTC ; ce contrôle structurel ne prouve pas que les données sont les plus récentes publiées par le HCP.
+
+### Audit de l'index de recherche scientifique et documentaire — 28 novembre 2026
+
+- 269 documents dans l'index, compteur déclaré cohérent.
+- Aucun identifiant, DOI ou URL en doublon.
+- Aucun titre, source ou pôle de classification manquant.
+- 3 fiches `manual_studio` n'ont volontairement pas d'URL publique ; aucune fiche externe n'est dépourvue d'URL.
+- 24 dates futures sont explicitement marquées `date_future_a_verifier` et `date_anomalie=true`.
+- 20 dates sont absentes, 156 documents n'ont pas de DOI, 58 n'ont pas d'auteurs et 32 n'ont pas de résumé : ce sont des lacunes de métadonnées à enrichir, pas des doublons.
+- 27 classifications sont de confiance faible ; 70 moyennes et 172 élevées.
+- Les miroirs `data/index/search-index.json` et `public/data/index/search-index.json` ont le même SHA Git.
+- Ajout du validateur `scripts/validate_search_index.py` et des tests `tests/test_search_index_quality.py`.
+- Commits : `65634e2`, `3aa83f2`.

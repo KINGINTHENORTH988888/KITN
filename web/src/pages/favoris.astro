@@ -40,8 +40,25 @@ const indexData = loadSearchIndex();
       }
     }
 
+    function getFavoriteKey(id) {
+      const normalizedId = String(id ?? '').trim().toLowerCase();
+      return normalizedId ? `id:${normalizedId}` : '';
+    }
+
+    function hasFavorite(favorites, id) {
+      const legacyId = String(id ?? '');
+      const key = getFavoriteKey(id);
+      return Boolean(key && favorites.includes(key)) || Boolean(legacyId && favorites.includes(legacyId));
+    }
+
+    function removeFavorite(favorites, id) {
+      const legacyId = String(id ?? '');
+      const key = getFavoriteKey(id);
+      return favorites.filter((entry) => entry !== key && entry !== legacyId);
+    }
+
     function removeFav(id) {
-      const next = getFavs().filter((x) => x !== id);
+      const next = removeFavorite(getFavs(), id);
       try {
         localStorage.setItem('kitn_favorites', JSON.stringify(next));
       } catch {
@@ -63,7 +80,7 @@ const indexData = loadSearchIndex();
       const lang = getLang();
       const t = uiText[lang];
       const favIds = getFavs();
-      const items = allItems.filter((item) => favIds.includes(item.id));
+      const items = allItems.filter((item) => hasFavorite(favIds, item.id));
 
       if (items.length === 0) {
         listEl.innerHTML = `<div class="card empty-box">${escapeHtml(t.favEmpty)}</div>`;

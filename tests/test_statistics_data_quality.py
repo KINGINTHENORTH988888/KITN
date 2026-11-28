@@ -66,6 +66,12 @@ class NationalStatisticsValidationTests(unittest.TestCase):
         data["indicators"][0]["history"][0]["value"] = float("nan")
         self.assertTrue(any("finite number" in e for e in validate_statistics_dataset(data)))
 
+    def test_rejects_extremely_large_integer_without_crashing(self):
+        data = sample_dataset()
+        data["indicators"][0]["history"][0]["value"] = 10 ** 10000
+        errors = validate_statistics_dataset(data)
+        self.assertTrue(any("finite number" in e for e in errors))
+
     def test_rejects_non_https_source(self):
         data = sample_dataset()
         data["indicators"][0]["source_url"] = "http://example.org/data"

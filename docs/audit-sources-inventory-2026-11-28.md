@@ -233,3 +233,8 @@ Le validateur de santé vérifie maintenant également :
 - que les totaux `total_fetched` et `total_accepted` correspondent à la somme des lignes, lorsque les compteurs par ligne sont présents et valides.
 
 Des tests couvrent les compteurs booléens, les nombres acceptés supérieurs aux nombres récupérés et les agrégats incohérents. Le snapshot actuel est cohérent sur ces dimensions : 662 éléments récupérés et 120 acceptés, avec les mêmes sommes calculées à partir des 20 lignes. Cette vérification est statique ; elle ne rafraîchit pas les collectes.
+
+
+## Renforcement du validateur de santé — identifiants et compteurs incomplets
+
+Les identifiants de source non textuels sont désormais rejetés au lieu d'être convertis silencieusement en chaînes. Si un total global fetched/accepted est fourni, les compteurs correspondants sont requis sur chaque ligne. Les erreurs de compteurs et les agrégats incohérents empêchent désormais `coverage_complete` de passer à vrai. Le snapshot versionné a été vérifié statiquement : 20 lignes, 662 fetched et 120 accepted, sommes cohérentes, aucun compteur manquant. Tests ajoutés ; exécution CI à confirmer.

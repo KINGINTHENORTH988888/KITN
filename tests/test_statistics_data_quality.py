@@ -98,7 +98,13 @@ class NationalStatisticsValidationTests(unittest.TestCase):
         self.assertEqual(validate_statistics_dataset(data), [])
 
     def test_rejects_date_only_and_timezone_naive_generation_timestamps(self):
-        for invalid in ("2026-11-27", "2026-11-27T20:01:29", "2026-11-27T20:01:29+14:30"):
+        for invalid in (
+            "2026-11-27",
+            "2026-11-27T20:01:29",
+            "2026-11-27T20:01:29+14:30",
+            "2026-11-27 20:01:29Z",
+            "2026-11-27T20:01Z",
+        ):
             data = sample_dataset()
             data["generated_at"] = invalid
             self.assertTrue(

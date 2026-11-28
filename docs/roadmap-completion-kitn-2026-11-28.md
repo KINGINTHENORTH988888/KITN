@@ -721,3 +721,36 @@ Lecture statique du snapshot de la branche d'audit (aucun appel aux fournisseurs
 - Maroc en chiffres expose les séries et les filtres ; les pages sont rendues dans le HTML de prévisualisation. Le contrôle par navigateur interactif (clics, console, largeur mobile et RTL) n'a pas été exécuté : l'automatisation navigateur n'a pas démarré, et aucun crédit ni service payant n'a été ajouté.
 - Sur le SHA contrôlé, Cloudflare Pages est réussi ; le build Workers était encore en cours au dernier relevé. Aucun workflow GitHub Actions n'est attaché aux derniers commits créés via l'intégration ; la suite Python n'est donc pas certifiée sur cette tête.
 - Aucun changement de production, aucun merge, aucun rebase.
+
+
+## Correctifs complémentaires des validateurs et déclenchement CI — 28 novembre 2026
+
+### Défauts corrigés
+- Le validateur national et le validateur régional appelaient directement `math.isfinite()` sur les entiers Python. Un entier arbitrairement grand pouvait lever `OverflowError` et interrompre le validateur au lieu de produire une anomalie de qualité.
+- Les deux validateurs utilisent désormais un contrôle numérique défensif : booléens, types non numériques, valeurs non finies et entiers trop grands sont rejetés sans faire planter le contrôle.
+- Le validateur régional vérifie désormais explicitement que `latest` est un objet d'observation et que `previous`, lorsqu'il est renseigné, est un objet d'observation cohérent. Avant ce correctif, certains types malformés pouvaient échapper au contrôle.
+- Tests de non-régression ajoutés pour les entiers de 10 000 chiffres dans les jeux national et régional, ainsi que pour les pointeurs régionaux `latest/previous` malformés.
+
+### Fiabilisation des déclenchements
+- Le workflow Python dédié surveille maintenant `scripts/**` en plus du pipeline et des tests : une modification d'un validateur déclenche donc aussi les tests Python.
+- Les workflows Python et de validation complète surveillent maintenant `docs/**`, afin que la mise à jour de la feuille de route et des documents de contrôle déclenche une validation traçable.
+- Les workflows restent en lecture seule sur les pull requests. Aucun secret n'a été lu ou modifié.
+
+### Commits de cette session
+- `0b9565e` — déclenchement des tests Python lors des modifications de scripts.
+- `b9aedc5`, `4610c8f` — protections numériques des validateurs national et régional.
+- `d4b6ce3`, `d231e20` — tests de non-régression associés.
+- `42dc139`, `4349607` — déclenchement CI sur les modifications de documentation.
+- Ces commits sont sur la branche d'audit. La présence des fichiers et des commits a été vérifiée sur GitHub.
+
+### État de validation à ne pas surinterpréter
+- Au dernier contrôle après ces changements, les endpoints de statut et de runs interrogés ne retournaient encore aucun status check ni workflow associé aux nouveaux commits.
+- Les nouveaux tests ne sont donc **pas déclarés réussis**. Il faut attendre ou obtenir une exécution GitHub Actions sur la tête exacte, puis lire les logs des éventuels échecs.
+- La correction du validateur ne signifie pas que les 853 indicateurs nationaux ou les 342 séries régionales ont été revalidés par une exécution CI récente.
+- Aucun merge, rebase, cherry-pick, changement de `main`, déploiement de production ou service payant.
+
+### Prochaines actions obligatoires
+1. Confirmer la tête exacte de la PR et les workflows déclenchés par les commits de cette session.
+2. Exécuter et corriger toute la suite Python, les validateurs national/régional/index/sources, les tests frontend et les builds Vite/Astro.
+3. Examiner les logs des workflows ; ne jamais considérer un ancien run vert comme preuve pour un SHA plus récent.
+4. Poursuivre l'audit des collecteurs et de la provenance des données, puis les tests navigateur mobile/RTL et la revue de sécurité.

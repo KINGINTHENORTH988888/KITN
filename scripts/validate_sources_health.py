@@ -37,7 +37,11 @@ def compare_source_health(sources: list[Any], report: dict[str, Any]) -> dict[st
     rows = report.get("sources") if isinstance(report.get("sources"), list) else []
     active_ids, duplicate_active = _unique_ids(active_sources, "id")
     report_ids, duplicate_report = _unique_ids(rows, "source_id")
+    active_missing_ids = [index for index, item in enumerate(active_sources) if not str(item.get("id") or "").strip()]
+    health_missing_ids = [index for index, item in enumerate(rows) if not isinstance(item, dict) or not str(item.get("source_id") or "").strip()]
     active_set, report_set = set(active_ids), set(report_ids)
+    declared_count = report.get("active_sources")
+    declared_count_matches = declared_count is None or declared_count == len(active_sources)
     return {
         "configured_total": len(sources),
         "active_total": len(active_sources),
@@ -48,9 +52,19 @@ def compare_source_health(sources: list[Any], report: dict[str, Any]) -> dict[st
         "unexpected_source_ids": sorted(report_set - active_set),
         "duplicate_active_ids": sorted(duplicate_active),
         "duplicate_health_ids": sorted(duplicate_report),
+        "active_rows_without_id": active_missing_ids,
+        "health_rows_without_id": health_missing_ids,
         "updated_at": report.get("updated_at"),
-        "declared_active_sources": report.get("active_sources"),
-        "coverage_complete": active_set == report_set and not duplicate_active and not duplicate_report,
+        "declared_active_sources": declared_count,
+        "declared_count_matches": declared_count_matches,
+        "coverage_complete": (
+            active_set == report_set
+            and not duplicate_active
+            and not duplicate_report
+            and not active_missing_ids
+            and not health_missing_ids
+            and declared_count_matches
+        ),
     }
 
 
@@ -62,8 +76,15 @@ def main() -> int:
 
     result = compare_source_health(sources, report)
     print("SOURCE HEALTH COVERAGE:", json.dumps(result, ensure_ascii=False, sort_keys=True))
-    if result["duplicate_active_ids"] or result["duplicate_health_ids"] or result["unexpected_source_ids"]:
-        print("SOURCE HEALTH ERROR: identifiants dupliqués ou sources inattendues.")
+    if (
+        result["duplicate_active_ids"]
+        or result["duplicate_health_ids"]
+        or result["unexpected_source_ids"]
+        or result["active_rows_without_id"]
+        or result["health_rows_without_id"]
+        or not result["declared_count_matches"]
+    ):
+        print("SOURCE HEALTH ERROR: identifiants dupliqués/absents, sources inattendues ou compteur incohérent.")
         return 1
     if result["missing_source_ids"]:
         print("SOURCE HEALTH WARNING: rapport incomplet pour les sources activées :", ", ".join(result["missing_source_ids"]))

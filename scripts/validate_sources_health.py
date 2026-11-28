@@ -48,7 +48,8 @@ def compare_source_health(
         item for item in sources
         if isinstance(item, dict) and item.get("enabled", True) is not False
     ]
-    rows = report.get("sources") if isinstance(report.get("sources"), list) else []
+    health_rows_is_list = isinstance(report.get("sources"), list)
+    rows = report.get("sources") if health_rows_is_list else []
     active_ids, duplicate_active = _unique_ids(active_sources, "id")
     report_ids, duplicate_report = _unique_ids(rows, "source_id")
     active_missing_ids = [index for index, item in enumerate(active_sources) if not str(item.get("id") or "").strip()]
@@ -91,6 +92,7 @@ def compare_source_health(
         "active_total": len(active_sources),
         "active_unique_ids": len(active_set),
         "health_rows": len(rows),
+        "health_rows_is_list": health_rows_is_list,
         "health_unique_ids": len(report_set),
         "missing_source_ids": sorted(active_set - report_set),
         "unexpected_source_ids": sorted(report_set - active_set),
@@ -111,6 +113,7 @@ def compare_source_health(
             and not duplicate_report
             and not active_missing_ids
             and not health_missing_ids
+            and health_rows_is_list
             and not non_object_source_rows
             and not invalid_enabled_flags
             and declared_count_is_valid
@@ -133,6 +136,10 @@ def main() -> int:
         or result["unexpected_source_ids"]
         or result["active_rows_without_id"]
         or result["health_rows_without_id"]
+        or not result["health_rows_is_list"]
+        or result["non_object_source_rows"]
+        or result["invalid_enabled_flags"]
+        or not result["declared_count_is_valid"]
         or not result["declared_count_matches"]
     ):
         print("SOURCE HEALTH ERROR: identifiants dupliqués/absents, sources inattendues ou compteur incohérent.")

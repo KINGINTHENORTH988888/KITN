@@ -154,6 +154,8 @@ def _retry_delay_seconds(retry_after: str | None, attempt: int, now: datetime | 
     if retry_after:
         try:
             delay = float(retry_after.strip())
+            if not math.isfinite(delay):
+                delay = None
         except (TypeError, ValueError):
             try:
                 retry_at = parsedate_to_datetime(retry_after)

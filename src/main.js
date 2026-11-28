@@ -698,6 +698,7 @@ let sortOrder = "newest";
 let selectedPrincipleIndex = 0;
 let selectedAcademyIndex = 0;
 let quizAnswers = loadAcademyProgress();
+let academyCatalogueLoaded = false;
 let academyProgressNotice = "";
 let selectedQuizQuestionIndex = 0;
 let searchQuery = "";
@@ -2488,9 +2489,14 @@ function render() {
         if (payload?.format !== "kitn-academy-progress" || payload?.version !== 1) {
           throw new Error("Unsupported backup format");
         }
-        const imported = mergeAcademyProgress({}, payload.answers, ACADEMY_TRACKS[lang]);
+        // The user can import immediately after opening Academy, before its
+        // full catalogue fetch completes. In that window, validate only the
+        // answer shape; initAcademy() will validate question/option indexes
+        // against the real catalogue once it arrives.
+        const availableTracks = academyCatalogueLoaded ? ACADEMY_TRACKS[lang] : null;
+        const imported = mergeAcademyProgress({}, payload.answers, availableTracks);
         const importedCount = Object.keys(imported).length;
-        const nextAnswers = mergeAcademyProgress(quizAnswers, imported, ACADEMY_TRACKS[lang]);
+        const nextAnswers = mergeAcademyProgress(quizAnswers, imported, availableTracks);
         if (!saveJsonStorage(ACADEMY_PROGRESS_KEY, nextAnswers)) {
           academyProgressNotice = c.manualStorageErrorMsg;
         } else {
@@ -2877,16 +2883,19 @@ async function initAcademy() {
     const res = await fetch("/data/academy/academy.json", { cache: "no-store" });
     if (!res.ok) return;
     const data = await res.json();
-    if (data?.tracks && typeof data.tracks === "object") {
+    const hasCatalogue = ["fr", "ar"].some((language) =>
+      Array.isArray(data?.tracks?.[language]) && data.tracks[language].length
+    );
+    if (hasCatalogue && data?.tracks && typeof data.tracks === "object") {
       if (Array.isArray(data.tracks.fr) && data.tracks.fr.length) {
         ACADEMY_TRACKS.fr = data.tracks.fr;
       }
       if (Array.isArray(data.tracks.ar) && data.tracks.ar.length) {
         ACADEMY_TRACKS.ar = data.tracks.ar;
       }
-      // Reconcile saved answers only after the real catalogue is available.
-      // This removes obsolete question/option indexes without losing valid
-      // progress while the application is still using its fallback tracks.
+      // Reconcile saved and just-imported answers only after the real
+      // catalogue is available.
+      academyCatalogueLoaded = true;
       quizAnswers = normalizeAcademyProgress(quizAnswers, ACADEMY_TRACKS[lang]);
       saveJsonStorage(ACADEMY_PROGRESS_KEY, quizAnswers);
       render();

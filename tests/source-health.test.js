@@ -158,3 +158,30 @@ test("source report timestamps reject invalid timezone offsets", () => {
   assert.equal(getSourceHealthFreshness("2026-11-28T10:00:00+25:00", now), "unknown");
   assert.equal(getSourceHealthFreshness("2026-11-28T10:00:00+14:30", now), "unknown");
 });
+
+
+test("duplicate health report rows are marked ambiguous instead of silently using the last row", () => {
+  const rows = reconcileSourceHealth(
+    [{ id: "duplicated", name: "Source dupliquée", enabled: true }],
+    [
+      { source_id: "duplicated", status: "ok", fetched: 10, accepted: 8 },
+      { source_id: "duplicated", status: "error", error: "HTTP 500", fetched: 2, accepted: 0 }
+    ],
+  );
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].status, "unknown");
+  assert.equal(rows[0].stage, "rapport_ambigu");
+  assert.equal(rows[0].reported, true);
+  assert.equal(rows[0].duplicate_report_rows, 2);
+  assert.equal(rows[0].fetched, 0);
+  assert.match(rows[0].error, /même identifiant/);
+});
+
+test("malformed report rows do not create false duplicate identifiers", () => {
+  const rows = reconcileSourceHealth(
+    [{ id: "valid", name: "Source valide", enabled: true }],
+    [null, [], "invalid", { source_id: "valid", status: "ok", fetched: 3, accepted: 2 }],
+  );
+  assert.equal(rows[0].status, "ok");
+  assert.equal(rows[0].fetched, 3);
+});

@@ -711,3 +711,13 @@ Lecture statique du snapshot de la branche d'audit (aucun appel aux fournisseurs
 - Le workflow PR exécute désormais explicitement les validateurs national, régional et index de recherche après la suite unitaire.
 - Commits : `8e5d740` (validateur), `7d77def` (tests), puis mise à jour du workflow et de cette feuille de route.
 - Les tests Python et la CI sur la tête courante ne sont pas encore confirmés ; le build Cloudflare Pages est en cours de vérification.
+
+
+### Contrôle de rendu de la prévisualisation — 28 novembre 2026
+
+- Déploiement Pages confirmé sur le commit `9716195` : https://154979d3.kitn.pages.dev (prévisualisation de branche, pas production).
+- Extraction du contenu rendu sur les routes directes : la Bibliothèque affiche bien 37 notices, 5 sources, 36 résumés, 7 notices à vérifier, 0 titre/source manquant et 0 doublon potentiel ; les collections et liens institutionnels sont présents.
+- La route Academy contient bien le tableau de progression (DGSN, IRAT, concours administratifs), les deux modules de cours du parcours DGSN et le QCM ; l'extracteur de page peut aussi remonter la section Recherche masquée, donc son texte brut ne doit pas être interprété comme l'écran visible sans contrôle navigateur.
+- Maroc en chiffres expose les séries et les filtres ; les pages sont rendues dans le HTML de prévisualisation. Le contrôle par navigateur interactif (clics, console, largeur mobile et RTL) n'a pas été exécuté : l'automatisation navigateur n'a pas démarré, et aucun crédit ni service payant n'a été ajouté.
+- Sur le SHA contrôlé, Cloudflare Pages est réussi ; le build Workers était encore en cours au dernier relevé. Aucun workflow GitHub Actions n'est attaché aux derniers commits créés via l'intégration ; la suite Python n'est donc pas certifiée sur cette tête.
+- Aucun changement de production, aucun merge, aucun rebase.

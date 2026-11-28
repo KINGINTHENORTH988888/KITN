@@ -1143,3 +1143,13 @@ Priorité inchangée : obtenir une exécution CI sur une tête actuelle, puis po
 - Vérification statique après écriture : garde-fou, test de l'entier géant et protection contre les doublons sont présents. 30 méthodes Python et 19 tests Node sont déclarés dans les fichiers.
 - Le SHA de code/tests vérifié est `3dfc9f3732630d995b1171de78f3d33ceb17d075`. Aucun status check ni workflow Actions n'est associé à ce SHA ; les suites restent non exécutées dans cette session.
 - État inchangé : PR #22 brouillon, non fusionnée, non mergeable ; branche divergente, 960 commits en avance et 2 en retard. Aucun merge, rebase, déploiement ou changement de `main`.
+
+
+## Collecteurs — validation de Retry-After non fini (28 novembre 2026)
+
+- `pipeline/collectors.py` : le parseur de l'en-tête HTTP `Retry-After` rejette maintenant les valeurs numériques non finies (`NaN`, `Infinity`, `-Infinity`). Elles déclenchent le backoff exponentiel borné au lieu de contaminer le calcul du délai.
+- `tests/test_collector_retries.py` : un test couvre les trois valeurs non finies et vérifie le délai de repli attendu.
+- Contrôle statique après écriture : modification et test présents sur la branche. Les tests n'ont pas été exécutés dans cette session ; aucun statut CI ni workflow n'est associé à la tête courante.
+- Vérification des miroirs : les fichiers régionaux `data/regional-statistics.json` et `public/data/regional-statistics.json` ont le même SHA Git et le même contenu (662 631 caractères). Les fichiers nationaux `data/statistics.json` et `public/data/statistics.json` ont également le même SHA Git ; le connecteur n'a pas restitué leur contenu volumineux, donc aucune conclusion de comparaison textuelle indépendante n'est ajoutée.
+- Le dépôt suit 191 fichiers sous `node_modules/`, mais les mêmes 191 chemins sont déjà présents sur `main`. `.gitignore` exclut déjà `node_modules/` pour les nouveaux fichiers ; leur suppression de cette seule branche ne serait pas une correction autonome et n'a pas été effectuée.
+- Aucun endpoint live supplémentaire n'a été interrogé : les résultats historiques HTTP 429 OpenAlex et HTTP 403 MONIA ne sont pas présentés comme résolus.

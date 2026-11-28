@@ -34,3 +34,15 @@ test("pagination supports Arabic and French result sets without changing their c
   assert.deepEqual(getPageSlice(items, 1, 2).items, ["المغرب", "chômage"]);
   assert.deepEqual(getPageSlice(items, 2, 2).items, ["اقتصاد"]);
 });
+
+test("pagination safely falls back for non-coercible page values", () => {
+  const symbolPage = getPageSlice(["a", "b"], Symbol("page"), 1);
+  assert.equal(symbolPage.page, 1);
+  assert.deepEqual(symbolPage.items, ["a"]);
+  const throwingPage = {
+    valueOf() {
+      throw new Error("cannot convert");
+    }
+  };
+  assert.equal(getPageSlice(["a", "b"], throwingPage, 1).page, 1);
+});

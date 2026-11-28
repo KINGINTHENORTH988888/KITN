@@ -34,6 +34,47 @@ function periodKey(value) {
   return year ? Number(year[1]) * 10 : Number.NaN;
 }
 
+test("national statistics preserve unique identities, provenance and coherent histories", () => {
+  const indicators = statistics.indicators || [];
+  assert.equal(indicators.length, statistics.indicator_count);
+  const ids = indicators.map((item) => item.id);
+  const codes = indicators.map((item) => item.indicator_code);
+  assert.ok(ids.every(Boolean), "every national indicator needs an ID");
+  assert.ok(codes.every(Boolean), "every national indicator needs a stable code");
+  assert.equal(new Set(ids).size, ids.length, "national indicator IDs must be unique");
+  assert.equal(new Set(codes).size, codes.length, "national indicator codes must be unique");
+
+  for (const item of indicators) {
+    assert.ok(item.label_fr, `${item.id} needs a French label`);
+    assert.ok(item.unit_fr, `${item.id} needs a French unit`);
+    assert.ok(item.source_name, `${item.id} needs a source name`);
+    assert.match(item.source_url || "", /^https:\/\//, `${item.id} needs an HTTPS source URL`);
+    assert.ok(Array.isArray(item.history) && item.history.length > 0, `${item.id} needs a non-empty history`);
+
+    const periods = item.history.map((point) => String(point?.year ?? ""));
+    assert.ok(periods.every(Boolean), `${item.id} has a missing history period`);
+    assert.equal(new Set(periods).size, periods.length, `${item.id} has duplicate history periods`);
+
+    for (const point of item.history) {
+      assert.ok(
+        point.value === null || (typeof point.value === "number" && Number.isFinite(point.value)),
+        `${item.id} values must be finite numbers or explicit nulls`,
+      );
+    }
+
+    const latest = item.history[item.history.length - 1];
+    assert.ok(item.latest, `${item.id} needs a latest observation`);
+    assert.equal(item.latest.year, latest.year, `${item.id} latest period must match its last history point`);
+    assert.equal(item.latest.value, latest.value, `${item.id} latest value must match its last history point`);
+
+    if (item.previous && item.history.length > 1) {
+      const previous = item.history[item.history.length - 2];
+      assert.equal(item.previous.year, previous.year, `${item.id} previous period must match its penultimate history point`);
+      assert.equal(item.previous.value, previous.value, `${item.id} previous value must match its penultimate history point`);
+    }
+  }
+});
+
 test("published regional dataset has the expected complete series inventory", () => {
   assert.equal(regional.series.length, regional.series_count);
   // The PR validation snapshot may run before the live HCP social-data

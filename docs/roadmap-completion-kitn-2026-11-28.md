@@ -611,3 +611,13 @@ La validation de report couvre désormais les séries nationales et régionales.
 - Commits : `8e76851` (fraîcheur), `07b2b13` (tests), puis renforcement complémentaire des cas malformés.
 - Le seuil est fixé à 24 heures, cohérent avec une veille planifiée deux fois par jour.
 - L'état réel du snapshot versionné est toujours à rafraîchir par une collecte ; aucun appel réseau n'a été effectué par ce validateur.
+
+
+### Vérification croisée de la configuration et de la collecte sur main — 28 novembre 2026
+
+- Correction d'interprétation importante : les deux IDs absents du rapport de la branche d'audit (`alalam_ar` et `hcp_social_indicators_2026`) sont deux sources ajoutées à la configuration de cette branche. Ils ne démontrent pas, à eux seuls, une panne de collecteur.
+- Sur `main`, la configuration consultée contient 62 sources, dont 20 activées ; le rapport généré le 28 novembre à 16:19:02 UTC contient bien 20 lignes et couvre les 20 sources activées.
+- La collecte programmée sur `main` a réussi au run GitHub Actions **46164483776**, SHA `2a134a8` au démarrage. Le pipeline a exécuté 46 tests Python avec succès, la collecte, puis le build Vite. Le job a ensuite publié ses données générées sur `main` via son mécanisme automatique existant ; aucune écriture manuelle de cette session n'a ciblé `main`.
+- Le rapport actuel de `main` conserve 7 erreurs OpenAlex HTTP 429, une erreur MONIA HTTP 403 et un avertissement HCP Emploi. Ces états restent à résoudre ; aucune tentative de contournement du 403.
+- L'audit npm exécuté dans le workflow a signalé 2 vulnérabilités (1 modérée, 1 élevée). Le workflow ne bloque pas dessus car la commande utilise `|| true`. Les dépendances doivent être identifiées précisément avant toute mise à jour.
+- Ce run concerne exclusivement `main` et ne valide pas les nouveaux changements de la branche d'audit. Au dernier contrôle, aucun run Actions n'était attaché au SHA de tête de la PR.

@@ -2004,16 +2004,28 @@ def collect_world_bank_api(source: dict) -> list[dict]:
             continue
 
         history = []
+        invalid_numeric_rows = 0
         for row in payload[1]:
             if not isinstance(row, dict) or row.get("value") is None:
+                continue
+            if isinstance(row.get("value"), bool):
+                invalid_numeric_rows += 1
                 continue
             try:
                 value = float(row["value"])
                 year = int(row["date"])
-            except (TypeError, ValueError):
+            except (TypeError, ValueError, OverflowError):
+                invalid_numeric_rows += 1
+                continue
+            if not math.isfinite(value):
+                invalid_numeric_rows += 1
                 continue
             history.append({"year": year, "value": value})
         history.sort(key=lambda point: point["year"])
+        if invalid_numeric_rows:
+            warnings.append(
+                f"{code} : {invalid_numeric_rows} observation(s) non numérique(s) ou non finie(s) ignorée(s)."
+            )
         if not history:
             warnings.append(f"{code} : aucune observation numérique disponible pour le Maroc sur la période demandée.")
             continue

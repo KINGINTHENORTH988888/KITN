@@ -478,3 +478,13 @@ La validation de report couvre désormais les séries nationales et régionales.
 - Vérification distante : helper, gestionnaire d'événement et tests retrouvés sur la branche. Les gestionnaires des filtres de catégorie, recherche et période réinitialisent déjà la pagination ; les boutons de page rejettent les numéros non entiers ou inférieurs à 1.
 - Aucun status check ni workflow PR n'est retourné pour le SHA final vérifié (`127ea0eb51d1e5deafea9a96112236ff8d56eba2`). L'exécution complète de `npm run test:frontend` et du build reste à faire ; aucun succès de test n'est revendiqué.
 - PR #22 toujours ouverte, en brouillon et non fusionnée ; aucun merge, rebase, déploiement ou changement de `main`/production.
+
+
+## 23. Synchronisation des raccourcis d'espaces avec l'URL — 28 novembre 2026
+
+- Défaut confirmé sur les cartes d'accès rapide de l'accueil : le clic changeait `activeSpace` et rerendait l'interface, mais ne mettait pas à jour l'URL ni l'historique du navigateur. L'espace affiché pouvait donc ne pas correspondre à l'URL, et un rafraîchissement pouvait perdre la navigation effectuée.
+- Correction : ajout de `getSpaceNavigationTarget` dans `src/navigation.js`, puis utilisation dans le gestionnaire `data-jump-space` pour normaliser l'espace, effacer l'article actif et appeler `history.pushState` avec la route canonique de l'espace.
+- Tests ajoutés : résolution des routes connues, rejet des clés inconnues/héritées, fallback sûr et vérification du raccordement du gestionnaire à l'historique navigateur.
+- Commits : `ec80f6c` (helper), `8788d86` (intégration), `e3c4409` (tests).
+- Vérification distante du helper, de l'événement et des tests après écriture. L'exécution réelle de la suite Node et du build reste non confirmée ; aucun résultat de test n'est revendiqué.
+- Aucun merge, rebase ou déploiement ; `main` et le site public restent intacts.

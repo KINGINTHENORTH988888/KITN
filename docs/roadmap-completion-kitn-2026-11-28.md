@@ -507,3 +507,14 @@ La validation de report couvre désormais les séries nationales et régionales.
 - Test statique de non-régression ajouté pour vérifier le recalcul du libellé depuis la configuration linguistique active.
 - Vérification distante du raccordement et du test à effectuer après écriture. La suite Node, le build et la CI sur le SHA final restent non exécutés/non confirmés.
 - Aucun merge, rebase ou déploiement ; `main` et le site public restent intacts.
+
+
+## 26. Harmonisation des favoris entre Vite et Astro — 28 novembre 2026
+
+- Défaut confirmé dans la nouvelle interface Astro : les pages `/favoris` et `/fiche` lisaient et écrivaient les identifiants bruts (`abc123`), alors que l'interface principale stocke les clés canoniques `id:abc123`. Les favoris enregistrés depuis l'interface principale n'étaient donc pas reconnus par les pages Astro.
+- Correction : ajout de `src/favorites.js` pour centraliser la normalisation des clés côté application principale ; les deux scripts Astro utilisent la même convention de clé et reconnaissent aussi les anciennes clés brutes.
+- La suppression d'un favori efface les deux formats (clé canonique et ancien identifiant brut), sans toucher aux autres entrées. L'ajout depuis la fiche utilise désormais la clé canonique.
+- Tests ajoutés dans `tests/favorites.test.js` : normalisation, compatibilité legacy, suppression, raccordement Vite et raccordement des deux pages Astro.
+- Audit des artefacts : la liste des fichiers modifiés de la PR montrait cinq suppressions de fichiers `.pyc`. L'arbre actuel de la branche ne contient aucun `.pyc`, et `.gitignore` comporte déjà les règles `__pycache__/` et `*.py[cod]`. Aucun retrait supplémentaire n'était nécessaire.
+- Limite : tests et builds complets non exécutés dans cette session ; la CI doit valider le SHA final.
+- Aucun merge, rebase ou déploiement ; `main` et le site public restent intacts.

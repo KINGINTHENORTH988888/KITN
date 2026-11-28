@@ -37,6 +37,13 @@ def compare_source_health(
     max_age_hours: float = 24,
 ) -> dict[str, Any]:
     """Compare source coverage and freshness without contacting source endpoints."""
+    non_object_source_rows = [
+        index for index, item in enumerate(sources) if not isinstance(item, dict)
+    ]
+    invalid_enabled_flags = [
+        index for index, item in enumerate(sources)
+        if isinstance(item, dict) and "enabled" in item and not isinstance(item["enabled"], bool)
+    ]
     active_sources = [
         item for item in sources
         if isinstance(item, dict) and item.get("enabled", True) is not False
@@ -48,7 +55,14 @@ def compare_source_health(
     health_missing_ids = [index for index, item in enumerate(rows) if not isinstance(item, dict) or not str(item.get("source_id") or "").strip()]
     active_set, report_set = set(active_ids), set(report_ids)
     declared_count = report.get("active_sources")
-    declared_count_matches = declared_count is None or declared_count == len(active_sources)
+    declared_count_is_valid = (
+        declared_count is None
+        or (isinstance(declared_count, int) and not isinstance(declared_count, bool))
+    )
+    declared_count_matches = (
+        declared_count is None
+        or (declared_count_is_valid and declared_count == len(active_sources))
+    )
 
     checked_now = now or datetime.now(timezone.utc)
     if checked_now.tzinfo is None:
@@ -72,6 +86,8 @@ def compare_source_health(
 
     return {
         "configured_total": len(sources),
+        "non_object_source_rows": non_object_source_rows,
+        "invalid_enabled_flags": invalid_enabled_flags,
         "active_total": len(active_sources),
         "active_unique_ids": len(active_set),
         "health_rows": len(rows),
@@ -87,6 +103,7 @@ def compare_source_health(
         "max_age_hours": max_age_hours,
         "freshness_status": freshness_status,
         "declared_active_sources": declared_count,
+        "declared_count_is_valid": declared_count_is_valid,
         "declared_count_matches": declared_count_matches,
         "coverage_complete": (
             active_set == report_set

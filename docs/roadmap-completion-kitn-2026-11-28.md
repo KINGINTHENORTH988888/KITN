@@ -887,3 +887,24 @@ Lecture statique du snapshot de la branche d'audit (aucun appel aux fournisseurs
 - Commits de correction : `e1b861c`, `7ead7de`, `e54405c`.
 - Le code et les tests ont été relus sur la branche ; l'exécution des tests et la CI sur la tête courante restent à obtenir.
 - Progression globale : **42 %** (inchangée ; correctif de qualité additionnel, non validé par exécution).
+
+
+## Contrôle HCP régional — lecture seule par défaut et couverture exacte (28 novembre 2026)
+
+- Défaut corrigé : `scripts/validate_hcp_emo_regional_live.py` écrivait les deux snapshots `data/` et `public/data/` même lorsqu'il était invoqué depuis le workflow PR présenté comme lecture seule.
+- Le validateur n'écrit plus rien par défaut ; l'écriture est opt-in avec `--write`. Le workflow de prévisualisation HCP utilise explicitement ce paramètre pour conserver les fichiers comme artefacts de revue.
+- La validation exige maintenant une et une seule série pour chaque combinaison indicateur × périmètre (national/urbain/rural) × région. Les doublons et combinaisons manquantes/inattendues bloquent la génération du snapshot.
+- La série témoin de Dakhla est recherchée avant toute écriture, afin qu'une absence de cet élément ne laisse pas un artefact partiel déjà produit.
+- Quatre tests Python couvrent l'absence d'écriture par défaut, l'opt-in explicite, l'identité des deux miroirs et le rejet d'une combinaison dupliquée. Un test frontend vérifie la commande sans `--write` dans le workflow PR et avec `--write` dans le workflow de prévisualisation.
+- Vérification statique des fichiers et des appels de workflow effectuée. Les tests Python/Node et les workflows GitHub Actions n'ont pas été exécutés sur la tête courante.
+- Progression globale estimée : **43 %**. Cette hausse reflète une correction concrète du comportement d'écriture et un contrôle de couverture plus strict ; elle ne vaut pas validation CI.
+- État avant l'ajout du présent checkpoint documentaire : branche `audit/kitn-quality-review-2026-11`, PR #22, SHA `04ea8a5eed1356057657f2f07af3d97c4592d86c`, 900 commits en avance et 2 en retard sur `main`, 95 fichiers modifiés, PR brouillon/non fusionnée/non mergeable.
+- Aucun merge, rebase, changement de `main` ni déploiement de production.
+
+### À poursuivre
+1. Obtenir une CI sur la tête exacte, exécuter les suites Python/Node et les builds Vite/Astro, corriger chaque échec.
+2. Actualiser le rapport de santé des sources et traiter les sources activées absentes du snapshot.
+3. Vérifier les collecteurs et leur provenance/fraîcheur réelle (OpenAlex, HCP, BAM MONIA/CKAN, MEF, World Bank, etc.).
+4. Vérifier la qualité métier des séries nationales/régionales et des jeux BAM, puis la bibliothèque/index documentaire.
+5. Finaliser les espaces publics, Academy, navigation, mobile, RTL arabe, accessibilité et sécurité.
+6. Audit de performance, configuration Cloudflare, sauvegardes, préproduction ; fusion et déploiement seulement avec autorisation explicite.

@@ -29,7 +29,7 @@ class HcpRegionalLiveValidatorTests(unittest.TestCase):
                         "residence_scope": scope,
                         "geography_code": region,
                         "history": [
-                            {"year": period, "value": 10.0}
+                            {"year": period, "value": 10.0, "quality_flag": "standard"}
                             for period in ("T1/2026", "T2/2026", "T3/2026")
                         ],
                         "latest": {"year": "T3/2026", "value": 10.0},

@@ -919,3 +919,13 @@ Lecture statique du snapshot de la branche d'audit (aucun appel aux fournisseurs
 - Relecture statique du script, des tests et des workflows effectuée. Aucune exécution CI ni lancement manuel n'a été observé sur le SHA courant.
 - Progression globale maintenue à **43 %** : amélioration fonctionnelle et tests ajoutés, mais validation automatisée toujours en attente.
 
+
+
+## État de contrôle après les corrections HCP (28 novembre 2026)
+
+- SHA vérifié avant ce checkpoint : `5b7efb11b86891053b6017837401c69b3f707e6f`.
+- PR #22 : 908 commits en avance, 2 en retard sur `main` ; 95 fichiers modifiés ; brouillon, non fusionnée, non mergeable.
+- Contrôles statiques des fichiers : 4 tests Python dans `tests/test_hcp_regional_live_validator.py`, 7 tests Node dans `tests/workflow-coverage.test.js` ; invocation PR sans `--write`, workflow preview avec `--write`, déclenchement manuel configuré.
+- Aucun statut de commit et aucun workflow associé au SHA vérifié. Ces tests sont ajoutés mais pas exécutés ; les builds ne sont pas validés.
+- Aucun fichier `__pycache__` ne reste dans l'arbre de la branche ; les cinq fichiers de bytecode apparaissent comme suppressions par rapport à `main`.
+- Progression globale : **43 %**.

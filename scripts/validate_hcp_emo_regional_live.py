@@ -41,6 +41,19 @@ def main(*, write_output: bool = False) -> None:
         for series in regional
         for point in (series.get("history") or [])
     }
+    actual_keys = [
+        (series.get("indicator_code"), series.get("residence_scope"), series.get("geography_code"))
+        for series in regional
+    ]
+    expected_keys = {
+        (indicator, scope, region)
+        for indicator in indicators
+        for scope in scopes
+        for region in regions
+    }
+    duplicate_keys = len(actual_keys) != len(set(actual_keys))
+    missing_keys = expected_keys - set(actual_keys)
+    unexpected_keys = set(actual_keys) - expected_keys
 
     print("HCP NATIONAL ITEMS:", len(items))
     print("HCP REGIONAL SERIES:", len(regional))
@@ -58,7 +71,19 @@ def main(*, write_output: bool = False) -> None:
         raise SystemExit(f"Unexpected periods: {sorted(periods)}")
     if warnings:
         raise SystemExit("The HCP collector reported warnings during the live validation")
+    if duplicate_keys or missing_keys or unexpected_keys:
+        raise SystemExit(
+            "The HCP regional dataset does not contain exactly one row for every "
+            "indicator/scope/region combination "
+            f"(duplicates={duplicate_keys}, missing={len(missing_keys)}, unexpected={len(unexpected_keys)})."
+        )
 
+    sample = next(
+        series for series in regional
+        if series.get("indicator_code") == "HCP_EMO_REGIONAL_STRICT_UNEMPLOYMENT"
+        and series.get("residence_scope") == "all"
+        and series.get("geography_code") == "DAKHLA_OUED_ED_DAHAB"
+    )
     collected_at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     regional_series = []
     for item in regional:
@@ -88,12 +113,6 @@ def main(*, write_output: bool = False) -> None:
     else:
         print("HCP REGIONAL DATASET: validation only; no repository files modified.")
 
-    sample = next(
-        series for series in regional
-        if series.get("indicator_code") == "HCP_EMO_REGIONAL_STRICT_UNEMPLOYMENT"
-        and series.get("residence_scope") == "all"
-        and series.get("geography_code") == "DAKHLA_OUED_ED_DAHAB"
-    )
     print("SAMPLE DAKHLA STRICT UNEMPLOYMENT:", sample.get("latest"))
 
 

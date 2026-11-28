@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getSpaceNavigationTarget } from "../src/navigation.js";
+import { getSpaceNavigationTarget, getThemePoleFilterState } from "../src/navigation.js";
 import { readFile } from "node:fs/promises";
 
 const source = await readFile(new URL("../src/main.js", import.meta.url), "utf8");
@@ -401,4 +401,31 @@ test("space navigation resolves known routes and safely rejects unknown keys", (
     space: "all",
     path: "/",
   });
+});
+
+
+test("theme filters replace a previous single-pole filter", () => {
+  const state = getThemePoleFilterState(
+    ["institutions_gouvernance", "economie_finances_publiques"],
+    "Institutions & économie"
+  );
+  assert.deepEqual(state, {
+    selectedPolesFilter: ["institutions_gouvernance", "economie_finances_publiques"],
+    activePoleLabel: "Institutions & économie",
+    selectedSinglePoleFilter: "",
+  });
+});
+
+test("theme filter state safely normalizes invalid inputs", () => {
+  assert.deepEqual(getThemePoleFilterState(null, null), {
+    selectedPolesFilter: [],
+    activePoleLabel: "",
+    selectedSinglePoleFilter: "",
+  });
+});
+
+test("applying a theme explicitly clears the single-pole selector", () => {
+  const handler = source.slice(source.indexOf('document.getElementById("filter-by-theme")'), source.indexOf('document.querySelectorAll("[data-academy-export]")'));
+  assert.match(handler, /getThemePoleFilterState\(th\.poles, th\.title\)/);
+  assert.match(handler, /selectedSinglePoleFilter = filterState\.selectedSinglePoleFilter/);
 });

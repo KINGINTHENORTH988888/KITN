@@ -210,3 +210,7 @@ Le jeu de tests couvre désormais les deux formats de `Retry-After`, le plafond 
 ### Validation stricte du schéma
 
 La configuration des sources doit contenir des objets avec un champ `enabled` booléen lorsqu'il est présent. Le compteur `active_sources` doit être un entier (pas un booléen). Le validateur signale et bloque maintenant les lignes de configuration malformées.
+
+### Contrôle du snapshot régional
+
+Le snapshot comporte 342 séries (234 trimestrielles EMO et 108 HCP Social), 930 observations et 342 clés uniques. L'audit statique n'a détecté ni champ obligatoire manquant, ni période dupliquée/désordonnée, ni valeur invalide, ni décalage du dernier point. Les miroirs source/public partagent le même SHA Git. Un validateur automatisé et des tests ont été ajoutés ; la fraîcheur auprès du HCP reste un contrôle distinct.

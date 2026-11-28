@@ -65,3 +65,12 @@ test("the full PR workflow runs every publication validator and frontend build",
     assert.ok(workflow.includes(command), `main workflow must run ${command}`);
   }
 });
+
+test("HCP regional validator writes preview files only when explicitly requested", () => {
+  const liveWorkflow = readFileSync(
+    new URL("../.github/workflows/hcp-live-validation.yml", import.meta.url),
+    "utf8",
+  );
+  assert.match(workflow, /python scripts\/validate_hcp_emo_regional_live\.py\n/);
+  assert.match(liveWorkflow, /python scripts\/validate_hcp_emo_regional_live\.py --write/);
+});

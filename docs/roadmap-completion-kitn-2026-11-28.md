@@ -398,3 +398,14 @@ La validation de report couvre désormais les séries nationales et régionales.
 - Les copies publiques de `sources-health.json`, `regional-statistics.json` et `search-index.json` sont identiques aux fichiers sources dans cette branche. La lecture du gros `statistics.json` par le connecteur a renvoyé un contenu vide pour les deux chemins : leur parité complète reste non vérifiée.
 - Aucun secret GitHub n'a été lu. L'existence, l'activation et le quota de `OPENALEX_API_KEY` ne sont pas vérifiables depuis cet audit ; ne pas en déduire que la clé est absente ou invalide.
 - Aucun changement de configuration ni de données générées n'a été effectué ; aucune source n'a été désactivée pour masquer les erreurs.
+
+
+## 17. OpenAlex — correction de la classification des HTTP 429 — 28 novembre 2026
+
+- Relecture du collecteur à la lumière de la documentation OpenAlex actuelle (mise à jour le 23 novembre 2026) : first_dollar et les 429 sans motif explicite peuvent être temporaires et fournir Retry-After. Ils ne doivent pas être assimilés à daily_budget.
+- Correction de _fetch_text : les motifs daily_budget et not_enough_credits restent non réessayables et déclenchent le coupe-circuit local ; les autres motifs, y compris first_dollar et les réponses sans motif, suivent Retry-After ou un backoff exponentiel borné (4 tentatives maximum).
+- Tests de non-régression ajoutés : first_dollar retenté avec le délai fournisseur ; 429 non classé retenté avec backoff ; test du coupe-circuit rendu explicite sur daily_budget.
+- Le collecteur conserve l'authentification Bearer (clé absente de l'URL), le délai global entre requêtes et la limite dure de résultats par source.
+- Commits : 24a0a8d (correctif), 55d48ea (tests).
+- Vérification du contenu distant effectuée. Les tests Python n'ont pas été exécutés dans cette session ; CI exacte non confirmée.
+- Source de référence : OpenAlex Help Center, Authentication et Error Handling, consultés le 28 novembre 2026.

@@ -68,6 +68,51 @@ def compare_source_health(
         or (declared_count_is_valid and declared_count == len(rows))
     )
 
+    report_count_fields = ("total_fetched", "total_accepted")
+    invalid_report_count_fields = [
+        field for field in report_count_fields
+        if field in report
+        and (
+            not isinstance(report[field], int)
+            or isinstance(report[field], bool)
+            or report[field] < 0
+        )
+    ]
+    invalid_health_row_count_fields: list[str] = []
+    row_count_fields = ("fetched", "accepted", "statistics_collected")
+    for index, row in enumerate(rows):
+        if not isinstance(row, dict):
+            continue
+        for field in row_count_fields:
+            if field in row and (
+                not isinstance(row[field], int)
+                or isinstance(row[field], bool)
+                or row[field] < 0
+            ):
+                invalid_health_row_count_fields.append(f"{index}.{field}")
+        fetched = row.get("fetched")
+        accepted = row.get("accepted")
+        if (
+            isinstance(fetched, int) and not isinstance(fetched, bool)
+            and isinstance(accepted, int) and not isinstance(accepted, bool)
+            and accepted > fetched
+        ):
+            invalid_health_row_count_fields.append(f"{index}.accepted_exceeds_fetched")
+
+    aggregate_count_mismatches = []
+    for total_field, row_field in (("total_fetched", "fetched"), ("total_accepted", "accepted")):
+        if total_field not in report:
+            continue
+        if all(
+            isinstance(row, dict)
+            and isinstance(row.get(row_field), int)
+            and not isinstance(row.get(row_field), bool)
+            and row.get(row_field) >= 0
+            for row in rows
+        ):
+            if report[total_field] not in invalid_report_count_fields and report[total_field] != sum(row[row_field] for row in rows):
+                aggregate_count_mismatches.append(total_field)
+
     checked_now = now or datetime.now(timezone.utc)
     if checked_now.tzinfo is None:
         checked_now = checked_now.replace(tzinfo=timezone.utc)
@@ -110,6 +155,9 @@ def compare_source_health(
         "declared_active_sources": declared_count,
         "declared_count_is_valid": declared_count_is_valid,
         "declared_count_matches": declared_count_matches,
+        "invalid_report_count_fields": invalid_report_count_fields,
+        "invalid_health_row_count_fields": invalid_health_row_count_fields,
+        "aggregate_count_mismatches": aggregate_count_mismatches,
         "coverage_complete": (
             active_set == report_set
             and not duplicate_active
@@ -144,6 +192,9 @@ def main() -> int:
         or result["invalid_enabled_flags"]
         or not result["declared_count_is_valid"]
         or not result["declared_count_matches"]
+        or result["invalid_report_count_fields"]
+        or result["invalid_health_row_count_fields"]
+        or result["aggregate_count_mismatches"]
     ):
         print("SOURCE HEALTH ERROR: identifiants dupliqués/absents, sources inattendues ou compteur incohérent.")
         return 1

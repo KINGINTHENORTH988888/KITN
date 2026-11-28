@@ -245,8 +245,56 @@ def _is_superseded_legacy_bam_series(previous: dict, current_series: dict) -> bo
 
 
 
+def _is_finite_statistics_value(value: object) -> bool:
+    """Accept explicit missing values and finite numeric observations, never booleans."""
+    if value is None:
+        return True
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return False
+    try:
+        return math.isfinite(float(value))
+    except (OverflowError, TypeError, ValueError):
+        # Extremely large integers cannot be represented as finite JSON numbers.
+        return False
+
 def _is_valid_statistics_series(series: dict) -> bool:
-    """Reject BAM CKAN series with unusable units, periods or numeric observations."""
+    """Validate observation shapes and numeric values for every source, plus BAM metadata."""
+    if not isinstance(series, dict):
+        return False
+
+    history = series.get("history", [])
+    if history is None:
+        history = []
+    if not isinstance(history, list):
+        return False
+
+    points = list(history)
+    for field in ("previous", "latest"):
+        point = series.get(field)
+        if point is not None:
+            if not isinstance(point, dict):
+                return False
+            points.append(point)
+
+    if not points:
+        return False
+
+    has_numeric_observation = False
+    for point in points:
+        if not isinstance(point, dict):
+            return False
+        period_value = point.get("year")
+        if period_value is None or not str(period_value).strip():
+            return False
+        value = point.get("value")
+        if not _is_finite_statistics_value(value):
+            return False
+        if value is not None:
+            has_numeric_observation = True
+
+    if not has_numeric_observation:
+        return False
+
     code = str(series.get("indicator_code") or "")
     if not code.startswith("BAM_CKAN_"):
         return True
@@ -256,41 +304,25 @@ def _is_valid_statistics_series(series: dict) -> bool:
         return False
 
     current_year = datetime.now(timezone.utc).year
-    points = list(series.get("history") or [])
-    for field in ("previous", "latest"):
-        point = series.get(field)
-        if isinstance(point, dict):
-            points.append(point)
-
     valid_periods = set()
     for point in points:
-        if not isinstance(point, dict) or point.get("year") is None or point.get("value") is None:
-            return False
-
         period = str(point.get("year") or "").strip()
-        year_match = re.match(r"^(20\d{2}|19\d{2})", period)
-        if not year_match or int(year_match.group(1)) > current_year:
+        year_match = re.match(r"^(20\\d{2}|19\\d{2})", period)
+        if not year_match or int(year_match.group(1)) > current_year or point.get("value") is None:
             return False
 
-        try:
-            value = float(point["value"])
-        except (TypeError, ValueError, OverflowError):
-            return False
-        if not math.isfinite(value):
-            return False
-
-        if re.fullmatch(r"(?:19|20)\d{2}", period):
+        if re.fullmatch(r"(?:19|20)\\d{2}", period):
             pass
-        elif re.fullmatch(r"(?:19|20)\d{2}-(?:0[1-9]|1[0-2])", period):
+        elif re.fullmatch(r"(?:19|20)\\d{2}-(?:0[1-9]|1[0-2])", period):
             pass
-        elif re.fullmatch(r"(?:19|20)\d{2}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])", period):
+        elif re.fullmatch(r"(?:19|20)\\d{2}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\\d|3[01])", period):
             try:
                 datetime.strptime(period, "%Y-%m-%d")
             except ValueError:
                 return False
-        elif re.fullmatch(r"(?:19|20)\d{2}-T[1-4]", period, re.IGNORECASE):
+        elif re.fullmatch(r"(?:19|20)\\d{2}-T[1-4]", period, re.IGNORECASE):
             pass
-        elif re.fullmatch(r"(?:19|20)\d{2}-S[12]", period, re.IGNORECASE):
+        elif re.fullmatch(r"(?:19|20)\\d{2}-S[12]", period, re.IGNORECASE):
             pass
         else:
             return False
@@ -298,8 +330,6 @@ def _is_valid_statistics_series(series: dict) -> bool:
         valid_periods.add(period)
 
     return len(valid_periods) >= 2
-
-
 
 
 def _statistics_period_sort_key(period: str, collected_at: str) -> tuple:
@@ -361,7 +391,14 @@ def _merge_statistics_series(existing: dict | None, incoming: dict, collected_at
     new_history = incoming.get("history") if isinstance(incoming.get("history"), list) else []
     points_by_period: dict[str, dict] = {}
     for point in old_history + new_history:
-        if not isinstance(point, dict) or point.get("year") is None or point.get("value") is None:
+        if (
+            not isinstance(point, dict)
+            or point.get("year") is None
+            or not str(point.get("year")).strip()
+            or not _is_finite_statistics_value(point.get("value"))
+        ):
+            # Old snapshots are untrusted: drop malformed observations while
+            # retaining explicit nulls that represent unavailable source values.
             continue
         # Incoming observations are processed last and replace revised values
         # for the same period while preserving every other historical point.
@@ -369,7 +406,12 @@ def _merge_statistics_series(existing: dict | None, incoming: dict, collected_at
 
     for field in ("previous", "latest"):
         point = incoming.get(field)
-        if isinstance(point, dict) and point.get("year") is not None and point.get("value") is not None:
+        if (
+            isinstance(point, dict)
+            and point.get("year") is not None
+            and str(point.get("year")).strip()
+            and _is_finite_statistics_value(point.get("value"))
+        ):
             points_by_period[str(point["year"])] = dict(point)
 
     if points_by_period:
@@ -410,19 +452,6 @@ def _merge_valid_statistics_series(existing: dict | None, incoming: dict, collec
         return None
     return merged
 
-
-
-def _is_finite_statistics_value(value: object) -> bool:
-    """Accept explicit missing values and finite numeric observations, never booleans."""
-    if value is None:
-        return True
-    if isinstance(value, bool) or not isinstance(value, (int, float)):
-        return False
-    try:
-        return math.isfinite(float(value))
-    except (OverflowError, TypeError, ValueError):
-        # Extremely large integers cannot be represented as finite JSON numbers.
-        return False
 
 
 def _merge_regional_statistics_series(

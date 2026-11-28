@@ -987,3 +987,40 @@ Lecture statique du snapshot de la branche d'audit (aucun appel aux fournisseurs
 - Dernier commit de code/tests de ce lot : `363ccb0a8ca275b5a58501d9ea9b66eef5ab22c7`.
 - Progression globale : **44 %**. Cette hausse reflète la correction d'un défaut de couverture des tests et l'alignement effectif du contrat de fraîcheur dans les deux couches, pas une validation CI ou une collecte réelle.
 - Aucun merge, rebase, changement de `main`, déploiement de production ou service payant.
+
+
+
+## Rectification de l'état Git et de la CI — contrôle du 28 novembre 2026 (tête 04761fd)
+
+Les sections historiques ci-dessus décrivent des contrôles effectués à des têtes antérieures. Elles ne doivent pas être lues comme l'état courant. Le contrôle direct du PR #22 et du comparatif GitHub remplace les anciens nombres contradictoires.
+
+### État Git faisant autorité pour cette reprise
+- Branche : `audit/kitn-quality-review-2026-11`.
+- PR #22 : ouverte, brouillon, non fusionnée, `mergeable=false`.
+- Tête exacte : `04761fdba81e1a243f09e3cdda82cbefe9e99cdb`.
+- Comparaison avec `main` : **940 commits en avance et 2 en retard**, statut `diverged`; base commune `08a51613ae4c5c795767ccb8a9cd89a590b58394`.
+- Métadonnées PR : **95 fichiers modifiés**, 316 241 ajouts et 265 324 suppressions. Ces chiffres remplacent les anciennes mentions de 81/94 fichiers, 714/885/933 commits et les anciens totaux d'ajouts/suppressions.
+- Les deux commits absents de la branche sont toujours des mises à jour automatiques de données sur `main`. Aucun rebase, cherry-pick isolé de snapshots, merge ou modification de `main` n'a été effectué.
+
+### CI sur la tête exacte
+- Le contrôle de statut combiné du SHA `04761fd...` retourne zéro status check.
+- La recherche des exécutions GitHub Actions associées à ce SHA retourne zéro workflow.
+- Cela signifie **non vérifié**, et non « tests échoués » ou « tests réussis ». Les validations historiques vertes sur des SHA antérieurs ne certifient pas cette tête.
+- Les tests complets Python/Node, les builds Vite/Astro et les validateurs live restent donc à exécuter sur un environnement capable de récupérer la branche. Le clonage depuis l'environnement de travail de cette session a échoué sur la résolution DNS de `github.com`.
+
+### Contrôle du correctif de santé temporelle
+- Le parseur JavaScript et le validateur Python exigent maintenant une date-heure complète avec fuseau explicite et bornent les offsets à ±14:00.
+- `tests/test_sources_health.py` contient 28 méthodes avant le bloc principal ; `tests/source-health.test.js` contient 17 tests.
+- Le placement des méthodes Python après `unittest.main()` a été corrigé. Les cas de date seule, timestamp naïf et offset invalide sont couverts dans les fichiers.
+- Il s'agit d'une vérification statique du code et de la présence des tests ; aucune exécution complète n'est revendiquée.
+
+### Prochaines actions prioritaires, sans répétition
+1. Rendre la CI reproductible sur la tête actuelle : déclencher/obtenir les workflows sur le SHA exact, puis corriger et rerun chaque échec.
+2. Auditer le diff réel de 95 fichiers, surtout les deux énormes snapshots `statistics.json` ; ne pas se fier aux anciennes tailles.
+3. Exécuter les suites Python et Node, build Vite, validations de données et build Astro/Worker séparément.
+4. Reprendre les sources : 22 activées, 20 lignes dans l'ancien rapport santé ; OpenAlex 429, MONIA 403, et deux sources activées absentes du rapport ancien.
+5. Vérifier la provenance métier des statistiques nationales/régionales et des séries BAM candidates, puis la bibliothèque/index.
+6. Faire les tests navigateur/mobile/RTL/accessibilité, audit sécurité/performance, puis seulement la préproduction Cloudflare.
+7. Réconcilier la divergence Git avec une stratégie revue ; fusion et production uniquement après autorisation explicite.
+
+**Règle de lecture :** pour l'état courant, utiliser ce checkpoint et vérifier à nouveau le SHA avant toute action. Les anciens checkpoints restent l'historique des changements, pas une photographie actuelle.

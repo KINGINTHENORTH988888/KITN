@@ -669,3 +669,17 @@ La validation de report couvre désormais les séries nationales et régionales.
 - Le fichier de tests santé contient maintenant 15 tests ; le fichier OpenAlex contient 15 tests.
 - Commits : `f283e2a`, `4a55d0b`, `3d19962`.
 - Les statuts CI du commit final restent absents ; ces tests ne sont pas déclarés exécutés.
+
+### Audit structurel des 342 séries régionales — 28 novembre 2026
+
+Lecture statique du snapshot de la branche d'audit (aucun appel aux fournisseurs) :
+- 342 séries déclarées et 342 objets présents ; 342 clés uniques.
+- 234 séries trimestrielles EMO et 108 séries de recensement/enquête HCP Social.
+- 930 observations historiques au total.
+- 13 codes géographiques et 13 codes d'indicateurs.
+- 2 URL sources HTTPS.
+- Aucun champ obligatoire manquant, aucune période dupliquée ou désordonnée, aucune valeur non numérique/non finie, aucun décalage entre `latest` et la dernière observation.
+- Les deux fichiers `data/regional-statistics.json` et `public/data/regional-statistics.json` ont le même SHA Git, donc le même contenu versionné.
+- Ajout de `scripts/validate_regional_statistics.py` et de tests de snapshot pour automatiser ces contrôles.
+- Commits : `472f7e9`, `db85379`.
+- Le snapshot analysé est daté du 27 novembre 2026 à 20:01 UTC ; ce contrôle structurel ne prouve pas que les données sont les plus récentes publiées par le HCP.

@@ -192,3 +192,8 @@ Aucun merge, aucune modification de `main` et aucun déploiement en production.
 ## Fraîcheur des rapports de santé
 
 Le validateur `scripts/validate_sources_health.py` vérifie maintenant également que le rapport a moins de 24 heures. Les dates absentes, illisibles, futures ou dépassant ce seuil sont signalées explicitement sans faire échouer la CI à elles seules. Ce contrôle est statique et n'actualise pas le rapport.
+
+
+## Clarification des deux sources supplémentaires de la branche d'audit
+
+Les sources `alalam_ar` et `hcp_social_indicators_2026` sont activées dans la configuration d'audit, mais ne figurent pas dans le snapshot de santé hérité. La comparaison avec `main` montre que ce dernier a 62 sources configurées et 20 activées, avec un rapport de santé de 20 lignes couvrant exactement ces 20 sources. Les deux entrées sont donc des ajouts de la branche d'audit et doivent être évaluées lors d'une collecte de cette branche, pas classées comme échecs de collecte sur la seule base du snapshot hérité.

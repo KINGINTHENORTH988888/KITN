@@ -238,3 +238,8 @@ Des tests couvrent les compteurs booléens, les nombres acceptés supérieurs au
 ## Renforcement du validateur de santé — identifiants et compteurs incomplets
 
 Les identifiants de source non textuels sont désormais rejetés au lieu d'être convertis silencieusement en chaînes. Si un total global fetched/accepted est fourni, les compteurs correspondants sont requis sur chaque ligne. Les erreurs de compteurs et les agrégats incohérents empêchent désormais `coverage_complete` de passer à vrai. Le snapshot versionné a été vérifié statiquement : 20 lignes, 662 fetched et 120 accepted, sommes cohérentes, aucun compteur manquant. Tests ajoutés ; exécution CI à confirmer.
+
+
+## Contrôle HCP régional — effets de bord et couverture des combinaisons
+
+Le validateur `scripts/validate_hcp_emo_regional_live.py` est désormais en lecture seule par défaut. La production des fichiers de prévisualisation nécessite `--write`, utilisé explicitement par le workflow HCP qui téléverse les fichiers comme artefacts. Avant toute écriture, le script vérifie qu'il existe exactement une ligne pour chacune des combinaisons observées indicateur × périmètre × région et que la série témoin de Dakhla est présente. Les tests couvrent l'absence d'écriture par défaut, l'opt-in, l'identité des miroirs et le rejet d'un doublon. Les tests restent à exécuter sur la tête exacte.

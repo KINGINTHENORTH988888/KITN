@@ -553,3 +553,23 @@ La validation de report couvre désormais les séries nationales et régionales.
 - Commit du test : `ce8e7da90e7dbf7e9517a73ca223ca239ed301f5`.
 - Vérification GitHub : le fichier modifié est bien présent sur la branche. Aucun workflow PR ni status check n'a été retourné pour ce commit ; l'exécution du test et la CI ne sont donc pas revendiquées.
 - Aucun changement des données, de `main`, aucun merge ni déploiement.
+
+
+## 30. Validateur BAM MONIA — rejet des codes dupliqués (28 novembre 2026)
+
+- Revue du script `scripts/validate_bam_monia_live.py` : l'indexation par compréhension de dictionnaire écrasait silencieusement une série si deux lignes portaient le même `indicator_code`. Le validateur pouvait donc continuer avec une série perdue sans signaler le doublon.
+- Ajout de `index_monia_series` : refuse les codes vides, détecte les codes répétés avant indexation et vérifie la présence des deux codes attendus (`BAM_MONIA_RATE`, `BAM_MONIA_VOLUME`).
+- Ajout de quatre tests unitaires : index valide, doublon, indicateur attendu manquant et code vide.
+- Commits : `c81ff3a` (correctif), `9b882ed` (tests).
+- Validation : présence des fichiers sur GitHub vérifiée. L'exécution des tests sur la tête finale doit être confirmée par Actions ; aucune exécution locale n'est revendiquée.
+- La collecte MONIA reste bloquée par le HTTP 403 constaté dans le dernier rapport de santé ; ce correctif améliore le contrôle qualité et ne contourne pas le refus d'accès.
+- Aucun changement des données publiées, de `main`, aucun merge ni déploiement de production.
+
+## Contrôle de l'état réel de la PR #22 — 28 novembre 2026
+
+- PR #22 toujours ouverte, en brouillon, non fusionnée ; tête contrôlée avant le correctif MONIA : `ac062395b1aa11d3c8688f8862e9641d35585b94`.
+- Comparaison avec `main` : branche divergente, 798 commits en avance et 2 en retard. Le diff contient 85 fichiers, dont deux très gros snapshots statistiques (environ 265 000 lignes de changements) ; une synchronisation prudente des données est requise avant toute fusion.
+- Deux checks sur la tête contrôlée sont verts : Cloudflare Pages preview et Workers preview. Les runs Python/Tests et HCP EMO les plus récents trouvés sont associés à l'ancien SHA `465fb1b`, pas à `ac062395`. Le statut de commit retournait `pending` avec zéro status context. La réussite de la prévisualisation ne doit donc pas être présentée comme une validation des tests.
+- L'état actuel des données de santé sur la branche reste un snapshot daté du 27 novembre 2026 16:33:58 UTC : 20 sources actives recensées, dont 6 erreurs OpenAlex 429 et une erreur MONIA 403. La configuration source comprend 64 entrées et 22 activées selon l'audit documenté ; le rapport de santé n'est donc pas une photographie à jour de la configuration.
+- La PR embarque toujours les fichiers compilés Python suivis dans Git en statut supprimé ; vérifier le résultat final du diff et les règles d'exclusion avant fusion.
+- Aucun merge, rebase, cherry-pick de snapshots ni déploiement de production.

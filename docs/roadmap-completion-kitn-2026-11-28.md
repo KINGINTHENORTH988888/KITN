@@ -787,3 +787,11 @@ Lecture statique du snapshot de la branche d'audit (aucun appel aux fournisseurs
 - La tête de la PR #22 a été mise à jour par les commits de cette session ; la comparaison avec `main` doit être recalculée après le dernier commit.
 - La PR demeure en brouillon et non fusionnée. Aucun déploiement de production.
 - Les endpoints de statuts et de workflows associés aux SHA contrôlés ne fournissent pas de preuve de réussite CI. La validation reste en attente.
+
+
+### Point de contrôle après les derniers commits — 28 novembre 2026
+- Tête vérifiée : `65551b99a41f72556e4b9e87b3343fc72c4e4f3d`.
+- PR #22 : 869 commits, 94 fichiers modifiés, toujours en brouillon, non fusionnée ; GitHub retourne `mergeable=false`.
+- Comparaison Git recalculée : 869 commits en avance sur `main`, 2 commits de `main` absents de la branche ; état `diverged`.
+- Le endpoint de statuts ne retourne aucun check et le endpoint de runs associé à ce SHA ne retourne aucun workflow. Aucun résultat CI vert ou rouge n'est donc disponible à ce point de contrôle.
+- La hausse de l'estimation globale reste limitée à 41 % : le durcissement du code est réel, mais l'exécution effective de la suite et les chantiers de validation/production restent à accomplir.

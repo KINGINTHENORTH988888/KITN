@@ -55,7 +55,10 @@ export function getLibraryQualitySummary(items, isFutureDate = () => false) {
     missingDate: documents.filter((item) => !String(item.date_publication || "").trim()).length,
     missingTitle: documents.filter((item) => !String(item.titre_original || "").trim()).length,
     missingSource: documents.filter((item) =>
-      !String(item.source_id || item.source_nom || item.source_name || "").trim()
+      ![item.source_id, item.source_nom, item.source_name].some((value) =>
+        (typeof value === "string" || (typeof value === "number" && Number.isFinite(value)))
+        && String(value).trim().length > 0
+      )
     ).length,
     duplicateRecords,
     withSourceLink: documents.filter((item) =>

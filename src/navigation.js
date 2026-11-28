@@ -6,3 +6,11 @@ export function getSpaceNavigationTarget(space, paths) {
     path: typeof routeMap[normalizedSpace] === "string" ? routeMap[normalizedSpace] : "/",
   };
 }
+
+export function getThemePoleFilterState(poles, label) {
+  return {
+    selectedPolesFilter: Array.isArray(poles) ? poles : [],
+    activePoleLabel: typeof label === "string" ? label : "",
+    selectedSinglePoleFilter: "",
+  };
+}

@@ -145,3 +145,16 @@ test("blank preferred identifiers fall back to valid secondary source IDs", () =
   assert.equal(rows[0].fetched, 4);
   assert.equal(rows[0].accepted, 3);
 });
+
+
+test("date-only and timezone-naive source report timestamps are unknown", () => {
+  const now = Date.parse("2026-11-28T12:00:00Z");
+  assert.equal(getSourceHealthFreshness("2026-11-28", now), "unknown");
+  assert.equal(getSourceHealthFreshness("2026-11-28T10:00:00", now), "unknown");
+});
+
+test("source report timestamps reject invalid timezone offsets", () => {
+  const now = Date.parse("2026-11-28T12:00:00Z");
+  assert.equal(getSourceHealthFreshness("2026-11-28T10:00:00+25:00", now), "unknown");
+  assert.equal(getSourceHealthFreshness("2026-11-28T10:00:00+14:30", now), "unknown");
+});

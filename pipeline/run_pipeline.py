@@ -298,7 +298,11 @@ def _is_valid_statistics_series(series: dict) -> bool:
         if not isinstance(point, dict):
             return False
         period_value = point.get("year")
-        if period_value is None or not str(period_value).strip():
+        if (
+            isinstance(period_value, bool)
+            or not isinstance(period_value, (str, int))
+            or not str(period_value).strip()
+        ):
             return False
         value = point.get("value")
         if not _is_finite_statistics_value(value):
@@ -405,10 +409,12 @@ def _merge_statistics_series(existing: dict | None, incoming: dict, collected_at
     new_history = incoming.get("history") if isinstance(incoming.get("history"), list) else []
     points_by_period: dict[str, dict] = {}
     for point in old_history + new_history:
+        raw_period = point.get("year") if isinstance(point, dict) else None
         if (
             not isinstance(point, dict)
-            or point.get("year") is None
-            or not str(point.get("year")).strip()
+            or isinstance(raw_period, bool)
+            or not isinstance(raw_period, (str, int))
+            or not str(raw_period).strip()
             or not _is_finite_statistics_value(point.get("value"))
         ):
             # Old snapshots are untrusted: drop malformed observations while
@@ -427,15 +433,17 @@ def _merge_statistics_series(existing: dict | None, incoming: dict, collected_at
     }
     for field in ("previous", "latest"):
         point = incoming.get(field)
+        raw_period = point.get("year") if isinstance(point, dict) else None
         if (
             not isinstance(point, dict)
-            or point.get("year") is None
-            or not str(point.get("year")).strip()
+            or isinstance(raw_period, bool)
+            or not isinstance(raw_period, (str, int))
+            or not str(raw_period).strip()
             or not _is_finite_statistics_value(point.get("value"))
         ):
             continue
 
-        period = str(point["year"]).strip()
+        period = str(raw_period).strip()
         # The observation list is the source of truth whenever it exists.
         # A summary pointer for an already-listed period must never overwrite
         # the value or quality metadata carried by that observation.

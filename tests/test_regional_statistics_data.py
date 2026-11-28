@@ -70,6 +70,50 @@ class RegionalStatisticsSnapshotTests(unittest.TestCase):
         errors = validate_regional_dataset({"series_count": 1, "series": [base]})
         self.assertTrue(any("finite number or null" in error for error in errors))
 
+    def test_rejects_extremely_large_integer_without_crashing(self):
+        series = {
+            "id": "large",
+            "series_key": "large",
+            "indicator_code": "LARGE",
+            "label_fr": "Large",
+            "label_ar": "كبير",
+            "unit_fr": "%",
+            "frequency": "annual",
+            "geography_level": "country",
+            "geography_code": "MAR",
+            "geography_name_fr": "Maroc",
+            "residence_scope": "all",
+            "source_name": "Source",
+            "source_url": "https://example.org/data",
+            "history": [{"year": "2024", "value": 10 ** 10000}],
+            "latest": {"year": "2024", "value": 10 ** 10000},
+        }
+        errors = validate_regional_dataset({"series_count": 1, "series": [series]})
+        self.assertTrue(any("finite number or null" in error for error in errors))
+
+    def test_rejects_non_object_latest_and_previous(self):
+        series = {
+            "id": "bad-pointers",
+            "series_key": "bad-pointers",
+            "indicator_code": "BAD",
+            "label_fr": "Bad pointers",
+            "label_ar": "بيانات غير صالحة",
+            "unit_fr": "%",
+            "frequency": "annual",
+            "geography_level": "country",
+            "geography_code": "MAR",
+            "geography_name_fr": "Maroc",
+            "residence_scope": "all",
+            "source_name": "Source",
+            "source_url": "https://example.org/data",
+            "history": [{"year": "2024", "value": 1.0}],
+            "latest": ["2024", 1.0],
+            "previous": "not-an-observation",
+        }
+        errors = validate_regional_dataset({"series_count": 1, "series": [series]})
+        self.assertTrue(any("latest must be an observation object" in error for error in errors))
+        self.assertTrue(any("previous must be an observation object or null" in error for error in errors))
+
     def test_rejects_duplicate_periods_and_stale_latest(self):
         series = {
             "id": "test",

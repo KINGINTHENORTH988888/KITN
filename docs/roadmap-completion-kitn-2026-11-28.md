@@ -962,3 +962,15 @@ Lecture statique du snapshot de la branche d'audit (aucun appel aux fournisseurs
 - Quatre tests de non-régression ajoutés : date seule refusée, horodatage sans fuseau refusé, décalage explicite accepté, date calendrier impossible et décalage horaire invalide refusés.
 - Vérification de code distante effectuée sur la branche. Les tests ne sont pas exécutés localement dans cette session ; aucun statut CI n'est revendiqué tant qu'un workflow n'a pas confirmé le SHA exact.
 - Progression globale maintenue à **43 %** : durcissement ciblé du contrat temporel, sans preuve nouvelle sur la collecte réelle ni sur le fonctionnement complet du site.
+
+
+## Point de reprise — fin de session (28 novembre 2026)
+
+- Dernière tête de branche avant ce point documentaire : `59825858e1d1d50a8dfaf62dfd85884039773de0`.
+- PR #22 : ouverte, brouillon, non fusionnée, non mergeable ; 95 fichiers modifiés.
+- Comparaison avec `main` : 933 commits en avance et 2 en retard ; historique divergent. Ne pas rebaser/forcer ni fusionner sans revue de l'historique.
+- Contrôle du SHA exact : aucun statut de commit et aucun workflow GitHub Actions associé (0 exécution trouvée avec le filtre `head_sha`). Les workflows verts visibles sur des SHA antérieurs ne valident pas les derniers changements.
+- `tests/test_sources_health.py` contient 28 méthodes de test après l'ajout des quatre cas de timestamp. Elles n'ont pas été exécutées dans cette session.
+- Vérification ciblée indépendante du motif de date : formats UTC, décalage explicite et fractionnaire reconnus ; date seule, heure naïve et format incomplet rejetés. Les dates calendrier impossibles et offsets hors limites sont ensuite rejetés par le parseur datetime.
+- Progression globale inchangée : **43 %**. Le chantier reste dominé par les validations de bout en bout, la collecte réelle des sources, l'intégration des six espaces, le déploiement et la réconciliation Git.
+- Aucun merge, rebase, changement de `main`, déploiement de production ou activation de service payant.

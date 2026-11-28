@@ -1,21 +1,41 @@
 import { safeExternalUrl } from "./url-safety.js";
 
+const TRACKING_QUERY_KEYS = new Set([
+  "fbclid", "gclid", "dclid", "msclkid", "mc_cid", "mc_eid", "igshid"
+]);
+
+function normalizeDoi(value) {
+  const doi = String(value || "").trim()
+    .replace(/^https?:\\/\\/(?:dx\\.)?doi\\.org\\//i, "")
+    .replace(/^doi:\\s*/i, "");
+  return /^10\\.\\d{4,9}\\/\\S+$/i.test(doi) ? doi.toLowerCase() : "";
+}
+
+function canonicalPublicationUrl(value) {
+  const safeUrl = safeExternalUrl(value);
+  if (!safeUrl) return "";
+
+  const url = new URL(safeUrl);
+  // URL already normalizes scheme and hostname. Keep pathname case because
+  // paths may be case-sensitive, and retain meaningful query parameters.
+  url.hash = "";
+  for (const key of [...url.searchParams.keys()]) {
+    if (/^utm_/i.test(key) || TRACKING_QUERY_KEYS.has(key.toLowerCase())) {
+      url.searchParams.delete(key);
+    }
+  }
+  url.searchParams.sort();
+  return url.toString();
+}
+
 export function getLibraryQualitySummary(items, isFutureDate = () => false) {
   const documents = Array.isArray(items) ? items.filter((item) => item && !isFutureDate(item)) : [];
   const isHttpUrl = (value) => Boolean(safeExternalUrl(value));
-  const normalizeDoi = (value) => {
-    const doi = String(value || "").trim()
-      .replace(/^https?:\/\/(?:dx\.)?doi\.org\//i, "")
-      .replace(/^doi:\s*/i, "");
-    return /^10\.\d{4,9}\/\S+$/i.test(doi) ? doi.toLowerCase() : "";
-  };
   const documentIdentity = (item) => {
     const doi = normalizeDoi(item.doi) || normalizeDoi(item.url_publication);
     if (doi) return `doi:${doi}`;
-    const safeUrl = safeExternalUrl(item.url_publication);
-    if (!safeUrl) return "";
-    const url = new URL(safeUrl);
-    return `url:${url.origin.toLowerCase()}${url.pathname.replace(/\/$/, "").toLowerCase()}`;
+    const url = canonicalPublicationUrl(item.url_publication);
+    return url ? `url:${url}` : "";
   };
 
   const seenIdentities = new Set();

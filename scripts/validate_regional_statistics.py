@@ -1,0 +1,136 @@
+#!/usr/bin/env python3
+"""Validate published HCP regional statistics and their public mirror."""
+from __future__ import annotations
+
+import json
+import math
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parents[1]
+DATA_FILE = ROOT / "data" / "regional-statistics.json"
+PUBLIC_FILE = ROOT / "public" / "data" / "regional-statistics.json"
+
+REQUIRED_SERIES_FIELDS = (
+    "id", "series_key", "indicator_code", "label_fr", "label_ar",
+    "unit_fr", "frequency", "geography_level", "geography_code",
+    "geography_name_fr", "residence_scope", "source_name", "source_url",
+    "history", "latest",
+)
+
+
+def validate_regional_dataset(dataset: Any) -> list[str]:
+    """Return structural/data-quality errors without changing published data."""
+    errors: list[str] = []
+    if not isinstance(dataset, dict):
+        return ["dataset root must be an object"]
+
+    series = dataset.get("series")
+    if not isinstance(series, list):
+        return ["series must be a list"]
+
+    declared_count = dataset.get("series_count")
+    if not isinstance(declared_count, int) or isinstance(declared_count, bool):
+        errors.append("series_count must be an integer")
+    elif declared_count != len(series):
+        errors.append(f"series_count mismatch: declared {declared_count}, actual {len(series)}")
+
+    seen_keys: set[str] = set()
+    for index, item in enumerate(series):
+        prefix = f"series[{index}]"
+        if not isinstance(item, dict):
+            errors.append(f"{prefix} must be an object")
+            continue
+
+        for field in REQUIRED_SERIES_FIELDS:
+            value = item.get(field)
+            if value is None or value == "":
+                errors.append(f"{prefix}.{field} is missing")
+
+        key = item.get("series_key")
+        if isinstance(key, str) and key:
+            if key in seen_keys:
+                errors.append(f"{prefix}.series_key is duplicated: {key}")
+            seen_keys.add(key)
+
+        if item.get("geography_level") not in {"region", "country"}:
+            errors.append(f"{prefix}.geography_level must be region or country")
+        source_url = item.get("source_url")
+        if isinstance(source_url, str) and not source_url.startswith("https://"):
+            errors.append(f"{prefix}.source_url must use HTTPS")
+
+        history = item.get("history")
+        if not isinstance(history, list) or not history:
+            errors.append(f"{prefix}.history must be a non-empty list")
+            continue
+
+        periods: list[str] = []
+        for point_index, point in enumerate(history):
+            point_prefix = f"{prefix}.history[{point_index}]"
+            if not isinstance(point, dict):
+                errors.append(f"{point_prefix} must be an object")
+                continue
+            period = point.get("year")
+            if not isinstance(period, str) or not period.strip():
+                errors.append(f"{point_prefix}.year must be a non-empty string")
+            else:
+                periods.append(period)
+            value = point.get("value")
+            if value is not None and (
+                isinstance(value, bool)
+                or not isinstance(value, (int, float))
+                or not math.isfinite(value)
+            ):
+                errors.append(f"{point_prefix}.value must be a finite number or null")
+
+        if len(periods) == len(history):
+            if len(periods) != len(set(periods)):
+                errors.append(f"{prefix}.history contains duplicate periods")
+            if periods != sorted(periods):
+                errors.append(f"{prefix}.history periods are not chronological")
+
+        if isinstance(item.get("latest"), dict) and item["latest"] != history[-1]:
+            errors.append(f"{prefix}.latest does not match the final history observation")
+        if len(history) > 1 and item.get("previous") is not None:
+            if item["previous"] != history[-2]:
+                errors.append(f"{prefix}.previous does not match the penultimate observation")
+
+    return errors
+
+
+def validate_public_mirror(data_path: Path = DATA_FILE, public_path: Path = PUBLIC_FILE) -> list[str]:
+    """Require byte-identical source and public JSON snapshots."""
+    if not data_path.is_file():
+        return [f"missing source dataset: {data_path}"]
+    if not public_path.is_file():
+        return [f"missing public mirror: {public_path}"]
+    if data_path.read_bytes() != public_path.read_bytes():
+        return ["data/regional-statistics.json differs from public/data/regional-statistics.json"]
+    return []
+
+
+def main() -> int:
+    try:
+        dataset = json.loads(DATA_FILE.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        print(f"REGIONAL DATA ERROR: cannot read source dataset: {exc}")
+        return 1
+
+    errors = validate_regional_dataset(dataset) + validate_public_mirror()
+    if errors:
+        for error in errors:
+            print("REGIONAL DATA ERROR:", error)
+        return 1
+
+    print(
+        "REGIONAL DATA OK:",
+        len(dataset["series"]),
+        "series |",
+        sum(len(item["history"]) for item in dataset["series"]),
+        "observations | public mirror byte-identical",
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

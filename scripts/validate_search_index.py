@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
@@ -15,14 +15,29 @@ CONFIDENCE_LEVELS = {"faible", "moyen", "eleve"}
 
 
 def _publication_date(value: Any) -> date | None:
+    """Parse only supported precision levels; never silently truncate malformed dates."""
     if not isinstance(value, str) or not value.strip():
         return None
     raw = value.strip()
     try:
+        if len(raw) == 4 and raw.isdigit():
+            return date(int(raw), 1, 1)
         if len(raw) == 7:
             return date.fromisoformat(raw + "-01")
-        return date.fromisoformat(raw[:10])
-    except ValueError:
+        if len(raw) == 10:
+            return date.fromisoformat(raw)
+        # Full timestamps must include seconds and an explicit UTC designator/offset.
+        if "T" not in raw:
+            return None
+        normalized = raw[:-1] + "+00:00" if raw.endswith("Z") else raw
+        parsed = datetime.fromisoformat(normalized)
+        if parsed.tzinfo is None or parsed.utcoffset() is None:
+            return None
+        offset = parsed.utcoffset()
+        if offset.total_seconds() < -14 * 3600 or offset.total_seconds() > 14 * 3600:
+            return None
+        return parsed.date()
+    except (ValueError, OverflowError):
         return None
 
 

@@ -422,7 +422,9 @@ def _merge_statistics_series(existing: dict | None, incoming: dict, collected_at
             continue
         # Incoming observations are processed last and replace revised values
         # for the same period while preserving every other historical point.
-        points_by_period[str(point["year"])] = dict(point)
+        normalized_point = dict(point)
+        normalized_point["year"] = str(raw_period).strip()
+        points_by_period[normalized_point["year"]] = normalized_point
 
     incoming_periods = {
         str(point.get("year")).strip()
@@ -473,8 +475,10 @@ def _merge_statistics_series(existing: dict | None, incoming: dict, collected_at
         merged["latest"] = merged["history"][-1]
         if len(merged["history"]) > 1:
             merged["previous"] = merged["history"][-2]
-        elif isinstance(incoming.get("previous"), dict):
-            merged["previous"] = incoming["previous"]
+        else:
+            # A single-point merged history has no defensible previous point.
+            # Do not retain a stale summary pointer from an earlier snapshot.
+            merged.pop("previous", None)
     elif old_history or new_history:
         # Never fall back to an unvalidated raw list when every point was rejected.
         merged.pop("history", None)

@@ -38,6 +38,38 @@ class RegionalStatisticsSnapshotTests(unittest.TestCase):
         errors = validate_regional_dataset({"series_count": 2, "series": [series, dict(series)]})
         self.assertTrue(any("series_key is duplicated" in error for error in errors))
 
+    def test_rejects_malformed_and_non_https_source_urls(self):
+        for invalid_url in ("http://example.org/data", "https:///missing-host", "https://[invalid"):
+            series = {
+                "id": "bad-url", "series_key": "bad-url", "indicator_code": "TEST",
+                "label_fr": "Test", "label_ar": "اختبار", "unit_fr": "%",
+                "frequency": "annual", "geography_level": "country",
+                "geography_code": "MAR", "geography_name_fr": "Maroc",
+                "residence_scope": "all", "source_name": "Source",
+                "source_url": invalid_url,
+                "history": [{"year": "2024", "value": 1.0}],
+                "latest": {"year": "2024", "value": 1.0},
+            }
+            errors = validate_regional_dataset({"series_count": 1, "series": [series]})
+            self.assertTrue(
+                any("absolute HTTPS URL" in error for error in errors),
+                msg=f"accepted invalid source URL: {invalid_url}",
+            )
+
+    def test_rejects_non_string_source_url(self):
+        series = {
+            "id": "bad-url-type", "series_key": "bad-url-type", "indicator_code": "TEST",
+            "label_fr": "Test", "label_ar": "اختبار", "unit_fr": "%",
+            "frequency": "annual", "geography_level": "country",
+            "geography_code": "MAR", "geography_name_fr": "Maroc",
+            "residence_scope": "all", "source_name": "Source",
+            "source_url": {"url": "https://example.org"},
+            "history": [{"year": "2024", "value": 1.0}],
+            "latest": {"year": "2024", "value": 1.0},
+        }
+        errors = validate_regional_dataset({"series_count": 1, "series": [series]})
+        self.assertTrue(any("absolute HTTPS URL" in error for error in errors))
+
     def test_rejects_invalid_geography_level_types_without_crashing(self):
         for invalid in ([], {}, True, 1):
             series = {

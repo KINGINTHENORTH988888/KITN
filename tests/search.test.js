@@ -49,3 +49,19 @@ test("search normalization preserves numeric zero and boolean false", () => {
   assert.equal(normalizeSearchText(false), "false");
   assert.equal(matchesSearchQuery("0", "0"), true);
 });
+
+
+test("search result windows cap displayed items without undercounting total matches", async () => {
+  const { getSearchResultWindow } = await import("../src/search.js");
+  const matches = Array.from({ length: 17 }, (_, index) => index + 1);
+  const window = getSearchResultWindow(matches, 12);
+  assert.equal(window.items.length, 12);
+  assert.equal(window.total, 17);
+  assert.deepEqual(window.items, matches.slice(0, 12));
+});
+
+test("search result windows safely handle invalid inputs and limits", async () => {
+  const { getSearchResultWindow } = await import("../src/search.js");
+  assert.deepEqual(getSearchResultWindow(null), { items: [], total: 0 });
+  assert.deepEqual(getSearchResultWindow([1, 2], 0), { items: [1, 2], total: 2 });
+});

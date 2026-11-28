@@ -69,6 +69,11 @@ class TestSourceHealthCoverage(unittest.TestCase):
         self.assertFalse(result["declared_count_matches"])
         self.assertFalse(result["coverage_complete"])
 
+    def test_rejects_non_list_health_rows(self):
+        result = compare_source_health([{"id": "a"}], {"sources": {"source_id": "a"}})
+        self.assertFalse(result["health_rows_is_list"])
+        self.assertFalse(result["coverage_complete"])
+
     def test_rejects_health_rows_without_source_id(self):
         result = compare_source_health([{"id": "a"}], {"sources": [{"status": "ok"}]})
         self.assertEqual(result["health_rows_without_id"], [0])

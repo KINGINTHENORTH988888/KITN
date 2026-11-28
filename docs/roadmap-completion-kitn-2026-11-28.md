@@ -1134,3 +1134,12 @@ Priorité inchangée : obtenir une exécution CI sur une tête actuelle, puis po
 10. Revoir la préproduction et la stratégie de déploiement. Fusion et production restent soumises à l'autorisation explicite de l'utilisateur.
 
 **Tête de branche documentée :** `eaef73b3bc14bdae8a8d5e641b5d55c6a2fb7171`.
+
+
+### Complément de bord — seuil de fraîcheur hors capacité flottante (28 novembre 2026)
+- Le contrôle de fin de lot a révélé qu'un entier Python extrêmement grand pouvait faire lever `OverflowError` dans `math.isfinite` avant que le validateur ne retourne son erreur métier.
+- Le contrôle est maintenant isolé dans `_is_finite_threshold`, qui convertit prudemment le seuil et traite `OverflowError`, `TypeError` et `ValueError` comme des paramètres invalides.
+- Le test des seuils couvre maintenant aussi `10**1000`.
+- Vérification statique après écriture : garde-fou, test de l'entier géant et protection contre les doublons sont présents. 30 méthodes Python et 19 tests Node sont déclarés dans les fichiers.
+- Le SHA de code/tests vérifié est `3dfc9f3732630d995b1171de78f3d33ceb17d075`. Aucun status check ni workflow Actions n'est associé à ce SHA ; les suites restent non exécutées dans cette session.
+- État inchangé : PR #22 brouillon, non fusionnée, non mergeable ; branche divergente, 960 commits en avance et 2 en retard. Aucun merge, rebase, déploiement ou changement de `main`.

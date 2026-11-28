@@ -101,6 +101,8 @@ def validate_regional_dataset(dataset: Any) -> list[str]:
             value = point.get("value")
             if value is not None and not _is_finite_number(value):
                 errors.append(f"{point_prefix}.value must be a finite number or null")
+            elif value is not None and item.get("unit_fr") == "%" and not 0 <= value <= 100:
+                errors.append(f"{point_prefix}.value must be between 0 and 100 for percentage units")
             quality_flag = point.get("quality_flag")
             if value is None and quality_flag not in {"not_available", "insufficient_significance"}:
                 errors.append(

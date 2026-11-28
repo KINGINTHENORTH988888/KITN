@@ -499,7 +499,9 @@ def _merge_regional_statistics_series(
 
     merged = dict(existing or {})
     for field, value in incoming.items():
-        if field != "history" and value is not None:
+        # An empty metadata string is not a meaningful update. Preserve the
+        # last known value instead of silently downgrading a documented series.
+        if field != "history" and value is not None and value != "":
             merged[field] = value
 
     points_by_period: dict[str, dict] = {}

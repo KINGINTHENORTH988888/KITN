@@ -79,6 +79,45 @@ class HcpRegionalLiveValidatorTests(unittest.TestCase):
             ],
         )
 
+    def test_unhashable_dimension_is_rejected_cleanly_before_writing(self):
+        items = self._complete_live_items()
+        items[0]["regional_statistics"][0]["residence_scope"] = ["all"]
+        with (
+            patch.object(Path, "read_text", return_value='[{"id":"hcp_labour_statistics"}]'),
+            patch.object(validator, "collect_hcp_labour_statistics", return_value=items),
+            patch.object(validator, "_write_regional_dataset") as write_dataset,
+        ):
+            with self.assertRaisesRegex(SystemExit, "residence_scope must be a non-empty string"):
+                validator.main(write_output=True)
+
+        write_dataset.assert_not_called()
+
+    def test_malformed_history_point_is_rejected_cleanly_before_writing(self):
+        items = self._complete_live_items()
+        items[0]["regional_statistics"][0]["history"][0] = "not-an-observation"
+        with (
+            patch.object(Path, "read_text", return_value='[{"id":"hcp_labour_statistics"}]'),
+            patch.object(validator, "collect_hcp_labour_statistics", return_value=items),
+            patch.object(validator, "_write_regional_dataset") as write_dataset,
+        ):
+            with self.assertRaisesRegex(SystemExit, "history\\[0\\] must be an object"):
+                validator.main(write_output=True)
+
+        write_dataset.assert_not_called()
+
+    def test_stale_latest_pointer_is_rejected_before_writing(self):
+        items = self._complete_live_items()
+        items[0]["regional_statistics"][0]["latest"] = {"year": "T2/2026", "value": 10.0}
+        with (
+            patch.object(Path, "read_text", return_value='[{"id":"hcp_labour_statistics"}]'),
+            patch.object(validator, "collect_hcp_labour_statistics", return_value=items),
+            patch.object(validator, "_write_regional_dataset") as write_dataset,
+        ):
+            with self.assertRaisesRegex(SystemExit, "latest must match"):
+                validator.main(write_output=True)
+
+        write_dataset.assert_not_called()
+
     def test_explicit_dataset_writer_keeps_source_and_public_mirror_identical(self):
         with tempfile.TemporaryDirectory() as temporary_directory:
             first = Path(temporary_directory) / "data" / "regional-statistics.json"

@@ -225,20 +225,17 @@ def _fetch_text(url: str, timeout: int = 20, referer: str | None = None, extra_h
             if host.lower() == "api.openalex.org" and exc.code == 429:
                 payload = _openalex_rate_limit_payload(exc)
                 reason = _openalex_rate_limit_reason(payload)
-                retryable_reasons = {
-                    "requests_per_second",
-                    "broad_boolean_query",
-                    "wide_or_filter",
-                    "semantic_search",
-                }
-                if reason in retryable_reasons and attempt < 3:
+                # Per-second throttles and first-dollar pacing are temporary:
+                # honor Retry-After (or bounded backoff when the provider omits it).
+                # A spent daily budget cannot recover until midnight UTC, so do
+                # not waste retries or keep sending the remaining thematic queries.
+                non_retryable_reasons = {"daily_budget", "not_enough_credits"}
+                if reason not in non_retryable_reasons and attempt < 3:
                     retry_after = exc.headers.get("Retry-After") if exc.headers else None
                     delay = _retry_delay_seconds(retry_after, attempt)
                     if delay is not None:
                         time.sleep(delay)
                         continue
-                # Daily-budget and unknown 429s should stop the remaining
-                # thematic queries instead of repeatedly hitting the provider.
                 _openalex_record_rate_limit()
                 raise
             if exc.code not in (429, 500, 502, 503, 504) or attempt == 3:

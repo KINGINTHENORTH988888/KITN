@@ -948,3 +948,7 @@ Lecture statique du snapshot de la branche d'audit (aucun appel aux fournisseurs
 - Fichiers relus après modifications sur la branche ; les tests et workflows ne sont pas encore confirmés sur la tête actuelle. Le dernier statut CI consulté avant ces changements était vide (aucun workflow associé au SHA antérieur).
 - Progression globale maintenue à **43 %** : cette correction améliore l'intégrité du validateur, mais ne remplace ni la validation CI ni l'audit des données réelles.
 - Aucun merge, rebase, changement de `main`, déploiement de production ou service payant.
+
+- **Complément HCP EMO live** : validation de la chronologie de chaque historique (périodes uniques et ordonnées) et des indicateurs de qualité (standard, medium_significance, not_available, insufficient_significance). Les types non textuels sont rejetés proprement avant écriture.
+- Trois tests supplémentaires couvrent les périodes dupliquées/désordonnées, un indicateur de qualité inconnu et un indicateur de qualité non hashable. Les fixtures utilisent désormais les métadonnées de qualité réellement produites par le parseur PDF.
+- Le fichier tests/test_hcp_regional_live_validator.py contient maintenant **16 méthodes de test**. Relecture distante du code et des fixtures effectuée ; aucune exécution de la suite ou CI sur la tête exacte n'est revendiquée.

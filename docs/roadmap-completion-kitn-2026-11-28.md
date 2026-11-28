@@ -939,3 +939,12 @@ Lecture statique du snapshot de la branche d'audit (aucun appel aux fournisseurs
 - Le fichier de tests HCP régional contient maintenant neuf méthodes de test. Les fichiers modifiés ont été relus sur la branche ; aucune exécution de ces tests ni CI sur la tête exacte n'est revendiquée.
 - Progression globale maintenue à **43 %** : durcissement utile, mais la couverture métier réelle et les validations CI restent à faire.
 - Aucun merge, rebase, changement de `main`, déploiement de production ou activation d'un service payant.
+
+### HCP EMO — validation numérique et périodes (28 novembre 2026)
+- Le validateur live contrôlait la structure des observations, mais pas encore le type ni la finitude de `value`. Une chaîne numérique, un booléen, `NaN`, `Infinity` ou un entier extrême pouvait atteindre le chemin de validation.
+- Ajout de `_is_finite_number` : seuls les nombres finis ou `null` explicite sont admis ; les booléens et les entiers provoquant `OverflowError` sont rejetés proprement.
+- Chaque période doit respecter le format trimestriel `T1/AAAA` à `T4/AAAA` ; une expression régulière mal échappée repérée lors de la relecture a été corrigée avant de terminer la modification.
+- Quatre tests de non-régression ajoutés : chaîne numérique, booléen/NaN/Infinity, entier de 10 000 chiffres et trimestre mal formé. Le fichier contient maintenant 13 méthodes de test.
+- Fichiers relus après modifications sur la branche ; les tests et workflows ne sont pas encore confirmés sur la tête actuelle. Le dernier statut CI consulté avant ces changements était vide (aucun workflow associé au SHA antérieur).
+- Progression globale maintenue à **43 %** : cette correction améliore l'intégrité du validateur, mais ne remplace ni la validation CI ni l'audit des données réelles.
+- Aucun merge, rebase, changement de `main`, déploiement de production ou service payant.

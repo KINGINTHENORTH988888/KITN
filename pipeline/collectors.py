@@ -494,6 +494,16 @@ def collect_openalex(source: dict) -> list[dict]:
             )
         except HTTPError as exc:
             if exc.code == 429:
+                # The shared circuit breaker raises a synthetic 429 before any
+                # network request. Report later thematic sources as deferred,
+                # not as independent provider failures.
+                if "rate-limit circuit is open" in str(exc).lower():
+                    return [{
+                        "statistics_collection_warnings": [
+                            "OpenAlex : collecte différée car le coupe-circuit commun est ouvert après une limitation précédente. Nouvelle tentative à la prochaine exécution."
+                        ],
+                        "source_lang_hint": source.get("lang_hint") or "en",
+                    }]
                 payload = getattr(exc, "openalex_payload", {})
                 reason = _openalex_rate_limit_reason(payload) if isinstance(payload, dict) else ""
                 retry_after = exc.headers.get("Retry-After") if exc.headers else None

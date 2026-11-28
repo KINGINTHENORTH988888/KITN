@@ -47,6 +47,18 @@ class HcpRegionalLiveValidatorTests(unittest.TestCase):
 
         write_dataset.assert_not_called()
 
+    def test_duplicate_region_indicator_scope_row_is_rejected_before_writing(self):
+        items = self._complete_live_items()
+        items[-1] = items[0]
+        with (
+            patch.object(Path, "read_text", return_value='[{"id":"hcp_labour_statistics"}]'),
+            patch.object(validator, "collect_hcp_labour_statistics", return_value=items),
+            patch.object(validator, "_write_regional_dataset") as write_dataset,
+        ):
+            with self.assertRaisesRegex(SystemExit, "exactly one row"):
+                validator.main(write_output=True)
+
+        write_dataset.assert_not_called()
     def test_main_writes_only_when_write_output_is_true(self):
         with (
             patch.object(Path, "read_text", return_value='[{"id":"hcp_labour_statistics"}]'),

@@ -60,9 +60,12 @@ def compare_source_health(
         declared_count is None
         or (isinstance(declared_count, int) and not isinstance(declared_count, bool))
     )
+    # The report's active_sources field counts rows actually included in
+    # this health snapshot, not every source currently enabled in sources.json.
+    # A partial snapshot is valid as a report but remains incomplete coverage.
     declared_count_matches = (
         declared_count is None
-        or (declared_count_is_valid and declared_count == len(active_sources))
+        or (declared_count_is_valid and declared_count == len(rows))
     )
 
     checked_now = now or datetime.now(timezone.utc)

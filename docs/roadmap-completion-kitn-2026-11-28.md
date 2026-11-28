@@ -21,10 +21,10 @@ Ce document est le point de reprise global. Une fonctionnalité codée n'est con
 
 ## Limites confirmées au dernier contrôle
 
-- Tête observée : `1ab12bf748323ea7a7c6cdd6a04c601a0a6b36a5` (28/11/2026 14:13 UTC).
+- Dernier contrôle distant : tête `a12ac859fc33491759e11a8725a361c46067e9c5` (28/11/2026, contrôle de session).
 - PR #22 ouverte, en brouillon, non fusionnée ; GitHub indique `mergeable=false`.
-- Comparaison avec `main` : 689 commits en avance, 1 en retard. Le diff est très volumineux (80 fichiers ; gros JSON de données). Il faut une revue spécifique avant toute fusion.
-- Les workflows Actions consultés ne prouvent pas encore une validation CI sur la tête exacte `1ab12bf`. Les anciens résultats verts ne valent pas validation de ce SHA.
+- Comparaison actuelle avec `main` : 714 commits en avance et 2 commits de `main` absents de la branche ; PR de 81 fichiers, 312 560 ajouts et 265 307 suppressions selon les métadonnées PR. Le diff reste volumineux et doit être revu avant toute fusion.
+- Aucun workflow Actions ni status check n'est associé à la tête exacte `a12ac859` lors du dernier contrôle. Les anciens résultats verts ne valent pas validation de ce SHA.
 - MONIA reste bloqué en HTTP 403 dans le runner automatisé.
 - OpenAlex doit être confirmé en collecte réelle multi-pages avec le secret gratuit `OPENALEX_API_KEY` configuré.
 - La production `https://kitn.pages.dev/` est volontairement inchangée. Une preview réussie ne vaut pas publication.
@@ -34,10 +34,10 @@ Ce document est le point de reprise global. Une fonctionnalité codée n'est con
 ## Phases restantes
 
 ### A — Stabilisation de la branche et revue du diff
-- [ ] Identifier précisément le commit de `main` absent de la branche et comprendre la divergence ; aucune fusion/rebase automatique.
-- [ ] Examiner les 80 fichiers et les énormes diffs JSON : distinguer code, données générées, changements utiles et bruit.
+- [x] Identifier les deux commits de `main` absents de la branche : `2a134a864fbed7747c78e1cbfa96217e603e7fb6` (04:32 UTC) et `f655503020fe841f7dc91ee4d77f81c5fb80b56f` (16:26 UTC), tous deux `chore(data): mise à jour automatique de la veille KITN`. Ils ne changent que des snapshots générés : index de recherche, rapport santé et statistiques (avec copies publiques des index/statistiques). Aucun code applicatif n'est modifié. Ne pas cherry-pick ces snapshots séparément ; relancer une collecte cohérente sur la branche après stabilisation.
+- [ ] Examiner les 81 fichiers et les énormes diffs JSON : distinguer code, données générées, changements utiles et bruit.
 - [ ] Contrôler les secrets, fichiers temporaires, données personnelles et fichiers compilés.
-- [ ] Examiner les 191 fichiers `node_modules/` suivis par Git et coordonner avec la PR #26 séparée ; ne pas supprimer à l'aveugle.
+- [x] La liste exhaustive des 81 fichiers du PR ne contient aucun chemin `node_modules/`. L'ancienne mention de 191 fichiers suivis n'est pas étayée par le PR actuel et est retirée.
 - [ ] Obtenir tous les workflows verts sur le SHA exact de tête : Python, frontend, build Vite, HCP/BAM et publication.
 - [ ] Analyser les logs des échecs/annulations et vérifier qu'aucun workflow PR ne publie de données dans `main` ou en production.
 
@@ -300,3 +300,37 @@ Le snapshot de la branche est daté du 27 novembre à 16:33:58 UTC (662 récupé
 - Commits : `6bf750a` (validation et assainissement généraux), `baf0d49` (tests), `71869ea` (échappement des expressions régulières), `c21b8e7` (assainissement des séries reportées), `5d16ddc` (test de reprise).
 - Contrôle distant : helper, règles de validation, fusion, chemin carried-forward et cinq tests confirmés sur la branche. Les expressions régulières BAM ont été vérifiées après correction.
 - **Tests Python et CI non exécutés dans cet environnement** : aucun workflow ni status check n'est associé à la tête au moment de la revue. Ne pas interpréter la présence des tests comme une exécution réussie.
+
+
+## 11. Mise à jour de reprise — contrôle du 28 novembre 2026, 16:xx UTC
+
+### État Git et divergence
+
+- Tête de la branche d'audit : `a12ac859fc33491759e11a8725a361c46067e9c5`.
+- PR #22 : ouverte, brouillon, non fusionnée ; `mergeable=false`.
+- Comparaison `main...audit/kitn-quality-review-2026-11` : 714 commits en avance, 2 commits de `main` en retard.
+- Les deux commits manquants sont des publications automatiques de données, par `github-actions[bot]` :
+  - `2a134a864fbed7747c78e1cbfa96217e603e7fb6`, généré le 28 novembre à 04:32 UTC ;
+  - `f655503020fe841f7dc91ee4d77f81c5fb80b56f`, généré le 28 novembre à 16:26 UTC.
+- Leur diff ne touche qu'aux snapshots : `data/index/search-index.json`, `public/data/index/search-index.json`, `data/sources-health.json`, `data/statistics.json` et `public/data/statistics.json`. Le dernier commit actualise principalement les horodatages et le rapport santé ; les volumes restent à 269 notices, 20 sources actives, 1 139 éléments récupérés et 121 acceptés.
+- Les rapports continuent de signaler les requêtes OpenAlex en HTTP 429 et MONIA en HTTP 403. Cette nouvelle publication n'apporte pas de correction de collecteur.
+- Décision de stabilisation : aucun cherry-pick, merge ou rebase de ces snapshots. La branche d'audit devra produire un snapshot cohérent lors d'une collecte autorisée et réussie.
+
+### CI et portée de la validation
+
+- Sur la tête exacte `a12ac859fc33491759e11a8725a361c46067e9c5`, GitHub ne retourne aucun workflow PR et aucun status check.
+- Les tests ajoutés aux commits de validation statistique restent donc non exécutés dans cet environnement. La vérification distante du code et de la présence des tests ne vaut pas exécution.
+- PR #22 : 81 fichiers, 312 560 ajouts et 265 307 suppressions selon les métadonnées actuelles.
+- La liste exhaustive des chemins du PR ne contient pas de répertoire `node_modules/`. Ne pas réintroduire l'ancienne hypothèse de 191 fichiers suivis.
+- La production `https://kitn.pages.dev/` n'a pas été modifiée ; aucune fusion ni publication n'a été effectuée.
+
+### État de la phase A après ce contrôle
+
+- [x] Comprendre les deux commits de retard de `main` et confirmer qu'ils sont uniquement des snapshots automatiques.
+- [x] Vérifier que la liste des fichiers du PR ne contient aucun `node_modules/`.
+- [ ] Revoir le diff applicatif complet et les grands fichiers JSON sur un checkout local ou un artefact CI.
+- [ ] Contrôler secrets, fichiers temporaires et données sensibles sur l'ensemble du diff.
+- [ ] Obtenir les workflows et tests verts sur le SHA exact.
+- [ ] Vérifier les règles de sécurité et les effets des workflows avant toute fusion éventuelle.
+
+La suite recommandée reste l'audit du contrat statistique et de la traçabilité, sans synchroniser des snapshots isolés.

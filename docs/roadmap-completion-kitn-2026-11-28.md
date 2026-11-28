@@ -642,3 +642,14 @@ La validation de report couvre désormais les séries nationales et régionales.
 - Cette optimisation suit la recommandation officielle OpenAlex d'utiliser `per_page=100` pour mieux utiliser le budget gratuit : https://help.openalex.org/api/authentication/#rate-limits
 - Commits : `522b7e2` (configuration), `f1996af` (test).
 - Pas de collecte réseau déclenchée par cette modification ; le résultat doit être confirmé dans une exécution du pipeline sur la branche d'audit.
+
+
+### Inspection des deux commits absents de la branche d'audit — 28 novembre 2026
+
+- La comparaison Git confirme que les deux commits de retard sur `main` sont exclusivement des publications automatiques de données :
+  - `2a134a8` — première actualisation planifiée ;
+  - `f655503` — seconde actualisation planifiée.
+- Les deux touchent cinq chemins : index de recherche source/public, rapport de santé source, statistiques nationales source/public.
+- Le second diff inclut environ 107 746 ajouts et 107 746 suppressions dans chacun des deux snapshots statistiques (source et miroir), ainsi que 422 ajouts / 53 suppressions dans le rapport de santé.
+- Ce sont des données générées, pas deux correctifs de code. Les intégrer mécaniquement pourrait écraser les snapshots spécifiques à la branche d'audit ou provoquer des conflits volumineux. Aucune synchronisation, fusion ou rebase n'a été tentée.
+- Une réconciliation dédiée devra comparer les indicateurs et historiques série par série, intégrer les ajouts HCP/BAM validés et vérifier la cohérence source/public avant toute décision de fusion.

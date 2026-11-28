@@ -567,6 +567,18 @@ def _merge_regional_statistics_series(
 
 
 
+def _regional_previous_numeric_point(point: object) -> dict | None:
+    """Return the immediate previous point only when it is a real numeric observation."""
+    if not isinstance(point, dict):
+        return None
+    if not _is_finite_statistics_value(point.get("value")) or point.get("value") is None:
+        return None
+    period = point.get("year")
+    if isinstance(period, bool) or not isinstance(period, (str, int)) or not str(period).strip():
+        return None
+    return dict(point)
+
+
 def _carry_forward_regional_statistics_series(series: dict, generated_at: str) -> dict | None:
     """Sanitize a stale regional series without pretending it was freshly collected."""
     if not isinstance(series, dict):
@@ -1078,7 +1090,9 @@ def run() -> dict:
         if not numeric_history:
             continue
         latest = dict(latest)
-        previous = numeric_history[-2] if len(numeric_history) > 1 else None
+        # Do not skip an explicitly missing immediate previous period and
+        # substitute an older numeric value; that would misstate the comparison.
+        previous = _regional_previous_numeric_point(regional.get("previous"))
         projected = {
             "id": code,
             "indicator_code": code,

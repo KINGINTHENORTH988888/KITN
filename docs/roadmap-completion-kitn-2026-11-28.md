@@ -573,3 +573,10 @@ La validation de report couvre désormais les séries nationales et régionales.
 - L'état actuel des données de santé sur la branche reste un snapshot daté du 27 novembre 2026 16:33:58 UTC : 20 sources actives recensées, dont 6 erreurs OpenAlex 429 et une erreur MONIA 403. La configuration source comprend 64 entrées et 22 activées selon l'audit documenté ; le rapport de santé n'est donc pas une photographie à jour de la configuration.
 - La PR embarque toujours les fichiers compilés Python suivis dans Git en statut supprimé ; vérifier le résultat final du diff et les règles d'exclusion avant fusion.
 - Aucun merge, rebase, cherry-pick de snapshots ni déploiement de production.
+
+
+### Complément MONIA — exactitude du résumé (28 novembre 2026)
+- Le résumé du validateur utilisait la longueur maximale d'un historique comme `observation_count`, au lieu de compter les observations de toutes les séries. Pour deux séries de 2 et 3 observations, il annonçait 3 au lieu de 5.
+- Extraction de `summarize_monia_series` et correction du total ; test unitaire couvrant deux séries et cinq observations.
+- Commits : `0f95604` (correctif), `b62d686` (test).
+- Les tests MONIA couvrent désormais les codes vides, les codes dupliqués, les séries attendues manquantes et le comptage total des observations. Exécution CI sur le SHA final encore à confirmer.

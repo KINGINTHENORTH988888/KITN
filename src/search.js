@@ -15,3 +15,13 @@ export function matchesSearchQuery(text, query) {
   const normalizedText = normalizeSearchText(text);
   return normalizedQuery.split(" ").every((term) => normalizedText.includes(term));
 }
+
+
+export function getSearchResultWindow(items, limit = 12) {
+  const safeItems = Array.isArray(items) ? items : [];
+  const safeLimit = Number.isInteger(limit) && limit > 0 ? limit : 12;
+  return {
+    items: safeItems.slice(0, safeLimit),
+    total: safeItems.length
+  };
+}

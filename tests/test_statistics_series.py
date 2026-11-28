@@ -508,6 +508,50 @@ class TestStatisticsSeriesMerge(unittest.TestCase):
             {"year": "2025-T2", "value": 12.5},
         )
 
+    def test_regional_merge_preserves_known_metadata_when_incoming_fields_are_blank(self):
+        existing = {
+            "series_key": "HCP_TEST:all:MAR",
+            "unit_fr": "%",
+            "unit_ar": "٪",
+            "frequency": "quarterly",
+            "geography_level": "region",
+            "geography_code": "MAR",
+            "residence_scope": "all",
+            "comparability_group": "HCP_TEST_2026",
+            "history": [{"year": "2025-T1", "value": 10.0}],
+        }
+        incoming = {
+            "series_key": "HCP_TEST:all:MAR",
+            "unit_fr": "",
+            "unit_ar": "",
+            "frequency": "",
+            "geography_level": "",
+            "geography_code": "",
+            "residence_scope": "",
+            "comparability_group": "",
+            "history": [{"year": "2025-T2", "value": 11.0}],
+        }
+
+        merged = _merge_regional_statistics_series(
+            existing, incoming, "2026-11-28T19:00:00Z"
+        )
+
+        for field in (
+            "unit_fr",
+            "unit_ar",
+            "frequency",
+            "geography_level",
+            "geography_code",
+            "residence_scope",
+            "comparability_group",
+        ):
+            with self.subTest(field=field):
+                self.assertEqual(merged[field], existing[field])
+        self.assertEqual(
+            [(point["year"], point["value"]) for point in merged["history"]],
+            [("2025-T1", 10.0), ("2025-T2", 11.0)],
+        )
+
     def test_regional_merge_refuses_to_mix_different_units(self):
         existing = {
             "series_key": "HCP_TEST:all:MAR",

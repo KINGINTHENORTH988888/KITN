@@ -1,6 +1,6 @@
 import unittest
 
-from pipeline.run_pipeline import _carry_forward_statistics_series, _merge_statistics_series, _merge_valid_statistics_series, _statistics_period_sort_key
+from pipeline.run_pipeline import _carry_forward_regional_statistics_series, _carry_forward_statistics_series, _merge_statistics_series, _merge_valid_statistics_series, _statistics_period_sort_key
 from pipeline.collectors import _bam_ckan_number, _bam_ckan_period, _bam_ckan_series_from_rows, _split_xlsx_sheets
 from pipeline.run_pipeline import _is_superseded_legacy_bam_series, _is_valid_statistics_series
 
@@ -466,6 +466,54 @@ class TestStatisticsSeriesMerge(unittest.TestCase):
         self.assertEqual(carried["collection_status"], "carried_forward")
         self.assertEqual(
             carried["last_successful_collection_at"], "2026-11-20T00:00:00Z"
+        )
+
+    def test_regional_carried_forward_series_sanitizes_history_and_preserves_collection_date(self):
+        previous = {
+            "series_key": "HCP_TEST:all:MAR",
+            "indicator_code": "HCP_TEST",
+            "history": [
+                {"year": "2022", "value": 12.0},
+                {"year": "2023", "value": True},
+                {"year": "2024", "value": None, "quality_flag": "not_available"},
+                {"year": "2025", "value": float("inf")},
+                {"year": ["2026"], "value": 99.0},
+            ],
+            "latest": {"year": "2025", "value": float("nan")},
+            "previous": {"year": "2024", "value": None},
+            "last_successful_collection_at": "2026-11-20T00:00:00Z",
+            "collection_status": "collected",
+        }
+
+        carried = _carry_forward_regional_statistics_series(
+            previous, "2026-11-28T16:00:00Z"
+        )
+
+        self.assertEqual(
+            [(point["year"], point["value"]) for point in carried["history"]],
+            [("2022", 12.0), ("2024", None)],
+        )
+        self.assertEqual(carried["latest"]["year"], "2024")
+        self.assertIsNone(carried["latest"]["value"])
+        self.assertEqual(carried["previous"]["year"], "2022")
+        self.assertEqual(carried["collection_status"], "carried_forward")
+        self.assertEqual(
+            carried["last_successful_collection_at"], "2026-11-20T00:00:00Z"
+        )
+
+    def test_regional_carried_forward_series_is_dropped_without_numeric_observations(self):
+        previous = {
+            "series_key": "HCP_TEST:all:MAR",
+            "history": [
+                {"year": "2024", "value": None},
+                {"year": "2025", "value": False},
+                {"year": "2026", "value": "12.5"},
+            ],
+        }
+        self.assertIsNone(
+            _carry_forward_regional_statistics_series(
+                previous, "2026-11-28T16:00:00Z"
+            )
         )
 
     def test_new_series_is_initialized_without_existing_history(self):

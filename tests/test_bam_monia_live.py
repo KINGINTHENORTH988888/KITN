@@ -1,5 +1,6 @@
 import unittest
 
+from scripts import validate_bam_monia_live as validator
 from scripts.validate_bam_monia_live import index_monia_series
 
 
@@ -31,6 +32,22 @@ class TestBamMoniaSeriesIndex(unittest.TestCase):
                 {"indicator_code": "BAM_MONIA_RATE"},
                 {"indicator_code": ""},
             ])
+
+    def test_summary_counts_observations_across_all_series(self):
+        summary = validator.summarize_monia_series([
+            {"indicator_code": "BAM_MONIA_RATE", "history": [
+                {"year": "2024", "value": 1},
+                {"year": "2025", "value": 2},
+            ]},
+            {"indicator_code": "BAM_MONIA_VOLUME", "history": [
+                {"year": "2023", "value": 3},
+                {"year": "2024", "value": 4},
+                {"year": "2025", "value": 5},
+            ]},
+        ])
+        self.assertEqual(summary["series_count"], 2)
+        self.assertEqual(summary["observation_count"], 5)
+        self.assertEqual(summary["latest_reference_date"], "2025")
 
 
 if __name__ == "__main__":

@@ -287,3 +287,16 @@ Le snapshot de la branche est daté du 27 novembre à 16:33:58 UTC (662 récupé
 - Vérification distante : les deux fichiers contiennent le helper et le test sur la tête `6121a0e`. **Aucun workflow CI ni status check n'est associé à cette tête à l'instant du contrôle** ; l'exécution réelle des tests reste à confirmer.
 - Revue des workflows : les workflows de validation PR déclarent `permissions: contents: read`. Le job de collecte avec écriture est limité aux événements planifiés, `workflow_dispatch` et aux pushes sur `main`; le job de collecte ne s'exécute pas sur les PR. Le workflow de collecte n'écoute pas les pushes sur la branche d'audit.
 - Limite opérationnelle : le connecteur disponible permet de lire les exécutions et de relancer des jobs existants, mais ne fournit pas d'action de déclenchement manuel d'un nouveau workflow. Les validations ne sont donc pas présentées comme réussies.
+
+
+
+## 10. Intégrité de l'historique statistique général — 28 novembre 2026
+
+- L'audit a révélé que la validation numérique stricte ne s'appliquait qu'aux séries BAM CKAN. Les autres séries pouvaient accepter des booléens, des chaînes numériques, des valeurs infinies ou une structure `history` mal formée.
+- Correction : `_is_valid_statistics_series` vérifie désormais pour toutes les sources la structure des observations, les périodes non vides et les valeurs numériques finies. Les règles BAM spécifiques (unité exploitable, périodes autorisées, au moins deux périodes et exclusion des périodes futures) sont conservées.
+- La fusion générale assainit les anciennes observations invalides au lieu de les republier. Les valeurs `null` avec période valide sont explicitement conservées : elles représentent une donnée indisponible/non significative, jamais un zéro.
+- Le chemin `carried_forward` est maintenant assaini lui aussi. Il conserve la date de dernière collecte réussie et ne la remplace pas par la date de génération du nouveau snapshot. Une série sans observation numérique exploitable n'est pas republiée.
+- Les nouvelles protections sont couvertes par cinq tests : booléens/NaN/inf/chaînes, assainissement de l'historique, conservation des valeurs nulles, conteneur d'historique invalide et reprise d'une série ancienne sans fausse date de collecte.
+- Commits : `6bf750a` (validation et assainissement généraux), `baf0d49` (tests), `71869ea` (échappement des expressions régulières), `c21b8e7` (assainissement des séries reportées), `5d16ddc` (test de reprise).
+- Contrôle distant : helper, règles de validation, fusion, chemin carried-forward et cinq tests confirmés sur la branche. Les expressions régulières BAM ont été vérifiées après correction.
+- **Tests Python et CI non exécutés dans cet environnement** : aucun workflow ni status check n'est associé à la tête au moment de la revue. Ne pas interpréter la présence des tests comme une exécution réussie.

@@ -488,3 +488,13 @@ La validation de report couvre désormais les séries nationales et régionales.
 - Commits : `ec80f6c` (helper), `8788d86` (intégration), `e3c4409` (tests).
 - Vérification distante du helper, de l'événement et des tests après écriture. L'exécution réelle de la suite Node et du build reste non confirmée ; aucun résultat de test n'est revendiqué.
 - Aucun merge, rebase ou déploiement ; `main` et le site public restent intacts.
+
+
+## 24. Remplacement exclusif des filtres de pôle par thème — 28 novembre 2026
+
+- Défaut confirmé dans le parcours « Thématiques » : lorsqu'un filtre de pôle simple était déjà actif, le bouton d'application d'un thème ajoutait le filtre multi-pôles sans effacer le filtre simple. Les deux conditions étaient appliquées simultanément dans `getFilteredItems()`, ce qui pouvait réduire artificiellement les résultats ou afficher un état vide.
+- Correction : ajout de `getThemePoleFilterState()` dans `src/navigation.js`. L'application d'un thème remplace désormais explicitement le filtre simple par le filtre multi-pôles du thème et actualise son libellé.
+- Tests ajoutés : remplacement d'un filtre simple par un thème multi-pôles, normalisation des entrées invalides et vérification du raccordement dans le gestionnaire d'événement.
+- Commits : helper, intégration, tests et documentation enregistrés sur la branche d'audit.
+- Limite de validation : le code et les tests sont écrits sur GitHub ; l'exécution complète de `npm run test:frontend`, le build et la CI sur le SHA final restent à obtenir. Aucun succès d'exécution n'est revendiqué.
+- Aucun merge, rebase ou déploiement ; `main` et `https://kitn.pages.dev/` restent intacts.

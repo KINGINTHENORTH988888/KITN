@@ -16,8 +16,7 @@ function canonicalPublicationUrl(value) {
   if (!safeUrl) return "";
 
   const url = new URL(safeUrl);
-  // URL already normalizes scheme and hostname. Keep pathname case because
-  // paths may be case-sensitive, and retain meaningful query parameters.
+  // Preserve case-sensitive paths and meaningful query parameters.
   url.hash = "";
   for (const key of [...url.searchParams.keys()]) {
     if (/^utm_/i.test(key) || TRACKING_QUERY_KEYS.has(key.toLowerCase())) {
@@ -33,9 +32,9 @@ export function getLibraryQualitySummary(items, isFutureDate = () => false) {
   const isHttpUrl = (value) => Boolean(safeExternalUrl(value));
   const documentIdentity = (item) => {
     const doi = normalizeDoi(item.doi) || normalizeDoi(item.url_publication);
-    if (doi) return \`doi:\${doi}\`;
+    if (doi) return "doi:" + doi;
     const url = canonicalPublicationUrl(item.url_publication);
-    return url ? \`url:\${url}\` : "";
+    return url ? "url:" + url : "";
   };
 
   const seenIdentities = new Set();

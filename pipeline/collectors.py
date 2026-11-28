@@ -1631,8 +1631,9 @@ def _bam_number(raw: str) -> float | None:
     value = clean_text(raw).replace("\u00a0", "").replace(" ", "").replace("%", "").replace(",", ".")
     value = re.sub(r"[^0-9.\-]", "", value)
     try:
-        return float(value)
-    except (TypeError, ValueError):
+        number = float(value)
+        return number if math.isfinite(number) else None
+    except (TypeError, ValueError, OverflowError):
         return None
 
 
@@ -1903,6 +1904,7 @@ def collect_bank_al_maghrib_api(source: dict) -> list[dict]:
     base_url = str(source.get("api_base") or "https://api.centralbankofmorocco.ma/cours/Version1/api").rstrip("/")
     currencies = source.get("currencies") or ["EUR", "USD", "CAD"]
     items: list[dict] = []
+    warnings: list[str] = []
     for currency in currencies:
         code = str(currency).strip().upper()
         if not re.fullmatch(r"[A-Z]{3}", code):
@@ -1926,11 +1928,30 @@ def collect_bank_al_maghrib_api(source: dict) -> list[dict]:
         previous = row.get("coursVeille")
         if current is None:
             continue
+        if isinstance(current, bool):
+            warnings.append(f"{code} : cours du jour booléen ignoré.")
+            continue
         try:
             current_value = float(current)
-            previous_value = float(previous) if previous is not None else None
-        except (TypeError, ValueError):
+        except (TypeError, ValueError, OverflowError):
+            warnings.append(f"{code} : cours du jour non numérique ignoré.")
             continue
+        if not math.isfinite(current_value):
+            warnings.append(f"{code} : cours du jour non fini ignoré.")
+            continue
+        previous_value = None
+        if previous is not None:
+            if isinstance(previous, bool):
+                warnings.append(f"{code} : cours de la veille booléen ignoré.")
+            else:
+                try:
+                    parsed_previous = float(previous)
+                    if math.isfinite(parsed_previous):
+                        previous_value = parsed_previous
+                    else:
+                        warnings.append(f"{code} : cours de la veille non fini ignoré.")
+                except (TypeError, ValueError, OverflowError):
+                    warnings.append(f"{code} : cours de la veille non numérique ignoré.")
         label = f"Cours de change {code}/MAD"
         history = [{"year": "Aujourd'hui", "value": current_value}]
         previous_point = {"year": "Veille", "value": previous_value} if previous_value is not None else None
@@ -1973,6 +1994,8 @@ def collect_bank_al_maghrib_api(source: dict) -> list[dict]:
             "source_lang_hint": "fr",
             "statut_validation": "valide",
         })
+    if warnings:
+        items.append({"statistics_collection_warnings": warnings, "source_lang_hint": "fr"})
     return items
 
 
@@ -2091,8 +2114,9 @@ def _mef_number(raw: str) -> float | None:
         value = value.replace(".", "")
     value = re.sub(r"[^0-9.\-]", "", value)
     try:
-        return float(value)
-    except (TypeError, ValueError):
+        number = float(value)
+        return number if math.isfinite(number) else None
+    except (TypeError, ValueError, OverflowError):
         return None
 
 

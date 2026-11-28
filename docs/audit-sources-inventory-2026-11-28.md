@@ -206,3 +206,7 @@ Le collecteur applique un coupe-circuit commun après un HTTP 429. Les autres re
 ### Tests de robustesse OpenAlex
 
 Le jeu de tests couvre désormais les deux formats de `Retry-After`, le plafond de délai, le backoff en cas d'en-tête invalide et l'arrêt immédiat en cas de budget quotidien épuisé. Ces tests doivent encore être exécutés par CI sur le commit exact.
+
+### Validation stricte du schéma
+
+La configuration des sources doit contenir des objets avec un champ `enabled` booléen lorsqu'il est présent. Le compteur `active_sources` doit être un entier (pas un booléen). Le validateur signale et bloque maintenant les lignes de configuration malformées.

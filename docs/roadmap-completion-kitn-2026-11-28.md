@@ -376,3 +376,14 @@ La validation de report couvre désormais les séries nationales et régionales.
 - Vérification distante : les fonctions et les trois tests sont présents sur la branche. La suite Python et la CI sur la tête exacte restent à exécuter/confirmer.
 - Limite à traiter dans le contrat de données : les anciennes observations d'une série dont les métadonnées changent ne sont pas fusionnées dans la nouvelle série ; leur archivage/versionnement explicite reste à concevoir. Ce choix évite de publier une comparaison numériquement fausse.
 - Aucun merge, rebase ou déploiement de production.
+
+
+## 15. Audit exhaustif du jeu régional HCP et métadonnées vides — 28 novembre 2026
+
+- Audit statique de `data/regional-statistics.json` : 342 séries réelles, conforme au compteur déclaré ; 342 clés et identifiants uniques ; 930 observations historiques ; aucune période dupliquée, aucune ligne invalide et aucun décalage détecté entre `history`, `latest` et `previous`.
+- Les métadonnées structurantes sont renseignées sur les 342 séries : indicateur, unité FR/AR, fréquence, niveau/code géographique, résidence et groupe de comparabilité. Les 234 séries EMO trimestrielles et 108 séries sociales/enquête ont des distributions cohérentes avec les familles publiées.
+- Défaut corrigé dans `_merge_regional_statistics_series` : une chaîne vide reçue comme métadonnée ne remplace plus une valeur connue. Les métadonnées existantes sont conservées, tandis que les nouvelles observations valides sont fusionnées.
+- Test de non-régression ajouté pour les sept champs structurants (unités FR/AR, fréquence, géographie, résidence, comparabilité) et la conservation de l'historique.
+- Commits : `4bbb03a` (correctif), `bebbda3` (test).
+- Vérification distante du contenu des commits effectuée. La suite Python/CI sur la nouvelle tête n'a pas encore été exécutée ou confirmée ; aucun résultat de test n'est revendiqué.
+- Aucun merge, rebase ou déploiement de production.

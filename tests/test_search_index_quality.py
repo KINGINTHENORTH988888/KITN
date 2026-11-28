@@ -71,6 +71,42 @@ class SearchIndexQualityTests(unittest.TestCase):
         errors = validate_search_index({"total": 1, "items": [item]}, today=date(2026, 11, 28))
         self.assertTrue(any("absolute HTTP(S) URL" in error for error in errors))
 
+    def test_rejects_trailing_garbage_in_date(self):
+        for invalid in ("2026-01-01garbage", "2026-01-01T12:30:00Zjunk", "2026-13"):
+            item = {
+                "id": "bad-date", "titre_original": "Document", "source_id": "source",
+                "source_nom": "Source", "pole": "institutions_gouvernance",
+                "url_publication": "https://example.org/item",
+                "confiance_classification": "moyen", "date_publication": invalid,
+                "date_anomalie": False,
+            }
+            errors = validate_search_index({"total": 1, "items": [item]}, today=date(2026, 11, 28))
+            self.assertTrue(any("date_publication is invalid" in error for error in errors), msg=invalid)
+
+    def test_accepts_supported_date_precision(self):
+        for valid in ("2026", "2026-11", "2026-11-28", "2026-11-28T12:30:00Z", "2026-11-28T12:30:00+14:00"):
+            item = {
+                "id": "valid-date", "titre_original": "Document", "source_id": "source",
+                "source_nom": "Source", "pole": "institutions_gouvernance",
+                "url_publication": "https://example.org/item",
+                "confiance_classification": "moyen", "date_publication": valid,
+                "date_anomalie": False,
+            }
+            errors = validate_search_index({"total": 1, "items": [item]}, today=date(2026, 11, 28))
+            self.assertFalse(any("date_publication is invalid" in error for error in errors), msg=valid)
+
+    def test_rejects_timezone_naive_and_out_of_range_timestamp_offsets(self):
+        for invalid in ("2026-11-28T12:30:00", "2026-11-28T12:30:00+14:30", "2026-11-28T12:30:00+25:00"):
+            item = {
+                "id": "bad-timestamp", "titre_original": "Document", "source_id": "source",
+                "source_nom": "Source", "pole": "institutions_gouvernance",
+                "url_publication": "https://example.org/item",
+                "confiance_classification": "moyen", "date_publication": invalid,
+                "date_anomalie": False,
+            }
+            errors = validate_search_index({"total": 1, "items": [item]}, today=date(2026, 11, 28))
+            self.assertTrue(any("date_publication is invalid" in error for error in errors), msg=invalid)
+
 
 if __name__ == "__main__":
     unittest.main()

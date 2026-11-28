@@ -121,3 +121,24 @@ test("keeps structurally valid answers until the asynchronously loaded catalogue
     "dgsn:4": 2
   });
 });
+
+test("preserves imported answers until the asynchronously loaded catalogue can validate them", () => {
+  const backup = { "dgsn:0": 1, "dgsn:4": 2, "unknown:0": 0 };
+  const importedBeforeLoad = mergeAcademyProgress({}, backup, null);
+  assert.deepEqual(importedBeforeLoad, backup);
+
+  const loadedCatalogue = [{
+    id: "dgsn",
+    questions: [
+      { options: ["a", "b"] },
+      { options: ["a", "b"] },
+      { options: ["a", "b"] },
+      { options: ["a", "b"] },
+      { options: ["a", "b", "c"] }
+    ]
+  }];
+  assert.deepEqual(normalizeAcademyProgress(importedBeforeLoad, loadedCatalogue), {
+    "dgsn:0": 1,
+    "dgsn:4": 2
+  });
+});

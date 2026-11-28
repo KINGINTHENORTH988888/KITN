@@ -2,7 +2,7 @@ import "./style.css";
 import { filterStatisticsHistory, getLocalizedStatisticField, getStatisticsCategory, isFiniteStatisticValue, normalizeStatisticFormatting, countValidStatisticObservations } from "./statistics.js";
 import { buildRegionalStatisticsModel } from "./regional-statistics.js";
 import { safeExternalUrl } from "./url-safety.js";
-import { matchesSearchQuery, normalizeSearchText } from "./search.js";
+import { matchesSearchQuery, normalizeSearchText, getSearchResultWindow } from "./search.js";
 import { getHomeFeaturedItems } from "./home-discovery.js";
 import { getAcademyProgressSummary, mergeAcademyProgress, normalizeAcademyProgress, parseAcademyProgressStorage } from "./academy-progress.js";
 import { getPageSlice } from "./pagination.js";
@@ -1669,13 +1669,15 @@ function renderResults() {
   resultsPage = pagination.page;
   const pageItems = pagination.items;
   const globalQuery = normalizeSearchText(searchQuery);
-  const globalStatisticMatches = activeSpace === "all" && globalQuery
+  const allGlobalStatisticMatches = activeSpace === "all" && globalQuery
     ? (Array.isArray(statisticsData?.indicators) ? statisticsData.indicators : []).filter((indicator) => {
         const searchable = normalizeSearchText([indicator.label_fr, indicator.label_ar, getLocalizedStatisticField(indicator, "label", "ar"), indicator.description_fr, indicator.description_ar, getLocalizedStatisticField(indicator, "description", "ar"), indicator.source_name, indicator.unit_fr, indicator.unit_ar, getLocalizedStatisticField(indicator, "unit", "ar"), indicator.indicator_code].filter(Boolean).join(" "));
         return matchesSearchQuery(searchable, globalQuery);
-      }).slice(0, 12)
+      })
     : [];
-  const combinedCount = filtered.length + globalStatisticMatches.length;
+  const globalStatisticWindow = getSearchResultWindow(allGlobalStatisticMatches, 12);
+  const globalStatisticMatches = globalStatisticWindow.items;
+  const combinedCount = filtered.length + globalStatisticWindow.total;
   const suffix = lang === "ar" ? " نتيجة" : combinedCount > 1 ? " résultats" : " résultat";
   countBadge.textContent = `${combinedCount}${suffix}`;
 

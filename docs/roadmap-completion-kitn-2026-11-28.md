@@ -754,3 +754,36 @@ Lecture statique du snapshot de la branche d'audit (aucun appel aux fournisseurs
 2. Exécuter et corriger toute la suite Python, les validateurs national/régional/index/sources, les tests frontend et les builds Vite/Astro.
 3. Examiner les logs des workflows ; ne jamais considérer un ancien run vert comme preuve pour un SHA plus récent.
 4. Poursuivre l'audit des collecteurs et de la provenance des données, puis les tests navigateur mobile/RTL et la revue de sécurité.
+
+
+## Durcissement supplémentaire des validateurs et des contrats CI — 28 novembre 2026
+
+### Défauts supplémentaires corrigés
+- Le validateur régional utilisait une appartenance à un ensemble pour contrôler `geography_level`. Une valeur malformée de type liste ou objet pouvait déclencher `TypeError` et arrêter le contrôle. Il exige désormais une chaîne avant de vérifier les valeurs `region` / `country`.
+- Le validateur de l'index documentaire utilisait également une appartenance à un ensemble pour `confiance_classification`. Une valeur JSON malformée de type liste ou objet pouvait interrompre le validateur. Le type chaîne est maintenant vérifié avant l'appartenance.
+- Le parseur d'URL du validateur documentaire pouvait lever `ValueError` sur certaines URL malformées (ex. IPv6 entre crochets incomplets). La validation passe maintenant par une fonction défensive qui retourne une anomalie au lieu de faire planter le contrôle.
+- Tests de non-régression ajoutés pour les valeurs géographiques non textuelles, les niveaux de confiance non textuels et les URL malformées.
+
+### Contrats CI rendus testables
+- Le test `tests/workflow-coverage.test.js` vérifie maintenant les chemins qui déclenchent la validation PR principale (pipeline, scripts, tests, documentation, données source et miroirs publics).
+- Il vérifie aussi les déclencheurs du workflow Python dédié, l'exécution des validateurs de publications, les tests frontend, le build Vite et le build Astro.
+- Un contrôle vérifie que les permissions de validation PR restent en lecture seule et que le job de collecte n'est pas exécuté sur une pull request.
+- Un contrôle protège contre la récursion des collectes : les pushes automatiques de données ne sont pas ajoutés aux chemins du déclencheur push principal.
+
+### Commits de cette session
+- `90f8dad` — validation défensive de `geography_level`.
+- `8922a63` — validation défensive de la confiance et des URL de l'index.
+- `2bc8ac7`, `89cfb3d` — tests de non-régression.
+- `8d921fb`, `a940e3c`, `567aa5b`, `c4a32ce`, `00b6e61`, `a72dbd7` — renforcement puis correction du contrat de tests CI.
+- Les fichiers et commits sont présents sur la branche d'audit. Aucun test n'est déclaré exécuté localement ou sur GitHub pour le SHA final.
+
+### Pourcentage d'avancement — méthode de suivi
+- Estimation globale vers une version réellement finalisée : **41 %** (contre 40 % au point de contrôle précédent).
+- Cette estimation porte sur la réalisation, la validation, l'intégration et la préparation de production des chantiers fonctionnels ; elle ne dépend ni du nombre de commits ni du nombre de lignes modifiées.
+- Les validateurs sont implémentés et couverts par des tests, mais la validation CI sur la tête actuelle n'est pas encore prouvée. Les collectes réelles, la revue des sources, les tests navigateur mobile/RTL, la sécurité, la réconciliation Git et la mise en production restent des travaux significatifs.
+- Ne pas augmenter ce pourcentage sur la seule base d'un correctif de code : une hausse nécessite une preuve de validation ou l'achèvement mesurable d'un chantier.
+
+### État Git et validation
+- La tête de la PR #22 a été mise à jour par les commits de cette session ; la comparaison avec `main` doit être recalculée après le dernier commit.
+- La PR demeure en brouillon et non fusionnée. Aucun déploiement de production.
+- Les endpoints de statuts et de workflows associés aux SHA contrôlés ne fournissent pas de preuve de réussite CI. La validation reste en attente.

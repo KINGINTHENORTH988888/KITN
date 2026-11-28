@@ -521,6 +521,55 @@ def _merge_regional_statistics_series(
     return merged
 
 
+
+def _carry_forward_regional_statistics_series(series: dict, generated_at: str) -> dict | None:
+    """Sanitize a stale regional series without pretending it was freshly collected."""
+    if not isinstance(series, dict):
+        return None
+    history = series.get("history")
+    if not isinstance(history, list):
+        return None
+
+    points_by_period: dict[str, dict] = {}
+    candidates = list(history)
+    for field in ("previous", "latest"):
+        point = series.get(field)
+        if isinstance(point, dict):
+            candidates.append(point)
+
+    for point in candidates:
+        if not isinstance(point, dict):
+            continue
+        raw_period = point.get("year")
+        if isinstance(raw_period, bool) or not isinstance(raw_period, (str, int)):
+            continue
+        period = str(raw_period).strip()
+        if not period or not _is_finite_statistics_value(point.get("value")):
+            continue
+        normalized = dict(point)
+        normalized["year"] = period
+        # Later representations (previous/latest) replace the same-period
+        # history point, matching the precedence used by the national merger.
+        points_by_period[period] = normalized
+
+    if not any(point.get("value") is not None for point in points_by_period.values()):
+        return None
+
+    carried = dict(series)
+    carried_history = sorted(
+        points_by_period.values(),
+        key=lambda point: _statistics_period_sort_key(point["year"], generated_at),
+    )
+    carried["history"] = carried_history
+    carried["latest"] = carried_history[-1]
+    if len(carried_history) > 1:
+        carried["previous"] = carried_history[-2]
+    else:
+        carried.pop("previous", None)
+    carried["collection_status"] = "carried_forward"
+    # Deliberately preserve the actual last successful collection timestamp.
+    return carried
+
 def run() -> dict:
     now_iso = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     sources = _load_json_list(SOURCES_FILE)
@@ -923,9 +972,9 @@ def run() -> dict:
             if merged is not None:
                 regional_statistics[key] = merged
         else:
-            carried = dict(previous)
-            carried["collection_status"] = "carried_forward"
-            regional_statistics[key] = carried
+            carried = _carry_forward_regional_statistics_series(previous, now_iso)
+            if carried is not None:
+                regional_statistics[key] = carried
 
     regional_series = sorted(
         regional_statistics.values(),

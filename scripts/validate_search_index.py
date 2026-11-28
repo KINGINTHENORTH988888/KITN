@@ -29,7 +29,7 @@ def _publication_date(value: Any) -> date | None:
             return date.fromisoformat(raw)
         # Full timestamps must include seconds and an explicit UTC designator/offset.
         if not re.fullmatch(
-            r"\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})",
+            r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})",
             raw,
         ):
             return None

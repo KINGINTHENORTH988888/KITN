@@ -974,3 +974,16 @@ Lecture statique du snapshot de la branche d'audit (aucun appel aux fournisseurs
 - Vérification ciblée indépendante du motif de date : formats UTC, décalage explicite et fractionnaire reconnus ; date seule, heure naïve et format incomplet rejetés. Les dates calendrier impossibles et offsets hors limites sont ensuite rejetés par le parseur datetime.
 - Progression globale inchangée : **43 %**. Le chantier reste dominé par les validations de bout en bout, la collecte réelle des sources, l'intégration des six espaces, le déploiement et la réconciliation Git.
 - Aucun merge, rebase, changement de `main`, déploiement de production ou activation de service payant.
+
+
+### Audit croisé des horodatages de santé — 28 novembre 2026
+
+- Revue croisée Python / JavaScript : le parseur navigateur acceptait encore une date seule (sans heure ni fuseau), alors que le validateur Python venait d'être durci. Ce décalage de contrat est corrigé : les deux couches exigent désormais une date-heure complète avec fuseau explicite.
+- Les deux parseurs rejettent les dates impossibles, les heures hors limites et les offsets dépassant ±14:00. Les états invalides restent « unknown » côté interface et « invalid_timestamp » côté validateur statique.
+- Tests frontend ajoutés pour date seule, heure sans fuseau, offset +25:00 et offset +14:30.
+- Tests Python : quatre cas de timestamp ont été replacés dans la classe unittest. L'audit avait révélé qu'ils étaient situés après le bloc `if __name__ == "__main__"` et n'étaient donc pas découverts par unittest discovery ; ils sont maintenant enregistrés comme méthodes de test. Un cas supplémentaire couvre l'offset +14:30.
+- État vérifié à la fin du lot : 28 méthodes de test Python présentes avant le garde principal ; 17 tests frontend dans `tests/source-health.test.js`.
+- Limite de validation : aucun workflow GitHub Actions n'a été trouvé pour les SHA modifiés dans cette session. Le clonage réseau depuis l'environnement de travail n'a pas été possible ; les suites complètes ne sont donc pas déclarées exécutées.
+- Dernier commit de code/tests de ce lot : `363ccb0a8ca275b5a58501d9ea9b66eef5ab22c7`.
+- Progression globale : **44 %**. Cette hausse reflète la correction d'un défaut de couverture des tests et l'alignement effectif du contrat de fraîcheur dans les deux couches, pas une validation CI ou une collecte réelle.
+- Aucun merge, rebase, changement de `main`, déploiement de production ou service payant.

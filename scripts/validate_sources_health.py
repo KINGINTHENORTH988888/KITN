@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -28,8 +29,14 @@ def _unique_ids(items: list[Any], key: str) -> tuple[list[str], list[str]]:
     return values, duplicates
 
 
-def compare_source_health(sources: list[Any], report: dict[str, Any]) -> dict[str, Any]:
-    """Compare enabled configuration IDs with IDs represented in a health snapshot."""
+def compare_source_health(
+    sources: list[Any],
+    report: dict[str, Any],
+    *,
+    now: datetime | None = None,
+    max_age_hours: float = 24,
+) -> dict[str, Any]:
+    """Compare source coverage and freshness without contacting source endpoints."""
     active_sources = [
         item for item in sources
         if isinstance(item, dict) and item.get("enabled", True) is not False
@@ -42,6 +49,27 @@ def compare_source_health(sources: list[Any], report: dict[str, Any]) -> dict[st
     active_set, report_set = set(active_ids), set(report_ids)
     declared_count = report.get("active_sources")
     declared_count_matches = declared_count is None or declared_count == len(active_sources)
+
+    checked_now = now or datetime.now(timezone.utc)
+    if checked_now.tzinfo is None:
+        checked_now = checked_now.replace(tzinfo=timezone.utc)
+    updated_at = report.get("updated_at")
+    report_age_hours = None
+    freshness_status = "unknown"
+    if isinstance(updated_at, str) and updated_at.strip():
+        try:
+            parsed_updated_at = datetime.fromisoformat(updated_at.strip().replace("Z", "+00:00"))
+            if parsed_updated_at.tzinfo is None:
+                parsed_updated_at = parsed_updated_at.replace(tzinfo=timezone.utc)
+            report_age_hours = (checked_now - parsed_updated_at).total_seconds() / 3600
+            freshness_status = (
+                "invalid_future_timestamp" if report_age_hours < 0
+                else "stale" if report_age_hours > max_age_hours
+                else "fresh"
+            )
+        except ValueError:
+            freshness_status = "invalid_timestamp"
+
     return {
         "configured_total": len(sources),
         "active_total": len(active_sources),
@@ -54,7 +82,10 @@ def compare_source_health(sources: list[Any], report: dict[str, Any]) -> dict[st
         "duplicate_health_ids": sorted(duplicate_report),
         "active_rows_without_id": active_missing_ids,
         "health_rows_without_id": health_missing_ids,
-        "updated_at": report.get("updated_at"),
+        "updated_at": updated_at,
+        "report_age_hours": round(report_age_hours, 2) if report_age_hours is not None else None,
+        "max_age_hours": max_age_hours,
+        "freshness_status": freshness_status,
         "declared_active_sources": declared_count,
         "declared_count_matches": declared_count_matches,
         "coverage_complete": (
@@ -88,9 +119,18 @@ def main() -> int:
         return 1
     if result["missing_source_ids"]:
         print("SOURCE HEALTH WARNING: rapport incomplet pour les sources activées :", ", ".join(result["missing_source_ids"]))
-        print("Ce contrôle est statique : une collecte réelle reste nécessaire pour actualiser le rapport.")
-    else:
-        print("SOURCE HEALTH OK: toutes les sources activées sont représentées.")
+    if result["freshness_status"] != "fresh":
+        print(
+            "SOURCE HEALTH WARNING: fraîcheur du rapport :",
+            result["freshness_status"],
+            "| âge (heures) :",
+            result["report_age_hours"],
+            "| seuil :",
+            result["max_age_hours"],
+        )
+    if not result["missing_source_ids"] and result["freshness_status"] == "fresh":
+        print("SOURCE HEALTH OK: couverture complète et rapport récent.")
+    print("Ce contrôle est statique : une collecte réelle reste nécessaire pour actualiser le rapport.")
     return 0
 
 

@@ -334,3 +334,22 @@ Le snapshot de la branche est daté du 27 novembre à 16:33:58 UTC (662 récupé
 - [ ] Vérifier les règles de sécurité et les effets des workflows avant toute fusion éventuelle.
 
 La suite recommandée reste l'audit du contrat statistique et de la traçabilité, sans synchroniser des snapshots isolés.
+
+
+## 12. Intégrité des séries régionales reportées — 28 novembre 2026
+
+### Défaut identifié et correction
+
+- Le chemin national `_carry_forward_statistics_series` assainissait déjà les anciennes séries lors d'une collecte manquante, mais le chemin régional conservait encore `dict(previous)` sans validation.
+- Une série régionale HCP ancienne pouvait donc conserver des booléens, chaînes numériques, valeurs non finies ou périodes mal formées si elle n'était pas renvoyée par la collecte courante.
+- Ajout de `_carry_forward_regional_statistics_series` : filtrage des périodes scalaires non vides, rejet des booléens et valeurs non numériques/non finies, conservation des `null` explicites, reconstruction chronologique de `history`, `latest` et `previous`, conservation de la véritable date de dernière collecte réussie et statut `carried_forward`.
+- Le chemin de report dans `run()` utilise désormais ce helper ; une série sans observation numérique exploitable n'est pas republiée.
+- Renforcement complémentaire de `_merge_regional_statistics_series` : une nouvelle collecte régionale entièrement composée de valeurs `null` n'est plus déclarée comme une collecte valide ; les périodes non scalaires ou vides sont rejetées et les valeurs booléennes restent refusées.
+- Quatre tests ciblés ajoutés : nettoyage d'une série régionale reportée, conservation des valeurs nulles et de la date de collecte, suppression d'une série sans observation numérique, rejet d'une collecte entièrement manquante / d'une période mal formée et rejet des booléens.
+- Commits : `d73e054` (report régional assaini), `70f1ad9` (validation de collecte régionale), `148421e` et `c9b7a11` (tests).
+- Vérification distante : helper, branche d'appel, garde contre les collectes entièrement nulles et quatre tests confirmés sur la branche.
+- **Aucune exécution de la suite Python ou CI n'est revendiquée** : aucun résultat d'exécution sur la tête exacte n'a encore été obtenu.
+
+### État actualisé
+
+La validation de report couvre désormais les séries nationales et régionales. Cela renforce l'intégrité des snapshots existants, mais ne remplace pas l'audit complet du schéma, de la provenance et des collecteurs prévu dans les phases B et C.

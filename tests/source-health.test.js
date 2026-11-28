@@ -133,3 +133,15 @@ test("invalid ISO calendar dates and malformed timestamp types have unknown fres
   assert.equal(getSourceHealthFreshness(1795867200, now), "unknown");
   assert.equal(getSourceHealthFreshness("2026-11-28T11:00:00+01:00", now), "fresh");
 });
+
+test("blank preferred identifiers fall back to valid secondary source IDs", () => {
+  const rows = reconcileSourceHealth(
+    [{ id: "   ", source_id: "source_fallback", name: "Source de repli", enabled: true }],
+    [{ source_id: "  ", id: "source_fallback", status: "ok", fetched: 4, accepted: 3 }],
+  );
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].source_id, "source_fallback");
+  assert.equal(rows[0].status, "ok");
+  assert.equal(rows[0].fetched, 4);
+  assert.equal(rows[0].accepted, 3);
+});

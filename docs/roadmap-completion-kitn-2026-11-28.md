@@ -929,3 +929,13 @@ Lecture statique du snapshot de la branche d'audit (aucun appel aux fournisseurs
 - Aucun statut de commit et aucun workflow associé au SHA vérifié. Ces tests sont ajoutés mais pas exécutés ; les builds ne sont pas validés.
 - Aucun fichier `__pycache__` ne reste dans l'arbre de la branche ; les cinq fichiers de bytecode apparaissent comme suppressions par rapport à `main`.
 - Progression globale : **43 %**.
+
+## Contrôle défensif des résultats du collecteur HCP régional (28 novembre 2026)
+
+- Nouveau défaut corrigé : le validateur live construisait des ensembles directement à partir des champs du collecteur. Une valeur JSON inattendue (liste/objet à la place d'un code) pouvait lever une exception Python non contrôlée ; des éléments ou avertissements mal formés pouvaient également interrompre le contrôle avant son diagnostic.
+- Le validateur contrôle maintenant explicitement les conteneurs retournés par le collecteur, les objets de résultat, les listes de séries et d'avertissements, les codes indicateur/périmètre/région, les historiques non vides, chaque observation et la cohérence de `latest` avec la dernière observation.
+- Les structures mal formées sont rejetées avec un message précis avant toute écriture. Le mode lecture seule par défaut et l'écriture explicite `--write` restent inchangés.
+- Cinq tests de non-régression supplémentaires couvrent : dimension non textuelle/non hashable, observation d'historique non objet, pointeur `latest` périmé, résultat collecteur non objet et avertissement non textuel.
+- Le fichier de tests HCP régional contient maintenant neuf méthodes de test. Les fichiers modifiés ont été relus sur la branche ; aucune exécution de ces tests ni CI sur la tête exacte n'est revendiquée.
+- Progression globale maintenue à **43 %** : durcissement utile, mais la couverture métier réelle et les validations CI restent à faire.
+- Aucun merge, rebase, changement de `main`, déploiement de production ou activation d'un service payant.

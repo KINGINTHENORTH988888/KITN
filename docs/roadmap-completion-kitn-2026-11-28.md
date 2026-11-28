@@ -456,3 +456,14 @@ La validation de report couvre désormais les séries nationales et régionales.
 - Commits : 29fb0e0 (score contextuel), f0e8b17 (test recommandations), f19aaf8 (pagination), f1d3e29 (test pagination).
 - Vérification : modifications et tests présents sur la branche via l'API GitHub. L'exécution locale de Node et la CI sur la tête finale ne sont pas confirmées ; aucun succès de test n'est revendiqué.
 - Aucun merge, rebase ou déploiement ; main et https://kitn.pages.dev/ restent intacts.
+
+
+## 21. Exactitude du compteur de recherche globale — 28 novembre 2026
+
+- Défaut identifié dans la recherche globale : les résultats statistiques étaient limités à 12 éléments avant le calcul du compteur général. Lorsque plus de 12 indicateurs correspondaient à la requête, l'interface affichait un total inférieur au nombre réel de correspondances.
+- Correction : la recherche conserve désormais le nombre complet de correspondances statistiques, tout en limitant séparément l'affichage à 12 éléments. Le compteur combine le total documentaire et le total statistique exact ; la limite d'affichage reste inchangée.
+- Ajout d'un helper `getSearchResultWindow` et de tests vérifiant 17 correspondances avec 12 éléments affichés, ainsi que les entrées/limites invalides.
+- Intégration dans `src/main.js` : le compteur utilise le total complet tandis que le rendu conserve la fenêtre limitée.
+- Commits : `849829d` (intégration), `ae8c26c` (helper), `d9bd8e8` (tests).
+- Vérification distante du code, des tests et de l'intégration à effectuer après écriture ; tests Node et CI exacte non exécutés/confirmés dans cette session.
+- Aucun merge, rebase ou déploiement ; `main` et la production restent inchangés.

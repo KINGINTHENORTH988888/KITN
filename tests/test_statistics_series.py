@@ -365,6 +365,83 @@ class TestStatisticsSeriesMerge(unittest.TestCase):
         self.assertIsNone(merged)
         self.assertEqual(existing["latest"], {"year": "2025", "value": 110})
 
+    def test_generic_series_rejects_boolean_and_non_finite_incoming_observations(self):
+        for invalid_value in (True, False, float("inf"), float("-inf"), float("nan"), "12.5"):
+            incoming = {
+                "indicator_code": "GENERIC_TEST_INDICATOR",
+                "history": [
+                    {"year": "2024", "value": 10.0},
+                    {"year": "2025", "value": invalid_value},
+                ],
+            }
+            with self.subTest(value=invalid_value):
+                self.assertIsNone(
+                    _merge_valid_statistics_series(
+                        None, incoming, "2026-11-28T12:00:00Z"
+                    )
+                )
+
+    def test_generic_merge_sanitizes_old_history_but_preserves_explicit_nulls(self):
+        existing = {
+            "indicator_code": "GENERIC_TEST_INDICATOR",
+            "history": [
+                {"year": "2022", "value": 12.0},
+                {"year": "2023", "value": True},
+                {"year": "2024", "value": "12.5"},
+                {"year": "2025", "value": None, "quality_flag": "not_available"},
+                {"year": "2025-06", "value": float("inf")},
+            ],
+        }
+        incoming = {
+            "indicator_code": "GENERIC_TEST_INDICATOR",
+            "history": [{"year": "2026", "value": 14.0}],
+        }
+
+        merged = _merge_valid_statistics_series(
+            existing, incoming, "2026-11-28T12:00:00Z"
+        )
+
+        self.assertEqual(
+            [(point["year"], point["value"]) for point in merged["history"]],
+            [("2022", 12.0), ("2025", None), ("2026", 14.0)],
+        )
+        self.assertEqual(merged["previous"]["year"], "2025")
+        self.assertIsNone(merged["previous"]["value"])
+
+    def test_generic_merge_keeps_incoming_unavailable_observation(self):
+        incoming = {
+            "indicator_code": "GENERIC_TEST_INDICATOR",
+            "history": [
+                {"year": "2025", "value": 13.0},
+                {"year": "2026", "value": None, "quality_flag": "insufficient_significance"},
+            ],
+            "latest": {
+                "year": "2026",
+                "value": None,
+                "quality_flag": "insufficient_significance",
+            },
+        }
+
+        merged = _merge_valid_statistics_series(
+            None, incoming, "2026-11-28T12:00:00Z"
+        )
+
+        self.assertEqual(merged["latest"]["year"], "2026")
+        self.assertIsNone(merged["latest"]["value"])
+        self.assertEqual(merged["latest"]["quality_flag"], "insufficient_significance")
+        self.assertEqual(len(merged["history"]), 2)
+
+    def test_generic_series_rejects_malformed_history_container(self):
+        incoming = {
+            "indicator_code": "GENERIC_TEST_INDICATOR",
+            "history": "2024:12.0",
+        }
+        self.assertIsNone(
+            _merge_valid_statistics_series(
+                None, incoming, "2026-11-28T12:00:00Z"
+            )
+        )
+
     def test_new_series_is_initialized_without_existing_history(self):
         incoming = {
             "indicator_code": "NEW_INDICATOR",

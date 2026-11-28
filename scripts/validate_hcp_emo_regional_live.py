@@ -33,16 +33,46 @@ def main(*, write_output: bool = False) -> None:
         for warning in (item.get("statistics_collection_warnings") or [])
     })
 
-    scopes = {series.get("residence_scope") for series in regional}
-    indicators = {series.get("indicator_code") for series in regional}
-    regions = {series.get("geography_code") for series in regional}
+    # Treat collector output as untrusted: malformed values must fail closed,
+    # not crash while building sets or accidentally reach the writer.
+    if any(not isinstance(series, dict) for series in regional):
+        raise SystemExit("The HCP regional collector returned a non-object series")
+
+    for index, series in enumerate(regional):
+        for field in ("indicator_code", "residence_scope", "geography_code"):
+            value = series.get(field)
+            if not isinstance(value, str) or not value.strip():
+                raise SystemExit(f"HCP regional series[{index}].{field} must be a non-empty string")
+
+        history = series.get("history")
+        if not isinstance(history, list) or not history:
+            raise SystemExit(f"HCP regional series[{index}].history must be a non-empty list")
+        for point_index, point in enumerate(history):
+            if not isinstance(point, dict):
+                raise SystemExit(
+                    f"HCP regional series[{index}].history[{point_index}] must be an object"
+                )
+            year = point.get("year")
+            if not isinstance(year, str) or not year.strip():
+                raise SystemExit(
+                    f"HCP regional series[{index}].history[{point_index}].year must be a non-empty string"
+                )
+        latest = series.get("latest")
+        if not isinstance(latest, dict) or latest != history[-1]:
+            raise SystemExit(
+                f"HCP regional series[{index}].latest must match its final history observation"
+            )
+
+    scopes = {series["residence_scope"] for series in regional}
+    indicators = {series["indicator_code"] for series in regional}
+    regions = {series["geography_code"] for series in regional}
     periods = {
-        point.get("year")
+        point["year"]
         for series in regional
-        for point in (series.get("history") or [])
+        for point in series["history"]
     }
     actual_keys = [
-        (series.get("indicator_code"), series.get("residence_scope"), series.get("geography_code"))
+        (series["indicator_code"], series["residence_scope"], series["geography_code"])
         for series in regional
     ]
     expected_keys = {

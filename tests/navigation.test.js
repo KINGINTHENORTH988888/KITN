@@ -429,3 +429,11 @@ test("applying a theme explicitly clears the single-pole selector", () => {
   assert.match(handler, /getThemePoleFilterState\(th\.poles, th\.title\)/);
   assert.match(handler, /selectedSinglePoleFilter = filterState\.selectedSinglePoleFilter/);
 });
+
+
+test("active theme filter label follows the selected interface language", () => {
+  const handler = source.slice(source.indexOf('document.getElementById("lang-toggle")'), source.indexOf('document.getElementById("menu-toggle")'));
+  assert.match(handler, /lang = lang === "fr" \? "ar" : "fr"/);
+  assert.match(handler, /THEMES\[lang\]\.find/);
+  assert.match(handler, /activePoleLabel = localizedTheme\.title/);
+});

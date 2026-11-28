@@ -518,3 +518,12 @@ La validation de report couvre désormais les séries nationales et régionales.
 - Audit des artefacts : la liste des fichiers modifiés de la PR montrait cinq suppressions de fichiers `.pyc`. L'arbre actuel de la branche ne contient aucun `.pyc`, et `.gitignore` comporte déjà les règles `__pycache__/` et `*.py[cod]`. Aucun retrait supplémentaire n'était nécessaire.
 - Limite : tests et builds complets non exécutés dans cette session ; la CI doit valider le SHA final.
 - Aucun merge, rebase ou déploiement ; `main` et le site public restent intacts.
+
+
+## 27. Déclenchement CI sur les changements de données publiées — 28 novembre 2026
+
+- Défaut confirmé dans le filtre `paths` du workflow principal : les Pull Requests ne déclenchaient pas la validation complète lorsque seuls les jeux de données générés ou leurs copies frontend changeaient. Les tests `tests/published-data.test.js` (cohérence des copies, structure des séries régionales, intégrité de l'index et de l'Académie) pouvaient donc ne pas être exécutés sur une modification de données.
+- Correction : le filtre `pull_request` surveille désormais `data/**` et `public/data/**`. Le filtre `push` reste inchangé et plus ciblé afin d'éviter de relancer la collecte automatique à chaque publication de ses propres fichiers générés.
+- Contrôle préalable : les empreintes Git de `statistics.json`, `regional-statistics.json`, `search-index.json`, `academy.json` et `sources-health.json` correspondent entre les emplacements source et frontend examinés. Les tailles identiques sont également visibles dans l'arbre Git ; l'API de contenu n'a pas restitué le texte des deux fichiers statistiques de 8,1 Mo, donc leur parsing intégral n'est pas revendiqué ici.
+- Limite : la modification du workflow est enregistrée sur la branche ; aucune exécution CI sur le nouveau SHA n'est encore confirmée. Les tests frontend et les builds restent à exécuter par GitHub Actions.
+- Aucun merge, rebase ou déploiement ; `main` et `https://kitn.pages.dev/` restent intacts.

@@ -171,3 +171,11 @@ export function countValidStatisticObservations(indicators) {
     return total + history.filter((point) => isFiniteStatisticValue(point?.value)).length;
   }, 0);
 }
+
+export function getStatisticsCategoryNavigationState(currentCategory, nextCategory, currentPage = 1) {
+  const category = String(nextCategory || "all");
+  const page = currentCategory === category
+    ? Math.max(1, Number.isFinite(Number(currentPage)) ? Math.floor(Number(currentPage)) : 1)
+    : 1;
+  return { category, page };
+}

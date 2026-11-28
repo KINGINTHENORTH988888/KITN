@@ -145,12 +145,16 @@ def compare_source_health(
         else:
             try:
                 parsed_updated_at = datetime.fromisoformat(timestamp.replace("Z", "+00:00"))
-                report_age_hours = (checked_now - parsed_updated_at).total_seconds() / 3600
-                freshness_status = (
-                    "invalid_future_timestamp" if report_age_hours < 0
-                    else "stale" if report_age_hours > max_age_hours
-                    else "fresh"
-                )
+                utc_offset = parsed_updated_at.utcoffset()
+                if utc_offset is None or abs(utc_offset.total_seconds()) > 14 * 60 * 60:
+                    freshness_status = "invalid_timestamp"
+                else:
+                    report_age_hours = (checked_now - parsed_updated_at).total_seconds() / 3600
+                    freshness_status = (
+                        "invalid_future_timestamp" if report_age_hours < 0
+                        else "stale" if report_age_hours > max_age_hours
+                        else "fresh"
+                    )
             except ValueError:
                 freshness_status = "invalid_timestamp"
 

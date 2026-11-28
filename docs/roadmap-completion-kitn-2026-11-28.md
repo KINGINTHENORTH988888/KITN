@@ -1246,3 +1246,26 @@ Priorité inchangée : obtenir une exécution CI sur une tête actuelle, puis po
 - Les tests frontend couvrent explicitement une source activée absente du rapport, la conservation des erreurs/avertissements, le déclassement des anciens statuts `ok` et la détection des lignes dupliquées ambiguës.
 - Le tableau de bord calcule le nombre de sources à surveiller sur la liste réconciliée, et affiche l'avertissement de rapport périmé au-delà de 24 h. Le rapport actuel, âgé d'environ 30 h 39 au contrôle, ne peut donc pas présenter ses anciens `ok` comme preuve d'un état actuel.
 - Conclusion : le défaut « source activée absente du rapport et invisible dans l'interface » est déjà couvert dans le code et par des tests déclarés. Pas de modification fonctionnelle nécessaire sur ce point ; l'exécution CI sur le SHA courant reste toutefois absente.
+
+
+## Synchronisation sélective des snapshots officiels de main — 28 novembre 2026
+
+### Changements effectivement appliqués sur la branche d'audit
+- Deux commits automatiques sur `main` avaient actualisé les données le 28 novembre à 04:32 UTC et 16:26 UTC. Ils modifiaient les snapshots de l'index de recherche, de santé des sources et des statistiques.
+- Synchronisation sélective réalisée sur la branche d'audit depuis les fichiers générés de `main`, sans fusionner les commits ni modifier `main` : `data/index/search-index.json`, `public/data/index/search-index.json`, `data/sources-health.json`.
+- Alignement également de `public/data/sources-health.json` sur le même rapport. Vérification après écriture : les deux copies de l'index de recherche ont le même blob SHA et les deux copies du rapport de santé ont le même blob SHA.
+- Le nouvel index est daté du `2026-11-28T16:19:02Z`, contient 269 notices et indique 20 sources actives pour cette collecte ; le rapport de santé correspondant indique 1 139 éléments récupérés et 20 lignes de sources.
+- La configuration de la branche d'audit reste volontairement plus riche que celle de `main` : 64 entrées au total et 22 activées, contre 62 entrées et 20 activées sur `main`. Les deux sources supplémentaires de la branche sont `alalam_ar` et `hcp_social_indicators_2026`. Elles ne sont pas artificiellement déclarées saines dans le snapshot synchronisé ; le mécanisme frontend testé les expose comme non vérifiées en l'absence de ligne de rapport.
+- Le gros fichier `data/statistics.json` n'a pas été synchronisé : le connecteur n'a pas fourni son contenu exploitable (contenu vide / lecture trop volumineuse). Aucune écriture n'a été faite sur ce fichier. Les données statistiques nationales et régionales déjà spécifiques à la branche sont donc préservées.
+
+### Preuves CI les plus récentes disponibles (SHA antérieur `465fb1b32ce9f90a69410a47b099faca694b8b28`)
+- Workflow `Tests` : succès. Les logs indiquent 112 tests Python réussis, puis 120 tests Node réussis dans le job HCP et un build Vite réussi.
+- Workflow `KITN Veille Automatisée` : job `validate-pull-request` réussi ; étapes de validation Python, validateurs HCP en lecture seule, rapport de distribution statistique, build Vite et build des assets Astro/Worker réussies. Le job `collect-and-update` a été ignoré, donc aucune collecte/écriture automatique n'a été exécutée par ce job PR.
+- Workflow `HCP EMO Live Validation` : succès, sorties conservées dans un artefact de preview, pas de publication sur la branche. BAM CKAN : 1 048 séries candidates et validées, 0 rejet, 42 jeux de données, 1 avertissement sur l'onglet d'implantation bancaire non reconnu. BAM MONIA : HTTP 403 officiel, sans contournement. HCP EMO : 234 séries régionales, 6 indicateurs, 13 géographies, T1/T2/T3 2026, aucun avertissement. Après ajout de l'aperçu social HCP : 108 séries régionales sociales, 342 séries régionales au total, 853 séries nationales au total.
+- Avertissements techniques visibles dans les logs : dépréciation de `punycode` et actions GitHub encore ciblant Node.js 20, forcées à Node.js 24 par le runner. À planifier pour maintenance, sans impact observé sur le succès des jobs.
+
+### État après synchronisation
+- Tête de PR #22 : `c068567c9681202a7af8fc337229a1fa902dfd53`, PR toujours ouverte et en brouillon ; 993 commits affichés en avance et 2 en retard ; GitHub indique toujours `mergeable=false` / `dirty`.
+- Aucun workflow n'est associé aux nouveaux commits de synchronisation. Les résultats verts cités ci-dessus sont explicitement ceux du SHA antérieur `465fb1b`, pas du SHA courant `c068567`.
+- Aucun merge, rebase, changement de `main`, publication live, accès contournant le HTTP 403 ou déploiement n'a été réalisé.
+- Progression globale conservée à **50 %** : synchronisation de snapshots et vérification de preuves, mais pas de nouvelle fonctionnalité livrée ni validée sur le SHA courant.

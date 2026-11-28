@@ -660,3 +660,12 @@ La validation de report couvre désormais les séries nationales et régionales.
 - Le test de budget quotidien vérifie qu'aucune nouvelle attente/requête n'est lancée et que le coupe-circuit est enregistré.
 - Ces tests sont ajoutés au fichier `tests/test_openalex_pagination.py`. Ils ne sont pas déclarés exécutés : aucun statut ni workflow n'est attaché au SHA courant.
 - Commit : `511fd8c`.
+
+### Durcissement du schéma de configuration des sources — 28 novembre 2026
+
+- Le validateur rejette désormais les lignes de configuration qui ne sont pas des objets, les valeurs `enabled` qui ne sont pas de vrais booléens et les compteurs `active_sources` booléens (Python traite sinon `True` comme l'entier 1).
+- Les nouveaux cas sont intégrés au résultat `coverage_complete` et au code de sortie bloquant.
+- Trois tests supplémentaires couvrent ces entrées malformées.
+- Le fichier de tests santé contient maintenant 15 tests ; le fichier OpenAlex contient 15 tests.
+- Commits : `f283e2a`, `4a55d0b`, `3d19962`.
+- Les statuts CI du commit final restent absents ; ces tests ne sont pas déclarés exécutés.

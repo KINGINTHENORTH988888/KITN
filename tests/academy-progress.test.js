@@ -100,3 +100,24 @@ test("malformed or unavailable Academy storage safely starts with empty progress
   assert.deepEqual(parseAcademyProgressStorage(null, tracks), {});
   assert.deepEqual(parseAcademyProgressStorage("", tracks), {});
 });
+
+test("keeps structurally valid answers until the asynchronously loaded catalogue can validate them", () => {
+  const stored = JSON.stringify({ "dgsn:0": 1, "dgsn:4": 2, "unknown:0": 0 });
+  const beforeCatalogue = parseAcademyProgressStorage(stored);
+  assert.deepEqual(beforeCatalogue, { "dgsn:0": 1, "dgsn:4": 2, "unknown:0": 0 });
+
+  const loadedCatalogue = [{
+    id: "dgsn",
+    questions: [
+      { options: ["a", "b"] },
+      { options: ["a", "b"] },
+      { options: ["a", "b"] },
+      { options: ["a", "b"] },
+      { options: ["a", "b", "c"] }
+    ]
+  }];
+  assert.deepEqual(normalizeAcademyProgress(beforeCatalogue, loadedCatalogue), {
+    "dgsn:0": 1,
+    "dgsn:4": 2
+  });
+});

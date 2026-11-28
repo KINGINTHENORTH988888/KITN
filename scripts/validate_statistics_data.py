@@ -7,6 +7,7 @@ import math
 from datetime import datetime
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA_FILE = ROOT / "data" / "statistics.json"
@@ -15,6 +16,17 @@ REQUIRED_INDICATOR_FIELDS = (
     "id", "indicator_code", "label_fr", "label_ar", "unit_fr",
     "category", "pole", "source_name", "source_url", "history", "latest",
 )
+
+
+def _is_absolute_https_url(value: Any) -> bool:
+    """Reject malformed, hostless and non-HTTPS source URLs without crashing."""
+    if not isinstance(value, str) or not value.strip():
+        return False
+    try:
+        parsed = urlparse(value.strip())
+        return parsed.scheme == "https" and bool(parsed.hostname)
+    except ValueError:
+        return False
 
 
 def _is_finite_number(value: Any) -> bool:
@@ -81,8 +93,8 @@ def validate_statistics_dataset(dataset: Any) -> list[str]:
                 seen.add(value)
 
         source_url = item.get("source_url")
-        if isinstance(source_url, str) and not source_url.startswith("https://"):
-            errors.append(f"{prefix}.source_url must use HTTPS")
+        if not _is_absolute_https_url(source_url):
+            errors.append(f"{prefix}.source_url must be an absolute HTTPS URL")
 
         history = item.get("history")
         if not isinstance(history, list) or not history:

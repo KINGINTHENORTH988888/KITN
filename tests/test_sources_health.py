@@ -125,6 +125,23 @@ class TestSourceHealthCoverage(unittest.TestCase):
         self.assertEqual(missing["freshness_status"], "unknown")
         self.assertEqual(invalid["freshness_status"], "invalid_timestamp")
 
+    def test_repository_snapshot_declared_count_matches_report_rows(self):
+        import json
+        from pathlib import Path
+
+        root = Path(__file__).resolve().parents[1]
+        sources = json.loads((root / "data" / "sources.json").read_text(encoding="utf-8"))
+        report = json.loads((root / "data" / "sources-health.json").read_text(encoding="utf-8"))
+        result = compare_source_health(sources, report)
+
+        self.assertEqual(report["active_sources"], len(report["sources"]))
+        self.assertTrue(result["declared_count_matches"])
+        self.assertEqual(
+            set(result["missing_source_ids"]),
+            {"alalam_ar", "hcp_social_indicators_2026"},
+        )
+        self.assertFalse(result["coverage_complete"])
+
     def test_accepts_complete_one_to_one_coverage(self):
         result = compare_source_health(
             [{"id": "a"}, {"id": "b"}],

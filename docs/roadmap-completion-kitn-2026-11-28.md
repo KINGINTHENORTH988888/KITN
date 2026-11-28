@@ -833,3 +833,13 @@ Lecture statique du snapshot de la branche d'audit (aucun appel aux fournisseurs
 - Relecture des fichiers et du snapshot effectuée sur la branche. Exécution Python/CI sur la tête exacte encore à obtenir ; aucune réussite de test n'est revendiquée.
 - Impact : ce correctif retire un faux échec sur le compteur du rapport, sans masquer l'absence de `alalam_ar` et `hcp_social_indicators_2026`.
 - Progression globale inchangée à ce stade : **41 %**.
+
+
+### Extension — cohérence des compteurs de santé
+
+- Le contrôle vérifie maintenant les totaux agrégés et par source (entiers non négatifs, sans booléens), refuse qu'une source annonce plus d'éléments acceptés que récupérés et compare les totaux du rapport aux sommes des lignes lorsqu'elles sont disponibles.
+- Tests ajoutés pour les compteurs booléens, les compteurs par source impossibles et les agrégats incohérents.
+- Le snapshot versionné reste cohérent : 662 récupérés et 120 acceptés, totaux identiques aux sommes des lignes.
+- Fichiers concernés : `scripts/validate_sources_health.py`, `tests/test_sources_health.py`, `docs/audit-sources-inventory-2026-11-28.md`.
+- Commits supplémentaires : `6b92dbe`, `dba45c2`, `4e598b6`, `07dcfa0`.
+- Relecture du code et contrôle des valeurs du snapshot effectués ; tests et CI non exécutés sur la dernière tête.

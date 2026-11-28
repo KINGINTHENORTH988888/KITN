@@ -1100,3 +1100,37 @@ Une consultation de la liste complète des exécutions par branche apporte une n
 
 ### Prochaine action
 Priorité inchangée : obtenir une exécution CI sur une tête actuelle, puis poursuivre l'audit de provenance des 853 indicateurs nationaux, des 342 séries régionales et des 64 sources configurées. Les validations de structure ne prouvent pas l'exactitude métier des chiffres.
+
+
+## Reprise — ambiguïtés de rapports et garde-fous de fraîcheur (28 novembre 2026)
+
+### Défauts corrigés
+- `src/source-health.js` : les lignes de santé répétant le même `source_id` n'écrasent plus silencieusement les précédentes dans une `Map`. Une source associée à plusieurs lignes devient `unknown`, avec `stage=rapport_ambigu`, le nombre de lignes dupliquées et un diagnostic explicite. Les compteurs ne sont pas additionnés et aucune des lignes contradictoires n'est choisie arbitrairement.
+- `tests/source-health.test.js` : deux tests couvrent les doublons contradictoires et les entrées mal formées qui ne doivent pas créer de faux doublons. Le fichier comporte maintenant 19 tests déclarés.
+- `scripts/validate_sources_health.py` : `max_age_hours` est désormais obligatoirement numérique, fini, non booléen et positif ou nul. Les valeurs NaN, infinies, négatives, booléennes et textuelles provoquent une erreur explicite au lieu d'un calcul de fraîcheur trompeur.
+- Le paramètre `now` doit être un objet datetime avec fuseau explicite ; il est normalisé en UTC avant le calcul. Une horloge naïve ou d'un type incorrect est rejetée.
+- `tests/test_sources_health.py` : deux tests supplémentaires couvrent les seuils invalides et les horloges de référence incorrectes ; 30 méthodes de test sont présentes avant le garde principal.
+
+### Vérification et limites
+- Les fichiers modifiés ont été relus depuis la branche après écriture ; les garde-fous et les tests attendus sont présents.
+- Cette vérification est statique : les tests Node et Python n'ont pas été exécutés dans cette session.
+- Sur le SHA exact `eaef73b3bc14bdae8a8d5e641b5d55c6a2fb7171`, GitHub ne retourne aucun status check et aucune exécution Actions associée. Les anciens workflows verts ne certifient pas ce commit.
+- PR #22 toujours ouverte, en brouillon, non fusionnée et non mergeable. La branche est divergente de `main` : 957 commits en avance, 2 en retard ; 95 fichiers modifiés.
+- Aucun rebase, merge, changement de `main`, déploiement de production ou service payant.
+
+### Progression
+- Estimation globale mise à jour à **46 %**. Cette hausse reflète deux défauts concrets corrigés et quatre tests ajoutés, pas une validation d'exécution ni une amélioration de la disponibilité des collecteurs.
+
+### Travaux restants — ordre recommandé
+1. Obtenir une CI réellement exécutée sur la tête courante : tests Python, tests Node, build Vite, validateurs nationaux/régionaux, build Astro/Worker ; corriger puis relancer chaque échec.
+2. Auditer le diff de 95 fichiers et réconcilier prudemment l'historique divergent (957 en avance, 2 en retard) sans écraser les snapshots ni modifier `main`.
+3. Relancer une collecte contrôlée des 22 sources activées ; expliquer les deux absences historiques (`alalam_ar` et `hcp_social_indicators_2026`), traiter OpenAlex HTTP 429 avec une clé/quota autorisé et demander un accès officiel pour MONIA HTTP 403.
+4. Vérifier les 42 sources désactivées une par une avant toute activation ; confirmer endpoint, droit d'accès, parsing, pertinence, déduplication et conservation.
+5. Auditer la provenance et l'exactitude métier des 853 indicateurs nationaux et 342 séries régionales ; réconcilier les compteurs documentaires/statistiques MEF et BAM CKAN.
+6. Améliorer la bibliothèque et l'index des 269 notices : URLs, dates manquantes, notices futures à vérifier, métadonnées, déduplication et qualité des résumés.
+7. Achever les tests fonctionnels de chacun des six espaces, y compris parcours de bout en bout, persistance, navigation et liens directs.
+8. Effectuer les tests navigateur sur 360/390 px, arabe RTL, accessibilité clavier/lecteur d'écran, console et réseau ; vérifier les routes profondes et le bon artefact Cloudflare (Vite racine vs prototype Astro `web/dist`).
+9. Terminer l'audit sécurité, dépendances, données importées, permissions, performance, sauvegardes et reprise.
+10. Revoir la préproduction et la stratégie de déploiement. Fusion et production restent soumises à l'autorisation explicite de l'utilisateur.
+
+**Tête de branche documentée :** `eaef73b3bc14bdae8a8d5e641b5d55c6a2fb7171`.

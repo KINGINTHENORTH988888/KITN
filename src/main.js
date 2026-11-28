@@ -10,6 +10,7 @@ import { getEffectiveSourceStatus, getSourceHealthFreshness, reconcileSourceHeal
 import configuredSources from "../data/sources.json";
 import { getLibraryQualitySummary } from "./library-quality.js";
 import { findRelatedKnowledgeItems } from "./knowledge-connections.js";
+import { getSpaceNavigationTarget } from "./navigation.js";
 
 const FAVORITES_KEY = "kitn_favorites_v1";
 const MANUAL_ITEMS_KEY = "kitn_manual_items_v1";
@@ -2438,7 +2439,10 @@ function render() {
 
   document.querySelectorAll("[data-jump-space]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      activeSpace = btn.getAttribute("data-jump-space") || "all";
+      const target = getSpaceNavigationTarget(btn.getAttribute("data-jump-space"), SPACE_PATHS);
+      activeSpace = target.space;
+      activeArticleId = null;
+      window.history.pushState({ kitnSpace: target.space }, "", target.path);
       render();
       window.scrollTo({ top: 0, behavior: "smooth" });
     });

@@ -444,3 +444,15 @@ La validation de report couvre désormais les séries nationales et régionales.
 - Lecture du code des collecteurs OpenAlex, HCP et BAM ainsi que des tests de pagination/retry. Les erreurs OpenAlex 429 et MONIA 403 demeurent des incidents réels à résoudre avec les fournisseurs ; aucun contournement ni secret n'a été tenté.
 - Aucun workflow PR ni status check GitHub n'est retourné pour le SHA `776885699471e545b2070b06f4ed7d3f623579c3`. Les tests ajoutés dans cette session sont présents sur la branche, mais leur exécution n'est pas revendiquée.
 - PR #22 reste ouverte, en brouillon et non fusionnée ; aucun déploiement de production.
+
+
+## 20. Robustesse de la pagination et du score de recommandations — 28 novembre 2026
+
+- Le calcul des recommandations transversales pouvait compter plusieurs fois un même terme contextuel lorsqu'il apparaissait simultanément dans les titres/mots-clés et les résumés des deux documents. Ce double comptage gonflait le score sans apporter de signal thématique supplémentaire.
+- Correction : les termes contextuels partagés sont désormais dédupliqués avant le calcul du score. Les termes partagés restent exposés sans répétition et le classement conserve les pondérations prévues.
+- Test ajouté : deux documents qui répètent les mêmes termes dans plusieurs champs ne reçoivent que deux termes contextuels distincts et un score de 10, au lieu d'un score artificiellement gonflé.
+- La pagination pouvait lever une exception si une valeur non coercible (par exemple un Symbol ou un objet dont valueOf() lève une erreur) était fournie comme numéro de page. Correction : ces entrées retombent désormais proprement sur la page 1.
+- Test ajouté pour Symbol et pour un objet dont la conversion numérique échoue.
+- Commits : 29fb0e0 (score contextuel), f0e8b17 (test recommandations), f19aaf8 (pagination), f1d3e29 (test pagination).
+- Vérification : modifications et tests présents sur la branche via l'API GitHub. L'exécution locale de Node et la CI sur la tête finale ne sont pas confirmées ; aucun succès de test n'est revendiqué.
+- Aucun merge, rebase ou déploiement ; main et https://kitn.pages.dev/ restent intacts.

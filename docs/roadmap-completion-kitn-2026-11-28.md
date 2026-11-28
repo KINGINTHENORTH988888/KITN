@@ -1072,3 +1072,31 @@ Une consultation de la liste complète des exécutions par branche apporte une n
 - `867d6f6` — fuseau obligatoire pour `generated_at` national.
 - `5a53658` — tests de timestamp national.
 - `6555b19` — tests de dates et timestamps de l'index.
+
+
+## État après durcissement final des dates — tête 95f7536 (28 novembre 2026)
+
+### Ajustements depuis la section précédente
+- Le parseur des dates de publication exige désormais une expression ISO stricte pour les timestamps : la forme YYYY-MM-DDTHH:MM:SS[.fraction](Z|±HH:MM). Les timestamps incomplets ou avec suffixe parasite ne passent plus.
+- Le validateur national utilise la même exigence syntaxique stricte pour generated_at, en plus du fuseau obligatoire et de la limite ±14:00.
+- Deux cas supplémentaires sont inclus dans le test national : séparateur espace et timestamp sans secondes.
+
+### Profil réel de l'index documentaire (269 notices)
+- 269 notices déclarées et présentes.
+- Champs obligatoires id, titre, source, nom de source, pôle et niveau de confiance : aucune valeur manquante.
+- 3 notices sans URL publique et 20 sans date de publication ; ces absences restent explicites et ne sont pas remplacées par des valeurs inventées.
+- 172 classifications « eleve », 70 « moyen », 27 « faible ».
+- 24 notices ont une date future et sont marquées comme anomalie à vérifier.
+- Aucun doublon d'identifiant, DOI ou URL publique détecté.
+- Le contrôle indépendant des 249 dates renseignées trouve 0 date malformée et 0 date future non signalée.
+
+### Dernier état Git connu
+- Tête : 95f7536f7945854b6a2034572d484d9251af1b1d.
+- PR #22 ouverte, brouillon, non fusionnée, non mergeable.
+- Comparaison : 952 commits en avance et 2 en retard sur main, statut diverged.
+- 95 fichiers modifiés ; 316 430 ajouts et 265 324 suppressions selon les métadonnées PR.
+- Les workflows réussis retrouvés sont toujours ceux d'une ancienne révision PR. Aucun statut CI n'est encore attaché à cette tête. Les tests ne sont pas déclarés exécutés dans cette session.
+- Commits complémentaires : dc4309b (syntaxe stricte de generated_at national) et 95f7536 (tests supplémentaires).
+
+### Prochaine action
+Priorité inchangée : obtenir une exécution CI sur une tête actuelle, puis poursuivre l'audit de provenance des 853 indicateurs nationaux, des 342 séries régionales et des 64 sources configurées. Les validations de structure ne prouvent pas l'exactitude métier des chiffres.

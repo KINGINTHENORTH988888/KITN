@@ -26,6 +26,17 @@ def _publication_date(value: Any) -> date | None:
         return None
 
 
+def _is_absolute_http_url(value: Any) -> bool:
+    """Parse untrusted URL data without allowing malformed values to crash validation."""
+    if not isinstance(value, str) or not value.strip():
+        return False
+    try:
+        parsed = urlparse(value.strip())
+        return parsed.scheme in {"http", "https"} and bool(parsed.netloc)
+    except ValueError:
+        return False
+
+
 def validate_search_index(index: Any, *, today: date | None = None) -> list[str]:
     """Return index integrity errors; future dates must remain visibly flagged."""
     errors: list[str] = []
@@ -66,13 +77,11 @@ def validate_search_index(index: Any, *, today: date | None = None) -> list[str]
                 seen.add(normalized)
 
         if item.get("source_id") != "manual_studio":
-            url = item.get("url_publication")
-            parsed = urlparse(url) if isinstance(url, str) else None
-            if not parsed or parsed.scheme not in {"http", "https"} or not parsed.netloc:
+            if not _is_absolute_http_url(item.get("url_publication")):
                 errors.append(f"{prefix}.url_publication must be an absolute HTTP(S) URL")
 
         confidence = item.get("confiance_classification")
-        if confidence not in CONFIDENCE_LEVELS:
+        if not isinstance(confidence, str) or confidence not in CONFIDENCE_LEVELS:
             errors.append(f"{prefix}.confiance_classification is invalid")
 
         anomaly = item.get("date_anomalie")

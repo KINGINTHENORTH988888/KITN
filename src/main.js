@@ -11,7 +11,7 @@ import configuredSources from "../data/sources.json";
 import { getLibraryQualitySummary } from "./library-quality.js";
 import { findRelatedKnowledgeItems } from "./knowledge-connections.js";
 import { getSpaceNavigationTarget, getThemePoleFilterState } from "./navigation.js";
-import { getFavoriteStorageKey } from "./favorites.js";
+import { getFavoriteStorageKey, hasFavorite, removeFavorite } from "./favorites.js";
 
 const FAVORITES_KEY = "kitn_favorites_v1";
 const MANUAL_ITEMS_KEY = "kitn_manual_items_v1";
@@ -853,8 +853,9 @@ function matchesSpace(item, space) {
 function toggleFavorite(item) {
   const key = getFavoriteStorageKey(item?.id) || getItemKey(item);
   if (!key) return;
-  const nextFavorites = favorites.includes(key)
-    ? favorites.filter((k) => k !== key)
+  const isSaved = hasFavorite(favorites, item?.id) || favorites.includes(key);
+  const nextFavorites = isSaved
+    ? (item?.id ? removeFavorite(favorites, item.id) : favorites.filter((entry) => entry !== key))
     : [...favorites, key];
   if (!saveJsonStorage(FAVORITES_KEY, nextFavorites)) return;
   favorites = nextFavorites;
@@ -912,7 +913,7 @@ function getFilteredItems() {
     } else if (isFutureDate(item)) {
       return false;
     }
-    if (favoritesOnly && !favorites.includes(getItemKey(item))) return false;
+    if (favoritesOnly && !hasFavorite(favorites, item?.id) && !favorites.includes(getItemKey(item))) return false;
     if (!q) return true;
 
     const searchable = [
@@ -1708,7 +1709,7 @@ function renderResults() {
 
   const documentResultsHtml = pageItems
     .map((item, idx) => {
-      const isSaved = favorites.includes(getItemKey(item));
+      const isSaved = hasFavorite(favorites, item?.id) || favorites.includes(getItemKey(item));
       const st = getEffectiveStatus(item);
       const authorsText = Array.isArray(item.auteurs) && item.auteurs.length
         ? item.auteurs.join(", ")

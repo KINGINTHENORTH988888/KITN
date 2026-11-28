@@ -601,3 +601,13 @@ La validation de report couvre désormais les séries nationales et régionales.
 - Commits : `e38b54e` (validateur renforcé), `b5f9324` (tests).
 - Le dernier SHA de la PR est `b5f9324` au moment de cette mise à jour. Aucun workflow ni status check n'est actuellement associé à ce SHA ; les tests ne sont donc pas déclarés réussis.
 - Les trois workflows verts précédemment visibles sont attachés à `465fb1b`, pas à cette tête récente.
+
+
+### Contrôle de fraîcheur du rapport de santé — complément du 28 novembre 2026
+
+- Le validateur signale désormais les rapports âgés de plus de 24 heures, les horodatages absents/illisibles et les dates futures incohérentes.
+- La fraîcheur est un avertissement, pas un échec bloquant : la CI ne doit pas être rouge simplement parce que le snapshot de données n'a pas encore été rafraîchi.
+- Tests ajoutés pour les snapshots périmés, les horodatages absents, invalides ou futurs et les lignes sans `source_id`.
+- Commits : `8e76851` (fraîcheur), `07b2b13` (tests), puis renforcement complémentaire des cas malformés.
+- Le seuil est fixé à 24 heures, cohérent avec une veille planifiée deux fois par jour.
+- L'état réel du snapshot versionné est toujours à rafraîchir par une collecte ; aucun appel réseau n'a été effectué par ce validateur.

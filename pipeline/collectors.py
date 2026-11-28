@@ -471,7 +471,8 @@ def collect_openalex(source: dict) -> list[dict]:
         configured_page_size = int(source.get("page_size", query_page_size))
     except (TypeError, ValueError):
         configured_page_size = min(max_items, 25)
-    page_size = min(200, max(1, configured_page_size))
+    # OpenAlex documents per_page <= 100; clamp configuration to avoid HTTP 400.
+    page_size = min(100, max(1, configured_page_size))
     api_key = os.environ.get("OPENALEX_API_KEY", "").strip()
 
     # OpenAlex allows a small keyless first page, but cursor paging beyond it

@@ -181,6 +181,44 @@ class HcpRegionalLiveValidatorTests(unittest.TestCase):
                 validator.main(write_output=True)
         write_dataset.assert_not_called()
 
+    def test_duplicate_or_out_of_order_history_periods_are_rejected(self):
+        for history in (
+            [
+                {"year": "T1/2026", "value": 10.0, "quality_flag": "standard"},
+                {"year": "T1/2026", "value": 11.0, "quality_flag": "standard"},
+                {"year": "T3/2026", "value": 12.0, "quality_flag": "standard"},
+            ],
+            [
+                {"year": "T2/2026", "value": 10.0, "quality_flag": "standard"},
+                {"year": "T1/2026", "value": 11.0, "quality_flag": "standard"},
+                {"year": "T3/2026", "value": 12.0, "quality_flag": "standard"},
+            ],
+        ):
+            with self.subTest(history=history):
+                items = self._complete_live_items()
+                items[0]["regional_statistics"][0]["history"] = history
+                items[0]["regional_statistics"][0]["latest"] = history[-1]
+                with (
+                    patch.object(Path, "read_text", return_value='[{"id":"hcp_labour_statistics"}]'),
+                    patch.object(validator, "collect_hcp_labour_statistics", return_value=items),
+                    patch.object(validator, "_write_regional_dataset") as write_dataset,
+                ):
+                    with self.assertRaisesRegex(SystemExit, "unique and chronological"):
+                        validator.main(write_output=True)
+                write_dataset.assert_not_called()
+
+    def test_invalid_quality_flag_is_rejected_before_writing(self):
+        items = self._complete_live_items()
+        items[0]["regional_statistics"][0]["history"][0]["quality_flag"] = "estimated"
+        with (
+            patch.object(Path, "read_text", return_value='[{"id":"hcp_labour_statistics"}]'),
+            patch.object(validator, "collect_hcp_labour_statistics", return_value=items),
+            patch.object(validator, "_write_regional_dataset") as write_dataset,
+        ):
+            with self.assertRaisesRegex(SystemExit, "quality_flag is invalid"):
+                validator.main(write_output=True)
+        write_dataset.assert_not_called()
+
     def test_stale_latest_pointer_is_rejected_before_writing(self):
         items = self._complete_live_items()
         items[0]["regional_statistics"][0]["latest"] = {"year": "T2/2026", "value": 10.0}

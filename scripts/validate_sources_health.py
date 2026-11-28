@@ -52,8 +52,16 @@ def compare_source_health(
     rows = report.get("sources") if health_rows_is_list else []
     active_ids, duplicate_active = _unique_ids(active_sources, "id")
     report_ids, duplicate_report = _unique_ids(rows, "source_id")
-    active_missing_ids = [index for index, item in enumerate(active_sources) if not str(item.get("id") or "").strip()]
-    health_missing_ids = [index for index, item in enumerate(rows) if not isinstance(item, dict) or not str(item.get("source_id") or "").strip()]
+    active_missing_ids = [
+        index for index, item in enumerate(active_sources)
+        if not isinstance(item.get("id"), str) or not item["id"].strip()
+    ]
+    health_missing_ids = [
+        index for index, item in enumerate(rows)
+        if not isinstance(item, dict)
+        or not isinstance(item.get("source_id"), str)
+        or not item["source_id"].strip()
+    ]
     active_set, report_set = set(active_ids), set(report_ids)
     declared_count = report.get("active_sources")
     declared_count_is_valid = (
@@ -92,6 +100,10 @@ def compare_source_health(
                 invalid_health_row_count_fields.append(f"{index}.{field}")
         fetched = row.get("fetched")
         accepted = row.get("accepted")
+        if "total_fetched" in report and "fetched" not in row:
+            invalid_health_row_count_fields.append(f"{index}.fetched_missing")
+        if "total_accepted" in report and "accepted" not in row:
+            invalid_health_row_count_fields.append(f"{index}.accepted_missing")
         if (
             isinstance(fetched, int) and not isinstance(fetched, bool)
             and isinstance(accepted, int) and not isinstance(accepted, bool)
@@ -169,6 +181,9 @@ def compare_source_health(
             and not invalid_enabled_flags
             and declared_count_is_valid
             and declared_count_matches
+            and not invalid_report_count_fields
+            and not invalid_health_row_count_fields
+            and not aggregate_count_mismatches
         ),
     }
 

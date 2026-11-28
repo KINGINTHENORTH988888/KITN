@@ -1269,3 +1269,10 @@ Priorité inchangée : obtenir une exécution CI sur une tête actuelle, puis po
 - Aucun workflow n'est associé aux nouveaux commits de synchronisation. Les résultats verts cités ci-dessus sont explicitement ceux du SHA antérieur `465fb1b`, pas du SHA courant `c068567`.
 - Aucun merge, rebase, changement de `main`, publication live, accès contournant le HTTP 403 ou déploiement n'a été réalisé.
 - Progression globale conservée à **50 %** : synchronisation de snapshots et vérification de preuves, mais pas de nouvelle fonctionnalité livrée ni validée sur le SHA courant.
+
+
+### Contrôle ciblé des deux sources ajoutées sur la branche
+- `alalam_ar` : flux RSS arabe activé, limité à 25 entrées, filtrage positif par mots-clés de l'actualité publique et exclusion des sujets sportifs/culturels hors périmètre. Deux tests unitaires vérifient la configuration et un flux RSS simulé (un article sécurité conservé, un article sport écarté). Aucune preuve de récupération live de ce flux n'a été trouvée dans les workflows consultés ; son état réel reste à confirmer lors d'une collecte planifiée.
+- `hcp_social_indicators_2026` : PDF HCP officiel configuré avec date de publication 27 juillet 2026 et extraction volontairement limitée à des tableaux identifiés. Le validateur live compare exactement huit indicateurs nationaux à leurs valeurs attendues ; la validation HCP du 28 novembre a extrait 8 séries nationales et 108 séries régionales sociales, sans avertissement, puis a produit un artefact de prévisualisation.
+- Le workflow principal sépare explicitement la validation des PR de la collecte : sur `pull_request`, le job `validate-pull-request` s'exécute en lecture seule et `collect-and-update` est ignoré ; la collecte/mise à jour est réservée au calendrier, au déclenchement manuel ou au push sur `main`. C'est pourquoi les validations PR peuvent réussir sans rafraîchir le rapport de santé de la branche.
+- Suite recommandée : ajouter un contrôle live non destructif du RSS Al Alam au workflow de validation (avec timeout, limites et sortie diagnostique), puis l'exécuter sur un runner autorisé. Ne pas déclarer cette source saine avant le résultat réel.

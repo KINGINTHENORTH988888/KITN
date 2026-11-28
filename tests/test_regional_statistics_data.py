@@ -99,6 +99,52 @@ class RegionalStatisticsSnapshotTests(unittest.TestCase):
         errors = validate_regional_dataset({"series_count": 1, "series": [base]})
         self.assertTrue(any("finite number or null" in error for error in errors))
 
+    def test_rejects_null_observation_without_unavailability_quality_flag(self):
+        series = {
+            "id": "null-without-flag", "series_key": "null-without-flag", "indicator_code": "TEST",
+            "label_fr": "Test", "label_ar": "اختبار", "unit_fr": "%",
+            "frequency": "quarterly", "geography_level": "region",
+            "geography_code": "TEST_REGION", "geography_name_fr": "Région test",
+            "residence_scope": "all", "source_name": "Source",
+            "source_url": "https://example.org/data",
+            "history": [{"year": "T1/2026", "value": None}],
+            "latest": {"year": "T1/2026", "value": None},
+        }
+        errors = validate_regional_dataset({"series_count": 1, "series": [series]})
+        self.assertTrue(any("quality_flag must explain a null observation" in error for error in errors))
+
+    def test_accepts_null_observations_with_explicit_suppression_flags(self):
+        for flag in ("not_available", "insufficient_significance"):
+            series = {
+                "id": f"null-{flag}", "series_key": f"null-{flag}", "indicator_code": "TEST",
+                "label_fr": "Test", "label_ar": "اختبار", "unit_fr": "%",
+                "frequency": "quarterly", "geography_level": "region",
+                "geography_code": "TEST_REGION", "geography_name_fr": "Région test",
+                "residence_scope": "all", "source_name": "Source",
+                "source_url": "https://example.org/data",
+                "history": [{"year": "T1/2026", "value": None, "quality_flag": flag}],
+                "latest": {"year": "T1/2026", "value": None, "quality_flag": flag},
+            }
+            with self.subTest(flag=flag):
+                self.assertEqual(
+                    validate_regional_dataset({"series_count": 1, "series": [series]}),
+                    [],
+                )
+
+    def test_rejects_unavailable_quality_flag_on_numeric_observation(self):
+        series = {
+            "id": "numeric-unavailable", "series_key": "numeric-unavailable", "indicator_code": "TEST",
+            "label_fr": "Test", "label_ar": "اختبار", "unit_fr": "%",
+            "frequency": "quarterly", "geography_level": "region",
+            "geography_code": "TEST_REGION", "geography_name_fr": "Région test",
+            "residence_scope": "all", "source_name": "Source",
+            "source_url": "https://example.org/data",
+            "history": [{"year": "T1/2026", "value": 12.5, "quality_flag": "not_available"}],
+            "latest": {"year": "T1/2026", "value": 12.5, "quality_flag": "not_available"},
+        }
+        errors = validate_regional_dataset({"series_count": 1, "series": [series]})
+        self.assertTrue(any("cannot mark a numeric observation as unavailable" in error for error in errors))
+
     def test_rejects_extremely_large_integer_without_crashing(self):
         series = {
             "id": "large", "series_key": "large", "indicator_code": "LARGE",

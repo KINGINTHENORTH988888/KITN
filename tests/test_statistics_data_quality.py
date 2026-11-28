@@ -72,10 +72,19 @@ class NationalStatisticsValidationTests(unittest.TestCase):
         errors = validate_statistics_dataset(data)
         self.assertTrue(any("finite number" in e for e in errors))
 
-    def test_rejects_non_https_source(self):
+    def test_rejects_non_https_and_malformed_source_urls(self):
+        for invalid_url in ("http://example.org/data", "https:///missing-host", "https://[invalid"):
+            data = sample_dataset()
+            data["indicators"][0]["source_url"] = invalid_url
+            self.assertTrue(
+                any("absolute HTTPS URL" in e for e in validate_statistics_dataset(data)),
+                msg=f"accepted invalid source URL: {invalid_url}",
+            )
+
+    def test_rejects_non_string_source_url(self):
         data = sample_dataset()
-        data["indicators"][0]["source_url"] = "http://example.org/data"
-        self.assertTrue(any("must use HTTPS" in e for e in validate_statistics_dataset(data)))
+        data["indicators"][0]["source_url"] = {"url": "https://example.org"}
+        self.assertTrue(any("absolute HTTPS URL" in e for e in validate_statistics_dataset(data)))
 
     def test_rejects_invalid_generated_timestamp(self):
         data = sample_dataset()

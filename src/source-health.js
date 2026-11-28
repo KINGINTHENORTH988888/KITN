@@ -54,18 +54,25 @@ function nonNegativeCount(value) {
   return Number.isSafeInteger(count) && count > 0 ? count : 0;
 }
 
+function firstNonEmptySourceId(...values) {
+  for (const value of values) {
+    if (typeof value === "string" && value.trim()) return value.trim();
+  }
+  return "";
+}
+
 export function reconcileSourceHealth(configuredSources, reportSources) {
   const reportById = new Map(
     (Array.isArray(reportSources) ? reportSources : [])
       .filter((source) => source && typeof source === "object")
-      .map((source) => [String(source.source_id || source.id || "").trim(), source])
+      .map((source) => [firstNonEmptySourceId(source.source_id, source.id), source])
       .filter(([id]) => id)
   );
 
   return (Array.isArray(configuredSources) ? configuredSources : [])
     .filter((source) => source && typeof source === "object" && source.enabled !== false)
     .map((source) => {
-      const sourceId = String(source.id || source.source_id || "").trim();
+      const sourceId = firstNonEmptySourceId(source.id, source.source_id);
       if (!sourceId) return null;
 
       const report = reportById.get(sourceId);

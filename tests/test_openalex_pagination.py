@@ -6,8 +6,15 @@ from unittest.mock import patch
 from urllib.error import HTTPError
 from email.message import Message
 from io import BytesIO
+from datetime import datetime, timezone
+from email.utils import format_datetime
 
-from pipeline.collectors import _fetch_text, _openalex_cursor_url, collect_openalex
+from pipeline.collectors import (
+    _fetch_text,
+    _openalex_cursor_url,
+    _retry_delay_seconds,
+    collect_openalex,
+)
 
 
 def _work(title):
@@ -139,6 +146,49 @@ class TestOpenAlexPagination(unittest.TestCase):
         self.assertEqual(len(items), 2)
         self.assertEqual(fetch.call_count, 2)
 
+
+    def test_retry_after_seconds_is_respected_with_bounded_jitter(self):
+        with patch("pipeline.collectors.random.uniform", return_value=0.5):
+            delay = _retry_delay_seconds("10", attempt=0)
+        self.assertEqual(delay, 10.5)
+
+    def test_retry_after_http_date_is_parsed(self):
+        now = datetime(2026, 11, 28, 12, 0, tzinfo=timezone.utc)
+        retry_at = datetime(2026, 11, 28, 12, 0, 30, tzinfo=timezone.utc)
+        with patch("pipeline.collectors.random.uniform", return_value=0):
+            delay = _retry_delay_seconds(format_datetime(retry_at), attempt=0, now=now)
+        self.assertEqual(delay, 30)
+
+    def test_retry_after_longer_than_two_minutes_is_not_retried(self):
+        self.assertIsNone(_retry_delay_seconds("180", attempt=0))
+
+    def test_invalid_retry_after_uses_bounded_exponential_backoff(self):
+        with patch("pipeline.collectors.random.uniform", return_value=0):
+            delay = _retry_delay_seconds("not-a-date", attempt=2)
+        self.assertEqual(delay, 8)
+
+    def test_daily_budget_429_opens_circuit_without_sleeping_or_retrying(self):
+        headers = Message()
+        headers["Retry-After"] = "1"
+        body = json.dumps({"reason": "daily_budget"}).encode("utf-8")
+        error = HTTPError(
+            "https://api.openalex.org/works",
+            429,
+            "Too Many Requests",
+            headers,
+            BytesIO(body),
+        )
+        with (
+            patch("pipeline.collectors._wait_for_openalex_slot"),
+            patch("pipeline.collectors.urlopen", side_effect=error),
+            patch("pipeline.collectors.time.sleep") as sleep,
+            patch("pipeline.collectors._openalex_record_rate_limit") as record_limit,
+        ):
+            with self.assertRaises(HTTPError):
+                _fetch_text("https://api.openalex.org/works")
+
+        sleep.assert_not_called()
+        record_limit.assert_called_once()
 
     def test_inactive_api_key_returns_actionable_error_without_leaking_key(self):
         headers = Message()

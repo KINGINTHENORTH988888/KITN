@@ -480,6 +480,43 @@ class TestStatisticsSeriesMerge(unittest.TestCase):
         self.assertEqual(merged["latest"]["quality_flag"], "insufficient_significance")
         self.assertEqual(len(merged["history"]), 2)
 
+    def test_generic_series_rejects_non_scalar_or_boolean_period_values(self):
+        for invalid_period in (True, False, [], {"year": "2025"}, 2025.0):
+            incoming = {
+                "indicator_code": "GENERIC_INVALID_PERIOD",
+                "history": [{"year": invalid_period, "value": 12.0}],
+            }
+            with self.subTest(period=invalid_period):
+                self.assertIsNone(
+                    _merge_valid_statistics_series(
+                        None, incoming, "2026-11-28T23:00:00Z"
+                    )
+                )
+
+    def test_generic_merge_drops_legacy_history_with_invalid_period_types(self):
+        existing = {
+            "indicator_code": "GENERIC_PERIOD_SANITIZATION",
+            "history": [
+                {"year": "2024", "value": 10.0},
+                {"year": True, "value": 11.0},
+                {"year": ["2025"], "value": 12.0},
+                {"year": {"year": "2025"}, "value": 13.0},
+            ],
+        }
+        incoming = {
+            "indicator_code": "GENERIC_PERIOD_SANITIZATION",
+            "history": [{"year": "2026", "value": 14.0}],
+        }
+
+        merged = _merge_statistics_series(
+            existing, incoming, "2026-11-28T23:00:00Z"
+        )
+
+        self.assertEqual(
+            [(point["year"], point["value"]) for point in merged["history"]],
+            [("2024", 10.0), ("2026", 14.0)],
+        )
+
     def test_generic_series_rejects_malformed_history_container(self):
         incoming = {
             "indicator_code": "GENERIC_TEST_INDICATOR",

@@ -62,9 +62,18 @@ def validate_statistics_dataset(dataset: Any) -> list[str]:
         errors.append("generated_at is missing")
     else:
         try:
-            datetime.fromisoformat(generated_at.replace("Z", "+00:00"))
-        except ValueError:
-            errors.append("generated_at must be a valid ISO-8601 timestamp")
+            parsed_generated_at = datetime.fromisoformat(
+                generated_at.strip().replace("Z", "+00:00")
+            )
+            if parsed_generated_at.tzinfo is None or parsed_generated_at.utcoffset() is None:
+                raise ValueError("timezone is required")
+            offset = parsed_generated_at.utcoffset()
+            if offset.total_seconds() < -14 * 3600 or offset.total_seconds() > 14 * 3600:
+                raise ValueError("timezone offset exceeds 14 hours")
+        except (ValueError, OverflowError):
+            errors.append(
+                "generated_at must be a valid ISO-8601 date-time with an explicit timezone"
+            )
 
     sources = dataset.get("sources")
     if not isinstance(sources, list) or not sources:

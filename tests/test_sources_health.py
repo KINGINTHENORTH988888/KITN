@@ -213,12 +213,6 @@ class TestSourceHealthCoverage(unittest.TestCase):
         )
         self.assertTrue(result["coverage_complete"])
         self.assertEqual(result["missing_source_ids"], [])
-
-
-if __name__ == "__main__":
-    unittest.main()
-
-
     def test_rejects_date_only_health_timestamp(self):
         result = compare_source_health(
             [{"id": "a"}],
@@ -261,3 +255,7 @@ if __name__ == "__main__":
         )
         self.assertEqual(invalid_date["freshness_status"], "invalid_timestamp")
         self.assertEqual(invalid_offset["freshness_status"], "invalid_timestamp")
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -129,6 +129,22 @@ class RegionalStatisticsSnapshotTests(unittest.TestCase):
         errors = validate_regional_dataset({"series_count": 1, "series": [series]})
         self.assertTrue(any("quality_flag must explain a null observation" in error for error in errors))
 
+    def test_rejects_unhashable_quality_flag_without_crashing(self):
+        for flag in ([], {}, True, 1):
+            series = {
+                "id": "bad-quality-flag", "series_key": "bad-quality-flag", "indicator_code": "TEST",
+                "label_fr": "Test", "label_ar": "اختبار", "unit_fr": "%",
+                "frequency": "quarterly", "geography_level": "region",
+                "geography_code": "TEST_REGION", "geography_name_fr": "Région test",
+                "residence_scope": "all", "source_name": "Source",
+                "source_url": "https://example.org/data",
+                "history": [{"year": "T1/2026", "value": None, "quality_flag": flag}],
+                "latest": {"year": "T1/2026", "value": None, "quality_flag": flag},
+            }
+            with self.subTest(flag=flag):
+                errors = validate_regional_dataset({"series_count": 1, "series": [series]})
+                self.assertTrue(any("quality_flag must explain a null observation" in error for error in errors))
+
     def test_accepts_null_observations_with_explicit_suppression_flags(self):
         for flag in ("not_available", "insufficient_significance"):
             series = {

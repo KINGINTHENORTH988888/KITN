@@ -223,3 +223,13 @@ L'index contient 269 documents, sans doublon d'identifiant, DOI ou URL. Les 24 d
 ## Correction du compteur du rapport de santé — 28 novembre 2026
 
 Le champ `active_sources` du rapport compte les lignes effectivement présentes dans le rapport (20), et non toutes les sources activées dans le registre de configuration (22). Le validateur comparait à tort ces deux nombres et pouvait donc faire échouer la CI pour un rapport partiel pourtant explicitement toléré. Il compare maintenant le compteur au nombre de lignes du rapport ; les deux sources configurées mais absentes restent signalées comme couverture incomplète, sans être déclarées opérationnelles. Tests de non-régression ajoutés, dont un test sur le snapshot actuellement versionné. Tests non encore exécutés sur la tête exacte.
+
+
+## Intégrité des compteurs du rapport de santé — 28 novembre 2026
+
+Le validateur de santé vérifie maintenant également :
+- que les compteurs agrégés et par source sont des entiers non négatifs (les booléens Python ne sont pas acceptés comme entiers) ;
+- qu'une source n'annonce pas plus de documents acceptés que d'éléments récupérés ;
+- que les totaux `total_fetched` et `total_accepted` correspondent à la somme des lignes, lorsque les compteurs par ligne sont présents et valides.
+
+Des tests couvrent les compteurs booléens, les nombres acceptés supérieurs aux nombres récupérés et les agrégats incohérents. Le snapshot actuel est cohérent sur ces dimensions : 662 éléments récupérés et 120 acceptés, avec les mêmes sommes calculées à partir des 20 lignes. Cette vérification est statique ; elle ne rafraîchit pas les collectes.

@@ -1024,3 +1024,20 @@ Les sections historiques ci-dessus décrivent des contrôles effectués à des t
 7. Réconcilier la divergence Git avec une stratégie revue ; fusion et production uniquement après autorisation explicite.
 
 **Règle de lecture :** pour l'état courant, utiliser ce checkpoint et vérifier à nouveau le SHA avant toute action. Les anciens checkpoints restent l'historique des changements, pas une photographie actuelle.
+
+
+
+## Vérification approfondie de l'historique GitHub Actions — 28 novembre 2026
+
+Une consultation de la liste complète des exécutions par branche apporte une nuance importante aux contrôles de statut précédents :
+
+- Les trois workflows les plus récents visibles pour la branche sont tous **réussis** : `Tests` (run `46107496798`), `KITN Veille Automatisée` (run `46107496813`) et `HCP EMO Live Validation` (run `46107496789`).
+- Les trois runs ont été créés le **28 novembre 2026 à 04:25:48 UTC** et utilisent comme `head_sha` le commit de merge synthétique PR `465fb1b32ce9f90a69410a47b099faca694b8b28`, dont le commit source s'intitule `Test accessible document modal controls`.
+- Le run `Tests` a réussi l'étape `python -m unittest discover -s tests -v`.
+- Le run `KITN Veille Automatisée` a réussi les tests Python, les deux validateurs HCP, le test frontend, le build Vite et le build Astro Worker. Le job `collect-and-update` a été ignoré, conformément à sa condition sur les événements PR.
+- Le run `HCP EMO Live Validation` a réussi la validation live BAM CKAN, MONIA, HCP EMO PDF, HCP social 2026, l'upload de l'artefact et le test/build frontend avec le jeu régional.
+- Des runs plus anciens montrent aussi quelques échecs/annulations transitoires ; les runs les plus récents de cette série sont verts.
+
+**Limite essentielle :** la tête documentaire actuelle `a071665b817db88dfcc7e9c03d53056c78194e5d` a été créée à **22:36:39 UTC**, soit bien après ces exécutions de 04:25 UTC. Les trois succès attestent donc une révision antérieure, pas le commit actuel. Le contrôle de statuts sur `a071665...` renvoie toujours zéro status check. Le connecteur de recherche par SHA ne retrouve pas les runs PR parce que GitHub rattache ces exécutions à un SHA de merge synthétique ; la liste par branche est nécessaire pour retrouver l'historique, mais ne transforme pas ces anciens succès en validation de la tête courante.
+
+**Conclusion CI exacte :** les suites et builds ont déjà réussi sur une révision antérieure de la PR ; ils restent à relancer et à obtenir verts sur `a071665...` ou une tête ultérieure. Ne pas dire « aucun workflow n'a jamais tourné », et ne pas dire « la tête actuelle est validée ».

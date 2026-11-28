@@ -1,5 +1,5 @@
 import "./style.css";
-import { filterStatisticsHistory, getLocalizedStatisticField, getStatisticsCategory, isFiniteStatisticValue, normalizeStatisticFormatting, countValidStatisticObservations } from "./statistics.js";
+import { filterStatisticsHistory, getLocalizedStatisticField, getStatisticsCategory, getStatisticsCategoryNavigationState, isFiniteStatisticValue, normalizeStatisticFormatting, countValidStatisticObservations } from "./statistics.js";
 import { buildRegionalStatisticsModel } from "./regional-statistics.js";
 import { safeExternalUrl } from "./url-safety.js";
 import { matchesSearchQuery, normalizeSearchText, getSearchResultWindow } from "./search.js";
@@ -2596,7 +2596,12 @@ function render() {
       activeSpace = btn.getAttribute("data-space-id") || "all";
       activeArticleId = null;
       if (btn.hasAttribute("data-stat-view-shortcut")) statisticsView = "regional";
-      if (btn.hasAttribute("data-stat-category-shortcut")) statisticsCategory = btn.getAttribute("data-stat-category-shortcut");
+      if (btn.hasAttribute("data-stat-category-shortcut")) {
+        const nextCategory = btn.getAttribute("data-stat-category-shortcut");
+        const navigationState = getStatisticsCategoryNavigationState(statisticsCategory, nextCategory, statisticsPage);
+        statisticsCategory = navigationState.category;
+        statisticsPage = navigationState.page;
+      }
       if (btn.hasAttribute("data-pole-shortcut")) {
         selectedSinglePoleFilter = btn.getAttribute("data-pole-shortcut");
         selectedPolesFilter = null;

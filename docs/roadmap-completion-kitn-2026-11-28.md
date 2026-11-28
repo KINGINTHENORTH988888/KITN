@@ -416,3 +416,31 @@ La validation de report couvre désormais les séries nationales et régionales.
 - La documentation OpenAlex actuelle fixe per_page à 100 maximum. Le collecteur acceptait une configuration jusqu'à 200, ce qui pouvait provoquer une requête invalide si une source était configurée au-delà de 100.
 - Le plafond est maintenant aligné sur 100 ; ajout d'un test vérifiant qu'une configuration à 150 produit une requête à 100.
 - Commits : bad1e54 (correctif), 58a2f0d (test). Vérification distante du code et du test uniquement ; aucun résultat d'exécution Python/CI n'est revendiqué.
+
+
+## 19. Recherche, périodes régionales et rapprochement des sources — 28 novembre 2026
+
+### Recherche multilingue
+- Normalisation de la recherche : suppression du tatweel arabe U+0640, en plus des signes diacritiques déjà normalisés.
+- Les valeurs scalaires falsy comme le nombre `0` et le booléen `false` ne sont plus transformées en chaîne vide par `value || ""`.
+- Deux tests ajoutés pour le tatweel et la conservation des valeurs `0` / `false`.
+- Commits : `254881d` (correctif), `695f83f` (tests).
+
+### Statistiques régionales
+- Défaut identifié dans `buildRegionalStatisticsModel` : une période mal formée pouvait être conservée dans la liste pour traçabilité, mais aussi devenir la « dernière période » et fausser la couverture régionale et la moyenne.
+- Correction : le tableau conserve les périodes non interprétables, mais les métriques « dernière période », couverture et moyenne utilisent uniquement la dernière période chronologique valide.
+- Test de non-régression ajouté avec une date impossible (`2026-02-31`).
+- Commits : `a942fa9` (correctif), `f35b6e0` (test).
+
+### Rapprochement du rapport de santé
+- Défaut identifié : un identifiant source préféré contenant uniquement des espaces empêchait le repli vers un identifiant secondaire valide, aussi bien côté configuration que côté rapport.
+- Correction : ajout de `firstNonEmptySourceId` pour retenir le premier identifiant textuel non vide après trim.
+- Test ajouté pour une configuration et un rapport dont le premier identifiant est composé d'espaces.
+- Commits : `b779a85` (correctif), `7768856` (test).
+
+### Contrôles complémentaires
+- Contrôle statique de `data/sources.json` : 64 définitions, 22 activées, 14 types de collecteurs, aucun identifiant dupliqué et aucune URL d'entrée activée invalide selon le contrôle de schéma élémentaire.
+- Le rapport de santé embarqué contient 20 lignes (12 OK, 7 erreurs, 1 avertissement) et ne couvre pas deux sources activées. Il s'agit d'un snapshot antérieur, pas d'une nouvelle collecte.
+- Lecture du code des collecteurs OpenAlex, HCP et BAM ainsi que des tests de pagination/retry. Les erreurs OpenAlex 429 et MONIA 403 demeurent des incidents réels à résoudre avec les fournisseurs ; aucun contournement ni secret n'a été tenté.
+- Aucun workflow PR ni status check GitHub n'est retourné pour le SHA `776885699471e545b2070b06f4ed7d3f623579c3`. Les tests ajoutés dans cette session sont présents sur la branche, mais leur exécution n'est pas revendiquée.
+- PR #22 reste ouverte, en brouillon et non fusionnée ; aucun déploiement de production.

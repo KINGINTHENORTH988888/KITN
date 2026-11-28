@@ -35,6 +35,30 @@ class TestSourceHealthCoverage(unittest.TestCase):
         self.assertEqual(result["unexpected_source_ids"], ["retired"])
         self.assertFalse(result["coverage_complete"])
 
+    def test_rejects_non_object_source_configuration_rows(self):
+        result = compare_source_health(
+            [{"id": "a"}, "not-an-object"],
+            {"sources": [{"source_id": "a"}]},
+        )
+        self.assertEqual(result["non_object_source_rows"], [1])
+        self.assertFalse(result["coverage_complete"])
+
+    def test_rejects_non_boolean_enabled_flags(self):
+        result = compare_source_health(
+            [{"id": "a", "enabled": "false"}],
+            {"active_sources": 1, "sources": [{"source_id": "a"}]},
+        )
+        self.assertEqual(result["invalid_enabled_flags"], [0])
+        self.assertFalse(result["coverage_complete"])
+
+    def test_rejects_boolean_declared_active_count(self):
+        result = compare_source_health(
+            [{"id": "a"}],
+            {"active_sources": True, "sources": [{"source_id": "a"}]},
+        )
+        self.assertFalse(result["declared_count_is_valid"])
+        self.assertFalse(result["declared_count_matches"])
+
     def test_rejects_active_source_without_id(self):
         result = compare_source_health([{"enabled": True}], {"sources": []})
         self.assertEqual(result["active_rows_without_id"], [0])

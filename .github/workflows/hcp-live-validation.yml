@@ -27,14 +27,14 @@ concurrency:
 
 jobs:
   validate-hcp-regional-pdf:
-    if: github.event_name == 'pull_request' && github.head_ref == 'audit/kitn-quality-review-2026-11' && !contains(github.event.pull_request.head.commit.message, '[skip hcp data refresh]')
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.head_ref == 'audit/kitn-quality-review-2026-11' && !contains(github.event.pull_request.head.commit.message, '[skip hcp data refresh]'))
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - name: Checkout review branch
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.head_ref }}
+          ref: ${{ github.head_ref || github.ref_name }}
       - name: Set up Python
         uses: actions/setup-python@v5
         with:

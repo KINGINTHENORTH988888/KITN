@@ -213,9 +213,15 @@ class TestStatisticsSeriesMerge(unittest.TestCase):
             existing, incoming, "2026-11-28T23:00:00Z"
         )
 
-        self.assertEqual(merged["history"], [{"year": "2025", "value": 50.0}])
+        self.assertEqual(
+            merged["history"],
+            [
+                {"year": "2024", "value": 40.0},
+                {"year": "2025", "value": 50.0},
+            ],
+        )
         self.assertEqual(merged["latest"], {"year": "2025", "value": 50.0})
-        self.assertNotIn("previous", merged)
+        self.assertEqual(merged["previous"], {"year": "2024", "value": 40.0})
 
     def test_history_period_whitespace_is_normalized(self):
         incoming = {

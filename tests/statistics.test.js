@@ -7,6 +7,7 @@ import {
   normalizeStatisticFormatting,
   countValidStatisticObservations,
   getStatisticsCategory,
+  getStatisticsCategoryNavigationState,
   getLocalizedStatisticField,
   parseStatisticsPeriod,
 } from "../src/statistics.js";
@@ -158,4 +159,21 @@ test("sorts parseable statistical observations chronologically before charting",
     filterStatisticsHistory(history, "all", "2026-11-28T12:00:00Z"),
     [history[1], history[2], history[0], history[3]],
   );
+});
+
+
+test("statistics category navigation resets pagination only when the category changes", () => {
+  assert.deepEqual(
+    getStatisticsCategoryNavigationState("economie_finances_publiques", "societe_developpement_humain", 4),
+    { category: "societe_developpement_humain", page: 1 },
+  );
+  assert.deepEqual(
+    getStatisticsCategoryNavigationState("societe_developpement_humain", "societe_developpement_humain", 3),
+    { category: "societe_developpement_humain", page: 3 },
+  );
+});
+
+test("statistics category navigation normalizes invalid pages and empty categories", () => {
+  assert.deepEqual(getStatisticsCategoryNavigationState("all", "", 0), { category: "all", page: 1 });
+  assert.deepEqual(getStatisticsCategoryNavigationState("all", "new-category", Number.NaN), { category: "new-category", page: 1 });
 });

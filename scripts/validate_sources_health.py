@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -132,18 +133,26 @@ def compare_source_health(
     report_age_hours = None
     freshness_status = "unknown"
     if isinstance(updated_at, str) and updated_at.strip():
-        try:
-            parsed_updated_at = datetime.fromisoformat(updated_at.strip().replace("Z", "+00:00"))
-            if parsed_updated_at.tzinfo is None:
-                parsed_updated_at = parsed_updated_at.replace(tzinfo=timezone.utc)
-            report_age_hours = (checked_now - parsed_updated_at).total_seconds() / 3600
-            freshness_status = (
-                "invalid_future_timestamp" if report_age_hours < 0
-                else "stale" if report_age_hours > max_age_hours
-                else "fresh"
-            )
-        except ValueError:
+        timestamp = updated_at.strip()
+        # A health snapshot timestamp is an instant, not merely a calendar
+        # date or a timezone-naive local clock. Require seconds and an explicit
+        # UTC marker/offset so freshness checks cannot silently assume a zone.
+        if not re.fullmatch(
+            r"\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})",
+            timestamp,
+        ):
             freshness_status = "invalid_timestamp"
+        else:
+            try:
+                parsed_updated_at = datetime.fromisoformat(timestamp.replace("Z", "+00:00"))
+                report_age_hours = (checked_now - parsed_updated_at).total_seconds() / 3600
+                freshness_status = (
+                    "invalid_future_timestamp" if report_age_hours < 0
+                    else "stale" if report_age_hours > max_age_hours
+                    else "fresh"
+                )
+            except ValueError:
+                freshness_status = "invalid_timestamp"
 
     return {
         "configured_total": len(sources),

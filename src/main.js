@@ -10,7 +10,7 @@ import { getEffectiveSourceStatus, getSourceHealthFreshness, reconcileSourceHeal
 import configuredSources from "../data/sources.json";
 import { getLibraryQualitySummary } from "./library-quality.js";
 import { findRelatedKnowledgeItems } from "./knowledge-connections.js";
-import { getSpaceNavigationTarget } from "./navigation.js";
+import { getSpaceNavigationTarget, getThemePoleFilterState } from "./navigation.js";
 
 const FAVORITES_KEY = "kitn_favorites_v1";
 const MANUAL_ITEMS_KEY = "kitn_manual_items_v1";
@@ -2457,8 +2457,10 @@ function render() {
 
   document.getElementById("filter-by-theme")?.addEventListener("click", () => {
     const th = THEMES[lang][selectedThemeIndex] || THEMES[lang][0];
-    selectedPolesFilter = th.poles;
-    activePoleLabel = th.title;
+    const filterState = getThemePoleFilterState(th.poles, th.title);
+    selectedPolesFilter = filterState.selectedPolesFilter;
+    activePoleLabel = filterState.activePoleLabel;
+    selectedSinglePoleFilter = filterState.selectedSinglePoleFilter;
     renderResults();
     document.getElementById("research")?.scrollIntoView({ behavior: "smooth" });
   });

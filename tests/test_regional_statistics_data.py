@@ -19,29 +19,18 @@ class RegionalStatisticsSnapshotTests(unittest.TestCase):
         self.assertEqual(validate_public_mirror(DATA_FILE, PUBLIC_FILE), [])
 
     def test_rejects_declared_series_count_mismatch(self):
-        dataset = {
-            "series_count": 2,
-            "series": [],
-        }
         self.assertIn(
             "series_count mismatch: declared 2, actual 0",
-            validate_regional_dataset(dataset),
+            validate_regional_dataset({"series_count": 2, "series": []}),
         )
 
     def test_rejects_duplicate_series_keys(self):
         series = {
-            "id": "same",
-            "series_key": "same",
-            "indicator_code": "TEST",
-            "label_fr": "Test",
-            "label_ar": "اختبار",
-            "unit_fr": "%",
-            "frequency": "annual",
-            "geography_level": "country",
-            "geography_code": "MAR",
-            "geography_name_fr": "Maroc",
-            "residence_scope": "all",
-            "source_name": "Source",
+            "id": "same", "series_key": "same", "indicator_code": "TEST",
+            "label_fr": "Test", "label_ar": "اختبار", "unit_fr": "%",
+            "frequency": "annual", "geography_level": "country",
+            "geography_code": "MAR", "geography_name_fr": "Maroc",
+            "residence_scope": "all", "source_name": "Source",
             "source_url": "https://example.org/data",
             "history": [{"year": "2024", "value": 1.0}],
             "latest": {"year": "2024", "value": 1.0},
@@ -49,20 +38,28 @@ class RegionalStatisticsSnapshotTests(unittest.TestCase):
         errors = validate_regional_dataset({"series_count": 2, "series": [series, dict(series)]})
         self.assertTrue(any("series_key is duplicated" in error for error in errors))
 
+    def test_rejects_invalid_geography_level_types_without_crashing(self):
+        for invalid in ([], {}, True, 1):
+            series = {
+                "id": "bad-geo", "series_key": "bad-geo", "indicator_code": "TEST",
+                "label_fr": "Test", "label_ar": "اختبار", "unit_fr": "%",
+                "frequency": "annual", "geography_level": invalid,
+                "geography_code": "MAR", "geography_name_fr": "Maroc",
+                "residence_scope": "all", "source_name": "Source",
+                "source_url": "https://example.org/data",
+                "history": [{"year": "2024", "value": 1.0}],
+                "latest": {"year": "2024", "value": 1.0},
+            }
+            errors = validate_regional_dataset({"series_count": 1, "series": [series]})
+            self.assertTrue(any("geography_level must be" in error for error in errors))
+
     def test_rejects_boolean_and_non_finite_observations(self):
         base = {
-            "id": "test",
-            "series_key": "test",
-            "indicator_code": "TEST",
-            "label_fr": "Test",
-            "label_ar": "اختبار",
-            "unit_fr": "%",
-            "frequency": "annual",
-            "geography_level": "country",
-            "geography_code": "MAR",
-            "geography_name_fr": "Maroc",
-            "residence_scope": "all",
-            "source_name": "Source",
+            "id": "test", "series_key": "test", "indicator_code": "TEST",
+            "label_fr": "Test", "label_ar": "اختبار", "unit_fr": "%",
+            "frequency": "annual", "geography_level": "country",
+            "geography_code": "MAR", "geography_name_fr": "Maroc",
+            "residence_scope": "all", "source_name": "Source",
             "source_url": "https://example.org/data",
             "history": [{"year": "2024", "value": True}],
             "latest": {"year": "2024", "value": True},
@@ -72,18 +69,11 @@ class RegionalStatisticsSnapshotTests(unittest.TestCase):
 
     def test_rejects_extremely_large_integer_without_crashing(self):
         series = {
-            "id": "large",
-            "series_key": "large",
-            "indicator_code": "LARGE",
-            "label_fr": "Large",
-            "label_ar": "كبير",
-            "unit_fr": "%",
-            "frequency": "annual",
-            "geography_level": "country",
-            "geography_code": "MAR",
-            "geography_name_fr": "Maroc",
-            "residence_scope": "all",
-            "source_name": "Source",
+            "id": "large", "series_key": "large", "indicator_code": "LARGE",
+            "label_fr": "Large", "label_ar": "كبير", "unit_fr": "%",
+            "frequency": "annual", "geography_level": "country",
+            "geography_code": "MAR", "geography_name_fr": "Maroc",
+            "residence_scope": "all", "source_name": "Source",
             "source_url": "https://example.org/data",
             "history": [{"year": "2024", "value": 10 ** 10000}],
             "latest": {"year": "2024", "value": 10 ** 10000},
@@ -93,22 +83,14 @@ class RegionalStatisticsSnapshotTests(unittest.TestCase):
 
     def test_rejects_non_object_latest_and_previous(self):
         series = {
-            "id": "bad-pointers",
-            "series_key": "bad-pointers",
-            "indicator_code": "BAD",
-            "label_fr": "Bad pointers",
-            "label_ar": "بيانات غير صالحة",
-            "unit_fr": "%",
-            "frequency": "annual",
-            "geography_level": "country",
-            "geography_code": "MAR",
-            "geography_name_fr": "Maroc",
-            "residence_scope": "all",
-            "source_name": "Source",
+            "id": "bad-pointers", "series_key": "bad-pointers", "indicator_code": "BAD",
+            "label_fr": "Bad pointers", "label_ar": "بيانات غير صالحة", "unit_fr": "%",
+            "frequency": "annual", "geography_level": "country",
+            "geography_code": "MAR", "geography_name_fr": "Maroc",
+            "residence_scope": "all", "source_name": "Source",
             "source_url": "https://example.org/data",
             "history": [{"year": "2024", "value": 1.0}],
-            "latest": ["2024", 1.0],
-            "previous": "not-an-observation",
+            "latest": ["2024", 1.0], "previous": "not-an-observation",
         }
         errors = validate_regional_dataset({"series_count": 1, "series": [series]})
         self.assertTrue(any("latest must be an observation object" in error for error in errors))
@@ -116,23 +98,13 @@ class RegionalStatisticsSnapshotTests(unittest.TestCase):
 
     def test_rejects_duplicate_periods_and_stale_latest(self):
         series = {
-            "id": "test",
-            "series_key": "test",
-            "indicator_code": "TEST",
-            "label_fr": "Test",
-            "label_ar": "اختبار",
-            "unit_fr": "%",
-            "frequency": "annual",
-            "geography_level": "country",
-            "geography_code": "MAR",
-            "geography_name_fr": "Maroc",
-            "residence_scope": "all",
-            "source_name": "Source",
+            "id": "test", "series_key": "test", "indicator_code": "TEST",
+            "label_fr": "Test", "label_ar": "اختبار", "unit_fr": "%",
+            "frequency": "annual", "geography_level": "country",
+            "geography_code": "MAR", "geography_name_fr": "Maroc",
+            "residence_scope": "all", "source_name": "Source",
             "source_url": "https://example.org/data",
-            "history": [
-                {"year": "2024", "value": 1.0},
-                {"year": "2024", "value": 2.0},
-            ],
+            "history": [{"year": "2024", "value": 1.0}, {"year": "2024", "value": 2.0}],
             "latest": {"year": "2024", "value": 1.0},
         }
         errors = validate_regional_dataset({"series_count": 1, "series": [series]})

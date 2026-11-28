@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from datetime import date, datetime
 from pathlib import Path
 from typing import Any
@@ -27,7 +28,10 @@ def _publication_date(value: Any) -> date | None:
         if len(raw) == 10:
             return date.fromisoformat(raw)
         # Full timestamps must include seconds and an explicit UTC designator/offset.
-        if "T" not in raw:
+        if not re.fullmatch(
+            r"\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})",
+            raw,
+        ):
             return None
         normalized = raw[:-1] + "+00:00" if raw.endswith("Z") else raw
         parsed = datetime.fromisoformat(normalized)
@@ -35,6 +39,8 @@ def _publication_date(value: Any) -> date | None:
             return None
         offset = parsed.utcoffset()
         if offset.total_seconds() < -14 * 3600 or offset.total_seconds() > 14 * 3600:
+            return None
+        if abs(offset.total_seconds()) == 14 * 3600 and offset.total_seconds() % 3600:
             return None
         return parsed.date()
     except (ValueError, OverflowError):

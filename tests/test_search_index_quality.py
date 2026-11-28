@@ -21,52 +21,55 @@ class SearchIndexQualityTests(unittest.TestCase):
 
     def test_rejects_future_publication_date_without_review_flag(self):
         item = {
-            "id": "future",
-            "titre_original": "Future item",
-            "source_id": "source",
-            "source_nom": "Source",
-            "pole": "institutions_gouvernance",
+            "id": "future", "titre_original": "Future item", "source_id": "source",
+            "source_nom": "Source", "pole": "institutions_gouvernance",
             "url_publication": "https://example.org/item",
-            "confiance_classification": "moyen",
-            "date_publication": "2027-01-15",
-            "date_anomalie": False,
-            "date_statut": "valide",
+            "confiance_classification": "moyen", "date_publication": "2027-01-15",
+            "date_anomalie": False, "date_statut": "valide",
         }
         errors = validate_search_index({"total": 1, "items": [item]}, today=date(2026, 11, 28))
         self.assertTrue(any("future publication date is not flagged" in error for error in errors))
 
     def test_allows_internal_manual_studio_records_without_public_url(self):
         item = {
-            "id": "manual",
-            "titre_original": "Internal document",
-            "source_id": "manual_studio",
-            "source_nom": "KITN Studio",
-            "pole": "institutions_gouvernance",
-            "url_publication": None,
-            "confiance_classification": "eleve",
-            "date_anomalie": False,
+            "id": "manual", "titre_original": "Internal document", "source_id": "manual_studio",
+            "source_nom": "KITN Studio", "pole": "institutions_gouvernance",
+            "url_publication": None, "confiance_classification": "eleve", "date_anomalie": False,
         }
         self.assertEqual(validate_search_index({"total": 1, "items": [item]}, today=date(2026, 11, 28)), [])
 
     def test_rejects_duplicate_ids_dois_and_urls(self):
         base = {
-            "id": "duplicate",
-            "titre_original": "Document",
-            "source_id": "source",
-            "source_nom": "Source",
-            "pole": "institutions_gouvernance",
-            "url_publication": "https://example.org/item",
-            "doi": "10.1000/example",
-            "confiance_classification": "moyen",
-            "date_anomalie": False,
+            "id": "duplicate", "titre_original": "Document", "source_id": "source",
+            "source_nom": "Source", "pole": "institutions_gouvernance",
+            "url_publication": "https://example.org/item", "doi": "10.1000/example",
+            "confiance_classification": "moyen", "date_anomalie": False,
         }
-        errors = validate_search_index(
-            {"total": 2, "items": [base, dict(base)]},
-            today=date(2026, 11, 28),
-        )
+        errors = validate_search_index({"total": 2, "items": [base, dict(base)]}, today=date(2026, 11, 28))
         self.assertTrue(any("id is duplicated" in error for error in errors))
         self.assertTrue(any("doi is duplicated" in error for error in errors))
         self.assertTrue(any("url_publication is duplicated" in error for error in errors))
+
+    def test_rejects_unhashable_confidence_values_without_crashing(self):
+        for invalid in ([], {}, True, 1):
+            item = {
+                "id": "confidence", "titre_original": "Document", "source_id": "source",
+                "source_nom": "Source", "pole": "institutions_gouvernance",
+                "url_publication": "https://example.org/item",
+                "confiance_classification": invalid, "date_anomalie": False,
+            }
+            errors = validate_search_index({"total": 1, "items": [item]}, today=date(2026, 11, 28))
+            self.assertTrue(any("confiance_classification is invalid" in error for error in errors))
+
+    def test_rejects_malformed_url_without_crashing(self):
+        item = {
+            "id": "malformed-url", "titre_original": "Document", "source_id": "source",
+            "source_nom": "Source", "pole": "institutions_gouvernance",
+            "url_publication": "https://[invalid", "confiance_classification": "moyen",
+            "date_anomalie": False,
+        }
+        errors = validate_search_index({"total": 1, "items": [item]}, today=date(2026, 11, 28))
+        self.assertTrue(any("absolute HTTP(S) URL" in error for error in errors))
 
 
 if __name__ == "__main__":

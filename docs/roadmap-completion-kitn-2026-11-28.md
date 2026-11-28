@@ -843,3 +843,33 @@ Lecture statique du snapshot de la branche d'audit (aucun appel aux fournisseurs
 - Fichiers concernés : `scripts/validate_sources_health.py`, `tests/test_sources_health.py`, `docs/audit-sources-inventory-2026-11-28.md`.
 - Commits supplémentaires : `6b92dbe`, `dba45c2`, `4e598b6`, `07dcfa0`.
 - Relecture du code et contrôle des valeurs du snapshot effectués ; tests et CI non exécutés sur la dernière tête.
+
+
+## Point de reprise consolidé — fin de session (28 novembre 2026)
+
+### Avancement
+- Estimation globale révisée à **42 %** : les correctifs de validation statistique et de cohérence du rapport de santé sont implémentés et documentés. Cette hausse ne signifie pas que la CI a été validée sur la tête courante.
+- Les deux validateurs statistiques exigent désormais des URL HTTPS absolues avec hôte.
+- Le validateur de santé compare `active_sources` au nombre de lignes du rapport (et non au nombre de sources activées dans le registre), puis distingue les sources manquantes de l'incohérence du compteur.
+- Les compteurs de collecte sont vérifiés : entiers non négatifs, booléens refusés, acceptés ne dépassant pas récupérés, agrégats cohérents avec les lignes.
+- Tests de non-régression ajoutés pour ces cas, y compris le snapshot réel du dépôt : 22 sources activées, 20 lignes déclarées, deux sources absentes du rapport, totaux 662 récupérés / 120 acceptés.
+
+### Dernier état Git vérifié
+- Branche : `audit/kitn-quality-review-2026-11`.
+- PR #22, tête : `32678c44dcb5f16261ceb8a9b45cc4a2babbf083`.
+- Comparaison à `main` : 885 commits en avance, 2 en retard, divergence ; 94 fichiers modifiés.
+- PR toujours en brouillon, non fusionnée, `mergeable=false`.
+- Aucun workflow ni statut CI associé à cette tête exacte dans les résultats consultés. Les derniers workflows verts retrouvés sont sur un ancien SHA et ne valident donc pas ces modifications.
+- Les cinq fichiers `__pycache__` listés dans le diff sont des suppressions par rapport à la base, pas des ajouts de caches à conserver.
+- Aucun merge, rebase, push sur `main`, déploiement de production ou service payant.
+
+### À faire en priorité
+1. Obtenir une exécution CI sur la tête exacte et corriger chaque échec ; exécuter également les tests Python et frontend/build sur le même SHA.
+2. Reprendre la couverture des 22 sources activées : actualiser le rapport de santé et traiter les deux sources absentes.
+3. Résoudre les incidents fournisseurs sans contournement : OpenAlex 429 (secret gratuit activé/quota), BAM MONIA 403 (accès autorisé ou alternative officielle), HCP zéro document exploitable.
+4. Vérifier les données statistiques nationales/régionales et les 1 048 séries candidates BAM CKAN par provenance, granularité, unités et périodes.
+5. Compléter l'audit documentaire de l'index, les espaces publics et Academy, puis tests navigateur/mobile/RTL/accessibilité.
+6. Audit sécurité/performance et validation Cloudflare préproduction ; fusion/déploiement seulement après autorisation explicite.
+
+### Commits de cette séquence
+`0d040cf`, `2f4233e`, `b6687b3`, `1661f1b`, `cef39b2`, `9d8ac5a`, `35f6be1`, `e1e5f16`, `85f60fd`, `f3b36b4`, `6b92dbe`, `dba45c2`, `4e598b6`, `07dcfa0`, `32678c4`.

@@ -38,3 +38,14 @@ test("multi-word searches match regardless of word order", () => {
   assert.equal(matchesSearchQuery(title, "emploi évolution"), true);
   assert.equal(matchesSearchQuery(title, "Maroc inflation"), false);
 });
+
+test("Arabic search ignores tatweel in words", () => {
+  assert.equal(normalizeSearchText("الـمـغـرب"), "المغرب");
+  assert.equal(matchesSearchQuery("الـمـغـرب", "المغرب"), true);
+});
+
+test("search normalization preserves numeric zero and boolean false", () => {
+  assert.equal(normalizeSearchText(0), "0");
+  assert.equal(normalizeSearchText(false), "false");
+  assert.equal(matchesSearchQuery("0", "0"), true);
+});

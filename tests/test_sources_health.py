@@ -170,6 +170,42 @@ class TestSourceHealthCoverage(unittest.TestCase):
         )
         self.assertFalse(result["coverage_complete"])
 
+    def test_rejects_non_string_source_identifiers(self):
+        result = compare_source_health(
+            [{"id": 123}],
+            {"sources": [{"source_id": ["a"]}]},
+        )
+        self.assertEqual(result["active_missing_ids"], [0])
+        self.assertEqual(result["health_rows_without_id"], [0])
+        self.assertFalse(result["coverage_complete"])
+
+    def test_requires_row_counts_when_aggregate_totals_are_declared(self):
+        result = compare_source_health(
+            [{"id": "a"}, {"id": "b"}],
+            {
+                "total_fetched": 4,
+                "total_accepted": 2,
+                "sources": [
+                    {"source_id": "a", "fetched": 2, "accepted": 1},
+                    {"source_id": "b", "accepted": 1},
+                ],
+            },
+        )
+        self.assertEqual(result["invalid_health_row_count_fields"], ["1.fetched_missing"])
+        self.assertFalse(result["coverage_complete"])
+
+    def test_coverage_is_false_when_aggregate_counters_are_inconsistent(self):
+        result = compare_source_health(
+            [{"id": "a"}],
+            {
+                "total_fetched": 9,
+                "total_accepted": 2,
+                "sources": [{"source_id": "a", "fetched": 8, "accepted": 2}],
+            },
+        )
+        self.assertEqual(result["aggregate_count_mismatches"], ["total_fetched"])
+        self.assertFalse(result["coverage_complete"])
+
     def test_accepts_complete_one_to_one_coverage(self):
         result = compare_source_health(
             [{"id": "a"}, {"id": "b"}],

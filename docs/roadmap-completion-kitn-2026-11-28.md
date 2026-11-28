@@ -621,3 +621,14 @@ La validation de report couvre désormais les séries nationales et régionales.
 - Le rapport actuel de `main` conserve 7 erreurs OpenAlex HTTP 429, une erreur MONIA HTTP 403 et un avertissement HCP Emploi. Ces états restent à résoudre ; aucune tentative de contournement du 403.
 - L'audit npm exécuté dans le workflow a signalé 2 vulnérabilités (1 modérée, 1 élevée). Le workflow ne bloque pas dessus car la commande utilise `|| true`. Les dépendances doivent être identifiées précisément avant toute mise à jour.
 - Ce run concerne exclusivement `main` et ne valide pas les nouveaux changements de la branche d'audit. Au dernier contrôle, aucun run Actions n'était attaché au SHA de tête de la PR.
+
+
+### OpenAlex — diagnostic précis du coupe-circuit partagé et quotas gratuits — 28 novembre 2026
+
+- Le collecteur utilise un coupe-circuit commun après une réponse HTTP 429. Les requêtes des autres sources thématiques OpenAlex sont alors volontairement interrompues avant tout nouvel appel réseau.
+- Avant le correctif, ces interruptions synthétiques pouvaient être enregistrées comme six erreurs HTTP 429 indépendantes. Le collecteur les classe désormais comme **collectes différées / avertissements** lorsqu'elles proviennent du coupe-circuit, en réservant l'état erreur au refus réel ou à une autre panne de la source.
+- Test ajouté dans `tests/test_openalex_pagination.py` pour garantir qu'une source ultérieure reçoit un avertissement de report plutôt qu'une erreur fournisseur.
+- OpenAlex confirme dans sa documentation officielle (mise à jour le 23 novembre 2026) que l'usage sans clé dispose d'un budget quotidien gratuit de 0,10 USD, tandis qu'une clé gratuite activée porte ce budget à 1 USD/jour et autorise la pagination par curseur. Une clé n'est pas payante et doit rester dans le secret GitHub `OPENALEX_API_KEY`, jamais dans le dépôt.
+- Référence : https://help.openalex.org/api/authentication/
+- Commits : `ca3abed` (classification des sources différées), `6878294` (test).
+- Les tests du nouveau correctif ne sont pas encore confirmés par CI sur la tête actuelle ; aucun appel OpenAlex réel n'a été déclenché par cette modification.

@@ -75,6 +75,7 @@ test("HCP live validation supports both pull requests and manual dispatch", () =
   assert.match(liveWorkflow, /github\\.event_name == 'workflow_dispatch'/);
   assert.match(liveWorkflow, /ref: \\$\\{\\{ github\\.head_ref \\|\\| github\\.ref_name \\}\\}/);
 });
+
 test("HCP regional validator writes preview files only when explicitly requested", () => {
   const liveWorkflow = readFileSync(
     new URL("../.github/workflows/hcp-live-validation.yml", import.meta.url),

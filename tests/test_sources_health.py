@@ -245,3 +245,19 @@ if __name__ == "__main__":
         )
         self.assertEqual(result["freshness_status"], "fresh")
         self.assertEqual(result["report_age_hours"], 1.0)
+
+
+    def test_rejects_impossible_calendar_date_and_timezone_offset(self):
+        now = datetime(2026, 11, 28, tzinfo=timezone.utc)
+        invalid_date = compare_source_health(
+            [{"id": "a"}],
+            {"updated_at": "2026-13-28T10:00:00Z", "sources": [{"source_id": "a"}]},
+            now=now,
+        )
+        invalid_offset = compare_source_health(
+            [{"id": "a"}],
+            {"updated_at": "2026-11-28T10:00:00+25:00", "sources": [{"source_id": "a"}]},
+            now=now,
+        )
+        self.assertEqual(invalid_date["freshness_status"], "invalid_timestamp")
+        self.assertEqual(invalid_offset["freshness_status"], "invalid_timestamp")

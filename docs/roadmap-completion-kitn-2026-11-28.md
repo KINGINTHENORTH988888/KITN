@@ -467,3 +467,14 @@ La validation de report couvre désormais les séries nationales et régionales.
 - Commits : `849829d` (intégration), `ae8c26c` (helper), `d9bd8e8` (tests).
 - Vérification distante du code, des tests et de l'intégration à effectuer après écriture ; tests Node et CI exacte non exécutés/confirmés dans cette session.
 - Aucun merge, rebase ou déploiement ; `main` et la production restent inchangés.
+
+
+## 22. Réinitialisation de la pagination via les raccourcis de catégories statistiques — 28 novembre 2026
+
+- Défaut confirmé dans les raccourcis de navigation « Économie & finances publiques » et « Société & développement humain » : ils modifiaient la catégorie statistique sans remettre le numéro de page à 1. Un utilisateur déjà placé sur une page avancée pouvait donc arriver sur une page sans résultats, même si la nouvelle catégorie contenait des indicateurs.
+- Correction : ajout de `getStatisticsCategoryNavigationState`, utilisé par le gestionnaire des raccourcis. Le changement effectif de catégorie remet la pagination à 1 ; la sélection répétée de la même catégorie conserve la page actuelle. Les valeurs de page invalides sont normalisées.
+- Tests de non-régression ajoutés pour le changement de catégorie, la même catégorie, une catégorie vide et un numéro de page invalide.
+- Commits : `af52b17` (helper), `9b98d8d` (intégration), `127ea0e` (tests).
+- Vérification distante : helper, gestionnaire d'événement et tests retrouvés sur la branche. Les gestionnaires des filtres de catégorie, recherche et période réinitialisent déjà la pagination ; les boutons de page rejettent les numéros non entiers ou inférieurs à 1.
+- Aucun status check ni workflow PR n'est retourné pour le SHA final vérifié (`127ea0eb51d1e5deafea9a96112236ff8d56eba2`). L'exécution complète de `npm run test:frontend` et du build reste à faire ; aucun succès de test n'est revendiqué.
+- PR #22 toujours ouverte, en brouillon et non fusionnée ; aucun merge, rebase, déploiement ou changement de `main`/production.

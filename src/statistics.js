@@ -98,6 +98,14 @@ export function parseStatisticsPeriod(value, anchor = null) {
     return utcDate(year, (quarter - 1) * 3 + 1, 1);
   }
 
+  match = raw.match(/^(\d{4})-S([12])$/i)
+    || raw.match(/^S([12])[-/](\d{4})$/i);
+  if (match) {
+    const year = Number(match[1].length === 4 ? match[1] : match[2]);
+    const semester = Number(match[1].length === 4 ? match[2] : match[1]);
+    return utcDate(year, semester === 1 ? 1 : 7, 1);
+  }
+
   match = raw.match(/^(\d{4})$/);
   if (match) return utcDate(Number(match[1]), 1, 1);
 

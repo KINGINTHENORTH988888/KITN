@@ -157,8 +157,9 @@ jobs:
       - name: Verify Astro Worker assets (Astro)
         run: |
           npm --prefix web install --no-package-lock
+          npm --prefix web install --package-lock-only --ignore-scripts --no-audit
           npm --prefix web audit --json > /tmp/kitn-web-npm-audit.json || true
-          node -e 'const a=require("/tmp/kitn-web-npm-audit.json"); console.log("ASTRO NPM AUDIT SUMMARY:", JSON.stringify(a.metadata?.vulnerabilities || {})); for (const [name,v] of Object.entries(a.vulnerabilities||{})) console.log("ASTRO NPM AUDIT:", name, "| severity:", v.severity, "| direct:", v.isDirect, "| range:", v.range, "| fix:", JSON.stringify(v.fixAvailable), "| via:", (v.via||[]).map(x => typeof x === "string" ? x : x.name).join(", "));'
+          node -e 'const a=require("/tmp/kitn-web-npm-audit.json"); if (a.error) { console.log("ASTRO NPM AUDIT ERROR:", JSON.stringify(a.error)); process.exitCode=1; } else { console.log("ASTRO NPM AUDIT SUMMARY:", JSON.stringify(a.metadata?.vulnerabilities || {})); for (const [name,v] of Object.entries(a.vulnerabilities||{})) console.log("ASTRO NPM AUDIT:", name, "| severity:", v.severity, "| direct:", v.isDirect, "| range:", v.range, "| fix:", JSON.stringify(v.fixAvailable), "| via:", (v.via||[]).map(x => typeof x === "string" ? x : x.name).join(", ")); }'
           npm --prefix web run build
 
   collect-and-update:

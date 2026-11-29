@@ -4,6 +4,7 @@ from unittest.mock import patch
 
 from pipeline.collectors import collect_emploi_public
 from pipeline.processors import process_raw_item
+from pipeline.run_pipeline import _content_fingerprint, _merge_preserving_rich_fields
 
 
 DETAIL_URL = "https://www.emploi-public.ma/fr/concours/details/1234567890abcdef1234567890abcdef"
@@ -42,6 +43,24 @@ class TestEmploiPublicCompetitionExtraction(unittest.TestCase):
         self.assertIn("Gestion", item["concours"]["specialty"])
         self.assertIn("45 ans", item["concours"]["age"])
         self.assertEqual(item["concours"]["posts"], 12)
+
+    def test_refresh_merges_competition_metadata_and_changes_fingerprint(self):
+        existing = {"id": "notice-1", "titre_original": "Administrateur 2ème grade", "source_id": "emploi_public_maroc"}
+        incoming = {
+            "id": "notice-1",
+            "titre_original": "Administrateur 2ème grade",
+            "source_id": "emploi_public_maroc",
+            "concours": {
+                "grade": "Administrateur 2ème grade - échelle 11",
+                "specialty": "Gestion",
+                "matching": {"status": "correspondance_forte"},
+            },
+        }
+        before = _content_fingerprint(existing)
+        merged, changed = _merge_preserving_rich_fields(existing, incoming, "2026-11-29T12:00:00Z")
+        self.assertTrue(changed)
+        self.assertNotEqual(before, _content_fingerprint(merged))
+        self.assertEqual(merged["concours"]["matching"]["status"], "correspondance_forte")
 
     def test_processed_notice_gets_profile_match_without_claiming_eligibility(self):
         raw = {

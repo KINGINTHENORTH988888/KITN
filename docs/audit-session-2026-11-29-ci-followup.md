@@ -1,0 +1,90 @@
+# KITN — suivi CI et état des sources
+Date : 29 novembre 2026 (UTC)
+Branche : `audit/kitn-quality-review-2026-11`
+PR : [#22](https://github.com/KINGINTHENORTH988888/KITN/pull/22) — ouverte, en brouillon, non fusionnée
+Tête contrôlée : `80519b35b2fd64965d4600b5a2970313c089cd1a`
+
+## 1. État GitHub confirmé
+
+- PR #22 : `open`, `draft=true`, `merged=false`, base `main`.
+- 100 fichiers modifiés ; 1 061 commits en avance et 0 en retard sur `main`.
+- Métadonnées PR : 279 341 ajouts et 226 015 suppressions.
+- Aucun merge, rebase, changement de `main` ou déploiement de production effectué.
+
+## 2. CI sur la tête exacte
+
+Trois workflows associés au SHA `80519b35b2fd64965d4600b5a2970313c089cd1a` sont terminés avec succès le 29 novembre :
+
+| Workflow | Run | Résultat |
+|---|---:|---|
+| Tests | 637 — 46224708045 | success |
+| KITN Veille Automatisée | 794 — 46224708088 | success |
+| HCP EMO Live Validation | 405 — 46224708040 | success |
+
+Détails vérifiés dans les logs :
+- 259 tests Python réussis.
+- 173 tests frontend réussis ; 0 échec.
+- Build Vite réussi.
+- Build Astro réussi : 6 pages générées.
+- Audits npm racine et Astro : 0 vulnérabilité connue chacun.
+- Les validateurs nationaux, régionaux, index documentaire, HCP social et Al Alam ont été exécutés dans le job de validation PR.
+- Le job `collect-and-update` du workflow principal est `skipped`, ce qui est attendu pour un événement `pull_request` en lecture seule.
+
+Ces résultats valident le code et les contrôles read-only sur ce SHA. Ils ne prouvent pas qu'une collecte complète des 22 sources a eu lieu.
+
+## 3. État du rapport consolidé de santé
+
+Inspection directe des fichiers `data/sources.json` et `data/sources-health.json` sur la branche :
+
+- 64 sources configurées, dont 22 activées.
+- Le rapport contient 20 lignes, horodatées `2026-11-28T16:19:02Z`.
+- Identifiants actifs sans ligne : `alalam_ar` et `hcp_social_indicators_2026`.
+- Répartition des 20 lignes présentes : 12 `ok`, 7 `error`, 1 `warning`.
+- Agrégats hérités du snapshot : 1 139 récupérés et 121 acceptés.
+- Les 5 entrées OpenAlex sont en HTTP 429 ; MONIA est en HTTP 403 ; HCP marché du travail a 0 document exploitable.
+- MEF rapporte 9 éléments récupérés et 0 notice documentaire acceptée ; ce compteur documentaire ne doit pas être confondu avec les séries statistiques.
+- BAM CKAN rapporte 1 021 éléments récupérés et 36 acceptés dans ce snapshot.
+
+Le contrôle de couverture non strict du workflow PR détecte encore les deux identifiants manquants, mais le workflow reste vert : ce job est en lecture seule et ne doit pas fabriquer ni dater artificiellement un rapport. Le contrôle strict est positionné après l'exécution réelle du pipeline dans `collect-and-update`, avant toute publication des fichiers générés.
+
+## 4. Validations live de prévisualisation
+
+Le workflow HCP/BAM a terminé avec succès :
+- BAM CKAN : 1 048 séries candidates, 1 048 validées, 0 rejetée, réparties sur 42 jeux de données. Une alerte porte sur le classeur d'implantations bancaires, qui est un répertoire d'agences et non une série chronologique.
+- MONIA : HTTP 403 renvoyé par le serveur officiel ; le blocage est conservé, sans contournement.
+- HCP EMO : 234 séries régionales, 6 indicateurs, 13 géographies et périodes T1/2026 à T3/2026.
+- HCP social 2026 : 8 indicateurs nationaux et 108 séries régionales.
+- Prévisualisation régionale combinée : 342 séries.
+- Le snapshot national existant contient 853 indicateurs ; le contrôle du workflow en retrouve 853 entrées, dont 842 économie/finances publiques et 11 société/développement humain.
+- Index documentaire : 269 notices, dont 245 visibles après exclusion des dates futures et 24 dates futures à vérifier.
+
+Les données de prévisualisation HCP/BAM sont conservées comme artefacts de validation. Elles n'ont pas été publiées dans les fichiers de production.
+
+## 5. Décisions et limites
+
+1. Ne pas considérer le succès CI PR comme une collecte complète : `collect-and-update` a été ignoré.
+2. Ne pas ajouter de lignes synthétiques au rapport santé et ne pas modifier son horodatage pour faire passer le contrôle.
+3. La prochaine preuve attendue est un lancement manuel autorisé du workflow `KITN Veille Automatisée` sur cette branche, suivi du contrôle strict, puis de la vérification des 22 lignes et des miroirs `data/` / `public/data/`.
+4. OpenAlex nécessite une clé gratuite activée et un quota disponible pour vérifier la pagination multi-pages ; respecter tout HTTP 429.
+5. MONIA reste bloqué tant qu'un accès officiel autorisé ou un flux officiel alternatif n'est pas disponible.
+6. Auditer sémantiquement les 1 048 séries BAM et les jeux HCP avant de les traiter comme des indicateurs comparables.
+
+## 6. Progression globale
+
+Estimation globale maintenue à **54 %**. La CI sur la tête exacte est confirmée, mais aucun point de progression n'est ajouté pour les tests et validations déjà comptabilisés. Les données consolidées, la résolution des blocages fournisseurs, l'audit sémantique, la recette navigateur et la revue finale restent ouverts.
+
+## 7. Toutes les phases encore ouvertes
+
+- Collecte complète autorisée sur la branche ; 22 diagnostics frais et miroirs identiques.
+- Diagnostic des 22 sources ; résolution autorisée d'OpenAlex 429 et MONIA 403 ; validation live HCP marché du travail.
+- Audit sémantique BAM CKAN, HCP EMO/social, Banque mondiale et MEF ; définitions, unités, périodes, provenance, valeurs manquantes et doublons.
+- Contrat de données et fraîcheur par série ; réconciliation des 853 indicateurs, 342 séries régionales et 269 notices.
+- Recette des six espaces, navigation directe, recherche FR/AR, favoris, bibliothèque et recommandations.
+- Couverture pédagogique et exactitude DGSN/IRAT/Administrateur ; QCM, progression, import/export et accessibilité.
+- Tests réels desktop/mobile, RTL, clavier, lecteurs d'écran, sécurité des liens/imports/stockage local, XSS et performances.
+- Définition éventuelle des contributions et de l'administration protégée.
+- Clarification Cloudflare Vite/Astro, preview, comparaison à la production, sauvegarde et rollback.
+- Revue exhaustive du diff volumineux de PR #22, surveillance, alertes, quotas gratuits et sauvegardes.
+- Fusion et publication uniquement après autorisation explicite.
+
+**Garde-fous :** gratuit, préserver le travail existant, aucun merge, aucun rebase, aucune modification de `main`, aucun déploiement de production et aucune dépense sans autorisation explicite.

@@ -5,15 +5,20 @@ on:
     branches: [main]
     paths:
       - "pipeline/**"
+      - "scripts/**"
       - "tests/**"
+      - "docs/**"
       - "data/sources.json"
+      - "requirements.txt"
       - ".github/workflows/tests.yml"
   push:
     branches: [main]
     paths:
       - "pipeline/**"
+      - "scripts/**"
       - "tests/**"
       - "data/sources.json"
+      - "requirements.txt"
       - ".github/workflows/tests.yml"
 
 permissions:
@@ -21,6 +26,8 @@ permissions:
 
 jobs:
   python-tests:
+    # Les commits HCP générés ne changent pas le code Python ni les tests.
+    if: github.event_name != 'pull_request' || !contains(github.event.pull_request.head.commit.message, '[skip hcp data refresh]')
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -29,5 +36,11 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - name: Install Python dependencies if present
+        run: |
+          if [ -f requirements.txt ]; then
+            python -m pip install --upgrade pip
+            python -m pip install -r requirements.txt
+          fi
       - name: Run unit tests
         run: python -m unittest discover -s tests -v

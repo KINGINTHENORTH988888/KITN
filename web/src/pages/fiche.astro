@@ -30,18 +30,66 @@ const indexData = loadSearchIndex();
 
     function getFavs() {
       try {
-        const raw = JSON.parse(localStorage.getItem('kitn_favorites') || '[]');
-        return new Set(Array.isArray(raw) ? raw : []);
+        const read = (key) => {
+          const raw = localStorage.getItem(key);
+          const parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        };
+        const entries = [...read('kitn_favorites_v1'), ...read('kitn_favorites')];
+        const normalized = [];
+        const seen = new Set();
+        for (const entry of entries) {
+          const value = String(entry ?? '').trim();
+          if (!value) continue;
+          const key = /^id:/i.test(value)
+            ? `id:${value.slice(3).trim().toLowerCase()}`
+            : /^(doi|url|title):/i.test(value)
+              ? value
+              : `id:${value.toLowerCase()}`;
+          if (key === 'id:' || seen.has(key)) continue;
+          seen.add(key);
+          normalized.push(key);
+        }
+        localStorage.setItem('kitn_favorites_v1', JSON.stringify(normalized));
+        localStorage.removeItem('kitn_favorites');
+        return new Set(normalized);
       } catch {
         return new Set();
       }
     }
 
+    function getFavoriteKey(id) {
+      const normalizedId = String(id ?? '').trim().toLowerCase();
+      return normalizedId ? `id:${normalizedId}` : '';
+    }
+
+    function hasFavorite(favorites, id) {
+      const legacyId = String(id ?? '');
+      const key = getFavoriteKey(id);
+      return Boolean(key && [...favorites].some((entry) => String(entry).trim().toLowerCase() === key || String(entry).trim().toLowerCase() === legacyId.trim().toLowerCase()));
+    }
+
+    function removeFavorite(favorites, id) {
+      const legacyId = String(id ?? '');
+      const key = getFavoriteKey(id);
+      for (const entry of [...favorites]) {
+        const normalized = String(entry).trim().toLowerCase();
+        if (normalized === key || normalized === legacyId.trim().toLowerCase()) favorites.delete(entry);
+      }
+    }
+
     function toggleFav(id) {
       const favs = getFavs();
-      if (favs.has(id)) favs.delete(id);
-      else favs.add(id);
-      localStorage.setItem('kitn_favorites', JSON.stringify([...favs]));
+      if (hasFavorite(favs, id)) removeFavorite(favs, id);
+      else {
+        const key = getFavoriteKey(id);
+        if (key) favs.add(key);
+      }
+      try {
+        localStorage.setItem('kitn_favorites_v1', JSON.stringify([...favs]));
+      } catch {
+        return;
+      }
       renderFiche();
     }
 
@@ -60,7 +108,7 @@ const indexData = loadSearchIndex();
       const params = new URLSearchParams(window.location.search);
       const id = params.get('id');
 
-      const item = allItems.find((x) => x.id === id) || allItems[0];
+      const item = id ? allItems.find((x) => x.id === id) : undefined;
       if (!item) {
         container.innerHTML = `<p class="muted">${escapeHtml(t.noResults)}</p>`;
         return;
@@ -68,7 +116,7 @@ const indexData = loadSearchIndex();
 
       const poleText = poleLabels[item.pole]?.[lang] || item.pole;
       const typeText = docTypeLabels[item.type_document]?.[lang] || item.type_document;
-      const isFav = getFavs().has(item.id);
+      const isFav = hasFavorite(getFavs(), item.id);
       const authorsList =
         Array.isArray(item.auteurs) && item.auteurs.length
           ? item.auteurs.join(', ')

@@ -52,7 +52,7 @@ jobs:
 
           sources = json.loads(Path("data/sources.json").read_text(encoding="utf-8"))
           source = next(item for item in sources if item.get("id") == "emploi_public_maroc")
-          smoke_source = {**source, "max_items": 12}
+          smoke_source = {**source, "max_items": 25}
           raw_items = collect_emploi_public(smoke_source)
           processed = [
               item for raw in raw_items
@@ -63,7 +63,7 @@ jobs:
               for item in processed
           )
           languages = Counter(item.get("langue_originale") for item in processed)
-          print("LIVE EMPlOI PUBLIC SMOKE:", json.dumps({
+          print("LIVE EMPLOI PUBLIC SMOKE:", json.dumps({
               "raw_notices": len(raw_items),
               "processed_notices": len(processed),
               "languages": languages,

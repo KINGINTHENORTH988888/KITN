@@ -8,6 +8,7 @@ import random
 import re
 import threading
 import time
+import unicodedata
 import io
 import posixpath
 import zipfile
@@ -1405,7 +1406,7 @@ def _is_priority_competition_for_diploma_extraction(
     """Limit official-PDF extraction to the user's target competition categories."""
     text = f"{grade or ''} {listing_title or ''}"
     context = f"{text} {administration or ''}"
-    normalized_context = clean_text(context).casefold()
+    normalized_context = "".join(ch for ch in unicodedata.normalize("NFKD", clean_text(context).casefold()) if not unicodedata.combining(ch))
     digit_translation = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "01234567890123456789")
     scale_values = {
         int(value.translate(digit_translation))

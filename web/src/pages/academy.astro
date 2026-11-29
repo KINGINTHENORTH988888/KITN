@@ -60,6 +60,7 @@ function categoryLabel(category: string): { fr: string; ar: string } {
       <p class="muted" data-i18n="academyDesc">{t.academyDesc}</p>
     </div>
   </section>
+  <p class="competition-profile" data-i18n="competitionProfile">{t.competitionProfile}</p>
 
   <section class="competition-tools card" aria-label="Filtres des concours">
     <label for="competition-search" data-i18n="competitionSearch">{t.competitionSearch}</label>
@@ -183,6 +184,7 @@ function categoryLabel(category: string): { fr: string; ar: string } {
   .page-head { margin-bottom: 1.25rem; }
   .page-head h1 { margin: 0; font-size: 1.8rem; }
   .muted { max-width: 72ch; color: var(--muted); }
+  .competition-profile { margin: -.35rem 0 1rem; color: var(--muted); font-size: .88rem; }
   .competition-tools { display: grid; gap: .75rem; margin-bottom: 1.25rem; }
   .competition-tools label { font-weight: 700; }
   .competition-tools input { width: 100%; min-height: 2.8rem; padding: .7rem .85rem; border: 1px solid var(--border); border-radius: 9px; background: var(--surface); color: var(--text); }

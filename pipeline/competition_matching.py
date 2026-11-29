@@ -22,9 +22,10 @@ ADMIN_GRADE_TOKENS = (
     "administrateur de 2eme grade", "administrateur 2ème grade",
 )
 ADMIN_FIRST_GRADE_TOKENS = (
-    "administrateur 1er grade", "administrateur premier grade",
-    "administrateur de 1er grade", "administrateur 1ere grade",
+    "administrateur 1er grade", "administrateur 1ere grade",
+    "administrateur de 1er grade", "administrateur du 1er grade",
     "administrateur premier grade", "administrateur de premier grade",
+    "administrateur du premier grade",
 )
 SCALE_11_TOKENS = ("echelle 11", "échelle 11")
 
@@ -70,7 +71,7 @@ def classify_competition_notice(notice: dict) -> dict:
     if not categories and _contains(combined, tuple(_norm(x) for x in GENERIC_ADMIN_TOKENS)):
         categories.append("administrateur_autre")
 
-    degree_present = bool(_contains(diploma, tuple(_norm(x) for x in PROFILE["degrees"] + ("bac 5", "bac 3", "diplome universitaire"))))
+    degree_present = bool(_contains(diploma, tuple(_norm(x) for x in PROFILE["degrees"] + ("bac 5", "bac 3"))))
     # Match the explicit specialty field only: a keyword in generic conditions
     # must never be mistaken for the candidate's required academic speciality.
     specialty_hits = _contains(specialty, tuple(_norm(x) for x in PROFILE["specialities"]))

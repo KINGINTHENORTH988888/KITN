@@ -124,7 +124,8 @@ test("each dedicated space updates the browser document title", () => {
 test("returning to the home space also restores the root URL through guarded navigation", () => {
   assert.match(source, /id="brand-home" data-space-id="all"/);
   assert.match(source, /id="back-portal-top" data-space-id="all"/);
-  assert.match(source, /window\.history\.pushState\(\{ kitnSpace: activeSpace \}, "", jumpTarget\?\.path \|\| SPACE_PATHS\[activeSpace\] \|\| "\/"\)/);
+  assert.match(source, /buildStatisticsNavigationUrl\(navigationPath, \{ category: statisticsCategory, view: statisticsView \}\)/);
+  assert.match(source, /window\.history\.pushState\(\{ kitnSpace: activeSpace \}, "", navigationUrl\)/);
 });
 
 

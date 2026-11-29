@@ -214,8 +214,17 @@ def compare_source_health(
             except ValueError:
                 freshness_status = "invalid_timestamp"
 
+    health_status_counts = {
+        status: sum(
+            isinstance(row, dict) and row.get("status") == status
+            for row in rows
+        )
+        for status in ("ok", "warning", "error")
+    }
+
     return {
         "configured_total": len(sources),
+        "health_status_counts": health_status_counts,
         "non_object_source_rows": non_object_source_rows,
         "invalid_enabled_flags": invalid_enabled_flags,
         "active_total": len(active_sources),
@@ -320,9 +329,21 @@ def main() -> int:
             "| seuil :",
             result["max_age_hours"],
         )
-    if not result["missing_source_ids"] and result["freshness_status"] == "fresh" and result["diagnostics_complete"]:
-        print("SOURCE HEALTH OK: couverture complète et rapport récent.")
-    print("Ce contrôle est statique : une collecte réelle reste nécessaire pour actualiser le rapport.")
+    diagnostics_gate_passed = (
+        not result["missing_source_ids"]
+        and result["freshness_status"] == "fresh"
+        and result["diagnostics_complete"]
+    )
+    if diagnostics_gate_passed:
+        counts = result["health_status_counts"]
+        if counts["error"] or counts["warning"]:
+            print(
+                "SOURCE HEALTH COMPLETE WITH ISSUES:",
+                json.dumps(counts, ensure_ascii=False, sort_keys=True),
+            )
+        else:
+            print("SOURCE HEALTH OK: couverture complète, diagnostics récents et aucune erreur source.")
+    print("Ce contrôle valide la couverture et la fraîcheur des diagnostics ; il ne transforme pas une source en erreur en source opérationnelle.")
     if args.strict and (result["missing_source_ids"] or result["freshness_status"] != "fresh" or not result["diagnostics_complete"]):
         print("SOURCE HEALTH ERROR: le mode strict exige une couverture complète et un rapport récent.")
         return 1

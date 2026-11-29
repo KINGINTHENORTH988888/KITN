@@ -18,6 +18,7 @@ from pipeline.processors import (
     sanitize_url,
     validate_publication_date,
 )
+from pipeline import run_pipeline as pipeline_runner
 from pipeline.run_pipeline import _content_fingerprint, _doi_key, _merge_preserving_rich_fields, _statistics_warning_stage, run
 
 
@@ -27,6 +28,54 @@ class TestPipelineProcessors(unittest.TestCase):
         self.assertEqual(_statistics_warning_stage(1), "collecte_statistique_partielle")
         self.assertEqual(_statistics_warning_stage(9), "collecte_statistique_partielle")
 
+
+    def test_pipeline_records_hcp_empty_listing_as_zero_series_warning(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            sources_path = root / "sources.json"
+            sources_path.write_text(
+                json.dumps([{
+                    "id": "hcp_labour_statistics",
+                    "name": "HCP EMO",
+                    "type": "hcp_labour_statistics",
+                    "enabled": True,
+                    "indicators": [{"code": "HCP_EMO_UNEMPLOYMENT"}],
+                }]),
+                encoding="utf-8",
+            )
+            paths = {
+                "SOURCES_FILE": sources_path,
+                "INDEX_DIR": root / "index",
+                "INDEX_FILE": root / "index" / "search-index.json",
+                "MANUAL_CONTRIBUTIONS_FILE": root / "manual.json",
+                "PUBLIC_INDEX_FILE": root / "public" / "index" / "search-index.json",
+                "SOURCES_HEALTH_FILE": root / "data" / "sources-health.json",
+                "PUBLIC_SOURCES_HEALTH_FILE": root / "public" / "data" / "sources-health.json",
+                "STATISTICS_FILE": root / "data" / "statistics.json",
+                "PUBLIC_STATISTICS_FILE": root / "public" / "data" / "statistics.json",
+                "REGIONAL_STATISTICS_FILE": root / "data" / "regional-statistics.json",
+                "PUBLIC_REGIONAL_STATISTICS_FILE": root / "public" / "data" / "regional-statistics.json",
+            }
+            with patch.multiple(pipeline_runner, **paths), \\
+                 patch("pipeline.run_pipeline.collect_from_source", return_value=[{
+                     "statistics_collection_warnings": ["HCP EMO : aucune publication reconnue."],
+                     "source_lang_hint": "fr",
+                 }]), \\
+                 patch.dict("os.environ", {"KITN_DOI_ENRICHMENT_LIMIT": "0"}):
+                result = run()
+
+            health = json.loads(paths["SOURCES_HEALTH_FILE"].read_text(encoding="utf-8"))
+            row = health["sources"][0]
+            self.assertEqual(result["items"], [])
+            self.assertEqual(row["status"], "warning")
+            self.assertEqual(row["stage"], "collecte_statistique_sans_serie")
+            self.assertEqual(row["fetched"], 1)
+            self.assertEqual(row["accepted"], 0)
+            self.assertTrue(any("aucune publication reconnue" in warning for warning in row["statistics_warnings"]))
+            self.assertEqual(
+                json.loads(paths["PUBLIC_SOURCES_HEALTH_FILE"].read_text(encoding="utf-8")),
+                health,
+            )
 
     def test_hcp_labour_statistics_extracts_latest_official_indicators(self):
         listing = '<a href="/Situation-du-marche-du-travail-au-Maroc-au-troisieme-trimestre-2026_a4364.html">Lire la suite</a>'

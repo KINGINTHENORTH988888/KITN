@@ -1718,6 +1718,8 @@ function render() {
   const c = COPY[lang];
   const themes = THEMES[lang];
   const principles = PRINCIPLES[lang];
+  const spaces = SPACES[lang];
+  const activeTheme = themes[selectedThemeIndex] || themes[0];
   const activeSpaceObj = spaces.find((s) => s.id === activeSpace) || spaces[0];
   const activeArticleItem = activeArticleId ? indexItems.find((item) => getItemKey(item) === activeArticleId) || null : null;
   document.title = activeArticleItem

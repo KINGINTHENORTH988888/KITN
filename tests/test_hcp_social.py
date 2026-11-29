@@ -150,6 +150,20 @@ Source : HCP RGPH 2024
 
 class HcpSocialIndicatorsTests(unittest.TestCase):
 
+    def test_hcp_social_source_is_enabled_and_pinned_to_the_official_2026_pdf(self):
+        sources_path = Path(__file__).resolve().parents[1] / "data" / "sources.json"
+        sources = json.loads(sources_path.read_text(encoding="utf-8"))
+        source = next(item for item in sources if item.get("id") == "hcp_social_indicators_2026")
+
+        self.assertIs(source["enabled"], True)
+        self.assertEqual(source["type"], "hcp_social_indicators_pdf")
+        self.assertEqual(source["url"], "https://www.hcp.ma/file/248623/")
+        self.assertEqual(source["pdf_url"], "https://www.hcp.ma/file/248623/")
+        self.assertEqual(source["default_doc_type"], "statistique")
+        self.assertEqual(source["target_space"], "chiffres")
+        self.assertEqual(source["lang_hint"], "fr")
+        self.assertEqual(source["referer"], "https://www.hcp.ma/downloads/Les-indicateurs-sociaux_t22430.html")
+
     def test_parser_extracts_regional_poverty_and_fertility_series(self):
         series, warnings = parse_hcp_social_regional_indicators(HCP_SOCIAL_REGIONAL_FIXTURE)
 

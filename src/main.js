@@ -351,7 +351,7 @@ const COPY = {
     langBtn: "العربية",
     menuBtn: "Menu",
     navThemes: "Thématiques",
-    navAcademy: "KITN Academy",
+    navAcademy: "Concours & opportunités",
     navMethod: "Méthode",
     navResearch: "Espaces & Index",
     backPortalBtn: "← Retour au portail",
@@ -477,7 +477,7 @@ const COPY = {
     langBtn: "Français",
     menuBtn: "القائمة",
     navThemes: "المحاور",
-    navAcademy: "أكاديمية KITN",
+    navAcademy: "مباريات وفرص التوظيف",
     navMethod: "المنهجية",
     navResearch: "الفضاءات والفهرس",
     backPortalBtn: "العودة إلى البوابة →",
@@ -507,9 +507,9 @@ const COPY = {
     activePoleBanner: "تصفية نشطة حسب القطب:",
     allPoles: "كل الأقطاب",
     allPolesSelect: "كل الأقطاب (6)",
-    academyEyebrow: "أكاديمية KITN والمباريات",
-    academyTitle: "التعلم بمنهجية، لا بتسرع.",
-    academyText: "شروط الترشيح والآجال والمواضيع السابقة والمنهجية وبطاقات المراجعة والاختبارات للاستعداد للمباريات.",
+    academyEyebrow: "رصد مخصص · التشغيل العمومي",
+    academyTitle: "مباريات التوظيف المناسبة لملفك.",
+    academyText: "يرصد KITN إعلانات التوظيف الرسمية ويصنفها حسب الشهادات والتخصصات والشروط المنشورة. هذا التصنيف لا يمثل ضماناً قانونياً للأهلية.",
     academyLevelLabel: "الإطار / المستوى",
     academyDomainLabel: "المجال",
     academyDeadlineLabel: "الآجال / معلم",
@@ -1986,7 +1986,7 @@ function render() {
           </div>
         </div>
         <button type="button" class="nav-link ${activeSpace === "bibliotheque" ? "is-active" : ""}" data-space-id="bibliotheque">${lang === "ar" ? "المكتبة" : "Bibliothèque"}</button>
-        <button type="button" class="nav-link ${activeSpace === "academy" ? "is-active" : ""}" data-space-id="academy">KITN Academy</button>
+        <button type="button" class="nav-link ${activeSpace === "academy" ? "is-active" : ""}" data-space-id="academy">${c.navAcademy}</button>
       </nav>
       <div class="topbar-actions">
         ${isDedicatedSpace ? `<button type="button" class="lang" id="back-portal-top">${escapeHtml(c.backPortalBtn)}</button>` : ""}
@@ -3000,5 +3000,5 @@ window.addEventListener("popstate", () => {
 });
 render();
 initSourceHealth();
-initAcademy();
+// Legacy Academy catalogue is retained in the repository but is no longer loaded in the public UI.
 initIndex();

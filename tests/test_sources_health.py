@@ -386,12 +386,12 @@ class TestSourceHealthCoverage(unittest.TestCase):
             {
                 "updated_at": "2026-11-29T11:30:00Z",
                 "active_sources": 3,
-                "total_fetched": 1,
+                "total_fetched": 2,
                 "total_accepted": 1,
                 "sources": [
                     {"source_id": "rss_source", "status": "error", "fetched": 0, "accepted": 0},
                     {"source_id": "pdf_source", "status": "warning", "fetched": 1, "accepted": 0},
-                    {"source_id": "healthy_source", "status": "ok", "fetched": 0, "accepted": 1},
+                    {"source_id": "healthy_source", "status": "ok", "fetched": 1, "accepted": 1},
                 ],
             },
             now=now,

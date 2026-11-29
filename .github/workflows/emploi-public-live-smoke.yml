@@ -53,6 +53,8 @@ jobs:
           sources = json.loads(Path("data/sources.json").read_text(encoding="utf-8"))
           source = next(item for item in sources if item.get("id") == "emploi_public_maroc")
           smoke_source = {**source, "max_items": 25}
+          from datetime import datetime, timezone
+
           raw_items = collect_emploi_public(smoke_source)
           processed = [
               item for raw in raw_items
@@ -67,32 +69,78 @@ jobs:
               for item in processed
           )
           languages = Counter(item.get("langue_originale") for item in processed)
-          print("LIVE EMPLOI PUBLIC SMOKE:", json.dumps({
-              "raw_notices": len(raw_items),
-              "processed_notices": len(processed),
-              "languages": languages,
-              "matching_statuses": statuses,
-              "diploma_extraction_statuses": diploma_statuses,
-          }, ensure_ascii=False))
+          checked_at = datetime.now(timezone.utc).isoformat()
+          notices = []
           for item in processed:
               concours = item.get("concours") or {}
-              print(json.dumps({
+              notices.append({
                   "title": item.get("titre_original"),
                   "language": item.get("langue_originale"),
+                  "published_date": item.get("date_publication"),
+                  "official_detail_url": concours.get("detail_url") or item.get("url_publication"),
+                  "document_url": concours.get("document_url") or item.get("pdf_direct"),
                   "administration": concours.get("administration"),
                   "grade": concours.get("grade"),
-                  "specialty": concours.get("specialty"),
+                  "posts": concours.get("posts"),
+                  "code": concours.get("code"),
                   "diploma": concours.get("diploma"),
                   "diploma_source": concours.get("diploma_source"),
                   "diploma_extraction_status": concours.get("diploma_extraction_status"),
                   "diploma_pdf_text_chars": concours.get("diploma_pdf_text_chars"),
-                  "code": concours.get("code"),
-                  "deadline": concours.get("deadline_date"),
-                  "published": concours.get("published_date_iso"),
-                  "match": (concours.get("matching") or {}).get("status"),
-                  "pdf": bool(item.get("pdf_direct")),
-                  "pdf_url": item.get("pdf_direct"),
+                  "specialty": concours.get("specialty"),
+                  "conditions": concours.get("conditions"),
+                  "age": concours.get("age"),
+                  "deadline": concours.get("deadline"),
+                  "deadline_date": concours.get("deadline_date"),
+                  "exam_date": concours.get("exam_date"),
+                  "matching": concours.get("matching"),
+              })
+          report = {
+              "checked_at": checked_at,
+              "source_id": source.get("id"),
+              "source_url": source.get("url"),
+              "raw_notices": len(raw_items),
+              "processed_notices": len(processed),
+              "languages": dict(languages),
+              "matching_statuses": dict(statuses),
+              "diploma_extraction_statuses": dict(diploma_statuses),
+              "notices": notices,
+          }
+          Path("artifacts").mkdir(exist_ok=True)
+          Path("artifacts/emploi-public-live-preview.json").write_text(
+              json.dumps(report, ensure_ascii=False, indent=2) + "\\n",
+              encoding="utf-8",
+          )
+          print("LIVE EMPLOI PUBLIC SMOKE:", json.dumps({
+              "raw_notices": len(raw_items),
+              "processed_notices": len(processed),
+              "languages": dict(languages),
+              "matching_statuses": dict(statuses),
+              "diploma_extraction_statuses": dict(diploma_statuses),
+              "artifact": "artifacts/emploi-public-live-preview.json",
+          }, ensure_ascii=False))
+          for notice in notices:
+              print(json.dumps({
+                  "title": notice["title"],
+                  "language": notice["language"],
+                  "grade": notice["grade"],
+                  "specialty": notice["specialty"],
+                  "diploma": notice["diploma"],
+                  "diploma_extraction_status": notice["diploma_extraction_status"],
+                  "code": notice["code"],
+                  "deadline": notice["deadline_date"],
+                  "match": (notice.get("matching") or {}).get("status"),
+                  "official_detail_url": notice["official_detail_url"],
               }, ensure_ascii=False))
           if not raw_items:
               raise SystemExit("No official notices were extracted from the live source.")
           PY
+
+      - name: Upload live recruitment preview for review only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kitn-emploi-public-live-preview-${{ github.sha }}
+          path: artifacts/emploi-public-live-preview.json
+          if-no-files-found: warn
+          retention-days: 3

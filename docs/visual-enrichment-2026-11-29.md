@@ -75,3 +75,6 @@ Le bouton principal d'une catégorie ouvre désormais directement l'espace corre
 
 ### Limites de validation
 Les tests de régression ont été mis à jour, mais le run CI de cette nouvelle refonte doit encore confirmer la compilation et les tests. La recette interactive dans un navigateur n'a pas été exécutée : le service d'automatisation de navigateur n'a pas pu démarrer avec le solde disponible. Les vidéos externes nécessitent une connexion et peuvent être bloquées par les réglages de confidentialité ou de réseau. Aucun déploiement de production n'a été effectué.
+
+### Suite de régression — correctif de test
+Le premier passage de validation a correctement détecté une assertion de test trop échappée (le test recherchait un antislash littéral au lieu de la méthode `getAttribute`). L'assertion a été simplifiée pour vérifier le comportement du gestionnaire sans dépendre d'une expression régulière fragile. Le workflow Python indépendant est vert ; le workflow complet frontend/build doit reconfirmer cette version.

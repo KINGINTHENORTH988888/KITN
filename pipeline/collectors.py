@@ -286,11 +286,13 @@ def _extract_competition_pdf_diploma(pdf_url: str | None, referer: str) -> dict:
         or parsed.scheme != "https"
         or (parsed.hostname or "").lower() not in {"emploi-public.ma", "www.emploi-public.ma"}
     ):
-        return {}
+        return {"diploma_extraction_status": "invalid_pdf_url"}
     try:
         payload = _fetch_pdf_bytes(pdf_url, timeout=20, referer=referer)
-        if not payload or len(payload) > 12 * 1024 * 1024:
-            return {}
+        if not payload:
+            return {"diploma_extraction_status": "empty_pdf"}
+        if len(payload) > 12 * 1024 * 1024:
+            return {"diploma_extraction_status": "pdf_too_large"}
         reader = PdfReader(io.BytesIO(payload))
         pages = []
         for page in list(reader.pages)[:4]:
@@ -309,14 +311,19 @@ def _extract_competition_pdf_diploma(pdf_url: str | None, referer: str) -> dict:
             if match:
                 evidence.append((label, clean_text(match.group(0))))
         if not evidence:
-            return {}
+            return {
+                "diploma_extraction_status": "no_degree_evidence",
+                "diploma_pdf_text_chars": len(pdf_text),
+            }
         return {
             "diploma": " / ".join(label for label, _ in evidence),
             "diploma_source": "pdf_officiel",
             "diploma_evidence": " ; ".join(value for _, value in evidence)[:500],
+            "diploma_extraction_status": "extracted",
+            "diploma_pdf_text_chars": len(pdf_text),
         }
-    except Exception:
-        return {}
+    except Exception as exc:
+        return {"diploma_extraction_status": f"pdf_error_{type(exc).__name__}"}
 
 def _reconstruct_openalex_abstract(inverted_index: dict | None) -> str:
     if not inverted_index or not isinstance(inverted_index, dict):
@@ -1431,7 +1438,7 @@ def collect_emploi_public(source: dict) -> list[dict]:
             ):
                 pdf_candidates.append(candidate)
         pdf_url = pdf_candidates[0] if pdf_candidates else None
-        pdf_diploma = {}
+        pdf_diploma = {"diploma_extraction_status": "not_attempted"}
         if pdf_url and not diploma and re.search(r"administrateur|متصرف|institut royal|\\birat\\b|commissaire|\\bdgsn\\b|عميد شرطة|محافظ شرطة", grade + " " + listing_title, re.I):
             pdf_diploma = _extract_competition_pdf_diploma(pdf_url, detail_url)
             if pdf_diploma.get("diploma"):
@@ -1459,6 +1466,8 @@ def collect_emploi_public(source: dict) -> list[dict]:
                 "administration": administration, "grade": grade, "diploma": diploma,
                 "diploma_source": pdf_diploma.get("diploma_source", ""),
                 "diploma_evidence": pdf_diploma.get("diploma_evidence", ""),
+                "diploma_extraction_status": pdf_diploma.get("diploma_extraction_status", "not_attempted"),
+                "diploma_pdf_text_chars": pdf_diploma.get("diploma_pdf_text_chars", 0),
                 "specialty": specialty, "conditions": conditions, "age": age,
                 "posts": int(posts_m.group(1)) if posts_m else None,
                 "deadline": deadline, "deadline_date": _emploi_date(deadline), "exam_date": exam_date,

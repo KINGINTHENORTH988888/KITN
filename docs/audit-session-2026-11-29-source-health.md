@@ -574,3 +574,29 @@ Run intégré : https://github.com/KINGINTHENORTH988888/KITN/actions/runs/463186
 Run tests : https://github.com/KINGINTHENORTH988888/KITN/actions/runs/46318603543
 
 La tête de branche au moment de cette note est `a876143f9795697e8efaf7a6abcd0da5ff6c5e8f`. PR #22 reste ouverte, en brouillon et non fusionnée.
+
+
+## 28. Recherche complémentaire sur une voie officielle MONIA — 29 novembre 2026
+
+### Ce que confirment les documents officiels
+- Le document méthodologique de Bank Al-Maghrib définit MONIA comme un taux moyen pondéré des opérations de pension livrée au jour le jour, calculé sur les 70 % centraux des volumes après exclusion des 15 % inférieurs et supérieurs. Il est publié chaque jour ouvrable à 10 h, avec le volume retenu, pour la journée ouvrable précédente.
+- La fiche SDDS du FMI confirme que MONIA est publié quotidiennement et renvoie vers la page MONIA de BAM.
+- Le catalogue public du portail API développeurs de BAM consulté le 29 novembre 2026 affiche trois API : courbe des taux BDT, cours de change et marché des adjudications des bons du Trésor. Le catalogue consulté ne liste pas de service MONIA. Le portail demande une souscription gratuite à une clé pour utiliser les API.
+
+### Conséquence pour KITN
+À ce stade, aucune API MONIA officielle exploitable n'a été vérifiée dans le catalogue public. Cela ne prouve pas qu'aucun flux technique interne ou autre mode de distribution n'existe ; cela signifie seulement qu'il n'est pas démontré par les sources publiques consultées.
+
+Il faut donc :
+1. conserver le collecteur BAM existant en lecture seule ;
+2. conserver le statut HTTP 403 comme blocage d'accès, sans contourner le contrôle ;
+3. ne pas remplacer MONIA par le taux directeur, le taux interbancaire moyen ou une série de taux BDT : ces indicateurs ne sont pas équivalents ;
+4. ne pas intégrer une API commerciale ou tierce comme source officielle sans vérifier la provenance, la licence, la fréquence et la méthode de reproduction des valeurs ;
+5. demander à BAM, via son canal de support développeur, si MONIA est disponible par une API documentée ou un export autorisé, avant tout changement de source.
+
+### Références consultées
+- BAM, *Méthodologie de détermination du taux monétaire de référence MONIA* : https://www.bkam.ma/content/download/685023/7858447/Termes_reference_MONIA_17122019.pdf
+- Portail API développeurs BAM, catalogue : https://apihelpdesk.centralbankofmorocco.ma/apis
+- Portail API développeurs BAM, accueil et modalités d'accès : https://apihelpdesk.centralbankofmorocco.ma/
+- FMI, SDDS — Morocco, Interest rates : https://dsbb.imf.org/sdds/dqaf-base/country/MAR/category/INR00
+
+La page MONIA BAM reste refusée en HTTP 403 à la consultation automatisée testée ; aucune donnée ni estimation n'a été extraite de cette tentative.

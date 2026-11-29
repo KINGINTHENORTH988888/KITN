@@ -54,6 +54,8 @@ jobs:
       - name: Run isolated 22-source pipeline in runner workspace
         env:
           KITN_DOI_ENRICHMENT_LIMIT: "0"
+          BKAM_API_KEY: ${{ secrets.BKAM_API_KEY }}
+          OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
         run: PYTHONPATH=. python -m pipeline.run_pipeline
 
       - name: Enforce complete and fresh source diagnostics

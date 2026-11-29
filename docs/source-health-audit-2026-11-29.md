@@ -144,3 +144,35 @@ Contrôle GitHub effectué après les commits de documentation :
 Ce statut est un bloqueur majeur indépendant de la qualité des tests. Il ne faut pas tenter de fusionner la PR en l'état, ni conclure qu'un simple rafraîchissement des snapshots suffira. Les fichiers de données volumineux (`data/statistics.json`, index et miroirs publics), les workflows, le pipeline et l'application doivent être comparés au point de divergence avant toute résolution.
 
 L'API consultée ne fournit pas ici une liste fiable des chemins exacts en conflit. Aucun chemin de conflit n'est donc inventé dans ce rapport. Prochaine opération sûre : identifier le merge-base, récupérer les deux commits de `main` absents de la branche, produire un plan de réconciliation fichier par fichier et seulement ensuite proposer une branche de préparation dédiée. Ne pas rebaser, fusionner ou écraser `main` sans validation explicite.
+
+
+## Annexe — réintégration sûre de l'index Emploi Public de main
+
+Après comparaison des commits de `main` depuis le merge-base `f655503020fe841f7dc91ee4d77f81c5fb80b56f`, les deux commits manquants sont exclusivement des actualisations automatiques de veille :
+
+- `0dbf9abfc6ee44b81ad4f884cfd976041f5f5d7a` (29 novembre 2026, 04:31:59 UTC) ;
+- `52caf3b97c645af7ec83aac9da60a9b2c25cef12` (29 novembre 2026, 16:23:54 UTC).
+
+Les chemins touchés par ces actualisations sont `data/index/search-index.json`, son miroir public, `data/sources-health.json` et `data/statistics.json` (ce dernier uniquement pour l'horodatage racine dans le diff de main).
+
+### Réintégration réalisée sur la branche d'audit uniquement
+
+Les deux fichiers d'index de la branche ont été remplacés par le blob exact de `main` (SHA Git `ff25b83cf36b78a2a4a8a4f10acd2704b210c93df3c9` n'est pas le blob utilisé ; le blob réel est `ff25b83cf36b78a2d3055ebee5b06e52e04c0d97`). Les deux chemins sont désormais strictement identiques à ce blob :
+
+- `data/index/search-index.json` ;
+- `public/data/index/search-index.json`.
+
+Contrôle après écriture :
+- 272 entrées déclarées et 272 objets présents ;
+- 272 identifiants uniques ;
+- horodatage `2026-11-29T16:17:56Z` ;
+- trois annonces Emploi Public supplémentaires conservées (Guigou, Aït El Mane, Imouzzer Marmoucha) ;
+- SHA Git des deux miroirs identique : `ff25b83cf36b78a2d3055ebee5b06e52e04c0d97`.
+
+Les données statistiques nationales de la branche (853 indicateurs, dont les 8 ajouts HCP) n'ont pas été remplacées par le fichier de `main` (845 indicateurs). Le fichier de santé à 22 diagnostics issu du workflow isolé n'a pas été remplacé par le fichier historique de santé à 20 sources actives de `main`. Ces décisions évitent de perdre les ajouts HCP et le diagnostic dédié.
+
+Les commits de synchronisation de l'index sur la branche sont `e27da97538c9c8143dc523c2f61e2bae97c8fa45` et `43092fcdfeb7e35db38304100fc8782efa14e261`. Aucun commit n'a été poussé sur `main`.
+
+### CI après synchronisation
+
+Le workflow `.github/workflows/tests.yml` se déclenche sur les pushes de la branche d'audit lorsque des fichiers `docs/**` changent. Le présent ajout documentaire déclenche donc les suites Python et frontend. Les résultats doivent être lus depuis GitHub Actions avant de déclarer les tests réussis ; aucun résultat n'est présumé dans ce document.

@@ -252,6 +252,9 @@ class TestEmploiPublicCompetitionExtraction(unittest.TestCase):
                 "grade": "Administrateur 2ème grade - échelle 11",
                 "diploma": "Master",
                 "specialty": "Gestion et marketing",
+                "published_date": "",
+                "published_date_raw": "31/02/2026",
+                "published_date_iso": None,
                 "detail_url": DETAIL_URL,
             },
         }
@@ -263,6 +266,8 @@ class TestEmploiPublicCompetitionExtraction(unittest.TestCase):
         self.assertIsNotNone(processed)
         self.assertEqual(processed["concours"]["matching"]["status"], "correspondance_forte")
         self.assertFalse(processed["concours"]["matching"]["eligibility_certified"])
+        self.assertEqual(processed["concours"]["published_date_raw"], "31/02/2026")
+        self.assertIsNone(processed["concours"]["published_date_iso"])
 
 
 if __name__ == "__main__":

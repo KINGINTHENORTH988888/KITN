@@ -7,6 +7,8 @@ export interface CompetitionMetadata {
   administration?: string;
   grade?: string;
   diploma?: string;
+  diploma_source?: string;
+  diploma_evidence?: string;
   specialty?: string;
   conditions?: string;
   age?: string;

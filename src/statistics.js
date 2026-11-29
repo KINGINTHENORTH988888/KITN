@@ -221,3 +221,16 @@ export function getCoreStatistics(indicators) {
   if (!Array.isArray(indicators)) return [];
   return indicators.filter(isCoreStatistic);
 }
+
+
+export function getStatisticComparisonLabel(indicator, language = "fr") {
+  const explicit = language === "ar"
+    ? indicator?.comparison_label_ar
+    : indicator?.comparison_label_fr;
+  if (typeof explicit === "string" && explicit.trim()) return explicit.trim();
+  // The preceding observation may be several years or quarters earlier.
+  // Never imply an annual/quarterly cadence unless the source declares it.
+  return language === "ar"
+    ? "مقارنة بالملاحظة السابقة"
+    : "par rapport à l’observation précédente";
+}

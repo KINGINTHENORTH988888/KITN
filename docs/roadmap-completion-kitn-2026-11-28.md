@@ -2436,3 +2436,19 @@ Workflow tests : [Tests — run 46307231672](https://github.com/KINGINTHENORTH98
 - Le collecteur `collect_emploi_public` et les tests unitaires couvrent déjà l'extraction des champs, les layouts FR/AR et le PDF officiel. En revanche, la dernière copie publiée de l'index n'a pas ces objets `concours`. La prochaine étape est une validation live read-only du collecteur contre les deux URLs officielles, puis une collecte contrôlée sur une branche dédiée si les champs sont bien extraits. Aucun enregistrement de l'index publié n'a été modifié à la main.
 - La validation intégrée du commit `a88da6c` est maintenant terminée : tests Python 324/324, frontend 206/206, Vite et Astro 6 pages réussis ; les deux audits npm sont à 0 vulnérabilité. Le contrôle non strict confirme toujours 22 sources activées, 20 diagnostics, deux sources manquantes (`alalam_ar`, `hcp_social_indicators_2026`) et 20 diagnostics périmés. Le contrôle strict reste volontairement bloquant.
 - Le contrôle live Al Alam a détecté 20 entrées RSS, dont 9 pertinentes après filtrage ; validation réussie. Les étapes HCP et statistiques ont également réussi dans le workflow.
+
+
+### Correctif Emploi Public — libellé officiel « Administration organisatrice » — 29 novembre 2026
+- L'audit du collecteur a révélé une lacune dans l'expression de reconnaissance du ministère : elle acceptait « Administration qui recrute » et le libellé arabe « الإدارة المنظمة », mais pas le libellé français « Administration organisatrice ».
+- Le collecteur pouvait donc écarter une page officielle lorsque ce libellé était celui rendu dans son texte, car l'administration restait vide et le garde-fou exigeant administration + grade ignorait l'annonce.
+- Correctif appliqué dans `pipeline/collectors.py` : ajout de « Administration organisatrice » comme alias officiel, sans relâcher le contrôle du domaine, du protocole HTTPS, du grade ou des pièces PDF.
+- Test de non-régression ajouté dans `tests/test_emploi_public_competitions.py` avec une page de détail utilisant exclusivement « Administration organisatrice », un grade d'administrateur échelle 11, 100 postes et une date limite. Le test vérifie l'extraction correcte de l'administration, du grade, du nombre de postes et de l'échéance.
+- Validation exacte du commit `0d4935c` :
+  - Tests Python : **325 réussis**.
+  - Tests frontend : **206 réussis, 0 échec**.
+  - Suite de régression recrutement/PDF : **réussie**.
+  - Build Vite : réussi.
+  - Build Astro : **6 pages**.
+  - Audits npm : **0 vulnérabilité**.
+  - Validation intégrée : réussie ; le job de collecte a été ignoré comme prévu.
+- Ce correctif explique une cause plausible de l'absence des blocs concours dans le snapshot. Il ne prouve pas encore que les 21 notices seront réintégrées : cela nécessite une exécution contrôlée du collecteur contre les pages officielles et la vérification de chaque PDF. Aucun snapshot publié n'a été réécrit.

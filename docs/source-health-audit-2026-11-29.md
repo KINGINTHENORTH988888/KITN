@@ -65,3 +65,24 @@ Les fichiers volumineux de statistiques doivent être récupérés et comparés 
 - Conserver la distinction entre tests applicatifs réussis, diagnostic des sources et validation des données réellement publiées.
 
 Ce document consigne les résultats du contrôle de l'artefact ; il ne constitue pas une publication de nouvelles données statistiques.
+
+
+## Annexe — détail HCP vérifié dans l'artefact brut
+
+Le diagnostic brut précise les volumes qui n'étaient pas détaillés dans le premier résumé :
+
+- 8 indicateurs nationaux HCP EMO examinés/collectés, dont 1 accepté dans la collecte statistique de cette source ;
+- 210 séries régionales effectivement collectées ;
+- 24 avertissements de séries régionales rejetées, correspondant à 6 indicateurs × 2 milieux (rural/urbain) × 2 régions (Dakhla-Oued Ed-Dahab et Laâyoune-Sakia El Hamra).
+- Les rejets concernent : `COMBINED_UNEMPLOYMENT_POTENTIAL`, `COMBINED_UNEMPLOYMENT_UNDEREMPLOYMENT`, `EMPLOYMENT_RATE`, `LABOUR_FORCE_PARTICIPATION`, `STRICT_UNEMPLOYMENT` et `UNDERUTILIZATION`.
+
+Ces 24 rejets ne doivent pas être interprétés comme 24 valeurs égales à zéro ni comme 24 observations manquantes à imputer. Le collecteur les a écartés parce qu'il n'a pas trouvé de valeurs numériques exploitables dans les données sources pour ces combinaisons précises. Les 210 séries collectées restent à contrôler séparément dans le snapshot régional avant publication.
+
+## Annexe — distinction importante sur les 7 avertissements globaux
+
+Le détail des statuts du rapport brut montre exactement :
+- 1 avertissement Al Alam (9 documents examinés, 0 retenu par le filtre de pertinence) ;
+- 5 avertissements OpenAlex différés par le coupe-circuit après la première limitation HTTP 429 ;
+- 1 avertissement HCP EMO (collecte partielle et rejets régionaux listés ci-dessus).
+
+Le rapport contient donc 13 statuts `ok`, 7 `warning` et 2 `error`. Les cinq avertissements OpenAlex sont une conséquence de protection contre la limitation, pas cinq erreurs HTTP 429 indépendantes.

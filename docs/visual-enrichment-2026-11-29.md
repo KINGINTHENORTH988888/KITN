@@ -57,3 +57,21 @@ Modifications enregistrées sur la branche d'audit uniquement. PR #22 reste ouve
 La Tour Hassan n'a pas été supprimée : elle a été déplacée vers l'espace « Actualité & veille », où elle sert de repère visuel pour les institutions et la capitale. Le Parlement marocain reste dans « Concours & opportunités », avec le lien de licence CC BY-SA 4.0 conservé dans le crédit.
 
 Cette modification est enregistrée sur la branche d'audit. Le build Vite et les 174 tests frontend ont été confirmés réussis dans les workflows de validation de la PR. Le rendu réel des images, leur disponibilité réseau et l'affichage mobile/RTL restent à vérifier dans un navigateur ; aucune recette visuelle manuelle n'est déclarée.
+
+## Refonte éditoriale immersive — 29 novembre 2026
+
+À la suite du retour utilisateur, la direction visuelle a été revue pour sortir du rendu de portail administratif statique et aller vers une expérience éditoriale plus immersive, inspirée des principes d'expérience de Visit Morocco : grande photographie d'ouverture, découverte par images, contenus vidéo et hiérarchie visuelle plus généreuse. Il ne s'agit pas de copier l'identité graphique de l'ONMT.
+
+### Modifications sur la branche d'audit
+- Accueil : la photo de Bab Boujloud devient un véritable hero pleine largeur, avec voile de contraste, titrage plus ample, boutons arrondis et légende photo lisible.
+- Cinq espaces : les cartes de navigation affichent maintenant leurs photos respectives (Atlas, Tour Hassan, bibliothèque/recherche, Parlement) plutôt que des cartes textuelles uniformes.
+- Vidéos : ajout de deux lecteurs YouTube en chargement différé via le domaine de confidentialité renforcée `youtube-nocookie.com`, intégrés depuis la chaîne Visit Morocco :
+  - [The Perfect Day at the Majorelle Garden in Marrakech](https://www.youtube.com/watch?v=gEyDa7-VyRY)
+  - [Epic Sunrise in the Atlas Mountains](https://www.youtube.com/watch?v=r3rGNezvyOA)
+- Couleurs : palette ivoire, vert profond et cuivre/doré ; typographie Manrope/DM Sans déjà chargée ; adaptations responsive et prise en compte de `prefers-reduced-motion`.
+
+### Navigation mobile
+Le bouton principal d'une catégorie ouvre désormais directement l'espace correspondant. L'ouverture du sous-menu est confiée à un bouton séparé, explicite et accessible, afin qu'un premier clic sur « Maroc en chiffres », « Veille » ou « Études & recherche » ne se contente plus de déplier le menu. Les liens internes continuent d'utiliser les routes canoniques et l'historique du navigateur.
+
+### Limites de validation
+Les tests de régression ont été mis à jour, mais le run CI de cette nouvelle refonte doit encore confirmer la compilation et les tests. La recette interactive dans un navigateur n'a pas été exécutée : le service d'automatisation de navigateur n'a pas pu démarrer avec le solde disponible. Les vidéos externes nécessitent une connexion et peuvent être bloquées par les réglages de confidentialité ou de réseau. Aucun déploiement de production n'a été effectué.

@@ -13,10 +13,12 @@ PROFILE = {
     "degrees": ("master", "licence"),
     "specialities": (
         "gestion", "marketing", "management", "commerce",
-        "sciences de gestion", "economie", "administration des entreprises",
-        "administration d entreprise", "gestion des entreprises", "gestion publique",
+        "sciences de gestion", "administration des entreprises",
+        "administration d entreprise", "gestion des entreprises",
     ),
 }
+REVIEW_SPECIALITIES = ("economie", "sciences economiques", "gestion publique")
+
 ADMIN_GRADE_TOKENS = (
     "administrateur 2e grade", "administrateur deuxième grade",
     "administrateur de 2eme grade", "administrateur 2ème grade",
@@ -75,6 +77,7 @@ def classify_competition_notice(notice: dict) -> dict:
     # Match the explicit specialty field only: a keyword in generic conditions
     # must never be mistaken for the candidate's required academic speciality.
     specialty_hits = _contains(specialty, tuple(_norm(x) for x in PROFILE["specialities"]))
+    review_specialty_hits = _contains(specialty, tuple(_norm(x) for x in REVIEW_SPECIALITIES))
     profile_match = bool(specialty_hits)
     specialty_missing = not specialty.strip()
     reasons = []
@@ -101,6 +104,10 @@ def classify_competition_notice(notice: dict) -> dict:
     elif profile_match:
         status = "correspondance_forte"
         score = 90 if "administrateur_echelle_11" in categories else 80
+    elif review_specialty_hits:
+        status = "a_verifier"
+        score = 45
+        reasons.append("Spécialité proche mais équivalence à vérifier : " + ", ".join(review_specialty_hits))
     else:
         status = "hors_profil"
         score = 20

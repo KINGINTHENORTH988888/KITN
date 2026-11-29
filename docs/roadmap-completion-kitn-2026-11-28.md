@@ -2246,3 +2246,24 @@ Contrôle statique des instantanés de données de la branche (sans appel aux fo
 - Commits : `3d3878f11a123ebcd40a5fafcb879f1613cf4fcb` (correctif) et `386ef43fc39635e2196a3944e55c5a6b778a2ceb` (test).
 - Les deux fichiers ont été relus sur la branche après écriture. La CI doit encore confirmer le commit de test ; aucun résultat vert n'est revendiqué à ce stade.
 - Aucun changement de `main`, aucun rebase, aucun merge et aucun déploiement de production.
+
+## Contrôle de divergence avec main — 29 novembre 2026
+
+Comparaison relue après les correctifs du validateur :
+
+- La branche d'audit est à 1 458 commits devant et 2 commits derrière `main`. Le merge-base reste `f655503020fe841f7dc91ee4d77f81c5fb80b56f`.
+- Les deux commits absents de la branche sont des rafraîchissements de données (0dbf9ab et 52caf3b) touchant `data/index/search-index.json`, `data/sources-health.json`, `data/statistics.json` et leurs miroirs publics.
+- Le fichier `data/sources.json` de `main` contient 62 sources dont 20 activées ; la branche d'audit en contient 64 dont 22 activées.
+- Les deux identifiants encore activés dans la branche d'audit mais absents de la configuration `main` sont `alalam_ar` et `hcp_social_indicators_2026`. Le rapport de santé de la branche date du 28 novembre à 16:19:02Z et annonce 20 sources actives : il ne couvre donc pas ces deux sources activées dans sa propre configuration.
+- Le rapport `main` daté du 29 novembre à 16:17:56Z annonce 20 sources actives, cohérent avec le nombre de sources activées dans la configuration `main`. Cela indique que le décalage de couverture des deux sources est lié à la divergence de configuration entre les branches ; ce n'est pas une preuve que leurs collectes ont réussi.
+- Les deux entrées ne doivent pas être réactivées ou supprimées dans la branche d'audit par simple synchronisation automatique. Il faut d'abord confirmer l'intention produit et vérifier si leurs collecteurs, leurs données publiées et les filtres de veille/statistiques dépendent encore de ces identifiants.
+- Le contenu des snapshots statistiques et santé est volumineux ; la lecture via l'API de contenu a renvoyé un extrait tronqué pour certains fichiers. Aucune validation JSON complète de ces snapshots n'est revendiquée dans cette inspection.
+- Aucune fusion, aucun rebase, aucun déplacement forcé de référence et aucune publication n'ont été réalisés.
+
+### Action recommandée avant résolution de la PR #22
+
+1. Comparer précisément les changements de configuration des deux sources entre les branches.
+2. Déterminer si elles ont été désactivées volontairement sur `main` ou retirées dans le cadre d'un changement de stratégie de collecte.
+3. Réconcilier les quatre snapshots générés et leurs miroirs publics à partir d'une collecte complète exécutée sur une branche d'intégration propre.
+4. Relancer la suite Python, les tests frontend et les builds Vite/Astro sur le résultat réconcilié.
+5. Recalculer la mergeabilité de la PR après intégration contrôlée des deux commits de données.

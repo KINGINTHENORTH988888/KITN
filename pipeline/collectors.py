@@ -1167,7 +1167,8 @@ def collect_hcp_labour_statistics(source: dict) -> list[dict]:
                 "published_date": published or f"{period[0]}",
                 "url": page_url, "doi": None, "espace": "chiffres",
                 "pole": "societe_developpement_humain", "default_doc_type": "statistique",
-            "source_lang_hint": "fr", "default_doc_type": "concours", "espace": "academy",
+                "statistics_series": series,
+                "source_lang_hint": "fr",
                 "statistics_collection_warnings": statistics_warnings,
             })
         if items and regional_statistics:

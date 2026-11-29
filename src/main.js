@@ -2762,6 +2762,8 @@ document.addEventListener("click", (event) => {
     const notice = document.createElement("p");
     notice.className = "navigation-error";
     notice.setAttribute("role", "alert");
+    notice.dataset.errorName = String(error?.name || "Error").slice(0, 80);
+    notice.dataset.errorMessage = String(error?.message || "Unknown render error").slice(0, 180);
     notice.textContent = lang === "ar"
       ? "تعذر عرض هذا الفضاء. يرجى المحاولة مجدداً."
       : "Impossible d'afficher cet espace. Réessayez dans un instant.";

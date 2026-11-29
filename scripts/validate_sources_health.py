@@ -149,6 +149,7 @@ def compare_source_health(
         raise ValueError("now doit inclure un fuseau horaire explicite.")
     checked_now = checked_now.astimezone(timezone.utc)
     invalid_health_row_statuses: list[str] = []
+    invalid_present_health_row_statuses: list[str] = []
     invalid_health_row_timestamps: list[str] = []
     stale_health_row_timestamps: list[str] = []
     for index, row in enumerate(rows):
@@ -157,6 +158,8 @@ def compare_source_health(
         status = row.get("status")
         if not isinstance(status, str) or status not in {"ok", "warning", "error"}:
             invalid_health_row_statuses.append(str(index))
+            if "status" in row:
+                invalid_present_health_row_statuses.append(str(index))
         checked_at = row.get("checked_at")
         if not isinstance(checked_at, str) or not re.fullmatch(
             r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:[.][0-9]+)?(?:Z|[+-][0-9]{2}:[0-9]{2})",
@@ -236,6 +239,7 @@ def compare_source_health(
         "invalid_report_count_fields": invalid_report_count_fields,
         "invalid_health_row_count_fields": invalid_health_row_count_fields,
         "invalid_health_row_statuses": invalid_health_row_statuses,
+        "invalid_present_health_row_statuses": invalid_present_health_row_statuses,
         "invalid_health_row_timestamps": invalid_health_row_timestamps,
         "stale_health_row_timestamps": stale_health_row_timestamps,
         "diagnostics_complete": diagnostics_complete,
@@ -253,7 +257,7 @@ def compare_source_health(
             and declared_count_matches
             and not invalid_report_count_fields
             and not invalid_health_row_count_fields
-            and not invalid_health_row_statuses
+            and not invalid_present_health_row_statuses
             and not aggregate_count_mismatches
         ),
     }

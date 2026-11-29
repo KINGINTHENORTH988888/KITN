@@ -1,10 +1,46 @@
+import json
+import tempfile
 import unittest
+from pathlib import Path
+from unittest.mock import patch
+from urllib.error import HTTPError
 
 from scripts import validate_bam_monia_live as validator
 from scripts.validate_bam_monia_live import index_monia_series
 
 
 class TestBamMoniaSeriesIndex(unittest.TestCase):
+    def test_authorized_endpoint_refusal_writes_blocked_preview_without_fabricated_series(self):
+        for status in (401, 403):
+            with self.subTest(http_status=status), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                sources_path = root / "sources.json"
+                output_path = root / "bam-monia-preview.json"
+                sources_path.write_text(json.dumps([{
+                    "id": "bank_al_maghrib_monia",
+                    "name": "Bank Al-Maghrib — MONIA",
+                    "statistics_pages": [{"url": "https://www.bkam.ma/monia"}],
+                }]), encoding="utf-8")
+                refusal = HTTPError(
+                    "https://www.bkam.ma/monia",
+                    status,
+                    "Forbidden",
+                    None,
+                    None,
+                )
+                with (
+                    patch.object(validator, "SOURCES_FILE", sources_path),
+                    patch.object(validator, "OUTPUT_FILE", output_path),
+                    patch.object(validator, "collect_bank_al_maghrib", side_effect=refusal),
+                ):
+                    self.assertEqual(validator.main(), 0)
+
+                preview = json.loads(output_path.read_text(encoding="utf-8"))
+                self.assertEqual(preview["status"], "blocked")
+                self.assertEqual(preview["http_status"], status)
+                self.assertEqual(preview["series"], [])
+                self.assertIn("Aucune donnée MONIA", preview["message"])
+
     def _series(self):
         return [
             {"indicator_code": "BAM_MONIA_RATE", "label_fr": "Taux"},

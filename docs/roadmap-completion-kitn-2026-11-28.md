@@ -2212,3 +2212,28 @@ Contrôle statique des instantanés de données de la branche (sans appel aux fo
 - La collecte n'a pas été lancée sur la branche d'audit ; aucun résultat de collecte fraîche n'est revendiqué.
 
 **Prochaines actions :** confirmer l'exécution CI du commit `b0bea867` ; si le workflow ne se déclenche pas, relancer un workflow de tests sur la tête exacte ; ensuite obtenir une collecte contrôlée sur l'environnement prévu, vérifier les 22 diagnostics individuels et la date du rapport, puis traiter séparément le blocage de fusion de la PR. La production reste inchangée.
+
+
+## Résultats finaux des workflows sur e557154 — 29 novembre 2026, 18:39 UTC
+
+### CI
+- Workflow `Tests` (#740, run `46296370765`) : succès. Les jobs `python-tests` et `frontend-tests` ont réussi ; le frontend a exécuté les tests de régression puis le build Vite.
+- Workflow `KITN Veille Automatisée` (run `46296370707`) : job `validate-pull-request` réussi. Les tests Python, validateurs live, contrôles de données, build Vite et build Astro Worker ont tous réussi.
+- Le job `collect-and-update` a été ignoré car l'événement était un push sur la branche d'audit. Aucun rafraîchissement des données ni commit automatique de collecte n'a eu lieu.
+- Les audits npm des deux applications (racine et `web/`) rapportent chacun zéro vulnérabilité connue à l'instant de l'exécution.
+
+### Résultats de validation live et inventaires
+- HCP régional : 234 séries, 13 géographies, périodes T1/2026 à T3/2026, aucune alerte du validateur ; exécution en lecture seule, sans modification des données du dépôt.
+- HCP social : 8 séries/indicateurs reconnus, aucune alerte du validateur ; exécution en lecture seule.
+- Flux RSS Al Alam : 20 entrées récupérées, 12 conservées après filtre, 8 jugées pertinentes ; endpoint joignable.
+- Index documentaire : 269 notices ; 24 dates futures explicitement signalées ; miroir public identique octet pour octet.
+- Statistiques nationales : 853 indicateurs déclarés et 853 objets réels.
+- Statistiques régionales : le validateur structurel et le miroir public ont réussi.
+
+### Avertissement important — rapport embarqué de santé des sources
+- Le contrôle de production de la branche (sans `--strict`) a explicitement signalé : 22 sources activées, 20 lignes de santé ; sources absentes `alalam_ar` et `hcp_social_indicators_2026`.
+- Le rapport embarqué date de `2026-11-28T16:19:02Z`, soit 26,32 heures au moment du contrôle (seuil 24 h). Les 20 diagnostics individuels étaient également périmés.
+- Le workflow PR reste vert parce que ce contrôle est volontairement non strict : il émet des avertissements sans bloquer les tests et builds. Le mode `--strict` du job de collecte est le vrai verrou de publication et échouerait sur cet instantané incomplet/périmé.
+- Les validateurs live réussis démontrent que les endpoints HCP social et Al Alam étaient joignables pendant ce run ; ils ne remplacent pas une collecte pipeline complète et ne complètent pas rétroactivement le fichier `sources-health.json`.
+
+**Conclusion :** le code et les deux builds sont validés sur `e557154`, mais l'état de fraîcheur des données embarquées n'est pas validé. La prochaine étape data doit être une exécution contrôlée du job de collecte dans un contexte autorisé, puis la vérification du gate `--strict` et des 22 diagnostics. Ne pas contourner ce gate, ne pas éditer artificiellement les timestamps et ne pas annoncer une collecte réussie avant vérification du snapshot produit.

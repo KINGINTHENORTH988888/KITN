@@ -23,12 +23,13 @@ ADMIN_GRADE_TOKENS = (
 )
 ADMIN_FIRST_GRADE_TOKENS = (
     "administrateur 1er grade", "administrateur premier grade",
-    "administrateur de 1er grade",
+    "administrateur de 1er grade", "administrateur 1ere grade",
+    "administrateur premier grade", "administrateur de premier grade",
 )
 SCALE_11_TOKENS = ("echelle 11", "échelle 11")
 
 IRAT_TOKENS = ("institut royal de l'administration territoriale", "irat")
-DGSN_TOKENS = ("commissaire de police", "commissaire principal", "direction generale de la surete nationale", "dgsn")
+DGSN_TOKENS = ("direction generale de la surete nationale", "dgsn")
 GENERIC_ADMIN_TOKENS = ("administrateur", "administration", "cadre administratif")
 
 

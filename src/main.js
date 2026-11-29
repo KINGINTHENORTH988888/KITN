@@ -765,6 +765,8 @@ function formatStatisticValue(indicator, value) {
 
 function renderStatisticsDashboard() {
   const allIndicators = Array.isArray(statisticsData?.indicators) ? statisticsData.indicators : [];
+  const coreIndicators = getCoreStatistics(allIndicators);
+  const displayedIndicators = statisticsPriorityMode === "core" && coreIndicators.length ? coreIndicators : allIndicators;
   const isAr = lang === "ar";
   const categoryLabels = {
     economie_finances_publiques: isAr ? "الاقتصاد والمالية العمومية" : "Économie & finances publiques",
@@ -780,8 +782,8 @@ function renderStatisticsDashboard() {
     </div>`;
   const heading = isAr ? "المؤشرات الاقتصادية والاجتماعية للمغرب" : "Indicateurs économiques et sociaux du Maroc";
   const intro = isAr
-    ? "سلاسل تاريخية موثقة، مع سنة القياس والوحدة والمصدر."
-    : "Séries historiques documentées, avec année de référence, unité et source.";
+    ? "المؤشرات الأساسية أولاً، مع إمكانية استكشاف الكتالوج الكامل."
+    : "Les indicateurs essentiels d’abord, avec accès au catalogue complet.";
   const viewTabs = `
     <div class="stats-view-tabs" role="tablist" aria-label="${isAr ? "نوع البيانات الإحصائية" : "Vue des données statistiques"}">
       <button type="button" class="stats-view-tab ${statisticsView === "national" ? "is-active" : ""}" data-stat-view="national" aria-pressed="${statisticsView === "national"}">${isAr ? "المؤشرات الوطنية" : "Indicateurs nationaux"}</button>
@@ -791,8 +793,13 @@ function renderStatisticsDashboard() {
     return `${viewTabs}${renderRegionalStatisticsDashboard()}`;
   }
   const empty = isAr ? "ستظهر البيانات الإحصائية بعد عملية الجمع القادمة." : "Les données statistiques seront disponibles après la prochaine collecte.";
+  const priorityControls = `
+    <div class="stats-filter-group" role="group" aria-label="${isAr ? "مستوى المؤشرات" : "Niveau de détail"}">
+      <button type="button" class="stats-filter-btn ${statisticsPriorityMode === "core" ? "is-active" : ""}" data-stat-priority="core" aria-pressed="${statisticsPriorityMode === "core"}">${isAr ? "المؤشرات الأساسية" : "Indicateurs essentiels"}</button>
+      <button type="button" class="stats-filter-btn ${statisticsPriorityMode === "all" ? "is-active" : ""}" data-stat-priority="all" aria-pressed="${statisticsPriorityMode === "all"}">${isAr ? "كل المؤشرات" : "Tout le catalogue"}</button>
+    </div>`;
   const normalizedSearch = normalizeSearchText(statisticsSearch);
-  const filteredIndicators = allIndicators.filter((indicator) => {
+  const filteredIndicators = displayedIndicators.filter((indicator) => {
     const category = getStatisticsCategory(indicator);
     if (statisticsCategory === "unclassified" ? Boolean(category) : statisticsCategory !== "all" && category !== statisticsCategory) return false;
     if (!normalizedSearch) return true;
@@ -813,6 +820,7 @@ function renderStatisticsDashboard() {
   const controls = `
     <div class="stats-controls">
       <label class="stats-search-wrap"><span>${isAr ? "البحث في المؤشرات" : "Rechercher un indicateur"}</span><input type="search" data-stat-search value="${escapeHtml(statisticsSearch)}" placeholder="${isAr ? "مثلاً: البطالة، السكان، التضخم..." : "Ex. : chômage, population, inflation…"}" autocomplete="off"></label>
+      ${priorityControls}
       <div class="stats-filter-group" role="group" aria-label="${isAr ? "تصنيف المؤشرات" : "Filtrer les indicateurs"}">
         ${categoryControls.map((item) => `<button type="button" class="stats-filter-btn ${statisticsCategory === item.id ? "is-active" : ""}" data-stat-category="${item.id}" aria-pressed="${statisticsCategory === item.id}">${escapeHtml(item.label)}</button>`).join("")}
       </div>
@@ -2359,7 +2367,15 @@ function render() {
     render();
   });
 
-  document.querySelectorAll("[data-stat-priority]").forEach((btn) => {\n    btn.addEventListener("click", () => {\n      statisticsPriorityMode = btn.getAttribute("data-stat-priority") === "all" ? "all" : "core";\n      statisticsPage = 1;\n      render();\n    });\n  });\n\n  document.querySelectorAll("[data-stat-category]").forEach((btn) => {
+  document.querySelectorAll("[data-stat-priority]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      statisticsPriorityMode = btn.getAttribute("data-stat-priority") === "all" ? "all" : "core";
+      statisticsPage = 1;
+      render();
+    });
+  });
+
+  document.querySelectorAll("[data-stat-category]").forEach((btn) => {
     btn.addEventListener("click", () => {
       statisticsCategory = btn.getAttribute("data-stat-category") || "all";
       statisticsPage = 1;

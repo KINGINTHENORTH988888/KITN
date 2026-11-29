@@ -84,7 +84,7 @@ Le workflow HCP EMO Live Validation a réussi :
 10. Contrat de données : provenance, définitions, dates, unités, fraîcheur par série, valeurs manquantes, changements méthodologiques, migrations et synchronisation data/public.
 11. Maroc en chiffres : réconcilier les 853 indicateurs, tester graphiques, périodes, filtres, comparaisons régionales et exports.
 12. Six espaces : recette fonctionnelle, URLs directes, rechargement, recherche FR/AR, pagination, favoris, bibliothèque et recommandations.
-13. Academy : exactitude et couverture matière par matière DGSN/IRAT/Administrateur, QCM, explications, progression, import/export, sauvegarde et accessibilité.
+13. Concours & opportunités : fiabilité du collecteur Emploi Public, exactitude des conditions officielles, qualification Administrateur Échelle 11 / IRAT / Commissaire DGSN, recherche FR/AR, échéances, liens et recette mobile.
 14. UX et sécurité : navigateur desktop/mobile 360/390/768 px, RTL, clavier, lecteurs d'écran, focus, liens externes, XSS, imports JSON, stockage local, confidentialité et performance.
 15. Administration/contributions : définir le périmètre et ne pas exposer de fonctions sensibles sans authentification, rôles et modération.
 16. Cloudflare : confirmer le projet, la branche et la sortie Vite/Astro ; comparer preview et production, smoke tests, sauvegarde et rollback.
@@ -136,3 +136,26 @@ Commits :
 **Statut de preuve :** les fichiers sont enregistrés sur la branche d'audit. Aucun run CI associé au HEAD le plus récent n'est visible à cette vérification ; les tests ajoutés ne sont donc pas déclarés réussis. Les trois workflows précédemment verts concernent le SHA `85377cd`, pas les commits ci-dessus. La collecte complète n'a pas été lancée et aucun rapport de santé n'a été régénéré.
 
 **Progression globale : 54 % (inchangée)** tant que les nouveaux tests ne sont pas exécutés et que les chantiers fonctionnels ne sont pas validés.
+
+
+## 11. Reprise fonctionnelle — Concours & opportunités (29 novembre)
+
+Le périmètre demandé est désormais une rubrique de veille de recrutement, et non un espace de préparation pédagogique. Aucun parcours DGSN/IRAT, cours ou QCM ne doit être proposé dans cette rubrique.
+
+Travaux enregistrés sur `audit/kitn-quality-review-2026-11` :
+
+- Qualification conservatrice dans `pipeline/competition_matching.py` : correspondance forte uniquement sur catégorie ciblée, diplôme confirmé dans le champ officiel et spécialité compatible dans le champ officiel. Les mots présents seulement dans les conditions ne peuvent plus fabriquer une correspondance académique.
+- DGSN : l'employeur doit explicitement être la DGSN ; la seule mention « commissaire principal » ne suffit pas.
+- Administrateur : exclusion des variantes du premier grade afin d'éviter de les confondre avec le deuxième grade / Échelle 11.
+- Collecteur Emploi Public : liens de détail limités au domaine officiel en HTTPS ; extraction du grade bornée avant les champs diplôme, spécialité, conditions et dates.
+- Tests de régression : 14 tests dans `tests/test_competition_matching.py` et 6 tests dans `tests/test_emploi_public_competitions.py`, soit 20 cas ciblés présents dans les fichiers. Ils ne sont pas déclarés exécutés.
+- Interface Vite et Astro : filtres et libellés arabes, recherche sur les catégories arabes, conservation des métadonnées de concours lors de l'enrichissement Astro, affichage de la date de contrôle propre à la source.
+- Workflow : suppression de la copie et de l'ajout automatique de l'ancien catalogue pédagogique public. Les données historiques privées du dépôt ne sont pas supprimées par cette modification.
+
+État des données : l'index actuellement versionné contient 21 notices Emploi Public, mais aucune ne porte encore les métadonnées `concours` attendues par la nouvelle interface. Le dernier rapport source consulté indique une collecte Emploi Public réussie le 28 novembre 2026 (16 éléments acceptés). Le prochain vrai passage du pipeline devra enrichir l'index avec les nouveaux champs ; aucun résultat de collecte n'a été fabriqué pendant cette reprise.
+
+État CI au dernier contrôle : le build Cloudflare Pages du SHA `3cca107` a réussi. Les commits ultérieurs déclenchent un nouveau build Cloudflare, encore en cours au contrôle. Aucun run GitHub Actions n'est associé au HEAD courant ; les derniers workflows GitHub verts disponibles concernent `85377cd`, pas les changements de cette session. Les tests ciblés restent donc à exécuter.
+
+**Progression globale estimée : 55 %**. Le moteur et l'interface de la rubrique ont été renforcés, mais l'intégration sur données réellement collectées, l'exécution CI et la recette complète restent ouvertes.
+
+**Garde-fous :** PR #22 reste ouverte et en brouillon ; aucune fusion, aucune collecte avec écriture, aucun changement de `main`, aucun déploiement production et aucun service payant déclenché.

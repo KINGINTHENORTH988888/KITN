@@ -208,3 +208,20 @@ Le workflow `Competition matching regression tests` a réussi sur le commit `ca3
 Le premier passage du workflow a révélé des défauts réels dans le parseur de date (mois français stockés sous forme de chaîne), l'import du helper de date dans les tests, la borne de capture du code concours et la conservation d'une date officielle invalide. Ces points ont été corrigés, puis le workflow complet a réussi sur le commit indiqué. Les tests ne sont pas une validation de collecte réelle en production.
 
 La prévisualisation Cloudflare du dernier commit reste à contrôler séparément ; aucun déploiement production ni fusion de PR n'a été effectué.
+
+
+## 16. Recette frontend après migration de l'ancienne Academy (29 novembre)
+
+Les tests Vite historiques supposaient encore que la rubrique Academy exposait des leçons, quiz, plans de révision et sauvegardes de progression. Ils ont été remplacés par des assertions qui vérifient la nouvelle fonction publique de la rubrique : annonces officielles de recrutement, catégories ciblées, correspondance forte uniquement, séparation du flux documentaire générique et absence des anciens contrôles de quiz. Le test des données publiées vérifie maintenant que l'ancien catalogue reste archivé dans `data/academy/` mais n'est plus livré sous `public/data/academy/`.
+
+Le workflow de validation ciblée a été étendu pour couvrir les changements des tests de navigation/données, puis pour exécuter les deux interfaces.
+
+**Résultat réel du commit `9010f1f` :**
+- 21 tests de correspondance FR/AR : réussis.
+- 12 tests d'extraction, dates, sécurité des liens et persistance : réussis.
+- Suite Node/Vite : 173 tests réussis, 0 échec.
+- Build de l'application Vite : réussi.
+- Build du site Astro : réussi.
+- Compilation Python : réussie.
+
+Les anciennes assertions qui échouaient ont été adaptées au nouveau périmètre fonctionnel ; elles ne sont pas simplement ignorées. La recette confirme la cohérence des deux interfaces et des tests automatisés, mais ne remplace pas encore une collecte réelle Emploi Public et une vérification éditoriale d'avis effectivement publiés.

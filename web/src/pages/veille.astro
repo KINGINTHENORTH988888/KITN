@@ -244,8 +244,29 @@ const uniqueMonths = [
 
     function getFavs() {
       try {
-        const raw = JSON.parse(localStorage.getItem('kitn_favorites_v1') || localStorage.getItem('kitn_favorites') || '[]');
-        return new Set(Array.isArray(raw) ? raw : []);
+        const read = (key) => {
+          const raw = localStorage.getItem(key);
+          const parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        };
+        const entries = [...read('kitn_favorites_v1'), ...read('kitn_favorites')];
+        const normalized = [];
+        const seen = new Set();
+        for (const entry of entries) {
+          const value = String(entry ?? '').trim();
+          if (!value) continue;
+          const key = /^id:/i.test(value)
+            ? `id:${value.slice(3).trim().toLowerCase()}`
+            : /^(doi|url|title):/i.test(value)
+              ? value
+              : `id:${value.toLowerCase()}`;
+          if (key === 'id:' || seen.has(key)) continue;
+          seen.add(key);
+          normalized.push(key);
+        }
+        localStorage.setItem('kitn_favorites_v1', JSON.stringify(normalized));
+        localStorage.removeItem('kitn_favorites');
+        return new Set(normalized);
       } catch {
         return new Set();
       }

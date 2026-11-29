@@ -1713,7 +1713,7 @@ function renderResults() {
         const latest = indicator.latest && indicator.latest.value !== null && indicator.latest.value !== undefined
           ? formatStatisticValue(indicator, indicator.latest.value) + (unit ? " " + unit : "")
           : "";
-        return `<button type="button" class="global-stat-result" data-global-stat="${escapeHtml(indicator.indicator_code || "")}"><span class="global-stat-result-type">${lang === "ar" ? "مؤشر إحصائي" : "Indicateur statistique"} · ${escapeHtml(indicator.indicator_code || "")}</span><strong>${escapeHtml(label)}</strong>${description ? `<span>${escapeHtml(description)}</span>` : ""}<small>${escapeHtml(indicator.source_name || "")}${latest ? " · " + escapeHtml(latest) : ""}</small></button>`;
+        return `<button type="button" class="global-stat-result" data-space-id="chiffres" data-stat-search-code="${escapeHtml(indicator.indicator_code || "")}"><span class="global-stat-result-type">${lang === "ar" ? "مؤشر إحصائي" : "Indicateur statistique"} · ${escapeHtml(indicator.indicator_code || "")}</span><strong>${escapeHtml(label)}</strong>${description ? `<span>${escapeHtml(description)}</span>` : ""}<small>${escapeHtml(indicator.source_name || "")}${latest ? " · " + escapeHtml(latest) : ""}</small></button>`;
       }).join("")}</section>`
     : "";
   const paginationHtml = pagination.pageCount > 1
@@ -1732,21 +1732,6 @@ function renderResults() {
       resultsPage = requestedPage;
       renderResults();
       container.scrollIntoView({ block: "start", behavior: "smooth" });
-    });
-  });
-
-  container.querySelectorAll("[data-global-stat]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const code = btn.getAttribute("data-global-stat") || "";
-      const indicator = (Array.isArray(statisticsData?.indicators) ? statisticsData.indicators : []).find((item) => item.indicator_code === code);
-      if (!indicator) return;
-      activeSpace = "chiffres";
-      statisticsView = "national";
-      statisticsCategory = "all";
-      statisticsSearch = code;
-      window.history.pushState({ kitnSpace: "chiffres" }, "", SPACE_PATHS.chiffres);
-      render();
-      window.scrollTo({ top: 0, behavior: "smooth" });
     });
   });
 
@@ -2867,6 +2852,20 @@ document.addEventListener("click", (event) => {
     : null;
   activeSpace = jumpTarget?.space || btn.getAttribute("data-space-id") || "all";
   activeArticleId = null;
+  if (btn.hasAttribute("data-stat-search-code")) {
+    const code = btn.getAttribute("data-stat-search-code") || "";
+    const indicator = (Array.isArray(statisticsData?.indicators) ? statisticsData.indicators : [])
+      .find((item) => item.indicator_code === code);
+    if (!indicator) {
+      activeSpace = previousNavigationState.activeSpace;
+      activeArticleId = previousNavigationState.activeArticleId;
+      return;
+    }
+    statisticsView = "national";
+    statisticsCategory = "all";
+    statisticsPage = 1;
+    statisticsSearch = code;
+  }
   if (btn.hasAttribute("data-stat-view-shortcut")) statisticsView = "regional";
   if (btn.hasAttribute("data-stat-category-shortcut")) {
     const nextCategory = btn.getAttribute("data-stat-category-shortcut");

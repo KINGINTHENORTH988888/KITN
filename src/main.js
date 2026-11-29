@@ -2332,7 +2332,11 @@ function render() {
   });
 
   document.querySelectorAll("[data-space-id]").forEach((btn) => {
-    btn.addEventListener("click", () => {
+    btn.addEventListener("click", (event) => {
+      // Keep ordinary category clicks inside the SPA; preserve native modified-click
+      // behavior so Ctrl/Cmd-click can still open a dedicated space in another tab.
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
       activeSpace = btn.getAttribute("data-space-id") || "all";
       activeArticleId = null;
       if (btn.hasAttribute("data-stat-view-shortcut")) statisticsView = "regional";

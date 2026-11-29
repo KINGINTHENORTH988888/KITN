@@ -767,7 +767,7 @@ function formatStatisticValue(indicator, value) {
 function renderStatisticsDashboard() {
   const allIndicators = Array.isArray(statisticsData?.indicators) ? statisticsData.indicators : [];
   const coreIndicators = getCoreStatistics(allIndicators);
-  const displayedIndicators = statisticsPriorityMode === "core" && coreIndicators.length ? coreIndicators : allIndicators;
+  const displayedIndicators = statisticsPriorityMode === "core" ? coreIndicators : allIndicators;
   const isAr = lang === "ar";
   const categoryLabels = {
     economie_finances_publiques: isAr ? "الاقتصاد والمالية العمومية" : "Économie & finances publiques",
@@ -839,6 +839,12 @@ function renderStatisticsDashboard() {
       ? `<button type="button" class="stats-filter-btn" data-stat-retry>${isAr ? "إعادة المحاولة" : "Réessayer"}</button>`
       : "";
     return `${viewTabs}<section class="stats-dashboard"><div class="stats-heading"><div><span class="mini-label">${isAr ? "بيانات رسمية" : "DONNÉES OFFICIELLES"}</span><h3>${heading}</h3><p>${intro}</p></div></div><p class="empty-results">${emptyState}</p>${retry}</section>`;
+  }
+  if (!filteredIndicators.length && statisticsPriorityMode === "core" && !normalizedSearch && statisticsCategory === "all") {
+    const noCoreMessage = isAr
+      ? "لم يتم التعرف تلقائياً على مؤشرات أساسية في هذه النسخة. يمكنك استكشاف الكتالوج الكامل."
+      : "Aucun indicateur essentiel n’a été reconnu automatiquement dans ce jeu de données. Vous pouvez consulter le catalogue complet."; 
+    return `${viewTabs}<section class="stats-dashboard"><div class="stats-heading"><div><span class="mini-label">${isAr ? "بيانات رسمية" : "DONNÉES OFFICIELLES"}</span><h3>${heading}</h3><p>${intro}</p></div></div><div class="stats-controls">${priorityControls}</div><p class="empty-results">${noCoreMessage}</p></section>`;
   }
   const statisticsPageCount = Math.ceil(filteredIndicators.length / STATISTICS_PAGE_SIZE);
   statisticsPage = statisticsPageCount

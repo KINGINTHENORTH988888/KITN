@@ -148,6 +148,34 @@ def compare_source_health(
     if checked_now.tzinfo is None or checked_now.utcoffset() is None:
         raise ValueError("now doit inclure un fuseau horaire explicite.")
     checked_now = checked_now.astimezone(timezone.utc)
+    invalid_health_row_statuses: list[str] = []
+    invalid_health_row_timestamps: list[str] = []
+    for index, row in enumerate(rows):
+        if not isinstance(row, dict):
+            continue
+        if row.get("status") not in {"ok", "warning", "error"}:
+            invalid_health_row_statuses.append(str(index))
+        checked_at = row.get("checked_at")
+        if not isinstance(checked_at, str) or not re.fullmatch(
+            r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:[.][0-9]+)?(?:Z|[+-][0-9]{2}:[0-9]{2})",
+            checked_at.strip() if isinstance(checked_at, str) else "",
+        ):
+            invalid_health_row_timestamps.append(f"{index}.missing_or_invalid")
+            continue
+        try:
+            parsed_checked_at = datetime.fromisoformat(checked_at.strip().replace("Z", "+00:00"))
+            checked_offset = parsed_checked_at.utcoffset()
+            if checked_offset is None or abs(checked_offset.total_seconds()) > 14 * 60 * 60:
+                invalid_health_row_timestamps.append(f"{index}.invalid_offset")
+                continue
+            row_age_hours = (checked_now - parsed_checked_at).total_seconds() / 3600
+            if row_age_hours < 0:
+                invalid_health_row_timestamps.append(f"{index}.future")
+            elif row_age_hours > max_age_hours:
+                invalid_health_row_timestamps.append(f"{index}.stale")
+        except ValueError:
+            invalid_health_row_timestamps.append(f"{index}.invalid")
+    diagnostics_complete = not invalid_health_row_statuses and not invalid_health_row_timestamps
     updated_at = report.get("updated_at")
     report_age_hours = None
     freshness_status = "unknown"
@@ -201,6 +229,9 @@ def compare_source_health(
         "declared_count_matches": declared_count_matches,
         "invalid_report_count_fields": invalid_report_count_fields,
         "invalid_health_row_count_fields": invalid_health_row_count_fields,
+        "invalid_health_row_statuses": invalid_health_row_statuses,
+        "invalid_health_row_timestamps": invalid_health_row_timestamps,
+        "diagnostics_complete": diagnostics_complete,
         "aggregate_count_mismatches": aggregate_count_mismatches,
         "coverage_complete": (
             active_set == report_set
@@ -254,6 +285,8 @@ def main() -> int:
         or not result["declared_count_matches"]
         or result["invalid_report_count_fields"]
         or result["invalid_health_row_count_fields"]
+        or result["invalid_health_row_statuses"]
+        or result["invalid_health_row_timestamps"]
         or result["aggregate_count_mismatches"]
     ):
         print("SOURCE HEALTH ERROR: identifiants dupliqués/absents, sources inattendues ou compteur incohérent.")
@@ -272,7 +305,7 @@ def main() -> int:
     if not result["missing_source_ids"] and result["freshness_status"] == "fresh":
         print("SOURCE HEALTH OK: couverture complète et rapport récent.")
     print("Ce contrôle est statique : une collecte réelle reste nécessaire pour actualiser le rapport.")
-    if args.strict and (result["missing_source_ids"] or result["freshness_status"] != "fresh"):
+    if args.strict and (result["missing_source_ids"] or result["freshness_status"] != "fresh" or not result["diagnostics_complete"]):
         print("SOURCE HEALTH ERROR: le mode strict exige une couverture complète et un rapport récent.")
         return 1
     return 0

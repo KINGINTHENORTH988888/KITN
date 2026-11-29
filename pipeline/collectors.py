@@ -2717,7 +2717,7 @@ def _bam_ckan_is_reference_directory(rows: list[list[str]]) -> bool:
     }
     for row in rows[:40]:
         headers = {
-            re.sub(r"\\s+", " ", clean_text(cell)).strip().casefold()
+            re.sub(r"\s+", " ", clean_text(cell)).strip().casefold()
             for cell in row
             if clean_text(cell)
         }

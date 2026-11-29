@@ -20,6 +20,35 @@ class TestBamCkanReferenceDirectory(unittest.TestCase):
         ]
         self.assertTrue(_bam_ckan_is_reference_directory(rows))
 
+    def test_normalizes_header_case_and_whitespace(self):
+        rows = [
+            [
+                " region ",
+                "PREFECTURE  /  PROVINCE",
+                "LOCALITE",
+                " banque ",
+                "CATEGORIE",
+                "CODE GUICHET",
+                "NOM GUICHET",
+                "ADRESSE GUICHET",
+            ],
+        ]
+        self.assertTrue(_bam_ckan_is_reference_directory(rows))
+
+    def test_scans_header_rows_within_the_first_forty_rows(self):
+        headers = [
+            "REGION",
+            "PREFECTURE / PROVINCE",
+            "LOCALITE",
+            "BANQUE",
+            "CATEGORIE",
+            "CODE GUICHET",
+            "NOM GUICHET",
+            "ADRESSE GUICHET",
+        ]
+        self.assertTrue(_bam_ckan_is_reference_directory([[] for _ in range(39)] + [headers]))
+        self.assertFalse(_bam_ckan_is_reference_directory([[] for _ in range(40)] + [headers]))
+
     def test_does_not_classify_a_time_series_table_as_a_reference_directory(self):
         rows = [
             ["Indicateur", "2024", "2025", "2026"],

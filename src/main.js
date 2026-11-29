@@ -1821,10 +1821,10 @@ function render() {
         <span>KITN<span class="brand-dot">.</span></span>
       </a>
       <nav class="nav ${mobileMenuOpen ? "is-open" : ""}" id="main-nav" aria-label="${lang === "ar" ? "التنقل الرئيسي" : "Navigation principale"}">
-        <button type="button" class="nav-link ${activeSpace === "all" ? "is-active" : ""}" data-space-id="all">${lang === "ar" ? "الرئيسية" : "Accueil"}</button>
+        <a class="nav-link ${activeSpace === "all" ? "is-active" : ""}" href="/" data-space-id="all">${lang === "ar" ? "الرئيسية" : "Accueil"}</a>
         <div class="nav-group ${mobileOpenSubmenu === "chiffres" ? "is-open" : ""}">
           <div class="nav-group-header">
-            <button type="button" class="nav-link nav-parent ${activeSpace === "chiffres" ? "is-active" : ""}" data-space-id="chiffres">${lang === "ar" ? "المغرب بالأرقام" : "Maroc en chiffres"}</button>
+            <a class="nav-link nav-parent ${activeSpace === "chiffres" ? "is-active" : ""}" href="/maroc-en-chiffres" data-space-id="chiffres">${lang === "ar" ? "المغرب بالأرقام" : "Maroc en chiffres"}</a>
             <button type="button" class="nav-submenu-toggle" data-submenu-toggle="chiffres" aria-label="${lang === "ar" ? "فتح القائمة الفرعية" : "Ouvrir le sous-menu"}" aria-expanded="${mobileOpenSubmenu === "chiffres"}" aria-controls="nav-submenu-chiffres"><span aria-hidden="true">⌄</span></button>
           </div>
           <div class="nav-dropdown" id="nav-submenu-chiffres">
@@ -1836,7 +1836,7 @@ function render() {
         </div>
         <div class="nav-group ${mobileOpenSubmenu === "veille" ? "is-open" : ""}">
           <div class="nav-group-header">
-            <button type="button" class="nav-link nav-parent ${activeSpace === "veille" ? "is-active" : ""}" data-space-id="veille">${lang === "ar" ? "الرصد" : "Veille"}</button>
+            <a class="nav-link nav-parent ${activeSpace === "veille" ? "is-active" : ""}" href="/veille" data-space-id="veille">${lang === "ar" ? "الرصد" : "Veille"}</a>
             <button type="button" class="nav-submenu-toggle" data-submenu-toggle="veille" aria-label="${lang === "ar" ? "فتح القائمة الفرعية" : "Ouvrir le sous-menu"}" aria-expanded="${mobileOpenSubmenu === "veille"}" aria-controls="nav-submenu-veille"><span aria-hidden="true">⌄</span></button>
           </div>
           <div class="nav-dropdown" id="nav-submenu-veille">
@@ -1847,7 +1847,7 @@ function render() {
         </div>
         <div class="nav-group ${mobileOpenSubmenu === "science" ? "is-open" : ""}">
           <div class="nav-group-header">
-            <button type="button" class="nav-link nav-parent ${activeSpace === "science" ? "is-active" : ""}" data-space-id="science">${lang === "ar" ? "الدراسات والبحث" : "Études & recherche"}</button>
+            <a class="nav-link nav-parent ${activeSpace === "science" ? "is-active" : ""}" href="/etudes-recherche" data-space-id="science">${lang === "ar" ? "الدراسات والبحث" : "Études & recherche"}</a>
             <button type="button" class="nav-submenu-toggle" data-submenu-toggle="science" aria-label="${lang === "ar" ? "فتح القائمة الفرعية" : "Ouvrir le sous-menu"}" aria-expanded="${mobileOpenSubmenu === "science"}" aria-controls="nav-submenu-science"><span aria-hidden="true">⌄</span></button>
           </div>
           <div class="nav-dropdown" id="nav-submenu-science">
@@ -1855,8 +1855,8 @@ function render() {
             <button type="button" data-space-id="science" data-pole-shortcut="recherche_scientifique">${lang === "ar" ? "البحث العلمي" : "Recherche scientifique"}</button>
           </div>
         </div>
-        <button type="button" class="nav-link ${activeSpace === "bibliotheque" ? "is-active" : ""}" data-space-id="bibliotheque">${lang === "ar" ? "المكتبة" : "Bibliothèque"}</button>
-        <button type="button" class="nav-link ${activeSpace === "academy" ? "is-active" : ""}" data-space-id="academy">${c.navAcademy}</button>
+        <a class="nav-link ${activeSpace === "bibliotheque" ? "is-active" : ""}" href="/bibliotheque" data-space-id="bibliotheque">${lang === "ar" ? "المكتبة" : "Bibliothèque"}</a>
+        <a class="nav-link ${activeSpace === "academy" ? "is-active" : ""}" href="/academy" data-space-id="academy">${c.navAcademy}</a>
       </nav>
       <div class="topbar-actions">
         ${isDedicatedSpace ? `<button type="button" class="lang" id="back-portal-top">${escapeHtml(c.backPortalBtn)}</button>` : ""}
@@ -2697,6 +2697,9 @@ window.addEventListener("popstate", () => {
 document.addEventListener("click", (event) => {
   const btn = event.target?.closest?.("[data-space-id]");
   if (!btn) return;
+  // Header anchors perform a native document navigation. This deliberately
+  // avoids a stale SPA shell when a browser/CDN cache serves an older bundle.
+  if (btn.tagName === "A") return;
   if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   event.preventDefault();
 

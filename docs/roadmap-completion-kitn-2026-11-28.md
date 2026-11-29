@@ -1276,3 +1276,38 @@ Priorité inchangée : obtenir une exécution CI sur une tête actuelle, puis po
 - `hcp_social_indicators_2026` : PDF HCP officiel configuré avec date de publication 27 juillet 2026 et extraction volontairement limitée à des tableaux identifiés. Le validateur live compare exactement huit indicateurs nationaux à leurs valeurs attendues ; la validation HCP du 28 novembre a extrait 8 séries nationales et 108 séries régionales sociales, sans avertissement, puis a produit un artefact de prévisualisation.
 - Le workflow principal sépare explicitement la validation des PR de la collecte : sur `pull_request`, le job `validate-pull-request` s'exécute en lecture seule et `collect-and-update` est ignoré ; la collecte/mise à jour est réservée au calendrier, au déclenchement manuel ou au push sur `main`. C'est pourquoi les validations PR peuvent réussir sans rafraîchir le rapport de santé de la branche.
 - Suite recommandée : ajouter un contrôle live non destructif du RSS Al Alam au workflow de validation (avec timeout, limites et sortie diagnostique), puis l'exécuter sur un runner autorisé. Ne pas déclarer cette source saine avant le résultat réel.
+
+
+## Session de travail supplémentaire — 29 novembre 2026
+
+### Historique Git / PR #22
+- Création d'un véritable commit de fusion `9b79ed6d440cc1620187ba76116845d26f6fc550` avec comme parents l'ancien HEAD de la branche et le HEAD `main` `f655503`. L'arbre du commit de fusion a été conservé identique à celui de la branche : aucune fonctionnalité ni donnée spécifique à la branche n'a été écrasée.
+- Les snapshots de l'index de recherche et de santé des sources ont été synchronisés sélectivement depuis `main`; les statistiques propres à la branche ont été conservées.
+- Vérification GitHub : PR #22 à 0 commit derrière `main`, fusion déclarée possible (`mergeable=true`). PR toujours en brouillon, aucun merge effectué.
+- Le workflow PR vérifie désormais explicitement le SHA exact de la tête de la branche (`github.event.pull_request.head.sha`) plutôt que le snapshot synthétique de fusion GitHub. Une étape de diagnostic journalise aussi le nombre et le SHA-256 du jeu régional avant les tests frontend.
+
+### Défauts corrigés
+- Tests Python : un test d'intégration de `run_pipeline()` écrivait ses statistiques nationales/régionales et ses miroirs publics dans les vrais fichiers du dépôt. Il est maintenant isolé dans un répertoire temporaire pour toutes les sorties (santé, index, statistiques nationales et régionales, miroirs publics). Preuve : le snapshot régional est resté à 342 séries après la suite Python ; auparavant, le test le réduisait à 318 dans le runner.
+- Favoris : migration vers la clé commune `kitn_favorites_v1`, fusion de l'ancienne clé `kitn_favorites`, normalisation des IDs insensibles à la casse et suppression cohérente dans le portail Vite et les pages Astro.
+- Connexions de connaissance : les termes présents à la fois dans les titres et dans les contextes ne sont plus comptés deux fois dans le score de recommandation.
+- Collecteur World Bank : un seul diagnostic combine maintenant l'absence de valeurs numériques et le nombre de lignes rejetées lorsque toute la série est inexploitable.
+- Fixture de validation HCP : le champ `latest` du test est maintenant une copie exacte du dernier point de `history`, conformément au contrat de données.
+- Academy Astro : `loadAcademyModules()` sait lire le schéma actuel `tracks.fr/ar` et le schéma historique `modules`. Les trois parcours DGSN, IRAT et Administrateur sont adaptés aux cartes bilingues de la page Astro.
+- Assertions frontend vieillies mises à jour pour les modules de recherche, d'Academy, de navigation clavier et les statistiques globales.
+
+### Validations observées
+- SHA `5e2412b` : suite Python **245/245 réussie** ; tests frontend Node **173/173 réussis** ; build Vite réussi ; build des assets Astro/Worker réussi ; workflow de validation PR réussi.
+- Même SHA `5e2412b`, validation live en lecture seule : BAM CKAN **1 048 candidates, 1 048 valides, 0 rejet** ; MONIA **HTTP 403 officiel**, sans contournement ; HCP EMO **234 séries régionales** ; indicateurs sociaux HCP **8 séries nationales et 108 séries régionales** ; total régional de prévisualisation **342 séries** ; artefact de contrôle qualité conservé.
+- Le rapport de distribution de la branche, après isolation des tests : **853 indicateurs nationaux**, **342 séries régionales**, **269 notices d'index**. Vingt-quatre notices portent une date future et restent exclues de l'affichage normal jusqu'à vérification ; aucune date n'a été corrigée artificiellement.
+- SHA `9e53b03` : Cloudflare Pages Preview réussi ; build Cloudflare Workers réussi ; workflow Python réussi ; workflow PR réussi (245 tests Python, 173 tests Node, Vite et Astro). Le workflow HCP live pour ce SHA est encore en cours au moment de cette mise à jour ; le résultat vert du SHA `5e2412b` est distinct et ne doit pas être présenté comme le résultat du SHA `9e53b03`.
+- Preview Pages du SHA `9e53b03` : https://28205894.kitn.pages.dev/ . Aucun merge dans `main`, aucune publication manuelle en production.
+
+### Points de vigilance toujours ouverts
+- MONIA demeure bloqué par HTTP 403 ; seule une autorisation officielle de la source permettra une collecte fiable.
+- OpenAlex renvoie encore des HTTP 429 sur plusieurs requêtes ; les limites et la fréquence doivent être ajustées sans dépendre d'un service payant.
+- Le rapport de santé des sources est un instantané et non un statut temps réel ; 12/22 sources étaient opérationnelles dans le dernier rapport consulté, 10 à surveiller, dont deux non représentées dans ce rapport.
+- Le smoke test HTML de Pages n'exécute pas les interactions JavaScript comme un vrai navigateur ; la recette interactive complète (recherche, navigation, filtres, favoris, Academy et mobile) reste à faire avec un navigateur de test autorisé. Aucun crédit payant ne doit être imposé pour cela.
+
+### Avancement et reste à faire
+- Progression globale de travail estimée à **53 %** (estimation prudente, pas un pourcentage de tests réussis). La hausse correspond à la résolution de la divergence Git, à l'isolation des tests, aux corrections de favoris/recommandations/collecteur, à l'adaptation Academy et aux validations exactes sur la branche.
+- Restent : terminer la validation live du SHA courant ; traiter les 429 OpenAlex et l'accès MONIA ; confirmer Al Alam RSS en live ; vérifier les dates futures et les métadonnées des 269 notices ; contrôler l'exhaustivité et la provenance des 853 indicateurs nationaux et 342 séries régionales ; finaliser les six espaces ; achever les parcours et exercices Academy ; audit interactif complet mobile/desktop, français/arabe RTL, accessibilité, navigation, recherche, filtres, pagination et favoris ; sécurité/permissions/contributions ; performance et dépendances ; routes et builds Cloudflare ; tests d'acceptation utilisateur ; préparer la fusion de PR #22 et attendre l'autorisation explicite avant tout merge ou déploiement de production ; documenter l'exploitation et la surveillance continues.

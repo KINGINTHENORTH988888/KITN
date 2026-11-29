@@ -235,7 +235,6 @@ export function isCoreStatistic(indicator) {
   const text = normalizeCoreStatisticText([
     indicator.indicator_code,
     indicator.label_fr,
-    indicator.description_fr,
     indicator.label_ar,
   ].filter(Boolean).join(" "));
   if (!text) return false;

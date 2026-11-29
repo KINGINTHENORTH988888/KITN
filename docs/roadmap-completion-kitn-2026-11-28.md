@@ -1444,3 +1444,67 @@ Les builds réussis ne valent pas recette manuelle complète de l'interface ni d
 9. Revue finale de PR #22 uniquement après preuves ; aucune fusion ni publication sans autorisation explicite.
 
 **Règles inchangées :** 100 % gratuit, pas de service payant, aucune fusion, aucun déploiement en production sans accord explicite.
+
+
+---
+
+## Reprise de continuité — 29 novembre 2026, lot final de cette session
+
+### Tête vérifiée et CI
+- Dernier commit de code vérifié : `1c340b539b3c4e007e8fa8eb07f59e63dddeaebd`.
+- PR #22 : ouverte, brouillon, non fusionnée.
+- Comparaison observée avec `main` : **1 040 commits en avance, 0 en retard**.
+- Aucun changement sur `main`, aucun déploiement en production.
+- Tests Python sur le code courant : **253 tests réussis**.
+- Workflow `HCP EMO Live Validation` sur ce SHA : **succès**.
+- Workflow `KITN Veille Automatisée` : tous les contrôles de données, les validateurs live, le build Vite et le build Astro sont réussis ; l'étape finale stricte échoue volontairement à cause des deux lignes manquantes dans le rapport consolidé de santé.
+- Build Vite : réussi.
+- Audit npm racine : **0 vulnérabilité**.
+- Audit npm Astro : **0 vulnérabilité**.
+- Build Astro 7 : **6 pages générées**.
+- Le job de collecte/écriture reste ignoré dans le contexte PR : aucune écriture automatique de données dans cette branche par le workflow PR.
+
+### Ajustements de code supplémentaires
+- Le validateur de santé accepte `--strict` et `--max-age-hours`.
+- Le workflow affiche d'abord le diagnostic non bloquant, exécute tous les validateurs et builds, puis applique le contrôle strict comme **barrière finale**. Ainsi, le rapport incomplet n'empêche plus les autres contrôles de s'exécuter.
+- Tests couvrant l'acceptation d'un rapport complet et récent, le rejet d'une couverture incomplète et le rejet d'un rapport périmé.
+- Le collecteur HCP marché du travail consulte désormais trois pages officielles distinctes : `Marche-du-travail_r423.html`, `Actualite-marche-du-travail_r424.html` et `Publications-Marche-du-travail_r425.html`, avec `max_pages=3) au lieu de deux pages quasi dupliquées.
+- Test de configuration ajouté pour éviter le retour des deux URL quasi identiques.
+- **Limite :** la nouvelle configuration HCP emploi a été testée unitairement, mais la collecte consolidée complète après ce changement n'a pas encore été exécutée. Ne pas annoncer sa résolution live.
+
+### Résultats HCP / BAM confirmés en prévisualisation
+- BAM CKAN : **1 048 séries candidates, 1 048 valides, 0 rejet**, sur 42 jeux ; aucun code dupliqué. Un avertissement reste attaché au classeur « Détail implantation bancaire », qui est un répertoire d'implantations et non une série temporelle.
+- MONIA : **HTTP 403** du serveur officiel ; le diagnostic est conservé, aucun contournement.
+- HCP social 2026 : **8 indicateurs nationaux** et **108 séries régionales** extraits.
+- Ensemble régional de prévisualisation : **342 séries**.
+- Ensemble national de prévisualisation : **853 indicateurs**.
+- La prévisualisation a été testée avec le frontend et son build : succès.
+- Ces fichiers restent des artefacts de prévisualisation de workflow ; ne pas les présenter comme publiés en production.
+
+### État exact du rapport consolidé des sources
+- Registre : 64 sources configurées, **22 activées**.
+- Rapport consolidé : **20 lignes**, horodatage `2026-11-28T16:19:02Z`.
+- Deux sources manquantes : `alalam_ar` et `hcp_social_indicators_2026`.
+- Le rapport est récent au contrôle observé (environ 11,56 h), mais sa couverture est incomplète.
+- Les validateurs live Al Alam et HCP social réussissent séparément ; cela ne prouve pas que le pipeline complet a généré leurs deux lignes dans le rapport de santé.
+- La barrière finale échoue donc **de façon attendue et correcte**. Ne pas supprimer le mode strict, ne pas ajouter de lignes synthétiques et ne pas modifier artificiellement l'horodatage.
+- La résolution exige une exécution autorisée du pipeline complet de collecte sur les 22 sources, puis la vérification des 22 lignes, des agrégats et des miroirs interne/public.
+
+### Progression globale
+- Estimation prudente maintenue à **54 %**.
+- Pas de point ajouté pour la nouvelle barrière CI, la configuration HCP ou les builds déjà comptabilisés : l'intégration consolidée des sources et la recette produit ne sont pas encore terminées.
+
+### Prochaines priorités
+1. Exécuter de façon autorisée le pipeline complet sur les 22 sources activées ; vérifier que les collecteurs Al Alam et HCP social produisent chacun une vraie ligne de santé.
+2. Vérifier la fraîcheur, les 22 identifiants, les compteurs agrégés et l'égalité exacte des miroirs de santé.
+3. Relancer la CI et obtenir le succès de la barrière stricte finale.
+4. Valider en live le collecteur HCP marché du travail après l'élargissement des trois pages officielles.
+5. Résoudre OpenAlex 429 avec une clé gratuite autorisée et une pagination vérifiée ; garder la collecte bloquée si le quota refuse.
+6. Demander un accès officiel pour MONIA ; ne pas contourner le 403.
+7. Diagnostiquer séparément MEF et les notices documentaires.
+8. Vérifier les 853 indicateurs nationaux, les 342 séries régionales et les 269 notices documentaires (provenance, unité, période, définitions, dates).
+9. Terminer la recette des six espaces, recherche, favoris, Academy, mobile, RTL, accessibilité, administration et contributions.
+10. Terminer sécurité, performances, Cloudflare, parcours utilisateur et documentation d'exploitation.
+11. Revue finale PR #22 ; attendre l'autorisation explicite avant fusion ou publication.
+
+**Règles impératives :** projet gratuit, aucune dépense de service, conserver les travaux existants, aucune fusion de PR #22 et aucun déploiement production sans accord explicite.

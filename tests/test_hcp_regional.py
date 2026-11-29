@@ -203,6 +203,37 @@ class HcpEmoRegionalParserTests(unittest.TestCase):
         self.assertIn("34 combinaisons manquantes", warnings[0])
         fetch_bytes.assert_called_once()
 
+    def test_pdf_page_diagnostics_collapse_whitespace(self):
+        page_text = (
+            "Taux de participation à la main-d’œuvre (%)\\n"
+            "Indicateur régional\\n"
+            "Valeurs trimestrielles"
+        )
+
+        class FakePage:
+            def extract_text(self, extraction_mode=None):
+                return page_text
+
+        class FakeReader:
+            def __init__(self, stream):
+                self.pages = [FakePage()]
+
+        with patch("pipeline.collectors._fetch_pdf_bytes", return_value=b"%PDF"):
+            with patch("pipeline.collectors.PdfReader", FakeReader):
+                with patch("pipeline.collectors.parse_hcp_emo_regional_tables", return_value=[]):
+                    series, warnings = _extract_hcp_emo_regional_statistics(
+                        ["/attachment/diagnostic/"],
+                        "https://www.hcp.ma/emo-2026.html",
+                        "2026-11-03",
+                    )
+
+        self.assertEqual(series, [])
+        self.assertEqual(len(warnings), 1)
+        self.assertIn("Pages reconnues :", warnings[0])
+        self.assertNotIn("\\n", warnings[0])
+        self.assertIn("Taux de participation à la main-d’œuvre (%) Indicateur régional", warnings[0])
+
+
     def test_prefers_complete_attachment_when_partial_attachment_has_same_row_count(self):
         fixture_path = Path(__file__).parent / "fixtures" / "hcp_emo_t3_2026_regional_tables.txt"
         extracted = fixture_path.read_text(encoding="utf-8")

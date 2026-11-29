@@ -316,8 +316,8 @@ test("the four essential regional indicators exist in the published HCP dataset"
 test("uses a clear HCP employment-rate label and exposes the last valid period index", () => {
   const regionalPayload = JSON.parse(readFileSync(new URL("../data/regional-statistics.json", import.meta.url), "utf8"));
   const model = buildRegionalStatisticsModel(regionalPayload, "HCP_EMO_REGIONAL_EMPLOYMENT_RATE", "all");
-  assert.equal(model.selectedIndicator.labelFr, "Taux d’emploi");
-  assert.equal(model.selectedIndicator.labelAr, "معدل التشغيل");
+  assert.equal(model.selectedIndicator.labelFr, "Taux d’emploi contre revenu");
+  assert.equal(model.selectedIndicator.labelAr, "معدل التشغيل مقابل دخل");
   assert.equal(model.latestPeriod, "T3/2026");
   assert.equal(model.latestPeriodIndex, model.periods.indexOf("T3/2026"));
 });

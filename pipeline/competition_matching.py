@@ -35,7 +35,6 @@ ADMIN_FIRST_GRADE_TOKENS = (
     "متصرف من الدرجة الأولى", "متصرف الدرجة الأولى",
     "متصرف من الدرجة الاولى", "متصرف الدرجة الاولى",
 )
-SCALE_11_TOKENS = ("echelle 11", "échelle 11", "السلم 11", "سلم 11")
 
 IRAT_TOKENS = ("institut royal de l'administration territoriale", "irat", "المعهد الملكي للإدارة الترابية", "المعهد الملكي للادارة الترابية")
 DGSN_TOKENS = ("direction generale de la surete nationale", "dgsn", "المديرية العامة للأمن الوطني", "المديرية العامة للامن الوطني")

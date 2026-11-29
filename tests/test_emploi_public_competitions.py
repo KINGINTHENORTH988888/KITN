@@ -5,7 +5,7 @@ from pathlib import Path
 from urllib.parse import unquote
 from unittest.mock import Mock, patch
 
-from pipeline.collectors import _emploi_date, collect_emploi_public
+from pipeline.collectors import _emploi_date, _extract_competition_pdf_diploma, collect_emploi_public
 from pipeline.competition_matching import classify_competition_notice
 from pipeline.processors import process_raw_item
 from pipeline.run_pipeline import _content_fingerprint, _merge_preserving_rich_fields
@@ -183,6 +183,23 @@ class TestEmploiPublicCompetitionExtraction(unittest.TestCase):
         self.assertEqual(_emploi_date("15 دجنبر 2026"), "2026-12-15")
         self.assertEqual(_emploi_date("24 نونبر 2026"), "2026-11-24")
         self.assertEqual(_emploi_date("31 فبراير 2026"), None)
+
+    def test_scanned_official_pdf_without_extractable_text_does_not_invent_a_degree(self):
+        pdf_page = Mock()
+        pdf_page.extract_text.return_value = ""
+        pdf_reader = Mock()
+        pdf_reader.pages = [pdf_page]
+        with (
+            patch("pipeline.collectors._fetch_pdf_bytes", return_value=b"%PDF-image-only"),
+            patch("pipeline.collectors.PdfReader", return_value=pdf_reader),
+        ):
+            result = _extract_competition_pdf_diploma(
+                "https://www.emploi-public.ma/ar/تحميل/المباريات/arrete/example",
+                "https://www.emploi-public.ma/ar/تفاصيل/المباريات/example",
+            )
+        self.assertNotIn("diploma", result)
+        self.assertEqual(result["diploma_extraction_status"], "no_degree_evidence")
+        self.assertEqual(result["diploma_pdf_text_chars"], 0)
 
     def test_source_configuration_covers_official_arabic_and_french_lists(self):
         config_path = Path(__file__).resolve().parents[1] / "data" / "sources.json"

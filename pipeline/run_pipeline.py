@@ -22,6 +22,7 @@ from pipeline.config import (
     PUBLIC_REGIONAL_STATISTICS_FILE,
 )
 from pipeline.collectors import collect_crossref_by_doi, collect_from_source
+from pipeline.competition_matching import classify_competition_notice
 from pipeline.processors import clean_text, normalize_doi, process_raw_item, resolve_space, sanitize_url
 
 
@@ -163,6 +164,15 @@ def _merge_preserving_rich_fields(existing: dict, incoming: dict, now_iso: str) 
                     changed = True
             if changed:
                 merged["concours"] = refreshed_competition
+            refreshed_competition["matching"] = classify_competition_notice({
+                "title": incoming.get("titre_original") or merged.get("titre_original"),
+                "grade": refreshed_competition.get("grade"),
+                "administration": refreshed_competition.get("administration"),
+                "diploma": refreshed_competition.get("diploma"),
+                "specialty": refreshed_competition.get("specialty"),
+                "conditions": refreshed_competition.get("conditions"),
+            })
+            merged["concours"] = refreshed_competition
 
     incoming_doi = incoming.get("doi")
     incoming_doi_status = incoming.get("doi_statut")

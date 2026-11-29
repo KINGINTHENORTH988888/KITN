@@ -2884,3 +2884,15 @@ html, body { width: 100%; min-width: 0; overflow-x: clip; }
 }
 .hero .text-link:hover { color:#f2c98f; background:transparent; }
 .hero .text-link:focus-visible { outline:3px solid #f2c98f; outline-offset:5px; }
+
+
+/* Accessible fallback for isolated dashboard failures. */
+.render-fallback {
+  margin: 1rem 0;
+  padding: 1rem 1.15rem;
+  border: 1px solid rgba(180, 83, 9, .28);
+  border-radius: 1rem;
+  background: #fffaf2;
+  color: #563b20;
+}
+.render-fallback p { margin: .35rem 0 0; line-height: 1.6; }

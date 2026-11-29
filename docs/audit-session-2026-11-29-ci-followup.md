@@ -217,3 +217,26 @@ Ce test est écrit, pas encore exécuté. La CI doit le valider sur le SHA de t�
 La tête de branche est maintenant `352a142c847ebfcf44116281a728f1f8dd93af8d`. La PR #22 est toujours ouverte, en brouillon et non fusionnée. Elle contient 1 085 commits d'avance sur `main` et reste 1 commit derrière `main`.
 
 Les workflows visibles sur la branche restent associés à l'ancien SHA `85377cd69cd312bc2805353c661b27a0518f42e5` (et antérieurs). Aucun résultat CI n'a été trouvé pour `352a142c847ebfcf44116281a728f1f8dd93af8d`. Le test d'intégration ajouté ne doit donc pas être considéré comme exécuté.
+
+## 16. Reprise CI — déclenchement des pushes sur la branche d'audit (29 novembre 2026)
+
+### Constat avant correction
+- Tête contrôlée avant cette modification : `d6b4c0f5671d408d86a177485c22611aee88e4c4`.
+- L'API GitHub Actions a renvoyé zéro workflow run associé à cette tête ; le statut du commit était `pending` avec zéro status check.
+- La comparaison `main...audit/kitn-quality-review-2026-11` indique une branche divergente, 1 310 commits en avance et 1 en retard. Aucun rebase ou merge n'a été tenté.
+- La cause de l'absence de run sur les événements push était visible dans les déclencheurs : `tests.yml` ne ciblait que `main`, et `main.yml` ciblait `main` et `chatgpt/kitn-stabilisation-2026-11`, mais pas la branche d'audit.
+
+### Correction
+- Ajout de `audit/kitn-quality-review-2026-11` dans les branches push de `.github/workflows/tests.yml`.
+- Ajout de la même branche dans les branches push de `.github/workflows/main.yml`.
+- Les filtres de chemins sont conservés : les workflows ne se déclenchent que lorsque les fichiers concernés changent.
+- Le job de collecte `collect-and-update` reste limité aux événements planifiés, au lancement manuel ou au push sur `main`. Un push sur la branche d'audit exécute donc le job de validation en lecture seule, pas la collecte ni la publication de données.
+
+### Commits
+- `19cf1dd1506b2871d9926cfe988449eed1ef4e2e` — déclencheur Python Tests sur la branche d'audit.
+- `112f8a610b044f1a82add92c7537ae737168a2c6` — déclencheur de validation Vite/Astro et validateurs read-only sur la branche d'audit.
+
+### Validation à suivre
+- Vérifier les runs déclenchés sur la tête exacte après ces changements et examiner leurs jobs/logs.
+- Ne pas confondre l'ajout du déclencheur avec un résultat CI réussi.
+- Aucun workflow de collecte n'a été lancé, aucune donnée publiée n'a été régénérée, aucun merge/rebase/déploiement de production n'a été effectué.

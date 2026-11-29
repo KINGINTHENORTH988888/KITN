@@ -2296,3 +2296,13 @@ Comparaison relue après les correctifs du validateur :
 - Le job `collect-and-update` a été ignoré conformément à sa condition d'exécution : une poussée sur la branche d'audit ne doit pas lancer une collecte avec droits d'écriture. Ce résultat ne certifie donc pas la génération d'un nouveau rapport de santé pour les 22 sources.
 - Les validations live HCP et RSS réussies prouvent que les contrôles ponctuels de ces trois ressources ont fonctionné pendant ce run ; elles ne remplacent pas une collecte complète de toutes les sources.
 - Aucune donnée générée n'a été publiée et aucune action de production n'a été déclenchée.
+
+## Renforcement du contrat des statuts de santé — 29 novembre 2026
+
+- Le test de non-régression distingue désormais explicitement deux situations : statut absent et statut présent mais inconnu.
+- Un statut absent peut conserver la couverture 1:1 des identifiants pour compatibilité, mais le diagnostic reste incomplet ; un statut inconnu fourni explicitement invalide également la couverture.
+- Cette distinction protège le validateur contre les faux positifs sans modifier le contrat historique des lignes anciennes sans champ `status`.
+- Commit de test : `2bd15af211d82d8c097bbe46722c93c21280aa7a`.
+- Workflow Tests sur cette tête : **succès** — 324 tests Python, 200 tests frontend et build Vite réussis.
+- La validation intégrée du commit précédent `b368fe9` reste verte. Le job de collecte avec droits d'écriture a été ignoré sur la branche d'audit, comme prévu ; aucun rapport de santé frais des 22 sources n'est donc revendiqué.
+- La PR #22 reste en brouillon et non fusionnable ; aucun changement de `main`, aucune collecte avec écriture, aucun déploiement de production.

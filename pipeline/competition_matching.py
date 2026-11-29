@@ -52,7 +52,7 @@ def classify_competition_notice(notice: dict) -> dict:
     categories = []
     has_admin_second_grade = bool(_contains(combined, tuple(_norm(x) for x in ADMIN_GRADE_TOKENS)))
     has_scale_11 = bool(_contains(combined, tuple(_norm(x) for x in SCALE_11_TOKENS)))
-    if has_admin_second_grade and has_scale_11:
+    if has_admin_second_grade or (has_scale_11 and "administrateur" in combined):
         categories.append("administrateur_echelle_11")
     if _contains(combined, tuple(_norm(x) for x in IRAT_TOKENS)):
         categories.append("irat")
@@ -66,6 +66,7 @@ def classify_competition_notice(notice: dict) -> dict:
     degree_present = any(token in full_requirements for token in ("master", "licence", "bac 5", "bac 3", "diplome universitaire"))
     specialty_hits = _contains(full_requirements, tuple(_norm(x) for x in PROFILE["specialities"]))
     profile_match = bool(specialty_hits)
+    specialty_missing = not specialty.strip() and not _contains(full_requirements, tuple(_norm(x) for x in PROFILE["specialities"]))
     reasons = []
     if categories:
         reasons.append("Catégorie ciblée : " + ", ".join(categories))
@@ -84,7 +85,7 @@ def classify_competition_notice(notice: dict) -> dict:
         score = 0
         if categories:
             reasons.append("Concours administratif générique hors des catégories prioritaires")
-    elif not full_requirements.strip() or not degree_present:
+    elif not full_requirements.strip() or not degree_present or specialty_missing:
         status = "a_verifier"
         score = 45
     elif profile_match:

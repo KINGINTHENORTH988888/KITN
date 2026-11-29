@@ -1304,13 +1304,11 @@ function renderCompetitionNotices(copy) {
     : { all: "Toutes", strong: "Correspondance forte", review: "À vérifier", open: "Candidatures ouvertes", empty: "Aucune annonce ciblée et vérifiée pour le moment.", source: "Avis officiel", diploma: "Diplôme demandé", specialty: "Spécialité", conditions: "Conditions supplémentaires", deadline: "Date limite", exam: "Date du concours", posts: "Nombre de postes", grade: "Grade / cadre", strongTag: "Correspondance forte", reviewTag: "À vérifier", notCertified: "Cette correspondance est un premier tri, pas une certification juridique d’éligibilité.", detected: "Détecté depuis la source officielle" };
   const notices = indexItems.filter((item) =>
     item.source_id === "emploi_public_maroc" && item.concours && item.concours.matching
-    && item.concours.matching.status !== "hors_profil" && !isFutureDate(item)
+    && item.concours.matching.status === "correspondance_forte" && !isFutureDate(item)
   );
   const normalizedQuery = normalizeSearchText(competitionSearch);
   const filtered = notices.filter((item) => {
     const match = item.concours.matching;
-    if (competitionFilter === "strong" && match.status !== "correspondance_forte") return false;
-    if (competitionFilter === "review" && match.status !== "a_verifier") return false;
     if (competitionFilter === "open" && getCompetitionDeadlineStatus(item.concours.deadline_date || item.concours.deadline) !== "open") return false;
     if (competitionFilter.startsWith("category:") && !(match.categories || []).includes(competitionFilter.slice(9))) return false;
     const c = item.concours;
@@ -1345,8 +1343,6 @@ function renderCompetitionNotices(copy) {
     + '<input id="competition-search" type="search" data-competition-search value="' + escapeHtml(competitionSearch) + '" placeholder="' + (isAr ? "مثال: متصرف، تدبير، تسويق..." : "Ex. administrateur, gestion, marketing...") + '">'
     + '<div class="competition-filters" role="group" aria-label="' + (isAr ? "تصفية المباريات" : "Filtrer les concours") + '">'
     + '<button type="button" data-competition-filter="all" class="' + (competitionFilter === "all" ? "is-active" : "") + '">' + labels.all + '</button>'
-    + '<button type="button" data-competition-filter="strong" class="' + (competitionFilter === "strong" ? "is-active" : "") + '">' + labels.strong + '</button>'
-    + '<button type="button" data-competition-filter="review" class="' + (competitionFilter === "review" ? "is-active" : "") + '">' + labels.review + '</button>'
     + '<button type="button" data-competition-filter="open" class="' + (competitionFilter === "open" ? "is-active" : "") + '">' + labels.open + '</button>'
     + '<button type="button" data-competition-filter="category:administrateur_echelle_11" class="' + (competitionFilter === "category:administrateur_echelle_11" ? "is-active" : "") + '">Administrateur · Échelle 11</button>'
     + '<button type="button" data-competition-filter="category:irat" class="' + (competitionFilter === "category:irat" ? "is-active" : "") + '">IRAT</button>'

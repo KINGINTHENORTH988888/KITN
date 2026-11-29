@@ -310,7 +310,7 @@ test("legacy quiz progress controls are not loaded into the recruitment interfac
 });
 test("homepage uses the independently tested balanced discovery selector", () => {
   assert.match(source, /import \{ getHomeFeaturedItems \} from "\.\/home-discovery\.js"/);
-  assert.match(source, /getHomeFeaturedItems\\(visibleItems\\.filter\\(\\(it\\) => resolveItemSpace\\(it\\) !== "academy"\\)/);
+  assert.match(source, /getHomeFeaturedItems\(visibleItems\.filter\(\(it\) => resolveItemSpace\(it\) !== "academy"\), \{ getSpace: resolveItemSpace, getKey: getItemKey, limit: 5 \}\)/);
   assert.match(source, /spaces\.find\(\(space\) => space\.id === resolveItemSpace\(item\)\)\?\.label/);
 });
 

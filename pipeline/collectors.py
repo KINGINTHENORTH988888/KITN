@@ -1331,21 +1331,33 @@ def collect_emploi_public(source: dict) -> list[dict]:
         code_m = re.search(r"Code du concours\s*:\s*([A-Z0-9/.-]+)", body, re.I)
         deadline_m = re.search(r"Délai de dépôt des candidatures\s+(.+?)(?=\s*(?:Date du concours|Date de publication|Téléchargement|Description))", body, re.I)
         exam_m = re.search(r"Date du concours\s+(.+?)(?=\s*(?:Date de publication|Téléchargement|Description))", body, re.I)
-        published_m = re.search(r"Date de publication\s+(.+?)(?=\s*(?:Téléchargement|Description))", body, re.I)
+        published_m = re.search(r"Date de publication\\s+(.+?)(?=\\s*(?:Téléchargement|Description))", body, re.I)
+        diploma_m = re.search(r"(?:Diplôme(?:s)?(?:\\s+(?:requis|demandé(?:s)?)?)?|Niveau d['’]études)\\s*:?\\s*(.+?)(?=\\s*(?:Spécialité|Spécialités|Option|Conditions|Profil|Age|Âge|Délai|Date du concours|Date de publication|Téléchargement|Description))", body, re.I)
+        specialty_m = re.search(r"(?:Spécialité(?:s)?|Option(?:s)?|Filière(?:s)?)\\s*:?\\s*(.+?)(?=\\s*(?:Conditions|Profil|Age|Âge|Délai|Date du concours|Date de publication|Téléchargement|Description))", body, re.I)
+        conditions_m = re.search(r"(?:Conditions(?: d['’]accès)?|Profil recherché|Conditions de participation)\\s*:?\\s*(.+?)(?=\\s*(?:Délai de dépôt|Date du concours|Date de publication|Téléchargement|Description))", body, re.I)
+        age_m = re.search(r"(?:Age|Âge)\\s*(?:maximum)?\\s*:?\\s*(.{1,100}?)(?=\\s*(?:Délai|Date du concours|Date de publication|Téléchargement|Description))", body, re.I)
         administration = clean_text(admin_m.group(1)) if admin_m else ""
         grade = clean_text(grade_m.group(1)) if grade_m else ""
-        # Do not publish a generic card unless its official detail page confirms grade and administration.
+        # Only official detail pages with administration and grade are indexed.
         if not administration or not grade:
             continue
         deadline = clean_text(deadline_m.group(1)) if deadline_m else ""
         exam_date = clean_text(exam_m.group(1)) if exam_m else ""
         published = clean_text(published_m.group(1)) if published_m else ""
+        diploma = clean_text(diploma_m.group(1)) if diploma_m else ""
+        specialty = clean_text(specialty_m.group(1)) if specialty_m else ""
+        conditions = clean_text(conditions_m.group(1)) if conditions_m else ""
+        age = clean_text(age_m.group(1)) if age_m else ""
         pdf_url = next((sanitize_url(urljoin(detail_url, href)) for href, label in parser.links
                         if "arrêté" in label.casefold() or href.lower().split("?")[0].endswith(".pdf")), None)
         summary = [
             "Concours de recrutement de la fonction publique au Maroc.",
             f"Administration organisatrice : {administration}.", f"Grade : {grade}.",
         ]
+        if diploma: summary.append(f"Diplôme demandé : {diploma}.")
+        if specialty: summary.append(f"Spécialité : {specialty}.")
+        if conditions: summary.append(f"Conditions : {conditions}.")
+        if age: summary.append(f"Âge : {age}.")
         if posts_m: summary.append(f"Nombre de postes : {posts_m.group(1)}.")
         if deadline: summary.append(f"Délai de dépôt : {deadline}.")
         if exam_date: summary.append(f"Date du concours : {exam_date}.")
@@ -1357,6 +1369,14 @@ def collect_emploi_public(source: dict) -> list[dict]:
             "published_date": _emploi_date(published) or _emploi_date(body),
             "url": detail_url, "pdf_url": pdf_url, "texte_integral_disponible": bool(pdf_url),
             "source_lang_hint": "fr", "default_doc_type": "concours", "espace": "academy",
+            "concours": {
+                "administration": administration, "grade": grade, "diploma": diploma,
+                "specialty": specialty, "conditions": conditions, "age": age,
+                "posts": int(posts_m.group(1)) if posts_m else None,
+                "deadline": deadline, "exam_date": exam_date,
+                "published_date": published, "code": clean_text(code_m.group(1)) if code_m else "",
+                "detail_url": detail_url, "document_url": pdf_url,
+            },
         })
     return items
 

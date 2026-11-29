@@ -1,5 +1,5 @@
 import "./style.css";
-import { filterStatisticsHistory, getLocalizedStatisticField, getStatisticsCategory, getStatisticsCategoryNavigationState, isFiniteStatisticValue, normalizeStatisticFormatting, countValidStatisticObservations } from "./statistics.js";
+import { filterStatisticsHistory, getLocalizedStatisticField, getStatisticsCategory, getStatisticsCategoryNavigationState, isFiniteStatisticValue, normalizeStatisticFormatting, countValidStatisticObservations, getCoreStatistics } from "./statistics.js";
 import { buildRegionalStatisticsModel } from "./regional-statistics.js";
 import { safeExternalUrl } from "./url-safety.js";
 import { matchesSearchQuery, normalizeSearchText, getSearchResultWindow } from "./search.js";
@@ -523,7 +523,7 @@ let regionalStatisticsLoadFailed = false;
 let sourceHealthData = null;
 let regionalIndicatorCode = "HCP_EMO_REGIONAL_STRICT_UNEMPLOYMENT";
 let regionalResidenceScope = "all";
-let statisticsCategory = "all";
+let statisticsCategory = "all";\nlet statisticsPriorityMode = "core";
 let statisticsSearch = "";
 let competitionFilter = "all";
 let competitionSearch = "";
@@ -2359,7 +2359,7 @@ function render() {
     render();
   });
 
-  document.querySelectorAll("[data-stat-category]").forEach((btn) => {
+  document.querySelectorAll("[data-stat-priority]").forEach((btn) => {\n    btn.addEventListener("click", () => {\n      statisticsPriorityMode = btn.getAttribute("data-stat-priority") === "all" ? "all" : "core";\n      statisticsPage = 1;\n      render();\n    });\n  });\n\n  document.querySelectorAll("[data-stat-category]").forEach((btn) => {
     btn.addEventListener("click", () => {
       statisticsCategory = btn.getAttribute("data-stat-category") || "all";
       statisticsPage = 1;

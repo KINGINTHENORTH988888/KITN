@@ -62,6 +62,7 @@ def _output_path_label() -> str | Path:
     except ValueError:
         return OUTPUT_FILE
 
+
 def main() -> int:
     sources = json.loads(SOURCES_FILE.read_text(encoding="utf-8"))
     source = next((item for item in sources if item.get("id") == "bank_al_maghrib_monia"), None)
@@ -130,7 +131,7 @@ def main() -> int:
             "| previous:",
             json.dumps(item.get("previous"), ensure_ascii=False),
         )
-    print("BAM MONIA PREVIEW WRITTEN:", OUTPUT_FILE.relative_to(ROOT))
+    print("BAM MONIA PREVIEW WRITTEN:", _output_path_label())
     return 0
 
 

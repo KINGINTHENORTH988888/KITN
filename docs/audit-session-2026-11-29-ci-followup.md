@@ -191,3 +191,22 @@ Contrôle GitHub après les correctifs HCP :
 - Le snapshot comporte 6 erreurs OpenAlex HTTP 429, une erreur MONIA HTTP 403 et un avertissement HCP EMO sans contenu. Ces diagnostics ne sont pas des états live du 29 novembre.
 
 Aucune collecte complète n'a été lancée, aucune donnée générée n'a été remplacée, aucun rebase/merge/déploiement n'a été effectué. La validation de la nouvelle couverture HCP et du correctif BAM reste conditionnée à une exécution CI sur la tête exacte, puis à un lancement autorisé du workflow manuel `KITN Veille Automatisée` pour régénérer les 22 diagnostics.
+
+
+## 14. Test de bout en bout du diagnostic HCP dans le pipeline
+
+Un test unitaire du helper de statut ne suffisait pas à démontrer le comportement du pipeline complet. Un test d'intégration isolé a donc été ajouté dans `tests/test_pipeline.py` :
+- remplace temporairement les chemins de données par un répertoire temporaire ;
+- simule le retour du collecteur HCP avec un avertissement sans série ;
+- exécute réellement `run()` avec les accès externes neutralisés ;
+- vérifie que l'index documentaire reste vide, que la source est enregistrée en `warning`, que l'étape est `collecte_statistique_sans_serie`, que les compteurs fetched/accepted sont cohérents et que le miroir public du rapport santé est identique au rapport interne.
+
+Le test n'écrit aucune donnée dans le dépôt : tous les fichiers sont confinés au répertoire temporaire. Le module de pipeline est importé explicitement pour rendre le patch des chemins déterministe.
+
+Commits de cette séquence :
+- `d6ffd95ebe3189c83c278a6005dff8beba226ae8` — ajout du test d'intégration ;
+- `29618c22595057fa05066d46124785dbaab2d76f` — correction du gestionnaire de contextes du test ;
+- `a936ba2d76335c14a729f3c9c176871befeaeb34` — création du répertoire de données isolé ;
+- `0b3085a5e388e6890dfde2ccaa1951f0dfcf5498` — import déterministe du module de pipeline.
+
+Ce test est écrit, pas encore exécuté. La CI doit le valider sur le SHA de tête exact. Ne pas confondre cette couverture ajoutée avec un résultat de test passé.

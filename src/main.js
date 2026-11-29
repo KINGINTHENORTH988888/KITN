@@ -1746,6 +1746,18 @@ const SPACE_VISUALS = {
   }
 };
 
+function renderSectionSafely(sectionName, renderer) {
+  try {
+    return renderer();
+  } catch (error) {
+    console.error(`KITN section render failed [${sectionName}]:`, error);
+    const message = lang === "ar"
+      ? "تعذر تحميل هذا الجزء. يمكنك متابعة استخدام بقية KITN."
+      : "Cette partie n’a pas pu être chargée. Vous pouvez continuer à utiliser les autres espaces de KITN.";
+    return `<section class="render-fallback" role="status" data-render-fallback="${escapeHtml(sectionName)}"><span class="mini-label">KITN · ${escapeHtml(sectionName)}</span><p>${escapeHtml(message)}</p></section>`;
+  }
+}
+
 function renderSpaceVisual(space) {
   const visual = SPACE_VISUALS[space];
   if (!visual) return "";
@@ -2001,7 +2013,7 @@ function render() {
         </div>
       </section>
     ` : ""}
-    ${activeSpace === "academy" ? renderCompetitionNotices(c) : ""}
+    ${activeSpace === "academy" ? renderSectionSafely("academy", () => renderCompetitionNotices(c)) : ""}
     ${false ? `
       <section class="section" id="method">
         <div class="section-head">
@@ -2027,13 +2039,13 @@ function render() {
     ${isDedicatedSpace ? `
     <section class="section ${activeSpace === "academy" ? "competition-only" : ""}" id="research">
       <div class="space-page-heading">
-        ${renderSpaceVisual(activeSpace)}
+        ${renderSectionSafely("cover", () => renderSpaceVisual(activeSpace))}
       </div>
 
-      ${activeSpace === "chiffres" ? renderStatisticsDashboard() : ""}
-      ${activeSpace === "all" ? renderGlobalSearchOverview() : ""}
-      ${activeSpace === "bibliotheque" ? renderLibraryDirectory() : ""}
-      ${activeSpace === "veille" ? renderWatchDashboard() : ""}
+      ${activeSpace === "chiffres" ? renderSectionSafely("statistics", renderStatisticsDashboard) : ""}
+      ${activeSpace === "all" ? renderSectionSafely("global-search", renderGlobalSearchOverview) : ""}
+      ${activeSpace === "bibliotheque" ? renderSectionSafely("library", renderLibraryDirectory) : ""}
+      ${activeSpace === "veille" ? renderSectionSafely("watch", renderWatchDashboard) : ""}
 
       ${activeSpace === "contribuer" ? `
         <form class="manual-form" id="manual-form">
@@ -2566,8 +2578,21 @@ function render() {
     exportJsonPayload(getFilteredItems(), "kitn-export.json");
   });
 
-  renderResults();
-  renderModal();
+  try {
+    renderResults();
+  } catch (error) {
+    console.error("KITN results render failed:", error);
+    const resultsGrid = document.getElementById("results-grid");
+    if (resultsGrid) {
+      resultsGrid.innerHTML = `<p class="render-fallback" role="status">${lang === "ar" ? "تعذر عرض النتائج. بقية الفضاء متاحة." : "Les résultats ne peuvent pas être affichés pour le moment. Le reste de l’espace reste disponible."}</p>`;
+    }
+  }
+  try {
+    renderModal();
+  } catch (error) {
+    console.error("KITN modal render failed:", error);
+    activeModalItem = null;
+  }
 
   // Statistical datasets are large: fetch them only when the user opens this space.
   if (activeSpace === "chiffres") {

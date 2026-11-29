@@ -1,10 +1,27 @@
+import json
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 from pipeline.collectors import collect_hcp_labour_statistics
 
 
 class TestHcpEmoPublishedPage(unittest.TestCase):
+    def test_labour_collector_uses_distinct_official_hcp_listing_pages(self):
+        root = Path(__file__).resolve().parents[1]
+        sources = json.loads((root / "data" / "sources.json").read_text(encoding="utf-8"))
+        source = next(item for item in sources if item.get("id") == "hcp_labour_statistics")
+
+        self.assertEqual(
+            source["listing_urls"],
+            [
+                "https://www.hcp.ma/Marche-du-travail_r423.html",
+                "https://www.hcp.ma/Actualite-marche-du-travail_r424.html",
+                "https://www.hcp.ma/Publications-Marche-du-travail_r425.html",
+            ],
+        )
+        self.assertEqual(source["max_pages"], 3)
+
     def test_listing_fetch_failure_is_reported_instead_of_silently_hidden(self):
         source = {
             "id": "hcp_labour_statistics",

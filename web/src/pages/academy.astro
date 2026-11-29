@@ -29,6 +29,7 @@ const labels = {
   diploma: { fr: 'Diplôme demandé', ar: 'الشهادة المطلوبة' },
   specialty: { fr: 'Spécialité', ar: 'التخصص' },
   conditions: { fr: 'Conditions supplémentaires', ar: 'شروط إضافية' },
+  age: { fr: 'Âge maximum', ar: 'السن الأقصى' },
   deadline: { fr: 'Date limite', ar: 'آخر أجل' },
   published: { fr: 'Publication officielle', ar: 'تاريخ نشر الإعلان' },
   exam: { fr: 'Date du concours', ar: 'تاريخ المباراة' },
@@ -90,8 +91,8 @@ function categoryLabel(category: string): { fr: string; ar: string } {
       const categoryAr = category.map((x) => x.ar).join(' · ');
       const detailUrl = safeExternalUrl(c.detail_url || item.url_publication);
       const documentUrl = safeExternalUrl(c.document_url || item.pdf_direct);
-      const conditions = [c.conditions, c.age ? 'Âge : ' + c.age : ''].filter(Boolean).join(' · ');
-      const searchable = [item.titre_original, c.administration, c.grade, c.diploma, c.specialty, c.conditions, categoryFr, categoryAr].filter(Boolean).join(' ').toLowerCase();
+      const conditions = c.conditions || '';
+      const searchable = [item.titre_original, c.administration, c.grade, c.diploma, c.specialty, c.conditions, c.age, c.code, c.posts, c.deadline, c.exam_date, c.published_date, categoryFr, categoryAr].filter(Boolean).join(' ').toLowerCase();
       const statusLabel = match.status === 'correspondance_forte'
         ? { fr: 'Correspondance forte', ar: 'توافق قوي' }
         : { fr: 'À vérifier', ar: 'يحتاج إلى التحقق' };
@@ -124,6 +125,7 @@ function categoryLabel(category: string): { fr: string; ar: string } {
             {c.diploma && <div><dt data-fr={labels.diploma.fr} data-ar={labels.diploma.ar}>{labels.diploma.fr}</dt><dd>{c.diploma}</dd></div>}
             {c.specialty && <div><dt data-fr={labels.specialty.fr} data-ar={labels.specialty.ar}>{labels.specialty.fr}</dt><dd>{c.specialty}</dd></div>}
             {conditions && <div><dt data-fr={labels.conditions.fr} data-ar={labels.conditions.ar}>{labels.conditions.fr}</dt><dd>{conditions}</dd></div>}
+            {c.age && <div><dt data-fr={labels.age.fr} data-ar={labels.age.ar}>{labels.age.fr}</dt><dd>{c.age}</dd></div>}
             {c.deadline && <div><dt data-fr={labels.deadline.fr} data-ar={labels.deadline.ar}>{labels.deadline.fr}</dt><dd>{c.deadline}</dd></div>}
             {c.exam_date && <div><dt data-fr={labels.exam.fr} data-ar={labels.exam.ar}>{labels.exam.fr}</dt><dd>{c.exam_date}</dd></div>}
             {c.published_date && <div><dt data-fr={labels.published.fr} data-ar={labels.published.ar}>{labels.published.fr}</dt><dd>{c.published_date}</dd></div>}

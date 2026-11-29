@@ -1782,6 +1782,7 @@ function renderSpaceVisual(space) {
 }
 
 function render() {
+  window.__KITN_RENDER_STAGE = "render:state";
   // Local contribution tools are not a public navigation space; keep old sessions safe.
   if (activeSpace === "contribuer") activeSpace = "all";
   const c = COPY[lang];
@@ -1820,12 +1821,15 @@ function render() {
   const watchCount = visibleItems.filter((it) => resolveItemSpace(it) === "veille").length;
   const hubCards = spaces.filter((s) => s.id !== "all");
 
+  window.__KITN_RENDER_STAGE = "render:derived-data";
+
   document.documentElement.lang = lang;
   document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
 
   const app = document.getElementById("app");
   if (!app) return;
 
+  window.__KITN_RENDER_STAGE = "render:template";
   app.innerHTML = `
     <header class="topbar">
       <a href="#" class="brand" id="brand-home">
@@ -2221,6 +2225,7 @@ function render() {
   `;
   document.body.classList.toggle("is-article-view", Boolean(activeArticleItem));
 
+  window.__KITN_RENDER_STAGE = "render:dom-ready";
   document.getElementById("brand-home")?.addEventListener("click", (e) => {
     e.preventDefault();
     activeSpace = "all";
@@ -2578,6 +2583,7 @@ function render() {
     exportJsonPayload(getFilteredItems(), "kitn-export.json");
   });
 
+  window.__KITN_RENDER_STAGE = "render:results";
   try {
     renderResults();
   } catch (error) {
@@ -2587,6 +2593,7 @@ function render() {
       resultsGrid.innerHTML = `<p class="render-fallback" role="status">${lang === "ar" ? "تعذر عرض النتائج. بقية الفضاء متاحة." : "Les résultats ne peuvent pas être affichés pour le moment. Le reste de l’espace reste disponible."}</p>`;
     }
   }
+  window.__KITN_RENDER_STAGE = "render:modal";
   try {
     renderModal();
   } catch (error) {
@@ -2594,6 +2601,7 @@ function render() {
     activeModalItem = null;
   }
 
+  window.__KITN_RENDER_STAGE = "render:statistics-init";
   // Statistical datasets are large: fetch them only when the user opens this space.
   if (activeSpace === "chiffres") {
     if (statisticsView === "regional") {
@@ -2764,6 +2772,7 @@ document.addEventListener("click", (event) => {
     notice.setAttribute("role", "alert");
     notice.dataset.errorName = String(error?.name || "Error").slice(0, 80);
     notice.dataset.errorMessage = String(error?.message || "Unknown render error").slice(0, 180);
+    notice.dataset.renderStage = String(window.__KITN_RENDER_STAGE || "unknown").slice(0, 80);
     notice.textContent = lang === "ar"
       ? "تعذر عرض هذا الفضاء. يرجى المحاولة مجدداً."
       : "Impossible d'afficher cet espace. Réessayez dans un instant.";

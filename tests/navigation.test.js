@@ -508,6 +508,17 @@ test("failed navigation restores every state dimension changed by the delegated 
   }
 });
 
+test("browser back and forward navigation rolls back safely when a route cannot render", () => {
+  const start = source.indexOf('window.addEventListener("popstate", () => {');
+  const end = source.indexOf('\n});', start);
+  assert.ok(start >= 0 && end > start);
+  const handler = source.slice(start, end);
+  assert.match(handler, /try\s*\{[\s\S]*render\(\)/);
+  assert.match(handler, /catch\s*\(error\)/);
+  assert.match(handler, /window\.history\.replaceState/);
+  assert.match(handler, /data-render-stage|dataset\.renderStage/);
+});
+
 test("header section links use immediate SPA navigation without a document reload", () => {
   for (const [id, path] of [
     ["all", "/"],

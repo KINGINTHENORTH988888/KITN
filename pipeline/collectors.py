@@ -2739,7 +2739,7 @@ def collect_bank_al_maghrib_ckan(source: dict) -> list[dict]:
     max_bytes = max(100_000, min(int(source.get("max_resource_bytes") or 8_000_000), 20_000_000))
     timeout = int(source.get("download_timeout") or 30)
 
-    def extract_dataset(dataset: dict) -> tuple[list[dict], str | None]:
+    def extract_dataset(dataset: dict) -> tuple[list[dict], str | None, bool]:
         resources = [
             resource for resource in (dataset.get("resources") or [])
             if str(resource.get("format") or "").upper() == "XLSX"
@@ -2748,7 +2748,7 @@ def collect_bank_al_maghrib_ckan(source: dict) -> list[dict]:
         ]
         if not resources:
             title = clean_text(dataset.get("title") or dataset.get("name") or "Jeu BAM")
-            return [], f"{title}: aucune ressource XLSX active dans le catalogue CKAN."
+            return [], f"{title}: aucune ressource XLSX active dans le catalogue CKAN.", False
         resources.sort(key=lambda item: str(item.get("last_modified") or item.get("created") or ""), reverse=True)
         resource = resources[0]
         try:
@@ -2765,33 +2765,37 @@ def collect_bank_al_maghrib_ckan(source: dict) -> list[dict]:
                 # branches and addresses). They are useful reference material,
                 # but not time series; do not report them as failed extraction.
                 if _bam_ckan_is_reference_directory(rows):
-                    return [], None
+                    return [], None, True
                 title = clean_text(dataset.get("title") or dataset.get("name") or "Jeu BAM")
                 preview = " || ".join(" | ".join(clean_text(cell) for cell in row[:8] if clean_text(cell)) for row in rows[:12] if row)
                 preview = preview[:500]
-                return [], f"{title}: aucune série reconnue dans le classeur {clean_text(resource.get('name') or '')}. Aperçu: {preview}"
-            return extracted, None
+                return [], f"{title}: aucune série reconnue dans le classeur {clean_text(resource.get('name') or '')}. Aperçu: {preview}", False
+            return extracted, None, False
         except Exception as exc:
             title = clean_text(dataset.get("title") or dataset.get("name") or "Jeu BAM")
-            return [], f"{title}: {str(exc)[:180]}"
+            return [], f"{title}: {str(exc)[:180]}", False
 
     output = []
     extraction_errors = []
+    ignored_reference_directories = 0
     selected_datasets = datasets[:max_datasets]
     # Five concurrent downloads keep the daily workflow bounded without overloading the open-data portal.
     with ThreadPoolExecutor(max_workers=max(1, min(5, len(selected_datasets)))) as executor:
-        for extracted, error in executor.map(extract_dataset, selected_datasets):
+        for extracted, error, was_reference_directory in executor.map(extract_dataset, selected_datasets):
             output.extend(extracted)
             if error:
                 extraction_errors.append(error)
+            if was_reference_directory:
+                ignored_reference_directories += 1
 
     if extraction_errors:
         if output:
             output[0]["statistics_collection_warnings"] = extraction_errors
         else:
             raise RuntimeError("Aucune ressource BAM n'a pu être extraite. " + " | ".join(extraction_errors[:5]))
-    if not output and not extraction_errors:
+    if not output and not extraction_errors and not ignored_reference_directories:
         raise RuntimeError("Le catalogue CKAN BAM n'a fourni aucune ressource XLSX active.")
+    # An all-reference catalogue is a valid empty result, not a collector failure.
     return output
 
 

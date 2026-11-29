@@ -450,6 +450,10 @@ class TestSourceHealthCoverage(unittest.TestCase):
         )
         self.assertEqual(missing["invalid_health_row_statuses"], ["0"])
         self.assertEqual(unknown["invalid_health_row_statuses"], ["0"])
+        # Missing status preserves legacy one-to-one ID coverage, but an
+        # explicitly supplied invalid status makes the row untrustworthy.
+        self.assertTrue(missing["coverage_complete"])
+        self.assertFalse(unknown["coverage_complete"])
         self.assertFalse(missing["diagnostics_complete"])
 
     def test_distinguishes_stale_from_invalid_row_check_timestamps(self):

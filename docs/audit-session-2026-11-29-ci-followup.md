@@ -136,3 +136,21 @@ Commit des deux tests supplémentaires : `eee296aca9570180a6944bbb4aa33f521bc5d5
 - leurs résultats verts ne valident donc pas les deux nouveaux tests ni le correctif BAM dans son état actuel.
 
 La tentative de déclenchement automatique par commit n'a pas produit de nouveau run. Il faut un lancement manuel autorisé ou un nouveau déclencheur GitHub Actions pour obtenir une preuve CI sur la tête actuelle. Ne pas déclarer le correctif validé avant ce résultat.
+
+
+## 11. Correctif BAM complémentaire — catalogue composé uniquement de répertoires
+
+La revue du chemin d'exécution complet a révélé un cas non couvert par le premier correctif : lorsque tous les classeurs XLSX sélectionnés sont des répertoires de référence, chaque classeur était correctement ignoré, mais la fonction levait ensuite une erreur globale parce qu'aucune série n'avait été extraite.
+
+Correction appliquée :
+- le résultat interne de chaque téléchargement distingue maintenant une ressource de référence reconnue d'une erreur réelle ;
+- un catalogue ne contenant que des répertoires de référence renvoie une liste vide valide ;
+- les erreurs de téléchargement ou d'extraction réelles restent des erreurs et ne sont pas masquées ;
+- si le catalogue ne contient aucun XLSX actif et aucun répertoire de référence reconnu, le garde-fou initial reste actif.
+
+Un test d'intégration ciblé simule un catalogue CKAN contenant uniquement le classeur de détail des implantations bancaires. Il vérifie que le collecteur renvoie `[]` sans lever d'exception.
+
+Commit code : `2fba462d4ee0792be34183efd62fff7aec6178a9`.
+Commit test : `158d4fe8274d962d545d0c16d12a08000f0ca675`.
+
+Le fichier BAM compte désormais six tests. Ils sont enregistrés sur la branche, mais la CI doit encore s'exécuter sur la tête actuelle avant de considérer cette correction comme validée.

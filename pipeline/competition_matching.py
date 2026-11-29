@@ -82,9 +82,13 @@ def classify_competition_notice(notice: dict) -> dict:
         and not explicit_scale_conflict
         and (not explicit_scales or explicit_scales == {11})
     )
+    has_administrator_role = (
+        "administrateur" in combined
+        or bool(_contains(combined, ("متصرف", "المتصرف")))
+    )
     if not has_admin_first_grade and (
         second_grade_is_target_scale
-        or (has_scale_11 and "administrateur" in combined)
+        or (has_scale_11 and has_administrator_role and not explicit_scale_conflict)
     ):
         categories.append("administrateur_echelle_11")
     if _contains(combined, tuple(_norm(x) for x in IRAT_TOKENS)):

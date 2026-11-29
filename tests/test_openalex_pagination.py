@@ -171,7 +171,7 @@ class TestOpenAlexPagination(unittest.TestCase):
     def test_openalex_rate_limit_reason_accepts_documented_top_level_and_nested_payloads(self):
         self.assertEqual(_openalex_rate_limit_reason({"reason": " DAILY_BUDGET "}), "daily_budget")
         self.assertEqual(_openalex_rate_limit_reason({"error": {"reason": "requests_per_second"}}), "requests_per_second")
-        self.assertEqual(_openalex_rate_limit_reason({"reason": None, "error": "Too Many Requests"}), "too many requests")
+        self.assertEqual(_openalex_rate_limit_reason({"reason": None, "error": "Too Many Requests"}), "")
         self.assertEqual(_openalex_rate_limit_reason({}), "")
 
     def test_daily_budget_429_opens_circuit_without_sleeping_or_retrying(self):

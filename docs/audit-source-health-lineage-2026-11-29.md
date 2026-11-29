@@ -49,3 +49,14 @@ Un test de régression a été ajouté à `tests/test_sources_health.py` : un ra
 ## Prochaine action opérationnelle
 
 Déclencher une exécution autorisée de `KITN Veille Automatisée` sur cette branche, puis vérifier les 22 identifiants, les statuts individuels, les compteurs, l'horodatage et l'identité des deux fichiers de santé. Le gate strict doit passer avant le commit des données générées.
+
+
+## Vérifications read-only du 29 novembre — commit `4155c576`
+
+Le workflow PR `validate-pull-request` (run GitHub Actions `46223330246`) a terminé avec succès les étapes suivantes :
+
+- `Check configured source health coverage`
+- `Validate HCP 2026 social indicators PDF (read-only)`
+- `Validate Al Alam Arabic RSS feed (read-only)`
+
+Cela apporte une preuve d'exécution indépendante pour les deux sources récemment ajoutées : leurs validateurs dédiés ont réussi dans le workflow PR. Cela ne remplace toujours pas une exécution de `pipeline.run_pipeline` qui produirait les 22 lignes dans le rapport consolidé. Le job `collect-and-update` est ignoré sur une PR par conception, et le contrôle read-only ne modifie pas les snapshots générés.

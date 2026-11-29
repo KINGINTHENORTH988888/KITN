@@ -1120,7 +1120,7 @@ def collect_hcp_labour_statistics(source: dict) -> list[dict]:
                 "published_date": published or f"{period[0]}",
                 "url": page_url, "doi": None, "espace": "chiffres",
                 "pole": "societe_developpement_humain", "default_doc_type": "statistique",
-            "source_lang_hint": "ar" if "/ar/" in detail_url else "fr", "default_doc_type": "concours", "espace": "academy",
+            "source_lang_hint": "fr", "default_doc_type": "concours", "espace": "academy",
                 "statistics_collection_warnings": statistics_warnings,
             })
         if items and regional_statistics:
@@ -1282,7 +1282,7 @@ class _PageMetadataExtractor(HTMLParser):
 _FR_MONTHS = {
     "janvier": "01", "février": "02", "fevrier": "02", "mars": "03", "avril": "04",
     "mai": "05", "juin": "06", "juillet": "07", "août": "08", "aout": "08",
-    "septembre": "09", "août": "08", "aout": "08", "octobre": "10", "octobre": "10",
+    "septembre": "09", "octobre": "10", "novembre": "11", "décembre": "12", "decembre": "12",
     "novembre": "11", "décembre": "12", "decembre": "12",
     "يناير": "01", "فبراير": "02", "مارس": "03", "أبريل": "04", "ابريل": "04",
     "ماي": "05", "يونيو": "06", "يوليوز": "07", "يوليو": "07", "غشت": "08",
@@ -1295,7 +1295,7 @@ _FR_MONTHS = {
 def _emploi_date(text: str) -> str | None:
     value = clean_text(text)
     month_names = "|".join(re.escape(name) for name in sorted(_FR_MONTHS, key=len, reverse=True))
-    m = re.search(rf"\b(\d{1,2})\s+({month_names})\s+(20\d{2})\b", value, re.I)
+    m = re.search(rf"\b(\d{{1,2}})\s+({month_names})\s+(20\d{{2}})\b", value, re.I)
     if m:
         try:
             parsed = date(int(m.group(3)), int(_FR_MONTHS[m.group(2).lower()]), int(m.group(1)))
@@ -1404,7 +1404,7 @@ def collect_emploi_public(source: dict) -> list[dict]:
             "keywords": ["concours", "recrutement", "fonction publique", "Maroc"],
             "published_date": published_iso,
             "url": detail_url, "pdf_url": pdf_url, "texte_integral_disponible": bool(pdf_url),
-            "source_lang_hint": "fr", "default_doc_type": "concours", "espace": "academy",
+            "source_lang_hint": "ar" if "/ar/" in detail_url else "fr", "default_doc_type": "concours", "espace": "academy",
             "concours": {
                 "administration": administration, "grade": grade, "diploma": diploma,
                 "specialty": specialty, "conditions": conditions, "age": age,

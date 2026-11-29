@@ -15,7 +15,7 @@ on:
       - "requirements.txt"
       - ".github/workflows/tests.yml"
   push:
-    branches: [main, "audit/kitn-quality-review-2026-11"]
+    branches: [main, "audit/kitn-quality-review-2026-11", "audit/kitn-reconciled-main-2026-11-29"]
     paths:
       - "docs/**"
       - "src/**"

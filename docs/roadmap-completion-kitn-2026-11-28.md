@@ -1932,3 +1932,46 @@ Commits de cette intervention :
 - PR #22 : 1 349 commits en avance, 2 en retard, 115 fichiers modifiés ; toujours ouverte, brouillon, non fusionnée et mergeable=false.
 - Aucun merge, rebase, déploiement de production, dépense ou collecte générale.
 - Progression globale : 56 % — inchangée. Le travail visuel interne est implémenté, mais les validations automatisées et la recette navigateur ne sont pas confirmées ; il ne justifie pas encore un point de progression global supplémentaire.
+
+
+## Reprise — navigation SPA et couverture CI frontend (29 novembre 2026)
+
+### Défaut de navigation corrigé
+L'analyse du gestionnaire de clics dans src/main.js a révélé que les liens portant data-space-id exécutaient le rendu SPA mais ne neutralisaient pas l'action native du lien. Le navigateur pouvait donc déclencher en parallèle un chargement complet, ce qui correspond au symptôme de navigation nécessitant une actualisation ou donnant une impression de réponse retardée.
+
+Correction dans src/main.js :
+- interception des clics ordinaires via event.preventDefault();
+- navigation SPA immédiate, sans rechargement complet ;
+- maintien de pushState, du rendu immédiat et de la fermeture du menu mobile ;
+- conservation du comportement natif pour Ctrl/Cmd/Shift/Alt-clic et les clics non principaux.
+
+Le test tests/navigation.test.js vérifie désormais preventDefault et la conservation des clics modifiés.
+
+### CI frontend renforcée
+Le workflow .github/workflows/tests.yml exécutait auparavant uniquement la suite Python. Il a été étendu :
+- déclenchement PR et push sur src/**, package.json et package-lock.json ;
+- job Python inchangé en lecture seule ;
+- job frontend indépendant : npm ci, npm run test:frontend et npm run build.
+
+Le filtre push inclut aussi les changements de tests, docs, sources, scripts et configuration du workflow. Les deux jobs s'exécutent sur les changements de l'interface.
+
+### Commits supplémentaires
+- 38d4b32e694804e405e687aed7ed866a31eb23eb — correction du comportement de navigation SPA.
+- 9efe9ffa96a7ae6bebd96fe0eb8ff1ccf642157d — tests de navigation, interception des clics et clics modifiés.
+- 5cb91140be5cd45659e4765c90079062bb45f3ec — exécution du workflow frontend et Python sur le code corrigé.
+- 6f9dd5b1237d24e1dd69232d811cef40a634a25e — couverture des changements src/** et dépendances dans le déclenchement push CI.
+
+### Validations confirmées
+- GitHub Actions Tests sur le SHA 6f9dd5b : succès, jobs python-tests et frontend-tests.
+- Dans le job frontend : npm ci, npm run test:frontend et npm run build terminés avec succès.
+- Dans le job Python : python -m unittest discover -s tests -v terminé avec succès.
+- Workflow KITN Veille Automatisée sur 38d4b32 : succès. Les étapes de tests Python, contrôles de santé des sources, validations HCP EMO/social, flux RSS Al Alam, snapshots statistiques national/régional, index scientifique, tests frontend, build Vite et build Astro ont toutes terminé avec succès.
+- Cloudflare Pages sur 9efe9ff : check terminé avec succès ; déploiement de prévisualisation uniquement.
+- Ces validations ne certifient pas encore la recette manuelle dans un vrai navigateur desktop/mobile/RTL sur la tête la plus récente.
+
+### État GitHub et garde-fous
+- Tête après la couverture CI : 6f9dd5b1237d24e1dd69232d811cef40a634a25e.
+- PR #22 : ouverte, brouillon, non fusionnée ; 1 354 commits en avance, 2 en retard ; 115 fichiers modifiés ; mergeable=false.
+- Comparaison main...branche : diverged. Aucun merge, rebase ou déplacement de main.
+- Aucun déploiement de production, dépense, abonnement ou écrasement de données.
+- Progression globale maintenue à 56 % : les validations CI renforcent la confiance technique, mais la recette navigateur et plusieurs phases métier/données restent ouvertes.

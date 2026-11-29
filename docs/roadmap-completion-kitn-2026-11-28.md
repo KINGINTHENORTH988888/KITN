@@ -2053,3 +2053,56 @@ Le tourisme ne sera pas une vidéo répétée dans les rubriques existantes. Il 
 - Cloudflare Pages preview : succès. URL de commit : https://de5d8fbc.kitn.pages.dev ; URL de branche : https://audit-kitn-quality-review-20.kitn.pages.dev.
 - L'automatisation de navigateur interactive n'a pas pu démarrer dans l'environnement courant ; le test réel des clics et l'observation de l'exception runtime restent non confirmés. Aucun achat ou rechargement n'a été effectué.
 - Le build Pages est une prévisualisation de branche ; aucune fusion ni publication de production n'a été lancée.
+
+
+---
+
+## Mise à jour de continuité — 29 novembre 2026
+
+**Tête de branche au moment de cette note :** `5486121313d8c6f3220866a2b785941d5d25c04a` (les contrôles CI de ce commit sont en cours au moment de la rédaction).  
+**PR #22 :** ouverte, en brouillon, non fusionnée. **116 fichiers modifiés** selon les métadonnées GitHub.  
+**Comparaison GitHub avec `main` :** 1 409 commits en avance et 2 en retard ; état divergent. Le diff est volumineux et la revue de la branche reste un préalable à toute fusion.  
+**Production :** inchangée.  
+**Avancement global de référence : 57 %** — aucun gain de pourcentage n'est accordé pour les seuls tests/diagnostics.
+
+### Validation de la tête précédente
+
+Sur `000f65bf2a7529753bcaac95800161b10011248d` :
+- Tests Python : réussis.
+- Tests frontend : réussis.
+- Validation PR automatisée : réussie.
+- Cloudflare Pages Preview : déploiement réussi, URL `https://c84d039d.kitn.pages.dev`.
+- Cloudflare Workers Build : réussi.
+- Le job `collect-and-update` a été ignoré (déclenchement PR/push non éligible) ; aucune collecte fraîche ne doit être déduite de ce résultat.
+
+### Constat de rendu sur la preview précédente
+
+Extraction des pages publiques sur la preview `c84d039d` :
+- Accueil, Veille, Études & recherche, Bibliothèque et Academy ont présenté des compteurs nuls et/ou des messages d'erreur asynchrones.
+- Maroc en chiffres a affiché un état « Chargement… » sans indicateurs visibles au moment de l'extraction.
+- Ces constats montrent que la réussite du build et du déploiement ne suffit pas à certifier le bon fonctionnement du site.
+
+Contrôle des fichiers de données sur la branche :
+- Index documentaire : 269 notices, généré le 28 novembre 2026 à 16:19:02 UTC.
+- Après application de la règle de dates futures déjà présente dans le code, 245 notices restent visibles théoriquement ; répartition : 158 science, 37 bibliothèque, 21 Academy, 21 chiffres, 8 veille. Les 24 notices signalées avec anomalie/date future et les 8 autres dates calendaires futures sont exclues du total visible ; certains éléments peuvent cumuler les deux critères.
+- Rapport de santé : 20 lignes pour 22 sources actives dans le registre ; rapport daté du 28 novembre 2026 à 16:19:02 UTC. Deux sources actives sans ligne de santé doivent rester explicitement « non vérifiées ».
+- Séries régionales : le fichier contient 342 séries.
+- Le fichier national `data/statistics.json` dépasse la limite de lecture du connecteur GitHub utilisé ici ; son contenu complet n'a pas été relu par ce moyen.
+
+### Diagnostic supplémentaire ajouté
+
+- Le rendu asynchrone `renderSafelyAfterAsync` expose maintenant dans l'alerte le nom/type d'erreur, le message, la phase de rendu et le contexte du chargement, comme le mécanisme de navigation.
+- Test frontend ajouté pour vérifier la présence de ce diagnostic.
+- Commits : `98ed5391572888c50c1536d29e0e672be0988eb1` et `5486121313d8c6f3220866a2b785941d5d25c04a`.
+- Les contrôles Python, frontend et Pages pour `5486121` étaient encore en cours lors de cette mise à jour ; ne pas les déclarer verts avant confirmation.
+- Le test navigateur interactif n'a pas démarré : le service de navigateur externe a refusé l'exécution pour solde insuffisant. Aucun paiement ni recharge n'a été effectué ou autorisé.
+
+### Priorités immédiates de reprise
+
+1. Récupérer le résultat des trois contrôles sur `5486121` et le nouvel URL Pages Preview.
+2. Sur cette nouvelle preview, lire le diagnostic visible de l'erreur asynchrone et identifier l'exception réelle ; ne pas faire de correction spéculative.
+3. Contrôler le chargement des ressources JSON et le rendu des 245 notices théoriquement visibles, des 342 séries régionales et des indicateurs nationaux.
+4. Refaire les tests navigateur interactifs dès qu'un moyen disponible et autorisé le permet, sans achat automatique.
+5. Corriger les écarts de données de santé (22 sources activées vs 20 lignes), puis auditer les dates futures et les contenus exclus.
+6. Continuer les phases A à J ci-dessus ; conserver le verrouillage de merge et production.
+

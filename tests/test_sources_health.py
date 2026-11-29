@@ -537,5 +537,64 @@ class TestSourceHealthCoverage(unittest.TestCase):
                 self.assertFalse(result["coverage_complete"])
 
 
+    def test_health_status_counts_distinguish_complete_diagnostics_from_source_success(self):
+        now = datetime(2026, 11, 29, 12, 0, tzinfo=timezone.utc)
+        result = compare_source_health(
+            [{"id": "ok"}, {"id": "warning"}, {"id": "error"}],
+            {
+                "updated_at": "2026-11-29T11:30:00Z",
+                "active_sources": 3,
+                "total_fetched": 1,
+                "total_accepted": 1,
+                "sources": [
+                    {"source_id": "ok", "status": "ok", "checked_at": "2026-11-29T11:30:00Z", "fetched": 1, "accepted": 1},
+                    {"source_id": "warning", "status": "warning", "checked_at": "2026-11-29T11:30:00Z", "fetched": 0, "accepted": 0},
+                    {"source_id": "error", "status": "error", "checked_at": "2026-11-29T11:30:00Z", "fetched": 0, "accepted": 0},
+                ],
+            },
+            now=now,
+        )
+        self.assertTrue(result["coverage_complete"])
+        self.assertTrue(result["diagnostics_complete"])
+        self.assertEqual(result["health_status_counts"], {"ok": 1, "warning": 1, "error": 1})
+
+    def test_strict_cli_reports_complete_diagnostics_without_claiming_failed_sources_are_healthy(self):
+        from scripts import validate_sources_health
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            sources_path = root / "sources.json"
+            health_path = root / "sources-health.json"
+            checked_at = datetime.now(timezone.utc).isoformat()
+            sources_path.write_text(
+                json.dumps([{"id": "healthy"}, {"id": "unavailable"}]),
+                encoding="utf-8",
+            )
+            health_path.write_text(
+                json.dumps({
+                    "updated_at": checked_at,
+                    "active_sources": 2,
+                    "total_fetched": 1,
+                    "total_accepted": 1,
+                    "sources": [
+                        {"source_id": "healthy", "status": "ok", "checked_at": checked_at, "fetched": 1, "accepted": 1},
+                        {"source_id": "unavailable", "status": "error", "error": "HTTP 403", "checked_at": checked_at, "fetched": 0, "accepted": 0},
+                    ],
+                }),
+                encoding="utf-8",
+            )
+            with patch.object(validate_sources_health, "SOURCES_FILE", sources_path), \\
+                 patch.object(validate_sources_health, "HEALTH_FILE", health_path), \\
+                 patch.object(sys, "argv", ["validate_sources_health.py", "--strict"]), \\
+                 patch("builtins.print") as mocked_print:
+                self.assertEqual(validate_sources_health.main(), 0)
+
+            printed = " ".join(
+                str(arg) for call in mocked_print.call_args_list for arg in call.args
+            )
+            self.assertIn("SOURCE HEALTH COMPLETE WITH ISSUES", printed)
+            self.assertIn('"error": 1', printed)
+            self.assertNotIn("SOURCE HEALTH OK", printed)
+
 if __name__ == "__main__":
     unittest.main()

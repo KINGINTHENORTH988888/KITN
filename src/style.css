@@ -2402,3 +2402,9 @@ textarea {
   .competition-card { padding: .9rem; }
   .competition-card-top { align-items: flex-start; flex-direction: column; }
 }
+
+
+.competition-deadline { display: inline-flex; padding: .3rem .6rem; border-radius: 999px; font-size: .76rem; font-weight: 650; }
+.competition-deadline.open { background: var(--ok-bg); color: var(--ok-text); }
+.competition-deadline.expired { background: var(--surface-alt); color: var(--muted); }
+.competition-deadline.unknown { background: var(--warn-bg); color: var(--warn-text); }

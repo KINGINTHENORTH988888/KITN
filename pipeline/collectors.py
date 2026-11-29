@@ -1351,10 +1351,6 @@ def collect_emploi_public(source: dict) -> list[dict]:
         body = clean_text(" ".join(parser.text_parts))
         admin_m = re.search(r"(?:Administration qui recrute|الإدارة المنظمة)\s*:?\s*(.+?)(?=\s*(?:Grade\s*:|الدرجة\s*:|Nombre de postes|عدد المناصب|Type de recrutement|نوع التوظيف|Type de dépôt|نوع الإيداع|Code du concours|رمز المباراة|Délai de dépôt|آخر أجل|Date du concours|تاريخ إجراء المباراة|Date de publication|تاريخ النشر|Téléchargement|تحميل الملفات|Description|معلومات عن المباراة))", body, re.I)
         grade_m = re.search(r"(?:Grade|الدرجة)\s*:?\s*(.+?)(?=\s*(?:Nombre de postes|عدد المناصب|Diplôme|Niveau d['’]études|الشهادة المطلوبة|المستوى الدراسي|Spécialité|Option|Filière|تخصص|التخصص|Conditions|Profil|شروط المشاركة|السن|Age|Âge|Délai|آخر أجل|Date du concours|تاريخ إجراء المباراة|Date de publication|تاريخ النشر|Type de recrutement|نوع التوظيف|Type de dépôt|نوع الإيداع|Code du concours|رمز المباراة|Administration organisatrice|الإدارة المنظمة))", body, re.I)
-            r"Grade\s*:\s*(.+?)(?=\s*(?:Nombre de postes|Diplôme|Niveau d['’]études|Spécialité|Option|Filière|Conditions|Profil|Age|Âge|Délai|Date du concours|Date de publication|Type de recrutement|Type de dépôt|Code du concours|Administration organisatrice))",
-            body,
-            re.I,
-        )
         posts_m = re.search(r"(?:Nombre de postes|عدد المناصب)\s*:\s*(\d+)", body, re.I)
         code_m = re.search(r"(?:\bCode du concours\b|رمز المباراة)\s*:?\s*(.+?)(?=\s*(?:\bAdministration organisatrice\b|الإدارة المنظمة|\bNombre de postes\b|عدد المناصب|\bType de recrutement\b|نوع التوظيف|\bType de dépôt\b|نوع الإيداع|\bSite de dépôt\b|موقع الإيداع|\bAge\b|Âge|السن|\bDélai\b|آخر أجل|\bDate du concours\b|تاريخ إجراء المباراة|\bDate de publication\b|تاريخ النشر|\bTéléchargement\b|تحميل الملفات|\bDescription\b|$))", body, re.I)
         deadline_m = re.search(r"(?:Délai de dépôt des candidatures|آخر أجل لإيداع(?: ملفات)? الترشيحات?)\s*:?\s*(.+?)(?=\s*(?:Date du concours|تاريخ إجراء المباراة|Date de publication|تاريخ النشر|Téléchargement|تحميل الملفات|Description|$))", body, re.I)

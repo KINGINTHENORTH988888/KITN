@@ -15,7 +15,7 @@ L'en-tête public comporte six entrées, sans afficher les outils internes d'adm
 3. **Veille** — actualités et suivi institutionnel, classés par domaines et par institutions.
 4. **Études & recherche** — publications scientifiques, études sectorielles, auteurs, disciplines, années et DOI.
 5. **Bibliothèque** — rapports, documents institutionnels, textes de référence, ressources téléchargeables et notices documentaires.
-6. **KITN Academy** — espace pédagogique séparé : concours, parcours, QCM, fiches et documents fournis par le propriétaire du projet.
+6. **Concours & opportunités** — veille de recrutement ciblée, avis officiels Emploi Public, conditions, correspondance avec le profil, échéances et liens de candidature.
 
 Les menus déroulants donnent accès à des sous-espaces utiles sans multiplier les liens dans l'en-tête. Le menu mobile reprend la même hiérarchie sous forme verticale.
 
@@ -42,7 +42,7 @@ Un même domaine peut alimenter plusieurs espaces. Exemple : une publication du 
 | Santé des sources et contrôles | Espace interne de pilotage, pas dans le menu public |
 | Contributions manuelles | Outil éditorial privé, pas une rubrique publique |
 | Favoris et recherche documentaire | Fonctionnalités transversales |
-| QCM et parcours concours | KITN Academy |
+| Avis officiels de recrutement et qualification personnalisée | Concours & opportunités |
 
 ## 5. Identité visuelle
 

@@ -253,6 +253,7 @@ def compare_source_health(
             and declared_count_matches
             and not invalid_report_count_fields
             and not invalid_health_row_count_fields
+            and not invalid_health_row_statuses
             and not aggregate_count_mismatches
         ),
     }

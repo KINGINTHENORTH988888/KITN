@@ -1,0 +1,67 @@
+# KITN — contrôle du rapport de santé des 22 sources (29 novembre 2026)
+
+## Portée et provenance
+
+- Dépôt : `KINGINTHENORTH988888/KITN`
+- Branche de travail : `audit/kitn-quality-review-2026-11`
+- PR : [#22](https://github.com/KINGINTHENORTH988888/KITN/pull/22), maintenue en brouillon.
+- Exécution : [GitHub Actions #46323075775](https://github.com/KINGINTHENORTH988888/KITN/actions/runs/46323075775)
+- Commit de l'exécution isolée : `51d813571d8e244021e114d651a79220d3864116`
+- Artefact : `kitn-audit-source-health-51d813571d8e244021e114d651a79220d3864116` (ID 15335076746).
+- Horodatage du rapport : `2026-11-29T23:23:43Z`.
+
+Le workflow a collecté dans l'espace temporaire du runner, validé le rapport, téléversé l'artefact et confirmé qu'aucune écriture Git (add/commit/push) n'avait été tentée. Aucun snapshot n'a été publié par cette exécution.
+
+## Contrôles reproductibles effectués sur l'artefact
+
+| Contrôle | Résultat |
+|---|---:|
+| Sources actives attendues | 22 |
+| Lignes de diagnostic | 22 |
+| Identifiants uniques | 22 |
+| Identifiants absents ou dupliqués | 0 |
+| Éléments examinés | 1 208 |
+| Éléments acceptés | 142 |
+| Statuts OK | 13 |
+| Avertissements | 7 |
+| Erreurs | 2 |
+| Âge du rapport au contrôle du workflow | 0,04 h |
+
+Les deux fichiers extraits, `data/sources-health.json` et `public/data/sources-health.json`, sont identiques. SHA-256 des deux fichiers : `3b813ad8c3579f72497489fcdbb4e8a188462dea854be3fb44564535c5d4a5bb`.
+
+## Anomalies à conserver explicitement
+
+### Erreurs
+
+- `openalex_morocco_policy` : HTTP 429, `Retry-After=2177s`. Le rapport recommande une clé OpenAlex gratuite et activée dans le secret GitHub Actions `OPENALEX_API_KEY`. Ne jamais inscrire la valeur de cette clé dans le dépôt ou les logs.
+- `bank_al_maghrib_monia` : HTTP 403. L'accès reste refusé ; aucune observation récente ne doit être fabriquée ni marquée comme fraîche.
+
+### Avertissements
+
+- `alalam_ar` : 9 éléments examinés, 0 accepté par les filtres de pertinence. Le flux a répondu, mais cela ne valide pas la qualité éditoriale du résultat.
+- Cinq sous-sources OpenAlex ont été différées par le coupe-circuit commun après le HTTP 429 initial.
+- `hcp_labour_statistics` : 8 éléments examinés, 1 accepté ; certaines séries régionales sont rejetées faute d'observations numériques exploitables, notamment pour Dakhla-Oued Ed-Dahab et Laâyoune-Sakia El Hamra.
+- Les autres avertissements sont détaillés directement dans le JSON de l'artefact.
+
+## Décision de réconciliation des snapshots
+
+Ne pas copier aveuglément l'artefact de santé dans le dépôt : il s'agit d'un diagnostic de collecte, pas d'une autorisation de publication automatique.
+
+La réconciliation connue doit préserver les données récentes de `main` :
+- index documentaire de `main` : 272 notices, dont 3 annonces technicien 4e grade / échelle 8 absentes de l'ancien index de la branche ; conserver ces notices ;
+- statistiques nationales : 845 indicateurs communs identiques ; la branche apporte 8 indicateurs HCP Social 2026 supplémentaires ; fusionner par identité de série et conserver les 845 données de `main`, puis réintégrer les 8 séries après validation ;
+- statistiques régionales : 342 séries HCP dans la branche, absentes de `main` ; conserver ce flux distinct et ses valeurs manquantes, sans les convertir en zéros ;
+- santé des sources : le rapport embarqué dans la branche avant l'audit ne comptait que 20 lignes et datait du 28 novembre ; le rapport frais de 22 lignes reste un artefact tant que sa revue n'est pas terminée.
+
+Les fichiers volumineux de statistiques doivent être récupérés et comparés par un moyen qui préserve leur contenu complet avant toute fusion. Une réponse de lecture sans contenu ne doit jamais être interprétée comme un fichier vide.
+
+## Garde-fous
+
+- Ne pas fusionner la PR #22.
+- Ne pas modifier `main`.
+- Ne pas déployer en production.
+- Ne pas remplacer les snapshots historiques par les fichiers temporaires de l'artefact.
+- Ne pas présenter MONIA ou OpenAlex comme rétablis.
+- Conserver la distinction entre tests applicatifs réussis, diagnostic des sources et validation des données réellement publiées.
+
+Ce document consigne les résultats du contrôle de l'artefact ; il ne constitue pas une publication de nouvelles données statistiques.

@@ -299,7 +299,7 @@ class TestSourceHealthCoverage(unittest.TestCase):
                     "active_sources": 1,
                     "total_fetched": 0,
                     "total_accepted": 0,
-                    "sources": [{"source_id": "a", "fetched": 0, "accepted": 0}],
+                    "sources": [{"source_id": "a", "status": "ok", "checked_at": datetime.now(timezone.utc).isoformat(), "fetched": 0, "accepted": 0}],
                 }),
                 encoding="utf-8",
             )
@@ -399,6 +399,51 @@ class TestSourceHealthCoverage(unittest.TestCase):
         self.assertTrue(result["coverage_complete"])
         self.assertEqual(result["missing_source_ids"], [])
         self.assertEqual(result["freshness_status"], "fresh")
+
+    def test_rejects_missing_or_unknown_health_row_status(self):
+        now = datetime(2026, 11, 29, 12, 0, tzinfo=timezone.utc)
+        missing = compare_source_health(
+            [{"id": "a"}],
+            {"sources": [{"source_id": "a", "checked_at": "2026-11-29T11:30:00Z"}]},
+            now=now,
+        )
+        unknown = compare_source_health(
+            [{"id": "a"}],
+            {"sources": [{"source_id": "a", "status": "success", "checked_at": "2026-11-29T11:30:00Z"}]},
+            now=now,
+        )
+        self.assertEqual(missing["invalid_health_row_statuses"], ["0"])
+        self.assertEqual(unknown["invalid_health_row_statuses"], ["0"])
+        self.assertFalse(missing["diagnostics_complete"])
+
+    def test_rejects_missing_invalid_stale_or_future_row_check_timestamp(self):
+        now = datetime(2026, 11, 29, 12, 0, tzinfo=timezone.utc)
+        cases = [
+            ("", "0.missing_or_invalid"),
+            ("2026-11-28T10:00:00Z", "0.stale"),
+            ("2026-11-29T13:00:00Z", "0.future"),
+            ("2026-13-29T11:00:00Z", "0.invalid"),
+        ]
+        for checked_at, expected in cases:
+            with self.subTest(checked_at=checked_at):
+                result = compare_source_health(
+                    [{"id": "a"}],
+                    {"sources": [{"source_id": "a", "status": "ok", "checked_at": checked_at}]},
+                    now=now,
+                )
+                self.assertEqual(result["invalid_health_row_timestamps"], [expected])
+                self.assertFalse(result["diagnostics_complete"])
+
+    def test_accepts_complete_recent_per_source_diagnostics(self):
+        now = datetime(2026, 11, 29, 12, 0, tzinfo=timezone.utc)
+        result = compare_source_health(
+            [{"id": "a"}],
+            {"sources": [{"source_id": "a", "status": "warning", "checked_at": "2026-11-29T11:30:00Z"}]},
+            now=now,
+        )
+        self.assertTrue(result["diagnostics_complete"])
+        self.assertEqual(result["invalid_health_row_statuses"], [])
+        self.assertEqual(result["invalid_health_row_timestamps"], [])
 
 
 if __name__ == "__main__":

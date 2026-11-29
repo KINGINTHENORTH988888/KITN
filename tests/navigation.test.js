@@ -483,6 +483,20 @@ test("navigation failures expose the exact render phase for diagnosis", () => {
   assert.match(source, /notice\.dataset\.errorMessage/);
 });
 
+test("asynchronous data loaders surface rerender exceptions instead of leaking rejected promises", () => {
+  assert.match(source, /function renderSafelyAfterAsync\(context\)/);
+  assert.match(source, /data-async-render-context/);
+  for (const context of [
+    "statistics-loading",
+    "statistics-loaded",
+    "regional-statistics-loading",
+    "regional-statistics-loaded",
+    "source-health-loaded",
+    "search-index-loaded"
+  ]) assert.ok(source.includes('renderSafelyAfterAsync("' + context + '")'), context);
+  assert.match(source, /KITN asynchronous render failed/);
+});
+
 test("dedicated space renderers are isolated so a component failure cannot blank navigation", () => {
   assert.match(source, /function renderSectionSafely\(sectionName, renderer\)/);
   assert.match(source, /KITN section render failed \[\$\{sectionName\}\]/);

@@ -62,7 +62,13 @@ def classify_competition_notice(notice: dict) -> dict:
     has_admin_second_grade = bool(_contains(combined, tuple(_norm(x) for x in ADMIN_GRADE_TOKENS)))
     has_scale_11 = bool(_contains(combined, tuple(_norm(x) for x in SCALE_11_TOKENS)))
     has_admin_first_grade = bool(_contains(combined, tuple(_norm(x) for x in ADMIN_FIRST_GRADE_TOKENS)))
-    if has_admin_second_grade or (has_scale_11 and "administrateur" in combined and not has_admin_first_grade):
+    scale_match = re.search(r"\\bechelle\\s+(\\d+)\\b", combined)
+    explicit_scale = int(scale_match.group(1)) if scale_match else None
+    second_grade_is_target_scale = has_admin_second_grade and explicit_scale in (None, 11)
+    if not has_admin_first_grade and (
+        second_grade_is_target_scale
+        or (has_scale_11 and "administrateur" in combined)
+    ):
         categories.append("administrateur_echelle_11")
     if _contains(combined, tuple(_norm(x) for x in IRAT_TOKENS)):
         categories.append("irat")

@@ -153,6 +153,15 @@ class TestSourceHealthCoverage(unittest.TestCase):
         )
         self.assertEqual(result["aggregate_count_mismatches"], ["total_fetched"])
 
+    def test_public_health_snapshot_is_an_exact_mirror_of_internal_snapshot(self):
+        from pathlib import Path
+
+        root = Path(__file__).resolve().parents[1]
+        internal = (root / "data" / "sources-health.json").read_bytes()
+        public = (root / "public" / "data" / "sources-health.json").read_bytes()
+
+        self.assertEqual(public, internal)
+
     def test_repository_snapshot_declared_count_matches_report_rows(self):
         import json
         from pathlib import Path

@@ -2288,3 +2288,11 @@ Comparaison relue après les correctifs du validateur :
   - Build Vite : **réussi** (17 modules transformés).
 - Le workflow séparé `KITN Veille Automatisée` sur les commits précédents avait échoué car il réexécutait la suite Python contenant le défaut désormais corrigé. Le workflow `Tests` du commit final est vert ; cela ne certifie pas encore une collecte réelle des 22 sources ni les contrôles live HCP/Al Alam de l'autre workflow.
 - Aucun snapshot de données modifié ; aucune fusion, aucun rebase et aucun déploiement de production.
+
+### Validation intégrée complète de la PR — 29 novembre 2026
+
+- Sur le commit documentaire `389e51e0450c62ebb6e1f651689d851c5e409c76`, le workflow **KITN Veille Automatisée** a également terminé avec succès (run `46306727155`).
+- Contrôles réussis dans le job `validate-pull-request` : tests Python, contrôle statique de couverture des sources, validation live du PDF HCP EMO régional, validation live du PDF HCP social 2026, validation live du flux RSS Al Alam, intégrité du snapshot statistique national et de son miroir public, intégrité du snapshot régional et de son miroir, intégrité de l'index scientifique et de son miroir, build Vite et build des assets Astro Worker.
+- Le job `collect-and-update` a été ignoré conformément à sa condition d'exécution : une poussée sur la branche d'audit ne doit pas lancer une collecte avec droits d'écriture. Ce résultat ne certifie donc pas la génération d'un nouveau rapport de santé pour les 22 sources.
+- Les validations live HCP et RSS réussies prouvent que les contrôles ponctuels de ces trois ressources ont fonctionné pendant ce run ; elles ne remplacent pas une collecte complète de toutes les sources.
+- Aucune donnée générée n'a été publiée et aucune action de production n'a été déclenchée.

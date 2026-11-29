@@ -1364,7 +1364,9 @@ def collect_emploi_public(source: dict) -> list[dict]:
             continue
         deadline = clean_text(deadline_m.group(1)) if deadline_m else ""
         exam_date = clean_text(exam_m.group(1)) if exam_m else ""
-        published = clean_text(published_m.group(1)) if published_m else ""
+        published_raw = clean_text(published_m.group(1)) if published_m else ""
+        published_iso = _emploi_date(published_raw) if published_raw else None
+        published = published_raw if published_iso else ""
         diploma = clean_text(diploma_m.group(1)) if diploma_m else ""
         specialty = clean_text(specialty_m.group(1)) if specialty_m else ""
         conditions = clean_text(conditions_m.group(1)) if conditions_m else ""
@@ -1397,7 +1399,7 @@ def collect_emploi_public(source: dict) -> list[dict]:
             "title": grade or listing_title, "abstract": " ".join(summary), "authors": [],
             "venue": "Emploi-Public.ma — " + administration,
             "keywords": ["concours", "recrutement", "fonction publique", "Maroc"],
-            "published_date": _emploi_date(published) if published else None,
+            "published_date": published_iso,
             "url": detail_url, "pdf_url": pdf_url, "texte_integral_disponible": bool(pdf_url),
             "source_lang_hint": "fr", "default_doc_type": "concours", "espace": "academy",
             "concours": {
@@ -1405,7 +1407,8 @@ def collect_emploi_public(source: dict) -> list[dict]:
                 "specialty": specialty, "conditions": conditions, "age": age,
                 "posts": int(posts_m.group(1)) if posts_m else None,
                 "deadline": deadline, "deadline_date": _emploi_date(deadline), "exam_date": exam_date,
-                "published_date": published, "code": clean_text(code_m.group(1)) if code_m else "",
+                "published_date": published, "published_date_raw": published_raw,
+                "published_date_iso": published_iso, "code": clean_text(code_m.group(1)) if code_m else "",
                 "detail_url": detail_url, "document_url": pdf_url,
             },
         })

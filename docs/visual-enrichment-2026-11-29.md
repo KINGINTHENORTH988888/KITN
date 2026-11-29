@@ -56,4 +56,4 @@ Modifications enregistrées sur la branche d'audit uniquement. PR #22 reste ouve
 
 La Tour Hassan n'a pas été supprimée : elle a été déplacée vers l'espace « Actualité & veille », où elle sert de repère visuel pour les institutions et la capitale. Le Parlement marocain reste dans « Concours & opportunités », avec le lien de licence CC BY-SA 4.0 conservé dans le crédit.
 
-Cette modification est enregistrée sur la branche d'audit. Le rendu, les chargements d'images et la compilation restent à valider sur le SHA actualisé.
+Cette modification est enregistrée sur la branche d'audit. Le build Vite et les 174 tests frontend ont été confirmés réussis dans les workflows de validation de la PR. Le rendu réel des images, leur disponibilité réseau et l'affichage mobile/RTL restent à vérifier dans un navigateur ; aucune recette visuelle manuelle n'est déclarée.

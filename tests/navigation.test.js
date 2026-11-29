@@ -485,7 +485,7 @@ test("navigation failures expose the exact render phase for diagnosis", () => {
 
 test("asynchronous data loaders surface rerender exceptions instead of leaking rejected promises", () => {
   assert.match(source, /function renderSafelyAfterAsync\(context\)/);
-  assert.match(source, /data-async-render-context/);
+  assert.match(source, /notice\.dataset\.asyncRenderContext/);
   for (const context of [
     "statistics-loading",
     "statistics-loaded",

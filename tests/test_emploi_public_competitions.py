@@ -34,15 +34,7 @@ class TestEmploiPublicCompetitionExtraction(unittest.TestCase):
         <a href="/media/avis.pdf">Arrêté du concours</a>
         </body></html>
         """
-        pdf_page = Mock()
-        pdf_page.extract_text.return_value = "شروط الترشيح: الحاصلين على شهادة الماستر أو الماستر المتخصص"
-        pdf_reader = Mock()
-        pdf_reader.pages = [pdf_page]
-        with (
-            patch("pipeline.collectors._fetch_text", side_effect=[listing, detail]),
-            patch("pipeline.collectors._fetch_pdf_bytes", return_value=b"%PDF-test"),
-            patch("pipeline.collectors.PdfReader", return_value=pdf_reader),
-        ):
+        with patch("pipeline.collectors._fetch_text", side_effect=[listing, detail]):
             items = collect_emploi_public({
                 "id": "emploi_public_maroc",
                 "url": "https://www.emploi-public.ma/fr/concours-liste?page=1",

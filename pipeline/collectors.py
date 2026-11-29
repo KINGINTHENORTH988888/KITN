@@ -1332,10 +1332,10 @@ def collect_emploi_public(source: dict) -> list[dict]:
         deadline_m = re.search(r"Délai de dépôt des candidatures\s+(.+?)(?=\s*(?:Date du concours|Date de publication|Téléchargement|Description))", body, re.I)
         exam_m = re.search(r"Date du concours\s+(.+?)(?=\s*(?:Date de publication|Téléchargement|Description))", body, re.I)
         published_m = re.search(r"Date de publication\\s+(.+?)(?=\\s*(?:Téléchargement|Description))", body, re.I)
-        diploma_m = re.search(r"(?:Diplôme(?:s)?(?:\\s+(?:requis|demandé(?:s)?)?)?|Niveau d['’]études)\\s*:?\\s*(.+?)(?=\\s*(?:Spécialité|Spécialités|Option|Conditions|Profil|Age|Âge|Délai|Date du concours|Date de publication|Téléchargement|Description))", body, re.I)
-        specialty_m = re.search(r"(?:Spécialité(?:s)?|Option(?:s)?|Filière(?:s)?)\\s*:?\\s*(.+?)(?=\\s*(?:Conditions|Profil|Age|Âge|Délai|Date du concours|Date de publication|Téléchargement|Description))", body, re.I)
-        conditions_m = re.search(r"(?:Conditions(?: d['’]accès)?|Profil recherché|Conditions de participation)\\s*:?\\s*(.+?)(?=\\s*(?:Délai de dépôt|Date du concours|Date de publication|Téléchargement|Description))", body, re.I)
-        age_m = re.search(r"(?:Age|Âge)\\s*(?:maximum)?\\s*:?\\s*(.{1,100}?)(?=\\s*(?:Délai|Date du concours|Date de publication|Téléchargement|Description))", body, re.I)
+        diploma_m = re.search(r"\b(?:Diplôme(?:s)?(?:\s+(?:requis|demandé(?:s)?)?)?|Niveau d['’]études)\s*:?\s*(.+?)(?=\s*(?:\bSpécialité\b|\bSpécialités\b|\bOption\b|\bConditions\b|\bProfil\b|\bAge\b|\bÂge\b|\bDélai\b|\bDate du concours\b|\bDate de publication\b|\bTéléchargement\b|\bDescription\b))", body, re.I)
+        specialty_m = re.search(r"\b(?:Spécialité(?:s)?|Option(?:s)?|Filière(?:s)?)\s*:?\s*(.+?)(?=\s*(?:\bConditions\b|\bProfil\b|\bAge\b|\bÂge\b|\bDélai\b|\bDate du concours\b|\bDate de publication\b|\bTéléchargement\b|\bDescription\b))", body, re.I)
+        conditions_m = re.search(r"\b(?:Conditions de participation|Conditions(?: d['’]accès)?|Profil recherché)\s*:?\s*(.+?)(?=\s*(?:\bDélai de dépôt\b|\bDate du concours\b|\bDate de publication\b|\bTéléchargement\b|\bDescription\b))", body, re.I)
+        age_m = re.search(r"\b(?:Age|Âge)\s*(?:maximum)?\s*:?\s*(.{1,100}?)(?=\s*(?:\bDélai\b|\bDate du concours\b|\bDate de publication\b|\bTéléchargement\b|\bDescription\b))", body, re.I)
         administration = clean_text(admin_m.group(1)) if admin_m else ""
         grade = clean_text(grade_m.group(1)) if grade_m else ""
         # Only official detail pages with administration and grade are indexed.

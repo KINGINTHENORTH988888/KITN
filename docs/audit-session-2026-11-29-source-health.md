@@ -155,7 +155,7 @@ Travaux enregistrés sur `audit/kitn-quality-review-2026-11` :
 
 État des données : l'index actuellement versionné contient 21 notices Emploi Public, mais aucune ne porte encore les métadonnées `concours` attendues par la nouvelle interface. Le dernier rapport source consulté indique une collecte Emploi Public réussie le 28 novembre 2026 (16 éléments acceptés). Le prochain vrai passage du pipeline devra enrichir l'index avec les nouveaux champs ; aucun résultat de collecte n'a été fabriqué pendant cette reprise.
 
-État CI au dernier contrôle : le build Cloudflare Pages du SHA `bde1d6c` a réussi. Le build du HEAD courant doit être recontrôlé ; aucun run GitHub Actions n'est associé au HEAD le plus récent. Aucun run GitHub Actions n'est associé au HEAD courant ; les derniers workflows GitHub verts disponibles concernent `85377cd`, pas les changements de cette session. Les tests ciblés restent donc à exécuter.
+État CI au dernier contrôle : le build Cloudflare Pages du SHA `bde1d6c` a réussi. Les builds plus récents doivent être contrôlés sur leur HEAD respectif. Aucun run GitHub Actions n'est associé au HEAD observé à ce contrôle ; les derniers workflows GitHub verts disponibles concernent `85377cd`, pas les changements de cette session. Les tests ciblés restent donc à exécuter.
 
 **Progression globale estimée : 55 %**. Le moteur et l'interface de la rubrique ont été renforcés, mais l'intégration sur données réellement collectées, l'exécution CI et la recette complète restent ouvertes.
 
@@ -176,7 +176,7 @@ Ces changements sont enregistrés sur la branche d'audit. Les tests ne sont pas 
 
 L'audit du parseur de dates côté Vite a révélé des antislashs doublés dans deux expressions régulières. Le moteur cherchait donc littéralement `\\d` au lieu de reconnaître les chiffres, ce qui faisait classer les échéances comme inconnues. Le calcul a été extrait dans `src/competition.js`, utilise des expressions régulières corrigées, valide le calendrier et calcule la journée courante dans `Africa/Casablanca`.
 
-Six tests Node déterministes couvrent les dates ISO, le format `JJ/MM/AAAA`, les échéances ouvertes/expirées, les dates impossibles et le passage de minuit UTC au Maroc. La fonction est importée dans l'interface Vite ; aucun comportement de production n'a été déployé.
+Six tests Node déterministes couvrent les dates ISO, le format `JJ/MM/AAAA`, les échéances ouvertes/expirées, les dates impossibles et le passage de minuit UTC au Maroc. Le calcul a été retiré de `src/main.js` pour éviter les expressions régulières dupliquées et rendre la logique directement testable. La fonction est importée dans l'interface Vite ; aucun comportement de production n'a été déployé.
 
 
 - Date officielle de publication invalide : la valeur brute est conservée pour audit, mais elle n'est plus affichée comme date fiable ni normalisée dans l'index. Un test couvre explicitement ce cas.

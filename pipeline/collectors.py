@@ -285,12 +285,13 @@ def _fetch_pdf_bytes(
                     return resp.read()
                 content_length = resp.headers.get("Content-Length") if resp.headers else None
                 try:
-                    if content_length is not None and int(content_length) > max_bytes:
-                        raise _PdfTooLargeError("PDF exceeds configured download budget.")
+                    declared_length = int(content_length) if content_length is not None else None
                 except (TypeError, ValueError):
                     # An absent or malformed Content-Length is not trusted; the
                     # bounded read below remains the authoritative size check.
-                    pass
+                    declared_length = None
+                if declared_length is not None and declared_length > max_bytes:
+                    raise _PdfTooLargeError("PDF exceeds configured download budget.")
                 payload = resp.read(max_bytes + 1)
                 if len(payload) > max_bytes:
                     raise _PdfTooLargeError("PDF exceeds configured download budget.")

@@ -1373,7 +1373,7 @@ def collect_emploi_public(source: dict) -> list[dict]:
                 "administration": administration, "grade": grade, "diploma": diploma,
                 "specialty": specialty, "conditions": conditions, "age": age,
                 "posts": int(posts_m.group(1)) if posts_m else None,
-                "deadline": deadline, "exam_date": exam_date,
+                "deadline": deadline, "deadline_date": _emploi_date(deadline), "exam_date": exam_date,
                 "published_date": published, "code": clean_text(code_m.group(1)) if code_m else "",
                 "detail_url": detail_url, "document_url": pdf_url,
             },

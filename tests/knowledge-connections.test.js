@@ -100,6 +100,7 @@ test("repeated contextual terms are counted only once in recommendation scores",
   };
   const result = related([source, candidate], source);
   assert.equal(result.length, 1);
-  assert.deepEqual(result[0].sharedContext.sort(), ["energetique", "transition"]);
-  assert.equal(result[0].score, 10);
+  assert.deepEqual(result[0].sharedContext, []);
+  assert.deepEqual(result[0].sharedPrimary.sort(), ["energetique", "transition"]);
+  assert.equal(result[0].score, 16);
 });

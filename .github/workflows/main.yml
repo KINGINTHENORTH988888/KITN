@@ -167,10 +167,6 @@ jobs:
           node -e 'const a=require("/tmp/kitn-web-npm-audit.json"); if (a.error) { console.log("ASTRO NPM AUDIT ERROR:", JSON.stringify(a.error)); process.exitCode=1; } else { const v=a.metadata?.vulnerabilities||{}; console.log("ASTRO NPM AUDIT SUMMARY:", JSON.stringify(v)); for (const [name,item] of Object.entries(a.vulnerabilities||{})) console.log("ASTRO NPM AUDIT:", name, "| severity:", item.severity, "| direct:", item.isDirect, "| range:", item.range, "| fix:", JSON.stringify(item.fixAvailable), "| via:", (item.via||[]).map(x => typeof x === "string" ? x : x.name).join(", ")); if ((v.total||0)>0) process.exitCode=1; }'
           npm --prefix web run build
 
-      - name: Enforce complete and fresh source health report (final gate)
-        if: always() && !cancelled() && github.event_name != 'pull_request'
-        run: PYTHONPATH=. python scripts/validate_sources_health.py --strict
-
   collect-and-update:
     timeout-minutes: 20
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
@@ -203,6 +199,9 @@ jobs:
           BKAM_API_KEY: ${{ secrets.BKAM_API_KEY }}
           OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
         run: PYTHONPATH=. python -m pipeline.run_pipeline
+
+      - name: Enforce complete and fresh source health report (final gate)
+        run: PYTHONPATH=. python scripts/validate_sources_health.py --strict
 
       - name: Sync Academy content to public for Vite production build
         run: |

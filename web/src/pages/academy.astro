@@ -17,6 +17,7 @@ const competitions = indexData.items.filter((item) =>
   item.source_id === 'emploi_public_maroc'
   && item.concours?.matching
   && item.concours.matching.status === 'correspondance_forte'
+  && !hasFuturePublicationDate(item)
 );
 
 const t = UI_TEXT.fr;
@@ -35,6 +36,20 @@ const labels = {
   exam: { fr: 'Date du concours', ar: 'تاريخ المباراة' },
   detected: { fr: 'Détecté le', ar: 'تاريخ الرصد' }
 };
+
+function hasFuturePublicationDate(item: { date_publication?: string | null; date_anomalie?: boolean; date_statut?: string }): boolean {
+  if (item.date_anomalie || item.date_statut === 'date_future_a_verifier') return true;
+  const raw = String(item.date_publication || '').slice(0, 10);
+  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(raw)) return false;
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Africa/Casablanca',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit'
+  }).formatToParts(new Date());
+  const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+  return raw > `${values.year}-${values.month}-${values.day}`;
+}
 
 function deadlineStatus(value?: string | null): 'open' | 'expired' | 'unknown' {
   if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return 'unknown';

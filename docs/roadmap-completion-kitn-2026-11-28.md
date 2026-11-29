@@ -1841,3 +1841,16 @@ Le test CLI vérifie maintenant le code retour, la présence de l'avertissement 
 - Le snapshot n'a pas été rafraîchi : une collecte réelle reste requise pour 22 diagnostics récents.
 
 **Progression globale : 55 % — inchangée.**
+
+## État Git et preview après validation complète — 29 novembre 2026
+
+Au contrôle de la tête `6a7b24beaed42ca7673ce3286edfee7095b66095` :
+- PR #22 toujours ouverte, en brouillon et non fusionnée ; 115 fichiers modifiés.
+- Branche d'audit : 1 335 commits en avance et 2 en retard sur `main`, état `diverged`, `mergeable=false`.
+- Les deux commits manquants de `main` sont des snapshots automatiques de données (`0dbf9ab` et `52caf3b`), pas des corrections de code. Ils expliquent la dérive récente. Aucun merge/rebase n'a été effectué.
+- CI sur cette tête : 323 tests Python, 174 tests frontend, validation complète Vite/Astro et validateurs read-only réussis ; les deux audits npm indiquent 0 vulnérabilité connue.
+- Le snapshot santé reste volontairement en avertissement : 20 lignes / 22 sources activées, 24,08 heures d'âge au contrôle. Le contrôle non strict a terminé avec succès et a exposé les deux sources manquantes ainsi que la fraîcheur dépassée. Le contrôle strict après collecte n'a pas été lancé.
+- Cloudflare Pages a publié la prévisualisation de branche : https://c5db01a1.kitn.pages.dev ; le check Cloudflare Pages est réussi. Le check Workers Builds est encore en cours au dernier contrôle.
+- La recette visuelle interactive du navigateur (chargement effectif des photos, mobile et RTL) n'a pas été faite ; l'automatisation navigateur n'a pas pu démarrer et aucun achat/crédit n'a été effectué.
+
+**Progression globale : 55 % — inchangée.** La branche reste en revue. Aucun merge, rebase, déploiement de production, collecte générale ni dépense.

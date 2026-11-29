@@ -95,3 +95,26 @@ Le workflow HCP EMO Live Validation a réussi :
 Estimation globale conservée à **54 %**. Aucun point ajouté pour la vérification des workflows, les validations déjà comptabilisées ou la documentation de cette reprise. Les données consolidées, les collecteurs bloqués/à confirmer, l'audit sémantique et la recette produit restent des chantiers majeurs.
 
 **Règles permanentes :** gratuit, préserver le travail, pas de merge, pas de rebase et pas de production sans autorisation explicite.
+
+
+## 9. Validation de la reprise documentaire — commit du 29 novembre
+Tête mise à jour : `c88401dc41327413c35c44471f7f3f7cdc6d6c83`.
+
+Après l'ajout du présent rapport, GitHub Actions a bien relancé les validations PR. Les trois workflows sont terminés avec succès :
+- Tests — run 636, job `python-tests` : 259 tests Python réussis.
+- KITN Veille Automatisée — run 793, job `validate-pull-request` : succès ; job `collect-and-update` : `skipped`, attendu sur PR.
+- HCP EMO Live Validation — run 404, job `validate-hcp-regional-pdf` : succès.
+
+Les logs de la tête `c88401d` confirment à nouveau :
+- 173 tests frontend réussis.
+- Build Vite réussi et build Astro : 6 pages.
+- Zéro vulnérabilité connue dans chacun des deux audits npm.
+- 853 indicateurs nationaux / 853 entrées, aucun sans pôle.
+- 269 notices, dont 245 visibles et 24 dates futures à vérifier.
+- Al Alam : 20 entrées RSS, 11 pertinentes.
+- HCP social 2026 : 8 indicateurs extraits.
+- Preview BAM CKAN : 1 048 séries valides sur 1 048 candidates ; MONIA reste bloqué en HTTP 403.
+
+Cette nouvelle validation confirme que le rapport de continuité ne casse pas les contrôles existants. Elle ne constitue toujours pas une collecte complète : `collect-and-update` est resté ignoré, et le rapport de santé consolidé doit être régénéré par un vrai run de pipeline.
+
+État PR après ce commit : toujours ouverte, brouillon, non fusionnée ; 100 fichiers modifiés et 1 060 commits au dernier état observé.

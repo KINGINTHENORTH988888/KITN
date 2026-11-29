@@ -1369,8 +1369,18 @@ def collect_emploi_public(source: dict) -> list[dict]:
         specialty = clean_text(specialty_m.group(1)) if specialty_m else ""
         conditions = clean_text(conditions_m.group(1)) if conditions_m else ""
         age = clean_text(age_m.group(1)) if age_m else ""
-        pdf_url = next((sanitize_url(urljoin(detail_url, href)) for href, label in parser.links
-                        if "arrêté" in label.casefold() or href.lower().split("?")[0].endswith(".pdf")), None)
+        pdf_candidates = []
+        for href, label in parser.links:
+            candidate = sanitize_url(urljoin(detail_url, href))
+            parsed_candidate = urlsplit(candidate) if candidate else None
+            if (
+                parsed_candidate
+                and parsed_candidate.scheme == "https"
+                and (parsed_candidate.hostname or "").lower() in {"emploi-public.ma", "www.emploi-public.ma"}
+                and ("arrêté" in label.casefold() or parsed_candidate.path.lower().endswith(".pdf"))
+            ):
+                pdf_candidates.append(candidate)
+        pdf_url = pdf_candidates[0] if pdf_candidates else None
         summary = [
             "Concours de recrutement de la fonction publique au Maroc.",
             f"Administration organisatrice : {administration}.", f"Grade : {grade}.",

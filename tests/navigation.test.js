@@ -670,7 +670,7 @@ test("popstate rollback restores the last successfully rendered entry, not the a
 });
 
 test("successful article and space navigation refresh the rollback snapshot", () => {
-  assert.equal((source.match(/lastSuccessfulNavigation = \{/g) || []).length, 4);
+  assert.equal((source.match(/lastSuccessfulNavigation = \{/g) || []).length, 5);
   assert.match(source, /window\.history\.pushState\(\{ kitnArticle: key \}[^\n]*\n\s*lastSuccessfulNavigation = \{/);
   assert.match(source, /window\.history\.pushState\(\{ kitnSpace: activeSpace \}[^\n]*\n\s*lastSuccessfulNavigation = \{/);
 });

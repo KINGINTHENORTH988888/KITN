@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-29T04:26:05Z",
+  "updated_at": "2026-11-29T16:17:56Z",
   "active_sources": 20,
   "total_fetched": 1141,
   "total_accepted": 123,
@@ -19,7 +19,7 @@
       "statistics_indicators": [],
       "statistics_warnings": [],
       "error": "HTTP Error 429: Too Many Requests",
-      "checked_at": "2026-11-29T04:26:05Z"
+      "checked_at": "2026-11-29T16:17:56Z"
     },
     {
       "source_id": "emploi_public_maroc",
@@ -36,7 +36,7 @@
       "statistics_indicators": [],
       "statistics_warnings": [],
       "error": null,
-      "checked_at": "2026-11-29T04:26:05Z"
+      "checked_at": "2026-11-29T16:17:56Z"
     },
     {
       "source_id": "cour_des_comptes_maroc",
@@ -53,7 +53,7 @@
       "statistics_indicators": [],
       "statistics_warnings": [],
       "error": null,
-      "checked_at": "2026-11-29T04:26:05Z"
+      "checked_at": "2026-11-29T16:17:56Z"
     },
     {
       "source_id": "hcp_maroc",
@@ -70,7 +70,7 @@
       "statistics_indicators": [],
       "statistics_warnings": [],
       "error": null,
-      "checked_at": "2026-11-29T04:26:05Z"
+      "checked_at": "2026-11-29T16:17:56Z"
     },
     {
       "source_id": "cese_maroc",
@@ -87,7 +87,7 @@
       "statistics_indicators": [],
       "statistics_warnings": [],
       "error": null,
-      "checked_at": "2026-11-29T04:26:05Z"
+      "checked_at": "2026-11-29T16:17:56Z"
     },
     {
       "source_id": "ires_maroc",
@@ -104,7 +104,7 @@
       "statistics_indicators": [],
       "statistics_warnings": [],
       "error": null,
-      "checked_at": "2026-11-29T04:26:05Z"
+      "checked_at": "2026-11-29T16:17:56Z"
     },
     {
       "source_id": "hal_science_morocco",
@@ -121,7 +121,7 @@
       "statistics_indicators": [],
       "statistics_warnings": [],
       "error": null,
-      "checked_at": "2026-11-29T04:26:05Z"
+      "checked_at": "2026-11-29T16:17:56Z"
     },
     {
       "source_id": "hespress_ar",
@@ -138,7 +138,7 @@
       "statistics_indicators": [],
       "statistics_warnings": [],
       "error": null,
-      "checked_at": "2026-11-29T04:26:05Z"
+      "checked_at": "2026-11-29T16:17:56Z"
     },
     {
       "source_id": "aujourdhui_maroc",
@@ -155,7 +155,7 @@
       "statistics_indicators": [],
       "statistics_warnings": [],
       "error": null,
-      "checked_at": "2026-11-29T04:26:05Z"
+      "checked_at": "2026-11-29T16:17:56Z"
     },
     {
       "source_id": "crossref_maroc",
@@ -172,7 +172,7 @@
       "statistics_indicators": [],
       "statistics_warnings": [],
       "error": null,
-      "checked_at": "2026-11-29T04:26:05Z"
+      "checked_at": "2026-11-29T16:17:56Z"
     },
     {
       "source_id": "world_bank_maroc",
@@ -196,7 +196,7 @@
       ],
       "statistics_warnings": [],
       "error": null,
-      "checked_at": "2026-11-29T04:26:05Z"
+      "checked_at": "2026-11-29T16:17:56Z"
     },
     {
       "source_id": "openalex_morocco_governance",
@@ -213,7 +213,7 @@
       "statistics_indicators": [],
       "statistics_warnings": [],
       "error": "HTTP Error 429: Too Many Requests",
-      "checked_at": "2026-11-29T04:26:05Z"
+      "checked_at": "2026-11-29T16:17:56Z"
     },
     {
       "source_id": "openalex_morocco_economy",
@@ -230,7 +230,7 @@
       "statistics_indicators": [],
       "statistics_warnings": [],
       "error": "HTTP Error 429: Too Many Requests",
-      "checked_at": "2026-11-29T04:26:05Z"
+      "checked_at": "2026-11-29T16:17:56Z"
     },
     {
       "source_id": "openalex_morocco_security",
@@ -247,7 +247,7 @@
       "statistics_indicators": [],
       "statistics_warnings": [],
       "error": "HTTP Error 429: Too Many Requests",
-      "checked_at": "2026-11-29T04:26:05Z"
+      "checked_at": "2026-11-29T16:17:56Z"
     },
     {
       "source_id": "openalex_morocco_social",
@@ -264,7 +264,7 @@
       "statistics_indicators": [],
       "statistics_warnings": [],
       "error": "HTTP Error 429: Too Many Requests",
-      "checked_at": "2026-11-29T04:26:05Z"
+      "checked_at": "2026-11-29T16:17:56Z"
     },
     {
       "source_id": "openalex_morocco_geopolitics",
@@ -281,7 +281,7 @@
       "statistics_indicators": [],
       "statistics_warnings": [],
       "error": "HTTP Error 429: Too Many Requests",
-      "checked_at": "2026-11-29T04:26:05Z"
+      "checked_at": "2026-11-29T16:17:56Z"
     },
     {
       "source_id": "bank_al_maghrib_monia",
@@ -298,7 +298,7 @@
       "statistics_indicators": [],
       "statistics_warnings": [],
       "error": "HTTP Error 403: Forbidden",
-      "checked_at": "2026-11-29T04:26:05Z"
+      "checked_at": "2026-11-29T16:17:56Z"
     },
     {
       "source_id": "hcp_labour_statistics",
@@ -315,7 +315,7 @@
       "statistics_indicators": [],
       "statistics_warnings": [],
       "error": "Aucun document exploitable détecté par le collecteur.",
-      "checked_at": "2026-11-29T04:26:05Z"
+      "checked_at": "2026-11-29T16:17:56Z"
     },
     {
       "source_id": "mef_tand_statistics",
@@ -342,7 +342,7 @@
       ],
       "statistics_warnings": [],
       "error": null,
-      "checked_at": "2026-11-29T04:26:05Z"
+      "checked_at": "2026-11-29T16:17:56Z"
     },
     {
       "source_id": "bank_al_maghrib_ckan",
@@ -1191,7 +1191,7 @@
         "Détail implantation bancaire: aucune série reconnue dans le classeur Détail_Implantation_Bancaire_2025.xlsx. Aperçu:  ||  || DIRECTION STATISTIQUES ET GESTION DES DONNEES IMPLANTATION BANCAIRE NATIONALE AU 31 DECEMBRE 2025 ||  ||  ||  || REGION | PREFECTURE / PROVINCE | LOCALITE | BANQUE | CATEGORIE | CODE GUICHET | NOM GUICHET | ADRESSE GUICHET || BENI MELLAL-KHENIFRA | AZILAL | AFOURAR | AL BARID BANK | BANQUE CONVENTIONNELLE | 0850811 | AFOURER | AFOURER || BENI MELLAL-KHENIFRA | AZILAL | AFOURAR | CREDIT POPULAIRE DU MAROC | BANQUE CONVENTIONNELLE | 0850581 | AFOURER | Afourer Quartier PAM || BENI MELLAL-K"
       ],
       "error": null,
-      "checked_at": "2026-11-29T04:26:05Z"
+      "checked_at": "2026-11-29T16:17:56Z"
     }
   ]
 }

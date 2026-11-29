@@ -32,6 +32,7 @@ class TestPipelineProcessors(unittest.TestCase):
     def test_pipeline_records_hcp_empty_listing_as_zero_series_warning(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
+            (root / "data").mkdir()
             sources_path = root / "sources.json"
             sources_path.write_text(
                 json.dumps([{

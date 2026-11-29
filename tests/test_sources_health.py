@@ -583,9 +583,9 @@ class TestSourceHealthCoverage(unittest.TestCase):
                 }),
                 encoding="utf-8",
             )
-            with patch.object(validate_sources_health, "SOURCES_FILE", sources_path), \\
-                 patch.object(validate_sources_health, "HEALTH_FILE", health_path), \\
-                 patch.object(sys, "argv", ["validate_sources_health.py", "--strict"]), \\
+            with patch.object(validate_sources_health, "SOURCES_FILE", sources_path), \
+                 patch.object(validate_sources_health, "HEALTH_FILE", health_path), \
+                 patch.object(sys, "argv", ["validate_sources_health.py", "--strict"]), \
                  patch("builtins.print") as mocked_print:
                 self.assertEqual(validate_sources_health.main(), 0)
 

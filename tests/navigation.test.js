@@ -443,6 +443,14 @@ test("homepage and dedicated spaces do not inject repeated tourism videos", () =
   assert.doesNotMatch(styles, /\.home-video-grid|\.home-video-frame/);
 });
 
+test("homepage photo overlay and navigation diagnostics remain explicit", () => {
+  assert.match(styles, /\.hero-art::after\s*\{/);
+  assert.match(styles, /rgba\(4,17,13,\.92\)/);
+  assert.match(source, /notice\.dataset\.errorName/);
+  assert.match(source, /notice\.dataset\.errorMessage/);
+  assert.match(styles, /\.render-fallback\s*\{/);
+});
+
 test("homepage hero is a full-bleed visual feature with responsive overlays", () => {
   assert.match(styles, /\.hero\s*\{[\s\S]*?min-height:\s*min\(740px/);
   assert.match(styles, /\.hero-photo::after\s*\{[\s\S]*?linear-gradient/);

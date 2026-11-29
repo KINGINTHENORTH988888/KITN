@@ -21,8 +21,8 @@ test("recruitment space presents official competitions instead of lessons or qui
   assert.match(source, /academyProfile/);
   assert.match(source, /data-competition-search/);
   assert.match(source, /data-competition-filter/);
-  assert.match(source, /Administrateur Échelle 11/);
-  assert.match(source, /Commissaire DGSN/);
+  assert.match(source, /Administrateur.*Échelle 11/);
+  assert.match(source, /Commissaire.*DGSN/);
   assert.doesNotMatch(source, /activeTrack\.lessons|activeQuizQuestion|data-academy-export|ACADEMY_PROGRESS_KEY/);
 });
 

@@ -10,12 +10,12 @@ Ajouter une photographie contextuelle discrète à l'accueil et aux pages d'espa
 
 ## Intégration réalisée
 
-- Accueil : photo de la Tour Hassan à Rabat dans le bloc hero, avec crédit Pexels.
+- Accueil : **Bab Boujloud à Fès**, pour ancrer visuellement KITN dans la ville de l'utilisateur.
 - Maroc en chiffres : paysage des montagnes de l'Atlas, pour évoquer la diversité territoriale.
-- Actualité & veille : façade du Parlement marocain.
+- Actualité & veille : **Tour Hassan à Rabat**, conservée comme repère de la capitale et des institutions.
 - Études & recherche : scène de lecture et de travail documentaire.
 - Bibliothèque : salle de lecture et rayonnages.
-- Concours & opportunités : photographie institutionnelle du Parlement marocain.
+- Concours & opportunités / Academy : photographie du Parlement marocain, en cohérence avec les institutions publiques.
 
 Les pages d'espaces affichent la photographie dans l'en-tête existant, sans ajouter une deuxième grande section ni déplacer les outils de recherche.
 
@@ -41,8 +41,9 @@ Pour la photographie Wikimedia, l'interface affiche l'auteur, un lien vers la pa
 ## Limites et validation restante
 
 - Les images sont chargées depuis Pexels et Wikimedia Commons ; elles ne sont pas encore auto-hébergées dans `public/`. La disponibilité dépend donc de ces hébergeurs et du réseau du visiteur.
-- La compilation Vite et les tests frontend doivent encore être exécutés sur le SHA exact après ces changements. Aucun résultat CI n'est confirmé à la création de ce rapport.
-- Vérifier le rendu réel sur desktop, mobile, RTL arabe et en cas d'échec de chargement d'une image.
+- Le build Vite racine et les tests frontend sont maintenant confirmés verts dans la CI de la PR (174 tests frontend, 0 échec) sur la tête contrôlée du 29 novembre 2026.
+- La recette visuelle interactive desktop/mobile et RTL arabe reste non effectuée : le navigateur automatisé n'a pas pu démarrer faute de solde disponible pour ce service. Aucun crédit ni achat n'a été ajouté.
+- Les URLs directes des images et les comportements de repli en cas d'indisponibilité des hébergeurs restent à vérifier dans un navigateur réel.
 - Évaluer plus tard un auto-hébergement optimisé (WebP/AVIF, tailles responsive) si l'accès et les droits de réutilisation sont confirmés.
 
 ## État

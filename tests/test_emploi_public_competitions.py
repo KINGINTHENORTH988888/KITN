@@ -168,6 +168,35 @@ class TestEmploiPublicCompetitionExtraction(unittest.TestCase):
         self.assertEqual(merged["concours"]["specialty"], "Gestion et marketing")
         self.assertEqual(merged["concours"]["matching"]["status"], "correspondance_forte")
 
+    def test_refresh_persists_reclassified_match_even_when_source_fields_are_unchanged(self):
+        existing = {
+            "id": "notice-3",
+            "titre_original": "Administrateur 2ème grade - échelle 11",
+            "source_id": "emploi_public_maroc",
+            "concours": {
+                "grade": "Administrateur 2ème grade - échelle 11",
+                "administration": "Ministère X",
+                "diploma": "Master",
+                "specialty": "Gestion",
+                "matching": {"status": "a_verifier"},
+            },
+        }
+        incoming = {
+            "id": "notice-3",
+            "titre_original": "Administrateur 2ème grade - échelle 11",
+            "source_id": "emploi_public_maroc",
+            "concours": {
+                "grade": "Administrateur 2ème grade - échelle 11",
+                "administration": "Ministère X",
+                "diploma": "Master",
+                "specialty": "Gestion",
+                "matching": {"status": "a_verifier"},
+            },
+        }
+        merged, changed = _merge_preserving_rich_fields(existing, incoming, "2026-11-29T12:00:00Z")
+        self.assertTrue(changed)
+        self.assertEqual(merged["concours"]["matching"]["status"], "correspondance_forte")
+
     def test_processed_notice_gets_profile_match_without_claiming_eligibility(self):
         raw = {
             "title": "Administrateur 2ème grade - échelle 11",

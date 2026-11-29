@@ -18,10 +18,16 @@ from pipeline.processors import (
     sanitize_url,
     validate_publication_date,
 )
-from pipeline.run_pipeline import _content_fingerprint, _doi_key, _merge_preserving_rich_fields, run
+from pipeline.run_pipeline import _content_fingerprint, _doi_key, _merge_preserving_rich_fields, _statistics_warning_stage, run
 
 
 class TestPipelineProcessors(unittest.TestCase):
+    def test_statistics_warning_stage_distinguishes_zero_from_partial_series(self):
+        self.assertEqual(_statistics_warning_stage(0), "collecte_statistique_sans_serie")
+        self.assertEqual(_statistics_warning_stage(1), "collecte_statistique_partielle")
+        self.assertEqual(_statistics_warning_stage(9), "collecte_statistique_partielle")
+
+
     def test_hcp_labour_statistics_extracts_latest_official_indicators(self):
         listing = '<a href="/Situation-du-marche-du-travail-au-Maroc-au-troisieme-trimestre-2026_a4364.html">Lire la suite</a>'
         article = """<html><head><meta property="og:title" content="Situation du marché du travail au Maroc au troisième trimestre 2026"/></head><body>

@@ -1,0 +1,96 @@
+"""Profile-aware qualification of Moroccan public-service recruitment notices.
+
+The matcher is deliberately conservative: it ranks notices, it never certifies
+legal eligibility. Missing essential diploma/speciality data goes to review.
+"""
+from __future__ import annotations
+
+import re
+import unicodedata
+
+
+PROFILE = {
+    "degrees": ("master", "licence"),
+    "specialities": (
+        "gestion", "marketing", "management", "commerce",
+        "sciences de gestion", "economie", "économie",
+    ),
+}
+ADMIN_TOKENS = (
+    "administrateur 2e grade", "administrateur deuxième grade",
+    "administrateur de 2eme grade", "administrateur 2ème grade",
+    "echelle 11", "échelle 11",
+)
+IRAT_TOKENS = ("institut royal de l'administration territoriale", "irat")
+DGSN_TOKENS = ("commissaire de police", "commissaire principal", "direction generale de la surete nationale", "dgsn")
+GENERIC_ADMIN_TOKENS = ("administrateur", "administration", "cadre administratif")
+
+
+def _norm(value: object) -> str:
+    text = unicodedata.normalize("NFKD", str(value or "").casefold())
+    text = "".join(ch for ch in text if not unicodedata.combining(ch))
+    text = re.sub(r"[^a-z0-9]+", " ", text)
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def _contains(text: str, tokens: tuple[str, ...]) -> list[str]:
+    return [token for token in tokens if _norm(token) and re.search(r"(?<![a-z0-9])" + re.escape(_norm(token)) + r"(?![a-z0-9])", text)]
+
+
+def classify_competition_notice(notice: dict) -> dict:
+    """Return a transparent match class and reasons for an official notice."""
+    title = _norm(notice.get("title"))
+    grade = _norm(notice.get("grade"))
+    administration = _norm(notice.get("administration"))
+    diploma = _norm(notice.get("diploma"))
+    specialty = _norm(notice.get("specialty"))
+    conditions = _norm(notice.get("conditions"))
+    combined = " ".join((title, grade, administration))
+    full_requirements = " ".join((diploma, specialty, conditions))
+
+    categories = []
+    if _contains(combined, tuple(_norm(x) for x in ADMIN_TOKENS)):
+        categories.append("administrateur_echelle_11")
+    if _contains(combined, tuple(_norm(x) for x in IRAT_TOKENS)):
+        categories.append("irat")
+    if _contains(combined, tuple(_norm(x) for x in DGSN_TOKENS)):
+        categories.append("commissaire_dgsn")
+    if not categories and _contains(combined, tuple(_norm(x) for x in GENERIC_ADMIN_TOKENS)):
+        categories.append("administrateur_autre")
+
+    degree_present = any(token in full_requirements for token in ("master", "licence", "bac 5", "bac 3", "diplome universitaire"))
+    specialty_hits = _contains(full_requirements, tuple(_norm(x) for x in PROFILE["specialities"]))
+    profile_match = bool(specialty_hits)
+    reasons = []
+    if categories:
+        reasons.append("Catégorie ciblée : " + ", ".join(categories))
+    if not degree_present:
+        reasons.append("Niveau de diplôme requis non confirmé dans les informations extraites")
+    if not full_requirements.strip():
+        reasons.append("Diplôme et spécialité non renseignés ou non extraits")
+    elif profile_match:
+        reasons.append("Spécialité compatible détectée : " + ", ".join(specialty_hits))
+    else:
+        reasons.append("Aucune spécialité gestion/marketing/management/commerce/économie confirmée")
+
+    if not categories:
+        status = "hors_profil"
+        score = 0
+    elif not full_requirements.strip() or not degree_present:
+        status = "a_verifier"
+        score = 45 if categories else 0
+    elif profile_match:
+        status = "correspondance_forte"
+        score = 90 if "administrateur_echelle_11" in categories else 80
+    else:
+        status = "hors_profil"
+        score = 20
+
+    return {
+        "status": status,
+        "score": score,
+        "categories": categories,
+        "reasons": reasons,
+        "profile": "master_msmce_licence_gestion",
+        "eligibility_certified": False,
+    }

@@ -389,9 +389,9 @@ class TestSourceHealthCoverage(unittest.TestCase):
                 "total_fetched": 2,
                 "total_accepted": 1,
                 "sources": [
-                    {"source_id": "rss_source", "status": "error", "fetched": 0, "accepted": 0},
-                    {"source_id": "pdf_source", "status": "warning", "fetched": 1, "accepted": 0},
-                    {"source_id": "healthy_source", "status": "ok", "fetched": 1, "accepted": 1},
+                    {"source_id": "rss_source", "status": "error", "checked_at": "2026-11-29T11:30:00Z", "fetched": 0, "accepted": 0},
+                    {"source_id": "pdf_source", "status": "warning", "checked_at": "2026-11-29T11:30:00Z", "fetched": 1, "accepted": 0},
+                    {"source_id": "healthy_source", "status": "ok", "checked_at": "2026-11-29T11:30:00Z", "fetched": 1, "accepted": 1},
                 ],
             },
             now=now,
@@ -399,6 +399,7 @@ class TestSourceHealthCoverage(unittest.TestCase):
         self.assertTrue(result["coverage_complete"])
         self.assertEqual(result["missing_source_ids"], [])
         self.assertEqual(result["freshness_status"], "fresh")
+        self.assertTrue(result["diagnostics_complete"])
 
     def test_rejects_missing_or_unknown_health_row_status(self):
         now = datetime(2026, 11, 29, 12, 0, tzinfo=timezone.utc)

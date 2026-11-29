@@ -382,6 +382,9 @@ Le paramètre de fraîcheur est transmis via une variable d'environnement (`MAX_
 
 Un test de garde-fou a été ajouté dans `tests/workflow-coverage.test.js`, portant la suite frontend de 206 à **207 tests**.
 
+### Déclenchement manuel restant
+Dans GitHub : onglet **Actions** → workflow **KITN Audit — source health artifact only** → **Run workflow** → sélectionner `audit/kitn-quality-review-2026-11` → conserver `24` heures → **Run workflow**. À la fin, ouvrir le run et télécharger l'artefact `kitn-audit-source-health-<SHA>`. Examiner les 22 statuts réels, les dates de contrôle et les éventuels motifs d'erreur avant toute décision de publication.
+
 ### Validation CI du commit `05d831b9ee6e70465d36f2418281ee0be1f0314e`
 - Workflow Tests : succès — **329 tests Python**, **207 tests frontend**, 0 échec.
 - Workflow KITN Veille Automatisée : succès — tous les contrôles du job PR sont passés, y compris les validations live HCP régional, HCP social 2026, Al Alam arabe RSS, statistiques nationales/régionales et index documentaire.

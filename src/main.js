@@ -1135,7 +1135,7 @@ function renderCompetitionNotices(copy) {
       ? { administrateur_echelle_11: "متصرف · السلم 11", irat: "المعهد الملكي للإدارة الترابية", commissaire_dgsn: "مفوض الشرطة · الأمن الوطني", administrateur_autre: "متصرف" }
       : { administrateur_echelle_11: "Administrateur · Échelle 11", irat: "IRAT", commissaire_dgsn: "Commissaire · DGSN", administrateur_autre: "Administrateur" };
     const category = (match.categories || []).map((key) => categoryLabels[key] || key).join(" · ");
-    const conditions = [c.conditions, c.age ? (isAr ? "العمر: " : "Âge : ") + c.age : ""].filter(Boolean).join(" · ");
+    const conditions = c.conditions || "";
     const deadlineStatus = getCompetitionDeadlineStatus(c.deadline_date || c.deadline);
     const deadlineLabel = deadlineStatus === "open" ? (isAr ? "الترشيح مفتوح" : "Candidature ouverte") : deadlineStatus === "expired" ? (isAr ? "انتهى الأجل" : "Délai expiré") : (isAr ? "الأجل غير مؤكد" : "Échéance à vérifier");
     return '<article class="competition-card">'

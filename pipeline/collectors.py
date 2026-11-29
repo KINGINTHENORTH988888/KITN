@@ -278,6 +278,46 @@ def _fetch_pdf_bytes(url: str, timeout: int = 30, referer: str | None = None) ->
             time.sleep(delay)
 
 
+def _extract_competition_pdf_diploma(pdf_url: str | None, referer: str) -> dict:
+    """Extract only explicit Master/Licence evidence from an official recruitment PDF."""
+    parsed = urlsplit(pdf_url or "")
+    if (
+        not pdf_url
+        or parsed.scheme != "https"
+        or (parsed.hostname or "").lower() not in {"emploi-public.ma", "www.emploi-public.ma"}
+    ):
+        return {}
+    try:
+        payload = _fetch_pdf_bytes(pdf_url, timeout=20, referer=referer)
+        if not payload or len(payload) > 12 * 1024 * 1024:
+            return {}
+        reader = PdfReader(io.BytesIO(payload))
+        pages = []
+        for page in list(reader.pages)[:4]:
+            try:
+                page_text = page.extract_text(extraction_mode="layout") or ""
+            except TypeError:
+                page_text = page.extract_text() or ""
+            pages.append(page_text)
+        pdf_text = clean_text(" ".join(pages))
+        evidence = []
+        for label, pattern in (
+            ("Master", r"\bmaster(?:\s+sp[eé]cialis[eé])?\b|(?:الحاصلين\s+على\s+شهادة\s+الماستر|شهادة\s+الماستر|الماستر|ماستر)"),
+            ("Licence", r"\blicence\b|(?:الحاصلين\s+على\s+شهادة\s+الإجازة|شهادة\s+الإجازة|الإجازة|اجازة)"),
+        ):
+            match = re.search(pattern, pdf_text, re.I)
+            if match:
+                evidence.append((label, clean_text(match.group(0))))
+        if not evidence:
+            return {}
+        return {
+            "diploma": " / ".join(label for label, _ in evidence),
+            "diploma_source": "pdf_officiel",
+            "diploma_evidence": " ; ".join(value for _, value in evidence)[:500],
+        }
+    except Exception:
+        return {}
+
 def _reconstruct_openalex_abstract(inverted_index: dict | None) -> str:
     if not inverted_index or not isinstance(inverted_index, dict):
         return ""
@@ -1391,6 +1431,11 @@ def collect_emploi_public(source: dict) -> list[dict]:
             ):
                 pdf_candidates.append(candidate)
         pdf_url = pdf_candidates[0] if pdf_candidates else None
+        pdf_diploma = {}
+        if pdf_url and not diploma and re.search(r"administrateur|متصرف|institut royal|\\birat\\b|commissaire|\\bdgsn\\b|عميد شرطة|محافظ شرطة", grade + " " + listing_title, re.I):
+            pdf_diploma = _extract_competition_pdf_diploma(pdf_url, detail_url)
+            if pdf_diploma.get("diploma"):
+                diploma = pdf_diploma["diploma"]
         summary = [
             "Concours de recrutement de la fonction publique au Maroc.",
             f"Administration organisatrice : {administration}.", f"Grade : {grade}.",
@@ -1412,6 +1457,8 @@ def collect_emploi_public(source: dict) -> list[dict]:
             "source_lang_hint": "ar" if "/ar/" in detail_url else "fr", "default_doc_type": "concours", "espace": "academy",
             "concours": {
                 "administration": administration, "grade": grade, "diploma": diploma,
+                "diploma_source": pdf_diploma.get("diploma_source", ""),
+                "diploma_evidence": pdf_diploma.get("diploma_evidence", ""),
                 "specialty": specialty, "conditions": conditions, "age": age,
                 "posts": int(posts_m.group(1)) if posts_m else None,
                 "deadline": deadline, "deadline_date": _emploi_date(deadline), "exam_date": exam_date,

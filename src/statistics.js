@@ -195,7 +195,8 @@ export function getStatisticsCategoryNavigationState(currentCategory, nextCatego
 // catalogue remains available; this selector only identifies the small set
 // that should be featured before users explore specialist series.
 const CORE_STATISTIC_PATTERNS = [
-  /\b(population|habitants|demograph|السكان)\b/i,
+  /\b(population|habitants|demograph)\b/i,
+  /السكان/i,
   /\b(pib|produit interieur brut|gdp|gross domestic product)\b/i,
   /\b(croissance economique|croissance du pib|gdp growth)\b/i,
   /\b(chomage|taux de chomage|unemployment)\b/i,
@@ -204,7 +205,7 @@ const CORE_STATISTIC_PATTERNS = [
   /\b(inflation|indice des prix a la consommation|ipc|consumer price)\b/i,
   /\b(taux directeur|key policy rate|policy rate)\b/i,
   /\b(masse monetaire|monnaie m3|\bm3\b|money supply)\b/i,
-  /\b(credit bancaire|credits bancaires|encours des credits|bank credit)\b/i,
+  /\b(credit bancaire|credits bancaires|encours (total )?des credits|bank credit)\b/i,
   /\b(depots bancaires|depots aupres des banques|bank deposits)\b/i,
   /\b(reserves de change|avoirs officiels de reserve|foreign exchange reserves)\b/i,
   /\b(taux de change|cours du dirham|exchange rate)\b/i,

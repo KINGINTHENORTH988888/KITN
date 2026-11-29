@@ -46,12 +46,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout exact reviewed revision
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7.0.1
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7.1.0
         with:
           python-version: "3.11"
           cache: pip
@@ -78,7 +78,7 @@ jobs:
         run: python -m unittest discover -s tests -p 'test_emploi_public_competitions.py' -v
 
       - name: Set up Node.js for Vite frontend
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7.1.0
         with:
           node-version: "20"
           cache: npm
@@ -90,7 +90,7 @@ jobs:
           npm run build
 
       - name: Set up Node.js for Astro 7
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7.1.0
         with:
           node-version: "22"
 

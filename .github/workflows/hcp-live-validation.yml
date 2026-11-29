@@ -32,11 +32,11 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: Checkout review branch
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7.0.1
         with:
           ref: ${{ github.head_ref || github.ref_name }}
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7.1.0
         with:
           python-version: "3.11"
       - name: Install dependencies
@@ -52,7 +52,7 @@ jobs:
       - name: Extract and publish HCP 2026 social indicators to review preview
         run: PYTHONPATH=. python scripts/publish_hcp_social_preview.py
       - name: Upload Morocco statistics quality preview
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: morocco-statistics-quality-preview
           path: |
@@ -65,7 +65,7 @@ jobs:
           if-no-files-found: error
           retention-days: 7
       - name: Verify frontend with live regional dataset
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7.1.0
         with:
           node-version: "20"
           cache: npm

@@ -1608,3 +1608,53 @@ Maintenue à **54 %** : amélioration critique de la sécurité de publication e
 7. Continuer l'audit des données, des six espaces, de l'Academy, des interfaces, de l'accessibilité, de la sécurité et de l'exploitation.
 
 **Garde-fous :** aucune fusion de PR #22, aucun déploiement production, aucun service payant, aucun contournement de quotas ou d'accès officiels.
+
+## Reprise du 29 novembre 2026 — correctif de classification des concours
+
+### État GitHub après intervention
+- PR #22 toujours ouverte, en brouillon, non fusionnée ; GitHub indique `mergeable=false`.
+- Tête de branche : `47f84a86d244fe5ba4acbdcd56ed62fc2d2c2bdd`.
+- Comparaison : 1 301 commits en avance et 1 commit en retard sur `main`.
+- 114 fichiers modifiés dans la PR.
+- Le commit absent de la branche reste le snapshot automatique `0dbf9abfc6ee44b81ad4f884cfd976041f5f5d7a` sur `main`. Ne pas cherry-pick un snapshot isolé ; réconcilier les données uniquement dans une collecte cohérente et après revue.
+- Aucun workflow PR ni status check n'a été retourné pour les derniers SHA contrôlés. Les nouveaux changements ne sont donc pas certifiés par CI.
+
+### Défaut de classification découvert et corrigé
+Le moteur de rapprochement des concours ne reconnaissait que les libellés latins `echelle N`. Un avis arabe « متصرف من الدرجة الثانية — السلم 12 » pouvait donc être traité comme si l'échelle n'était pas précisée, puis hériter à tort de l'hypothèse deuxième grade = échelle 11.
+
+Correction sur la branche :
+- parsing de `echelle`, `السلم` et `سلم` ;
+- prise en charge des chiffres arabo-indiens et persans ;
+- refus de classer en échelle 11 lorsque les champs titre/grade se contredisent ;
+- quatre tests supplémentaires pour les échelles arabes 11/12 et les métadonnées contradictoires.
+
+Fichier de suivi détaillé : `docs/audit-session-2026-11-29-arabic-scale-matching.md`.
+
+Commits :
+- `052f95387c001cc89f617c72d47a55e2a07b01c4` — correction du parsing ;
+- `c03b24469ef115a652452c2b62a6f86ff917dbc1` — quatre tests ;
+- `c4ee6ab500cccf232a3a1dd8cca086e4fe06d3b9` — suppression de la constante obsolète ;
+- `47f84a86d244fe5ba4acbdcd56ed62fc2d2c2bdd` — rapport d'audit.
+
+### Validation en attente
+- Relancer le workflow `Recruitment and PDF review frontend regression tests` sur la tête de branche.
+- Exécuter le test ciblé `python -m unittest discover -s tests -p 'test_competition_matching.py' -v`.
+- Exécuter ensuite toute la suite Python et les validations frontend/build sur le SHA exact.
+- Ne pas compter les quatre tests comme réussis avant d'avoir obtenu leurs résultats d'exécution.
+
+### Progression
+La progression globale reste à **54 %** : le correctif est enregistré, mais les tests ne sont pas encore certifiés. Aucun point supplémentaire n'est accordé pour un changement non validé.
+
+### Toutes les phases encore ouvertes
+1. **A — Branche/diff/CI :** revue des 114 fichiers, divergence avec `main`, contrôle des workflows et validation sur la tête exacte.
+2. **B — Sources :** collecte réelle des 22 sources activées, diagnostics récents, OpenAlex 429, MONIA 403, HCP emploi, MEF et Banque mondiale.
+3. **C — Contrat de données :** schéma versionné, provenance, fraîcheur par série, valeurs manquantes, révisions, doublons et parité `data/` / `public/data/`.
+4. **D — Maroc en chiffres :** réconciliation des 853 indicateurs nationaux et 342 séries régionales, unités, périodes, comparabilité, graphiques et exports.
+5. **E — Six espaces publics :** accueil, Veille, Études & recherche, Bibliothèque, fiches, recommandations, recherche FR/AR, favoris et navigation directe.
+6. **F — Academy :** exactitude et couverture DGSN/IRAT/Administrateur, leçons, QCM, explications, progression, import/export et accessibilité.
+7. **G — Qualité transversale :** recette desktop/mobile, RTL, clavier/lecteur d'écran, sécurité XSS/import/liens, console, réseau et performances.
+8. **H — Contributions/admin :** décider du besoin puis sécuriser rôles, modération, journalisation et accès interne ; aucune administration sensible sans authentification.
+9. **I — Cloudflare/production :** clarifier Vite vs prototype Astro, vérifier preview et SHA servi, comparer à la production, sauvegarde/rollback ; fusion et production seulement après autorisation explicite.
+10. **J — Exploitation durable :** alertes, quotas gratuits, sauvegardes, restauration, surveillance et procédure de maintenance.
+
+**Garde-fous inchangés :** aucun merge, rebase, changement de `main`, déploiement de production ou dépense sans accord explicite.

@@ -310,6 +310,11 @@ def _extract_competition_pdf_diploma(pdf_url: str | None, referer: str) -> dict:
             match = re.search(pattern, pdf_text, re.I)
             if match:
                 evidence.append((label, clean_text(match.group(0))))
+        if not pdf_text:
+            return {
+                "diploma_extraction_status": "no_text_extracted",
+                "diploma_pdf_text_chars": 0,
+            }
         if not evidence:
             return {
                 "diploma_extraction_status": "no_degree_evidence",

@@ -113,3 +113,16 @@ Aucun merge, rebase, modification de `main`, déploiement de production, suppres
 - PR #22 : toujours ouverte, brouillon, non fusionnée ; tête confirmée `e924cbbc745bec5b2e47797351390c5b1110e354`, 116 fichiers modifiés.
 - Aucune fusion, aucun changement de `main`, aucun déploiement de production, aucune suppression de données.
 - **Limite restante :** la navigation n'a toujours pas été testée par de vrais clics dans un navigateur automatisé. La preview contient maintenant le diagnostic visible ; si l'erreur se reproduit, le texte après « Diagnostic » donne l'exception et l'étape exacte à corriger.
+
+
+## Unification des points d'entrée de navigation — 29 novembre 2026
+
+- Commit applicatif : `a5d0d11abbc0263a706881123d2965088f2919e1`.
+- Constat : les liens de l'en-tête passaient par le gestionnaire délégué et protégé, mais les raccourcis `data-jump-space`, le logo KITN et le bouton « retour au portail » utilisaient encore des gestionnaires distincts qui modifiaient l'historique avant le rendu. Ils pouvaient donc reproduire le même défaut d'URL mise à jour / contenu non actualisé.
+- Correction : les trois familles de commandes passent maintenant par le même gestionnaire délégué `[data-space-id], [data-jump-space]`, avec rendu avant `pushState`, rollback de l'état en cas d'exception et diagnostic visible. Le logo et le bouton retour utilisent désormais `data-space-id="all"`.
+- Tests de non-régression supplémentaires : logo, retour au portail, raccourcis de la page d'accueil, navigation mobile et routes canoniques.
+- Les premières exécutions ont exposé des assertions obsolètes liées à l'ancien mécanisme ; elles ont été adaptées au comportement centralisé. Aucun échec applicatif n'a été masqué.
+- Commit de tests corrigés : `e6ce7ff8f0a6b5877cac0771d4485b9ad7cfcf73`.
+- Validation frontend sur `e6ce7ff` : **190 tests réussis, 0 échec**. Validation Python : **323 tests réussis** (le job affichait encore le statut en cours au dernier contrôle malgré le résumé de succès).
+- La vérification navigateur réelle demeure indispensable pour confirmer le comportement sur la prévisualisation. Aucun diagnostic runtime de clic n'a encore été fourni par une session navigateur.
+- PR #22 reste ouverte, en brouillon et non fusionnée ; aucun déploiement de production, aucune modification de `main`.

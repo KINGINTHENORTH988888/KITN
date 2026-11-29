@@ -1328,10 +1328,13 @@ def collect_emploi_public(source: dict) -> list[dict]:
                 or (parsed_url.hostname or "").lower() not in {"emploi-public.ma", "www.emploi-public.ma"}
                 or parsed_url.scheme != "https"
                 or not re.search(r"/(?:fr/concours/details/[0-9a-f-]{20,}|ar/تفاصيل/المباريات/[0-9a-f-]{20,})", unquote(parsed_url.path), re.I)
-                or url in seen
+                or not (detail_match := re.search(r"/(?:fr/concours/details|ar/تفاصيل/المباريات)/([0-9a-f-]{20,})$", unquote(parsed_url.path), re.I))
             ):
                 continue
-            seen.add(url)
+            notice_key = detail_match.group(1).lower()
+            if notice_key in seen:
+                continue
+            seen.add(notice_key)
             title = re.sub(r"^Avis de concours de recrutement de\s+", "", clean_text(label), flags=re.I)
             title = re.split(r"\s+(?:Annonce|Convocation|Résultats?|Résultat)\b", title, maxsplit=1, flags=re.I)[0]
             if title:

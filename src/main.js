@@ -17,11 +17,14 @@ const LEGACY_FAVORITES_KEY = "kitn_favorites";
 const MANUAL_ITEMS_KEY = "kitn_manual_items_v1";
 
 function getDynamicReferenceDate() {
-  const now = new Date();
-  const y = now.getUTCFullYear();
-  const m = String(now.getUTCMonth() + 1).padStart(2, "0");
-  const d = String(now.getUTCDate()).padStart(2, "0");
-  return `${y}-${m}-${d}`;
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Africa/Casablanca",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+  }).formatToParts(new Date());
+  const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+  return `${values.year}-${values.month}-${values.day}`;
 }
 
 const REFERENCE_DATE = getDynamicReferenceDate();

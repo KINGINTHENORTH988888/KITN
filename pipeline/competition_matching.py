@@ -68,11 +68,21 @@ def classify_competition_notice(notice: dict) -> dict:
 
     categories = []
     has_admin_second_grade = bool(_contains(combined, tuple(_norm(x) for x in ADMIN_GRADE_TOKENS)))
-    has_scale_11 = bool(_contains(combined, tuple(_norm(x) for x in SCALE_11_TOKENS)))
     has_admin_first_grade = bool(_contains(combined, tuple(_norm(x) for x in ADMIN_FIRST_GRADE_TOKENS)))
-    scale_match = re.search(r"\bechelle\s+(\d+)\b", combined)
-    explicit_scale = int(scale_match.group(1)) if scale_match else None
-    second_grade_is_target_scale = has_admin_second_grade and explicit_scale in (None, 11)
+    # Parse explicit scales in French and Arabic, including Arabic-Indic digits.
+    # Conflicting scale metadata must never be guessed as scale 11.
+    scale_matches = re.findall(
+        r"(?:\bechelle\b|السلم|سلم)\s*([0-9٠-٩۰-۹]+)", combined
+    )
+    digit_translation = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "01234567890123456789")
+    explicit_scales = {int(value.translate(digit_translation)) for value in scale_matches}
+    has_scale_11 = explicit_scales == {11}
+    explicit_scale_conflict = len(explicit_scales) > 1
+    second_grade_is_target_scale = (
+        has_admin_second_grade
+        and not explicit_scale_conflict
+        and (not explicit_scales or explicit_scales == {11})
+    )
     if not has_admin_first_grade and (
         second_grade_is_target_scale
         or (has_scale_11 and "administrateur" in combined)

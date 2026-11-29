@@ -63,7 +63,7 @@ test("header exposes the six dedicated spaces and useful dropdown shortcuts", ()
 
 test("homepage keeps the recruitment feed and full research index out of the landing view", () => {
   assert.ok(source.includes('${activeSpace === "academy" ? renderCompetitionNotices(c) : ""}'));
-  assert.ok(source.includes('${isDedicatedSpace ? `\n    <section class="section" id="research">'));
+  assert.ok(source.includes('${isDedicatedSpace ? `\n    <section class="section ${activeSpace === "academy" ? "competition-only" : ""}" id="research">'));
   assert.ok(source.includes("home-featured-grid"));
 });
 

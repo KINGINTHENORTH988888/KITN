@@ -357,7 +357,7 @@ const COPY = {
     backPortalBtn: "← Retour au portail",
     eyebrow: "Plateforme marocaine de veille stratégique, recherche, données & concours",
     heroTitle: "Comprendre le Maroc. <span>Anticiper</span> ses transformations.",
-    heroIntro: "De l'information à la maîtrise : un outil structuré pour la veille stratégique, les publications scientifiques, les indicateurs du Maroc, la bibliothèque documentaire et la préparation aux concours.",
+    heroIntro: "De l'information à la maîtrise : un outil structuré pour la veille stratégique, les publications scientifiques, les indicateurs du Maroc, la bibliothèque documentaire et les concours de recrutement adaptés à votre profil.",
     heroPrimary: "Accéder aux espaces ↗",
     heroSecondary: "Découvrir la méthode →",
     heroNote: "DE L'INFORMATION À LA MAÎTRISE · MAROC",
@@ -1362,7 +1362,7 @@ function renderGlobalSearchOverview() {
     {id:"veille",label:isAr ? "الرصد" : "Veille"},
     {id:"science",label:isAr ? "الدراسات والبحث" : "Études & recherche"},
     {id:"bibliotheque",label:isAr ? "المكتبة" : "Bibliothèque"},
-    {id:"academy",label:isAr ? "الأكاديمية" : "Academy"}
+    {id:"academy",label:isAr ? "مباريات وفرص التوظيف" : "Concours & opportunités"}
   ];
   const visible = indexItems.filter((item) => !isFutureDate(item));
   const cards = spaces.map((space) => {
@@ -1799,7 +1799,7 @@ function renderResults() {
         : (lang === "ar" ? "مؤلف غير مذكور" : "Auteur non renseigné");
       const venueText = item.revue_ou_institution || item.source_nom || "";
       const metaLeft = escapeHtml(item.date_publication || "");
-      const spaceLabels = { chiffres: lang === "ar" ? "المغرب بالأرقام" : "Maroc en chiffres", veille: lang === "ar" ? "الرصد" : "Veille", science: lang === "ar" ? "الدراسات والبحث" : "Études & recherche", bibliotheque: lang === "ar" ? "المكتبة" : "Bibliothèque", academy: "Academy" };
+      const spaceLabels = { chiffres: lang === "ar" ? "المغرب بالأرقام" : "Maroc en chiffres", veille: lang === "ar" ? "الرصد" : "Veille", science: lang === "ar" ? "الدراسات والبحث" : "Études & recherche", bibliotheque: lang === "ar" ? "المكتبة" : "Bibliothèque", academy: lang === "ar" ? "مباريات وفرص التوظيف" : "Concours & opportunités" };
       const itemSpaceLabel = spaceLabels[resolveItemSpace(item)] || "";
       const metaRight = escapeHtml(activeSpace === "all" ? itemSpaceLabel + " · " + (formatDocType(item.type_document) || formatPole(item.pole) || "") : (formatDocType(item.type_document) || formatPole(item.pole) || ""));
       const statusFlag = st === "archive"

@@ -233,3 +233,31 @@ test("core KPI selection excludes detailed subgroup series and generic employmen
     "BAM_CREDIT_TOTAL",
   ]);
 });
+test("core statistics use a verified allowlist and exclude BAM component rows", () => {
+  const indicators = [
+    { indicator_code: "NY.GDP.MKTP.CD", label_fr: "PIB nominal" },
+    { indicator_code: "NY.GDP.MKTP.KD.ZG", label_fr: "Croissance du PIB" },
+    { indicator_code: "FP.CPI.TOTL.ZG", label_fr: "Inflation" },
+    { indicator_code: "HCP_SOCIAL_POPULATION", label_fr: "Population légale" },
+    { indicator_code: "HCP_SOCIAL_UNEMPLOYMENT", label_fr: "Taux de chômage national" },
+    { indicator_code: "HCP_SOCIAL_GINI", label_fr: "Indice de Gini" },
+    { indicator_code: "MEF_ORDINARY_REVENUES", label_fr: "Recettes ordinaires du Trésor" },
+    { indicator_code: "MEF_TOTAL_CENTRAL_GOV_DEBT", label_fr: "Dette de l'administration centrale" },
+    { indicator_code: "MEF_EXPORTS_FOB", label_fr: "Exportations de biens" },
+    { indicator_code: "MEF_IMPORTS_CIF", label_fr: "Importations de biens" },
+    { indicator_code: "BAM_CKAN_AGR_GATS_DE_MONNAIE_M3", label_fr: "M3*" },
+    { indicator_code: "BAM_CKAN_VENTILATION_DU_CR_DIT_BANCAIRE_PAR_SECTEUR_INSTITUTIONNEL_CR_DIT_BANCAIRE", label_fr: "Crédit bancaire" },
+    { indicator_code: "BAM_CKAN_CONTREPARTIES_DE_M3_AVOIRS_OFFICIELS_DE_R_SERVE", label_fr: "Avoirs officiels de réserve" },
+    { indicator_code: "BAM_CKAN_CONTREPARTIES_DE_M3_CR_ANCES_DE_BAM", label_fr: "Créances de BAM" },
+    { indicator_code: "BAM_CKAN_AGR_GATS_DE_MONNAIE_D_P_TS_VUE_AUPR_S_DES_BANQUES", label_fr: "Dépôts à vue auprès des banques" },
+    { indicator_code: "BAM_CKAN_VENTILATION_DU_CR_DIT_BANCAIRE_PAR_OBJET_CONOMIQUE_CR_DIT_BANCAIRE", label_fr: "Crédit bancaire" },
+    { indicator_code: "NOT_IN_ALLOWLIST", label_fr: "Taux directeur" },
+  ];
+  assert.deepEqual(
+    getCoreStatistics(indicators).map((item) => item.indicator_code),
+    indicators.slice(0, 13).map((item) => item.indicator_code),
+  );
+  assert.equal(isCoreStatistic({ id: "MEF_TOTAL_CENTRAL_GOV_DEBT" }), true);
+  assert.equal(isCoreStatistic(null), false);
+  assert.deepEqual(getCoreStatistics(null), []);
+});

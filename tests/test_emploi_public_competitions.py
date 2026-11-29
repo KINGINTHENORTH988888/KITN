@@ -224,6 +224,33 @@ class TestEmploiPublicCompetitionExtraction(unittest.TestCase):
         self.assertEqual(items, [])
         fetch.assert_called_once()
 
+    def test_french_and_arabic_listing_links_for_same_notice_are_deduplicated_by_uuid(self):
+        notice_id = "1234567890abcdef1234567890abcdef"
+        french_detail = f"https://www.emploi-public.ma/fr/concours/details/{notice_id}"
+        arabic_detail = f"https://www.emploi-public.ma/ar/تفاصيل/المباريات/{notice_id}"
+        french_listing = f'<html><body><a href="{french_detail}">Avis de concours administrateur</a></body></html>'
+        arabic_listing = f'<html><body><a href="{arabic_detail}">مباراة توظيف متصرف</a></body></html>'
+        detail = """
+        <html><body>
+        Administration qui recrute Ministère X
+        Grade : Administrateur 2ème grade - échelle 11
+        Diplôme requis : Master
+        Spécialité : Gestion
+        </body></html>
+        """
+        with patch("pipeline.collectors._fetch_text", side_effect=[french_listing, arabic_listing, detail]) as fetch:
+            items = collect_emploi_public({
+                "id": "emploi_public_maroc",
+                "listing_urls": [
+                    "https://www.emploi-public.ma/fr/concours-liste?page=1",
+                    "https://www.emploi-public.ma/ar/قائمة-المباريات",
+                ],
+                "max_items": 10,
+            })
+        self.assertEqual(len(items), 1)
+        self.assertEqual(items[0]["url"], french_detail)
+        self.assertEqual(fetch.call_count, 3)
+
     def test_external_pdf_link_is_not_published_as_an_official_document(self):
         listing = f'<html><body><a href="{DETAIL_URL}">Avis de concours</a></body></html>'
         detail = """

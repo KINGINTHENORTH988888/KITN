@@ -48,3 +48,11 @@ Pour la photographie Wikimedia, l'interface affiche l'auteur, un lien vers la pa
 ## État
 
 Modifications enregistrées sur la branche d'audit uniquement. PR #22 reste ouverte et en brouillon. Aucun merge, déploiement ou changement de production.
+
+## Ajustement d'identité locale — Fès
+
+À la demande de l'utilisateur, l'image principale de l'accueil a été remplacée par Bab Boujloud, porte emblématique de la médina de Fès. La photo est créditée à Marokistorique sur Wikimedia Commons et publiée sous CC0 1.0 : https://commons.wikimedia.org/wiki/File:Bab_Bou_Jeloud_4.jpg. La légende FR/AR identifie explicitement Fès et Bab Boujloud.
+
+La Tour Hassan n'a pas été supprimée : elle a été déplacée vers l'espace « Actualité & veille », où elle sert de repère visuel pour les institutions et la capitale. Le Parlement marocain reste dans « Concours & opportunités », avec le lien de licence CC BY-SA 4.0 conservé dans le crédit.
+
+Cette modification est enregistrée sur la branche d'audit. Le rendu, les chargements d'images et la compilation restent à valider sur le SHA actualisé.

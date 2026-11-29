@@ -85,6 +85,9 @@ jobs:
       - name: Validate HCP 2026 social indicators PDF (read-only)
         run: PYTHONPATH=. python scripts/validate_hcp_social_live.py
 
+      - name: Validate Al Alam Arabic RSS feed (read-only)
+        run: PYTHONPATH=. python scripts/validate_alalam_rss_live.py
+
       - name: Validate national statistics snapshot and public mirror
         run: PYTHONPATH=. python scripts/validate_statistics_data.py
 

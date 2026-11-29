@@ -254,14 +254,16 @@ test("veille dashboard exposes source-collection transparency without assuming l
 });
 
 
-test("mobile navigation parents expand submenus without navigating away", () => {
+test("mobile top-level category buttons navigate immediately and submenus have separate controls", () => {
   for (const id of ["chiffres", "veille", "science"]) {
-    assert.ok(source.includes(`data-mobile-submenu="${id}"`));
+    assert.ok(source.includes(`data-space-id="${id}"`));
+    assert.ok(source.includes(`data-submenu-toggle="${id}"`));
     assert.ok(source.includes(`aria-controls="nav-submenu-${id}"`));
-    assert.ok(source.includes(`aria-expanded="${"${"}mobileOpenSubmenu === "${id}"}"`));
   }
-  assert.ok(source.includes('window.matchMedia("(max-width: 820px)").matches'));
-  assert.ok(source.includes('mobileOpenSubmenu = mobileOpenSubmenu === mobileSubmenu ? "" : mobileSubmenu'));
+  const handler = source.slice(source.indexOf('document.querySelectorAll("[data-space-id]")'), source.indexOf('document.querySelectorAll("[data-open-home-item]")'));
+  assert.match(handler, /activeSpace = btn\\.getAttribute\\("data-space-id"\\)/);
+  assert.doesNotMatch(handler, /mobileSubmenu|window\\.matchMedia/);
+  assert.match(source, /data-submenu-toggle/);
 });
 
 test("mobile submenus stay collapsed until their parent is opened", () => {

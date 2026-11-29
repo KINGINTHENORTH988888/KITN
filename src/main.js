@@ -1818,7 +1818,10 @@ function render() {
       <nav class="nav ${mobileMenuOpen ? "is-open" : ""}" id="main-nav" aria-label="${lang === "ar" ? "التنقل الرئيسي" : "Navigation principale"}">
         <button type="button" class="nav-link ${activeSpace === "all" ? "is-active" : ""}" data-space-id="all">${lang === "ar" ? "الرئيسية" : "Accueil"}</button>
         <div class="nav-group ${mobileOpenSubmenu === "chiffres" ? "is-open" : ""}">
-          <button type="button" class="nav-link nav-parent ${activeSpace === "chiffres" ? "is-active" : ""}" data-space-id="chiffres" data-mobile-submenu="chiffres" aria-expanded="${mobileOpenSubmenu === "chiffres"}" aria-controls="nav-submenu-chiffres">${lang === "ar" ? "المغرب بالأرقام" : "Maroc en chiffres"} <span aria-hidden="true">⌄</span></button>
+          <div class="nav-group-header">
+            <button type="button" class="nav-link nav-parent ${activeSpace === "chiffres" ? "is-active" : ""}" data-space-id="chiffres">${lang === "ar" ? "المغرب بالأرقام" : "Maroc en chiffres"}</button>
+            <button type="button" class="nav-submenu-toggle" data-submenu-toggle="chiffres" aria-label="${lang === "ar" ? "فتح القائمة الفرعية" : "Ouvrir le sous-menu"}" aria-expanded="${mobileOpenSubmenu === "chiffres"}" aria-controls="nav-submenu-chiffres"><span aria-hidden="true">⌄</span></button>
+          </div>
           <div class="nav-dropdown" id="nav-submenu-chiffres">
             <button type="button" data-space-id="chiffres">${lang === "ar" ? "المؤشرات الوطنية" : "Indicateurs nationaux"}</button>
             <button type="button" data-space-id="chiffres" data-stat-view-shortcut="regional">${lang === "ar" ? "المقارنة الجهوية" : "Comparaison régionale"}</button>
@@ -1827,7 +1830,10 @@ function render() {
           </div>
         </div>
         <div class="nav-group ${mobileOpenSubmenu === "veille" ? "is-open" : ""}">
-          <button type="button" class="nav-link nav-parent ${activeSpace === "veille" ? "is-active" : ""}" data-space-id="veille" data-mobile-submenu="veille" aria-expanded="${mobileOpenSubmenu === "veille"}" aria-controls="nav-submenu-veille">${lang === "ar" ? "الرصد" : "Veille"} <span aria-hidden="true">⌄</span></button>
+          <div class="nav-group-header">
+            <button type="button" class="nav-link nav-parent ${activeSpace === "veille" ? "is-active" : ""}" data-space-id="veille">${lang === "ar" ? "الرصد" : "Veille"}</button>
+            <button type="button" class="nav-submenu-toggle" data-submenu-toggle="veille" aria-label="${lang === "ar" ? "فتح القائمة الفرعية" : "Ouvrir le sous-menu"}" aria-expanded="${mobileOpenSubmenu === "veille"}" aria-controls="nav-submenu-veille"><span aria-hidden="true">⌄</span></button>
+          </div>
           <div class="nav-dropdown" id="nav-submenu-veille">
             <button type="button" data-space-id="veille">${lang === "ar" ? "الأخبار والمؤسسات" : "Actualités & institutions"}</button>
             <button type="button" data-space-id="veille" data-pole-shortcut="institutions_gouvernance">${lang === "ar" ? "المؤسسات والحكامة" : "Institutions & gouvernance"}</button>
@@ -1835,7 +1841,10 @@ function render() {
           </div>
         </div>
         <div class="nav-group ${mobileOpenSubmenu === "science" ? "is-open" : ""}">
-          <button type="button" class="nav-link nav-parent ${activeSpace === "science" ? "is-active" : ""}" data-space-id="science" data-mobile-submenu="science" aria-expanded="${mobileOpenSubmenu === "science"}" aria-controls="nav-submenu-science">${lang === "ar" ? "الدراسات والبحث" : "Études & recherche"} <span aria-hidden="true">⌄</span></button>
+          <div class="nav-group-header">
+            <button type="button" class="nav-link nav-parent ${activeSpace === "science" ? "is-active" : ""}" data-space-id="science">${lang === "ar" ? "الدراسات والبحث" : "Études & recherche"}</button>
+            <button type="button" class="nav-submenu-toggle" data-submenu-toggle="science" aria-label="${lang === "ar" ? "فتح القائمة الفرعية" : "Ouvrir le sous-menu"}" aria-expanded="${mobileOpenSubmenu === "science"}" aria-controls="nav-submenu-science"><span aria-hidden="true">⌄</span></button>
+          </div>
           <div class="nav-dropdown" id="nav-submenu-science">
             <button type="button" data-space-id="science">${lang === "ar" ? "المنشورات العلمية" : "Publications scientifiques"}</button>
             <button type="button" data-space-id="science" data-pole-shortcut="recherche_scientifique">${lang === "ar" ? "البحث العلمي" : "Recherche scientifique"}</button>
@@ -2286,17 +2295,18 @@ function render() {
     });
   });
 
+  document.querySelectorAll("[data-submenu-toggle]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const submenu = btn.getAttribute("data-submenu-toggle") || "";
+      if (!submenu) return;
+      mobileOpenSubmenu = mobileOpenSubmenu === submenu ? "" : submenu;
+      render();
+      document.querySelector('[data-submenu-toggle="' + submenu + '"]')?.focus();
+    });
+  });
+
   document.querySelectorAll("[data-space-id]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      const mobileSubmenu = btn.getAttribute("data-mobile-submenu");
-      if (mobileSubmenu && window.matchMedia("(max-width: 820px)").matches) {
-        mobileOpenSubmenu = mobileOpenSubmenu === mobileSubmenu ? "" : mobileSubmenu;
-        render();
-        document.querySelectorAll("[data-mobile-submenu]").forEach((item) => {
-          if (item.getAttribute("data-mobile-submenu") === mobileSubmenu) item.focus();
-        });
-        return;
-      }
       activeSpace = btn.getAttribute("data-space-id") || "all";
       activeArticleId = null;
       if (btn.hasAttribute("data-stat-view-shortcut")) statisticsView = "regional";

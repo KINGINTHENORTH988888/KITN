@@ -4,6 +4,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from pipeline.collectors import collect_rss_atom
+from scripts.validate_alalam_rss_live import inspect_rss_payload
 
 
 class TestArabicPressSources(unittest.TestCase):
@@ -22,6 +23,38 @@ class TestArabicPressSources(unittest.TestCase):
         self.assertEqual(source["max_items"], 25)
         self.assertIn("الأمن", source["include_title_tokens"])
         self.assertIn("رياضة", source["exclude_title_tokens"])
+
+    def test_live_rss_inspector_counts_entries_and_applies_watch_filters(self):
+        source = {
+            "include_title_tokens": ["الأمن", "الميزانية"],
+            "exclude_title_tokens": ["رياضة"],
+        }
+        payload = """<?xml version="1.0" encoding="UTF-8"?>
+        <rss><channel>
+          <item><title>الأمن الوطني في المغرب</title><description>تقرير</description></item>
+          <item><title>أخبار رياضة</title><description>مباراة</description></item>
+          <item><title>مقال ثقافي</title><description>فن</description></item>
+        </channel></rss>"""
+        self.assertEqual(
+            inspect_rss_payload(payload, source),
+            {"feed_entries": 3, "relevant_entries": 1, "filtered_entries": 2},
+        )
+
+    def test_live_rss_inspector_handles_atom_namespaces(self):
+        payload = """<?xml version="1.0" encoding="UTF-8"?>
+        <feed xmlns="http://www.w3.org/2005/Atom">
+          <entry><title>الميزانية العمومية</title><summary>الحكومة</summary></entry>
+        </feed>"""
+        self.assertEqual(
+            inspect_rss_payload(payload, {"include_title_tokens": ["الميزانية"]}),
+            {"feed_entries": 1, "relevant_entries": 1, "filtered_entries": 0},
+        )
+
+    def test_live_rss_inspector_reports_empty_feed(self):
+        self.assertEqual(
+            inspect_rss_payload("<rss><channel /></rss>", {}),
+            {"feed_entries": 0, "relevant_entries": 0, "filtered_entries": 0},
+        )
 
     def test_alalam_feed_keeps_relevant_arabic_public_affairs_and_excludes_sports(self):
         config_path = Path(__file__).resolve().parents[1] / "data" / "sources.json"

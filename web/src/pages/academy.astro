@@ -107,12 +107,13 @@ function categoryLabel(category: string): { fr: string; ar: string } {
           data-status={match.status}
           data-category={(match.categories || []).join(',')}
           data-deadline={deadline}
+          data-deadline-date={c.deadline_date || ''}
           data-search={searchable}
         >
           <div class="competition-card-top">
             <span class={`match-badge ${match.status === 'correspondance_forte' ? 'strong' : 'review'}`} data-fr={statusLabel.fr} data-ar={statusLabel.ar}>{statusLabel.fr}</span>
             <span class="category-label" data-fr={categoryFr} data-ar={categoryAr}>{categoryFr}</span>
-            <span class={`deadline-badge ${deadline}`} data-fr={deadlineLabel.fr} data-ar={deadlineLabel.ar}>{deadlineLabel.fr}</span>
+            <span class={`deadline-badge ${deadline}`} data-deadline-badge data-fr={deadlineLabel.fr} data-ar={deadlineLabel.ar}>{deadlineLabel.fr}</span>
           </div>
           <h2>{item.titre_original}</h2>
           <p class="competition-administration">{c.administration}</p>
@@ -150,6 +151,43 @@ function categoryLabel(category: string): { fr: string; ar: string } {
   const counter = document.getElementById('competition-count');
   let activeFilter = 'all';
 
+  function updateCompetitionDeadlines() {
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Africa/Casablanca',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit'
+    }).formatToParts(new Date());
+    const todayParts = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+    const today = `${todayParts.year}-${todayParts.month}-${todayParts.day}`;
+
+    cards.forEach((card) => {
+      const raw = card.getAttribute('data-deadline-date') || '';
+      let status = 'unknown';
+      if (/^\\d{4}-\\d{2}-\\d{2}$/.test(raw)) {
+        const [year, month, day] = raw.split('-').map(Number);
+        const parsed = new Date(Date.UTC(year, month - 1, day));
+        if (
+          parsed.getUTCFullYear() === year
+          && parsed.getUTCMonth() === month - 1
+          && parsed.getUTCDate() === day
+        ) {
+          status = raw >= today ? 'open' : 'expired';
+        }
+      }
+      card.setAttribute('data-deadline', status);
+      const badge = card.querySelector('[data-deadline-badge]');
+      if (!badge) return;
+      badge.classList.remove('open', 'expired', 'unknown');
+      badge.classList.add(status);
+      const fr = status === 'open' ? 'Candidature ouverte' : status === 'expired' ? 'Délai expiré' : 'Échéance à vérifier';
+      const ar = status === 'open' ? 'الترشيح مفتوح' : status === 'expired' ? 'انتهى الأجل' : 'الأجل غير مؤكد';
+      badge.setAttribute('data-fr', fr);
+      badge.setAttribute('data-ar', ar);
+      badge.textContent = document.documentElement.getAttribute('data-lang') === 'ar' ? ar : fr;
+    });
+  }
+
   function applyCompetitionFilters() {
     const query = (searchInput?.value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
     let visible = 0;
@@ -169,6 +207,9 @@ function categoryLabel(category: string): { fr: string; ar: string } {
     });
     if (counter) counter.textContent = visible + ' / ' + cards.length + ' annonce(s)';
   }
+
+  updateCompetitionDeadlines();
+  window.addEventListener('kitn:lang-change', updateCompetitionDeadlines);
 
   filterButtons.forEach((button) => {
     button.addEventListener('click', () => {

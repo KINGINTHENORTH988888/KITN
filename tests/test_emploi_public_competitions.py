@@ -21,6 +21,7 @@ class TestEmploiPublicCompetitionExtraction(unittest.TestCase):
         Diplôme requis : Master ou diplôme reconnu équivalent
         Spécialité : Gestion, marketing, management ou économie
         Conditions de participation : Nationalité marocaine
+        Code du concours : ABC123
         Âge maximum : 45 ans
         Délai de dépôt des candidatures 15/12/2026
         Date du concours 20/12/2026
@@ -45,6 +46,7 @@ class TestEmploiPublicCompetitionExtraction(unittest.TestCase):
         self.assertIn("Nationalité marocaine", item["concours"]["conditions"])
         self.assertIn("45 ans", item["concours"]["age"])
         self.assertEqual(item["concours"]["posts"], 12)
+        self.assertEqual(item["concours"]["code"], "ABC123")
         self.assertEqual(item["concours"]["deadline_date"], "2026-12-15")
 
     def test_refresh_merges_competition_metadata_and_changes_fingerprint(self):

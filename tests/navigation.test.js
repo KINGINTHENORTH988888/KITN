@@ -9,32 +9,29 @@ const searchSource = await readFile(new URL("../src/search.js", import.meta.url)
 const knowledgeSource = await readFile(new URL("../src/knowledge-connections.js", import.meta.url), "utf8");
 const spacesMatch = source.match(/const SPACES = \{([\s\S]*?)\n\};/);
 
-test("Academy course UI renders concepts, local examples and applied exercises", () => {
-  assert.match(source, /activeTrack\.lessons/);
-  assert.match(source, /academy-course-section/);
-  assert.match(source, /academyConceptsLabel/);
-  assert.match(source, /academyExampleLabel/);
-  assert.match(source, /academyExerciseLabel/);
-  assert.match(source, /academy-guidance/);
-  assert.match(styles, /\.academy-lesson/);
-  assert.ok(styles.includes("@media (max-width: 560px)"), "Academy lesson mobile layout must define the 560px breakpoint");
+
+
+
+
+
+
+test("recruitment space presents official competitions instead of lessons or quizzes", () => {
+  assert.match(source, /function renderCompetitionNotices\(copy\)/);
+  assert.match(source, /academyTitle/);
+  assert.match(source, /academyProfile/);
+  assert.match(source, /data-competition-search/);
+  assert.match(source, /data-competition-filter/);
+  assert.match(source, /Administrateur Échelle 11/);
+  assert.match(source, /Commissaire DGSN/);
+  assert.doesNotMatch(source, /activeTrack\.lessons|activeQuizQuestion|data-academy-export|ACADEMY_PROGRESS_KEY/);
 });
 
-test("Academy quiz feedback renders explanations for every option", () => {
-  assert.match(source, /activeQuizQuestion\.option_explanations/);
-  assert.match(source, /academyExplanationLabel/);
-  assert.match(source, /quiz-explanations/);
-  assert.match(styles, /\.quiz-explanations/);
+test("public recruitment feed only renders strong matches from the official Emploi Public source", () => {
+  assert.match(source, /item\.source_id === "emploi_public_maroc"/);
+  assert.match(source, /item\.concours\?\.matching\?\.status === "correspondance_forte"/);
+  assert.match(source, /a_verifier/);
+  assert.match(source, /ne sont pas publiées/);
 });
-
-test("Academy renders structured learning objectives and revision plans", () => {
-  assert.match(source, /activeTrack\.learning_objectives/);
-  assert.match(source, /activeTrack\.study_plan/);
-  assert.match(source, /academyObjectivesLabel/);
-  assert.match(source, /academyPlanLabel/);
-  assert.match(styles, /\.academy-learning-block/);
-});
-
 test("public navigation exposes exactly six spaces in French and Arabic", () => {
   assert.ok(spacesMatch, "SPACES configuration must exist");
   const spaces = spacesMatch[1];
@@ -64,8 +61,8 @@ test("header exposes the six dedicated spaces and useful dropdown shortcuts", ()
   assert.match(source, /data-pole-shortcut="institutions_gouvernance"/);
 });
 
-test("homepage keeps Academy and the full research index out of the landing view", () => {
-  assert.ok(source.includes('${activeSpace === "academy" ? `'));
+test("homepage keeps the recruitment feed and full research index out of the landing view", () => {
+  assert.ok(source.includes('${activeSpace === "academy" ? renderCompetitionNotices(c) : ""}'));
   assert.ok(source.includes('${isDedicatedSpace ? `\n    <section class="section" id="research">'));
   assert.ok(source.includes("home-featured-grid"));
 });
@@ -301,38 +298,19 @@ test("all document search fields use accent-insensitive normalized matching", ()
 });
 
 
-test("Academy progress can be exported and restored from a local JSON backup", () => {
-  assert.match(source, /data-academy-export/);
-  assert.match(source, /data-academy-import/);
-  assert.match(source, /format: "kitn-academy-progress"/);
-  assert.match(source, /URL\.createObjectURL\(blob\)/);
-  assert.match(source, /await file\.text\(\)/);
-  assert.match(source, /mergeAcademyProgress\(quizAnswers, imported, availableTracks\)/);
-});
 
-test("Academy displays a cross-track learning progress overview", () => {
-  assert.match(source, /getAcademyProgressSummary\(tracks, quizAnswers\)/);
-  assert.match(source, /academy-progress-overview/);
-  assert.match(source, /academyProgressSummary\.tracks\.map/);
-  assert.match(source, /data-academy-progress-idx=/);
-  assert.ok(source.includes('querySelectorAll("[data-academy-progress-idx]")'));
-  assert.ok(source.includes('selectedAcademyIndex = Number(btn.getAttribute("data-academy-progress-idx"))'));
-  assert.match(styles, /\.academy-progress-overview\s*\{/);
-  assert.match(styles, /\.academy-progress-track\s*>\s*span\s*\{/);
-});
 
-test("Academy quiz progress persists locally and can be reset per track", () => {
-  assert.match(source, /const ACADEMY_PROGRESS_KEY = "kitn_academy_progress_v1"/);
-  assert.match(source, /let quizAnswers = loadAcademyProgress\(\)/);
-  assert.match(source, /if \(!saveJsonStorage\(ACADEMY_PROGRESS_KEY, nextAnswers\)\)/);
-  assert.match(source, /quizAnswers = nextAnswers/);
-  assert.match(source, /data-quiz-reset/);
-  assert.match(source, /!key\.startsWith\(\x60\$\{trackId\}:\x60\)/);
-});
 
+
+
+
+test("legacy quiz progress controls are not loaded into the recruitment interface", () => {
+  assert.doesNotMatch(source, /data-academy-export|data-academy-import|kitn-academy-progress|data-quiz-reset|ACADEMY_PROGRESS_KEY/);
+  assert.doesNotMatch(source, /getAcademyProgressSummary|mergeAcademyProgress/);
+});
 test("homepage uses the independently tested balanced discovery selector", () => {
   assert.match(source, /import \{ getHomeFeaturedItems \} from "\.\/home-discovery\.js"/);
-  assert.match(source, /getHomeFeaturedItems\(visibleItems, \{ getSpace: resolveItemSpace, getKey: getItemKey, limit: 5 \}\)/);
+  assert.match(source, /getHomeFeaturedItems\\(visibleItems\\.filter\\(\\(it\\) => resolveItemSpace\\(it\\) !== "academy"\\)/);
   assert.match(source, /spaces\.find\(\(space\) => space\.id === resolveItemSpace\(item\)\)\?\.label/);
 });
 

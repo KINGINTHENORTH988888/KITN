@@ -288,3 +288,49 @@ Sur le commit `e969217` :
 - prévisualisation Cloudflare Pages réussie.
 
 Le check Cloudflare Workers `Workers Builds: kitn` est encore en cours au dernier contrôle. Le build Pages est un preview de branche ; aucune fusion de PR n'a été effectuée. Le pipeline live smoke n'écrit aucun fichier de données et ne publie aucune annonce.
+
+
+## 19. Durcissement du téléchargement des PDF de concours — 29 novembre 2026
+
+### Défaut identifié
+Le collecteur vérifiait la limite de 12 Mio des PDF de concours après `resp.read()`. Un serveur pouvait donc transmettre un corps beaucoup plus volumineux avant que le collecteur ne le rejette. La limite logique ne protégeait pas réellement la mémoire pendant le téléchargement.
+
+### Correction appliquée
+- `_fetch_pdf_bytes()` accepte maintenant une limite optionnelle `max_bytes`.
+- Lorsque cette limite est définie, le collecteur examine d'abord `Content-Length` et rejette immédiatement une taille annoncée supérieure.
+- Si l'en-tête est absent ou mal formé, la lecture est plafonnée à `max_bytes + 1` octets ; le dépassement est alors détecté sans lire le reste du flux.
+- La limite de 12 Mio est appliquée au téléchargement des PDF officiels de concours uniquement. Les autres usages historiques du helper conservent leur comportement sans plafond ajouté.
+- L'exception dédiée est traduite en diagnostic `pdf_too_large`, sans transformer un PDF trop volumineux en preuve de diplôme.
+- Aucun OCR n'est encore exécuté ; `no_text_extracted` reste distinct de `no_degree_evidence`.
+
+### Tests ajoutés
+- `Content-Length` supérieur au plafond : le corps n'est pas lu.
+- `Content-Length` absent : lecture limitée à un octet de plus que le plafond, puis rejet.
+- Le collecteur de concours conserve le diagnostic `pdf_too_large`.
+
+Un premier échec des nouveaux tests a révélé un mock qui n'implémentait pas le protocole de gestionnaire de contexte. Le mock a été corrigé avec `MagicMock` ; aucun test n'a été désactivé ou ignoré.
+
+### Validation du commit exact
+Commit validé : `65649d1c36607f8af3f1fef29e22e46d41d9629e`.
+
+- Suite Python : **329 tests réussis**.
+- Suite frontend : **206 tests réussis, 0 échec**.
+- Build Vite : réussi.
+- Build Astro : **6 pages générées**.
+- Audits npm : **0 vulnérabilité connue** dans les deux projets.
+- Régression dédiée concours/PDF : réussie.
+- Validation intégrée PR : réussie ; les validateurs HCP régional, HCP social 2026, Al Alam RSS, statistiques nationales/régionales et index documentaire ont réussi.
+- Le job `collect-and-update` est resté `skipped`, conformément au garde-fou des PR.
+
+Runs :
+- Tests : https://github.com/KINGINTHENORTH988888/KITN/actions/runs/46314757527
+- Validation intégrée : https://github.com/KINGINTHENORTH988888/KITN/actions/runs/46314757484
+- Régression concours/PDF : https://github.com/KINGINTHENORTH988888/KITN/actions/runs/46314757540
+
+### État inchangé des chantiers distincts
+- Le rapport consolidé de santé contient toujours 20 lignes pour 22 sources activées ; `alalam_ar` et `hcp_social_indicators_2026` restent absentes du snapshot, malgré leurs validations live séparées.
+- OpenAlex HTTP 429 et BAM MONIA HTTP 403 restent des incidents non résolus.
+- L'OCR des PDF scannés reste à concevoir et valider séparément ; aucune dépendance OCR ni donnée de diplôme n'a été ajoutée.
+- PR #22 reste ouverte, en brouillon et non fusionnée. À ce contrôle : 119 fichiers modifiés, 1 499 commits en avance et 2 en retard sur `main`, `mergeable=false`.
+
+**Garde-fous maintenus :** aucun merge, rebase, changement de `main`, déploiement de production, collecte avec écriture, modification manuelle de snapshot, secret consulté ou dépense.

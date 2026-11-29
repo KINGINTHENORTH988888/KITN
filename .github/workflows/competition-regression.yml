@@ -17,6 +17,7 @@ on:
       - "web/**"
       - "package.json"
       - "package-lock.json"
+      - "data/sources.json"
       - "requirements.txt"
       - ".github/workflows/competition-regression.yml"
   push:

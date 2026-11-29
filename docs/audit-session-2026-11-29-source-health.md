@@ -178,3 +178,5 @@ L'audit du parseur de dates côté Vite a révélé des antislashs doublés dans
 
 Six tests Node déterministes couvrent les dates ISO, le format `JJ/MM/AAAA`, les échéances ouvertes/expirées, les dates impossibles et le passage de minuit UTC au Maroc. La fonction est importée dans l'interface Vite ; aucun comportement de production n'a été déployé.
 
+
+- Date officielle de publication invalide : la valeur brute est conservée pour audit, mais elle n'est plus affichée comme date fiable ni normalisée dans l'index. Un test couvre explicitement ce cas.

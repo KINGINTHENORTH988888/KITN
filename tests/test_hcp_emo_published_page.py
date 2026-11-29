@@ -22,6 +22,32 @@ class TestHcpEmoPublishedPage(unittest.TestCase):
         )
         self.assertEqual(source["max_pages"], 3)
 
+    def test_empty_listing_returns_actionable_diagnostic_instead_of_empty_result(self):
+        source = {
+            "id": "hcp_labour_statistics",
+            "type": "hcp_labour_statistics",
+            "url": "https://www.hcp.ma/",
+            "listing_urls": [
+                "https://www.hcp.ma/Actualite-marche-du-travail_r424.html",
+                "https://www.hcp.ma/Publications-Marche-du-travail_r425.html",
+            ],
+        }
+        listing = "<html><body><p>Aucune publication disponible.</p></body></html>"
+
+        with patch("pipeline.collectors._fetch_text", return_value=listing) as fetch:
+            items = collect_hcp_labour_statistics(source)
+
+        self.assertEqual(fetch.call_count, 2)
+        self.assertEqual(len(items), 1)
+        self.assertEqual(
+            items[0]["statistics_collection_warnings"],
+            [
+                "HCP EMO : aucune publication trimestrielle reconnue après consultation de "
+                "2 page(s) officielle(s) ; 0 lien(s) candidat(s) examiné(s). "
+                "Vérifier l'évolution du balisage ou des URL des publications HCP."
+            ],
+        )
+
     def test_listing_fetch_failure_is_reported_instead_of_silently_hidden(self):
         source = {
             "id": "hcp_labour_statistics",

@@ -1,5 +1,7 @@
 """Regression tests for official Emploi Public competition extraction and qualification."""
+import json
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 from pipeline.collectors import _emploi_date, collect_emploi_public
@@ -171,6 +173,16 @@ class TestEmploiPublicCompetitionExtraction(unittest.TestCase):
         self.assertEqual(_emploi_date("15 دجنبر 2026"), "2026-12-15")
         self.assertEqual(_emploi_date("24 نونبر 2026"), "2026-11-24")
         self.assertEqual(_emploi_date("31 فبراير 2026"), None)
+
+    def test_source_configuration_covers_official_arabic_and_french_lists(self):
+        config_path = Path(__file__).resolve().parents[1] / "data" / "sources.json"
+        sources = json.loads(config_path.read_text(encoding="utf-8"))
+        source = next(item for item in sources if item.get("id") == "emploi_public_maroc")
+        self.assertEqual(source["type"], "emploi_public")
+        self.assertGreaterEqual(source["max_items"], 20)
+        self.assertTrue(any("/ar/" in url and "قائمة" in url for url in source["listing_urls"]))
+        self.assertTrue(any("/fr/concours-liste?page=1" in url for url in source["listing_urls"]))
+        self.assertTrue(any("/fr/concours-liste?page=2" in url for url in source["listing_urls"]))
 
     def test_extracts_arabic_official_competition_details_and_pdf(self):
         detail_url = "https://www.emploi-public.ma/ar/تفاصيل/المباريات/a1c6e668-6fb2-470a-818c-6d6b8d5f574d"

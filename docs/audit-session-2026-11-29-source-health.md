@@ -148,9 +148,9 @@ Travaux enregistrés sur `audit/kitn-quality-review-2026-11` :
 - DGSN : l'employeur doit explicitement être la DGSN ; la seule mention « commissaire principal » ne suffit pas.
 - Administrateur : exclusion des variantes du premier grade afin d'éviter de les confondre avec le deuxième grade / Échelle 11.
 - Collecteur Emploi Public : liens de détail limités au domaine officiel en HTTPS ; extraction du grade bornée avant les champs diplôme, spécialité, conditions et dates ; libellés officiels avec ou sans deux-points acceptés ; liens PDF directs conservés.
-- Tests de régression : 14 tests dans `tests/test_competition_matching.py` et 6 tests dans `tests/test_emploi_public_competitions.py`, soit 23 cas ciblés présents dans les fichiers. Ils ne sont pas déclarés exécutés.
+- Tests de régression : 17 tests dans `tests/test_competition_matching.py` et 9 tests dans `tests/test_emploi_public_competitions.py`, soit 26 cas ciblés présents dans les fichiers. Ils ne sont pas déclarés exécutés.
 - Interface Vite et Astro : filtres et libellés arabes, recherche sur les catégories arabes, explications de correspondance et liens PDF localisés, conservation des métadonnées de concours lors de l'enrichissement Astro, affichage de l'âge séparé des conditions et de la date de contrôle propre à la source. Les anciens avis non qualifiés ne sont plus injectés dans la grille documentaire générique ni dans les sélections de la page d'accueil.
-- Dates limites : validation stricte des dates calendaires, exclusion des dates de publication futures/anormales et calcul des échéances selon le fuseau `Africa/Casablanca` dans Astro et Vite. Une date de concours ou une date limite ne peut plus être réutilisée comme date officielle de publication si le champ dédié est absent. Les spécialités proches mais non confirmées (ex. sciences économiques) restent à vérifier plutôt que d'être publiées comme correspondance forte.
+- Dates limites : validation stricte des dates calendaires impossibles, exclusion des dates de publication futures/anormales et calcul des échéances selon le fuseau `Africa/Casablanca` dans Astro et Vite. Une date de concours ou une date limite ne peut plus être réutilisée comme date officielle de publication si le champ dédié est absent. Les spécialités proches mais non confirmées (ex. sciences économiques) restent à vérifier plutôt que d'être publiées comme correspondance forte.
 - Workflow : suppression de la copie et de l'ajout automatique de l'ancien catalogue pédagogique public. Les données historiques privées du dépôt ne sont pas supprimées par cette modification.
 
 État des données : l'index actuellement versionné contient 21 notices Emploi Public, mais aucune ne porte encore les métadonnées `concours` attendues par la nouvelle interface. Le dernier rapport source consulté indique une collecte Emploi Public réussie le 28 novembre 2026 (16 éléments acceptés). Le prochain vrai passage du pipeline devra enrichir l'index avec les nouveaux champs ; aucun résultat de collecte n'a été fabriqué pendant cette reprise.
@@ -160,3 +160,13 @@ Travaux enregistrés sur `audit/kitn-quality-review-2026-11` :
 **Progression globale estimée : 55 %**. Le moteur et l'interface de la rubrique ont été renforcés, mais l'intégration sur données réellement collectées, l'exécution CI et la recette complète restent ouvertes.
 
 **Garde-fous :** PR #22 reste ouverte et en brouillon ; aucune fusion, aucune collecte avec écriture, aucun changement de `main`, aucun déploiement production et aucun service payant déclenché.
+
+
+## 12. Durcissement supplémentaire du collecteur et du rafraîchissement (29 novembre)
+
+- Correction d'un motif regex sur le numéro d'échelle : les antislashs doublés empêchaient la reconnaissance de l'échelle explicite. Une échelle 12 pouvait donc être interprétée comme une échelle 11 lorsqu'un deuxième grade était présent. Le parseur lit désormais le numéro réel et les tests couvrent explicitement les échelles 11 et 12.
+- Validation calendaire réelle des dates françaises : les dates impossibles (ex. 31/02/2026) sont rejetées au lieu d'être normalisées comme si elles étaient valides.
+- Les liens de documents extraits d'un avis sont maintenant limités au domaine officiel Emploi Public en HTTPS ; un lien PDF externe injecté dans la page ne sera pas publié comme document officiel.
+- Correction du rafraîchissement : si les champs officiels restent identiques mais que le résultat de qualification est recalculé différemment, le changement est désormais marqué pour persistance dans l'index. Un test de non-régression couvre ce cas.
+
+Ces changements sont enregistrés sur la branche d'audit. Les tests ne sont pas déclarés exécutés tant qu'un runner ne les a pas réellement lancés.

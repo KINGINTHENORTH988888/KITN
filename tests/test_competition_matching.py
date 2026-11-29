@@ -243,6 +243,50 @@ class TestCompetitionMatching(unittest.TestCase):
         self.assertEqual(result["status"], "hors_profil")
         self.assertNotIn("commissaire_dgsn", result["categories"])
 
+    def test_arabic_second_grade_with_scale_12_is_not_scale_11(self):
+        result = classify_competition_notice({
+            "title": "مباراة توظيف متصرف من الدرجة الثانية - السلم 12",
+            "grade": "متصرف من الدرجة الثانية - السلم 12",
+            "administration": "وزارة الصحة",
+            "diploma": "الماستر",
+            "specialty": "التسيير",
+        })
+        self.assertEqual(result["status"], "hors_profil")
+        self.assertNotIn("administrateur_echelle_11", result["categories"])
+
+    def test_arabic_indic_digits_scale_12_are_not_assumed_to_be_scale_11(self):
+        result = classify_competition_notice({
+            "title": "مباراة توظيف متصرف من الدرجة الثانية - السلم ١٢",
+            "grade": "متصرف من الدرجة الثانية - السلم ١٢",
+            "administration": "وزارة الصحة",
+            "diploma": "الماستر",
+            "specialty": "التسيير",
+        })
+        self.assertEqual(result["status"], "hors_profil")
+        self.assertNotIn("administrateur_echelle_11", result["categories"])
+
+    def test_arabic_indic_digits_scale_11_are_recognized_without_grade_token(self):
+        result = classify_competition_notice({
+            "title": "مباراة توظيف متصرف - السلم ١١",
+            "grade": "متصرف",
+            "administration": "وزارة الاقتصاد والمالية",
+            "diploma": "الماستر",
+            "specialty": "التسيير",
+        })
+        self.assertEqual(result["status"], "correspondance_forte")
+        self.assertIn("administrateur_echelle_11", result["categories"])
+
+    def test_conflicting_explicit_scales_are_not_guessed_as_scale_11(self):
+        result = classify_competition_notice({
+            "title": "Administrateur 2ème grade - échelle 11",
+            "grade": "Administrateur 2ème grade - échelle 12",
+            "administration": "Ministère X",
+            "diploma": "Master",
+            "specialty": "Gestion",
+        })
+        self.assertEqual(result["status"], "hors_profil")
+        self.assertNotIn("administrateur_echelle_11", result["categories"])
+
     def test_generic_administrator_without_grade_or_scale_is_not_priority_match(self):
         result = classify_competition_notice({
             "title": "Concours administrateur",

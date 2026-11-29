@@ -1131,7 +1131,9 @@ function renderCompetitionNotices(copy) {
     const detailUrl = isSafeHttpUrl(c.detail_url) ? c.detail_url : (isSafeHttpUrl(item.url_publication) ? item.url_publication : "");
     const pdfUrl = isSafeHttpUrl(c.document_url) ? c.document_url : (isSafeHttpUrl(item.pdf_direct) ? item.pdf_direct : "");
     const field = (label, value) => value ? '<div class="competition-field"><dt>' + escapeHtml(label) + '</dt><dd>' + escapeHtml(String(value)) + '</dd></div>' : "";
-    const categoryLabels = { administrateur_echelle_11: "Administrateur · Échelle 11", irat: "IRAT", commissaire_dgsn: "Commissaire · DGSN", administrateur_autre: "Administrateur" };
+    const categoryLabels = isAr
+      ? { administrateur_echelle_11: "متصرف · السلم 11", irat: "المعهد الملكي للإدارة الترابية", commissaire_dgsn: "مفوض الشرطة · الأمن الوطني", administrateur_autre: "متصرف" }
+      : { administrateur_echelle_11: "Administrateur · Échelle 11", irat: "IRAT", commissaire_dgsn: "Commissaire · DGSN", administrateur_autre: "Administrateur" };
     const category = (match.categories || []).map((key) => categoryLabels[key] || key).join(" · ");
     const conditions = [c.conditions, c.age ? (isAr ? "العمر: " : "Âge : ") + c.age : ""].filter(Boolean).join(" · ");
     const deadlineStatus = getCompetitionDeadlineStatus(c.deadline_date || c.deadline);
@@ -1155,9 +1157,9 @@ function renderCompetitionNotices(copy) {
     + '<div class="competition-filters" role="group" aria-label="' + (isAr ? "تصفية المباريات" : "Filtrer les concours") + '">'
     + '<button type="button" data-competition-filter="all" class="' + (competitionFilter === "all" ? "is-active" : "") + '">' + labels.all + '</button>'
     + '<button type="button" data-competition-filter="open" class="' + (competitionFilter === "open" ? "is-active" : "") + '">' + labels.open + '</button>'
-    + '<button type="button" data-competition-filter="category:administrateur_echelle_11" class="' + (competitionFilter === "category:administrateur_echelle_11" ? "is-active" : "") + '">Administrateur · Échelle 11</button>'
-    + '<button type="button" data-competition-filter="category:irat" class="' + (competitionFilter === "category:irat" ? "is-active" : "") + '">IRAT</button>'
-    + '<button type="button" data-competition-filter="category:commissaire_dgsn" class="' + (competitionFilter === "category:commissaire_dgsn" ? "is-active" : "") + '">Commissaire · DGSN</button></div></div>'
+    + '<button type="button" data-competition-filter="category:administrateur_echelle_11" class="' + (competitionFilter === "category:administrateur_echelle_11" ? "is-active" : "") + '">' + (isAr ? "متصرف · السلم 11" : "Administrateur · Échelle 11") + '</button>'
+    + '<button type="button" data-competition-filter="category:irat" class="' + (competitionFilter === "category:irat" ? "is-active" : "") + '">' + (isAr ? "المعهد الملكي للإدارة الترابية" : "IRAT") + '</button>'
+    + '<button type="button" data-competition-filter="category:commissaire_dgsn" class="' + (competitionFilter === "category:commissaire_dgsn" ? "is-active" : "") + '">' + (isAr ? "مفوض الشرطة · الأمن الوطني" : "Commissaire · DGSN") + '</button></div></div>'
     + '<p class="competition-count">' + filtered.length + ' / ' + notices.length + ' ' + (isAr ? "إعلان مطابق" : "annonce(s) ciblée(s)") + '</p>'
     + '<div class="competition-list">' + (cards || '<div class="competition-empty">' + labels.empty + '</div>') + '</div></section>';
 }

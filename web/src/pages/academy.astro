@@ -179,6 +179,7 @@ function categoryLabel(category: string): { fr: string; ar: string } {
           <ul class="competition-reasons">
             {matchReasons.map((reason) => <li data-fr={reason.fr} data-ar={reason.ar}>{reason.fr}</li>)}
           </ul>
+          {c.diploma_extraction_status === 'no_degree_evidence' && <p class="competition-pdf-review-note" data-fr="Le diplôme n'a pas pu être extrait automatiquement du PDF officiel ; une vérification manuelle est nécessaire." data-ar="تعذر استخراج الشهادة آلياً من الوثيقة الرسمية؛ يلزم التحقق يدوياً.">Le diplôme n'a pas pu être extrait automatiquement du PDF officiel ; une vérification manuelle est nécessaire.</p>}
           <p class="competition-disclaimer" data-i18n="competitionNotCertified">{t.competitionNotCertified}</p>
           <div class="competition-links">
             {detailUrl && <a class="btn-primary" href={detailUrl} target="_blank" rel="noopener noreferrer" data-i18n="competitionSource">{t.competitionSource}</a>}

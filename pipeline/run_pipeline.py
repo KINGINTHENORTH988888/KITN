@@ -677,10 +677,34 @@ def _carry_forward_regional_statistics_series(series: dict, generated_at: str) -
     # Deliberately preserve the actual last successful collection timestamp.
     return carried
 
+def _select_active_sources(sources: list[dict]) -> list[dict]:
+    """Validate source identity and enabled flags before any collection starts."""
+    active_sources: list[dict] = []
+    seen_ids: set[str] = set()
+    for index, source in enumerate(sources):
+        if "enabled" in source and not isinstance(source["enabled"], bool):
+            raise ValueError(
+                f"Source #{index + 1}: le champ 'enabled' doit être un booléen JSON."
+            )
+        if source.get("enabled", True) is False:
+            continue
+        source_id = source.get("id")
+        if not isinstance(source_id, str) or not source_id.strip():
+            raise ValueError(
+                f"Source #{index + 1}: identifiant 'id' obligatoire pour toute source activée."
+            )
+        normalized_id = source_id.strip()
+        if normalized_id in seen_ids:
+            raise ValueError(f"Identifiant de source activée dupliqué : {normalized_id}.")
+        seen_ids.add(normalized_id)
+        active_sources.append(source)
+    return active_sources
+
+
 def run() -> dict:
     now_iso = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     sources = _load_json_list(SOURCES_FILE)
-    active_sources = [s for s in sources if s.get("enabled", True)]
+    active_sources = _select_active_sources(sources)
 
     existing_items = _load_existing_items(INDEX_FILE)
     by_id: dict[str, dict] = {}

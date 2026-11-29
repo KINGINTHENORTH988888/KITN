@@ -101,6 +101,17 @@ const indexData = loadSearchIndex();
         .replace(/"/g, '&quot;');
     }
 
+    function safeExternalUrl(value) {
+      if (typeof value !== 'string' || !value.trim()) return null;
+      try {
+        const url = new URL(value.trim());
+        if (!['http:', 'https:'].includes(url.protocol) || !url.hostname || url.username || url.password) return null;
+        return url.toString();
+      } catch {
+        return null;
+      }
+    }
+
     function renderFiche() {
       if (!container) return;
       const lang = getLang();
@@ -117,6 +128,8 @@ const indexData = loadSearchIndex();
       const poleText = poleLabels[item.pole]?.[lang] || item.pole;
       const typeText = docTypeLabels[item.type_document]?.[lang] || item.type_document;
       const isFav = hasFavorite(getFavs(), item.id);
+      const sourceUrl = safeExternalUrl(item.url_publication);
+      const pdfUrl = safeExternalUrl(item.pdf_direct);
       const authorsList =
         Array.isArray(item.auteurs) && item.auteurs.length
           ? item.auteurs.join(', ')
@@ -165,13 +178,13 @@ const indexData = loadSearchIndex();
 
         <div class="fiche-actions">
           ${
-            item.url_publication
-              ? `<a href="${escapeHtml(item.url_publication)}" target="_blank" rel="noopener noreferrer" class="btn-secondary">${escapeHtml(t.openSource)}</a>`
+            sourceUrl
+              ? `<a href="${escapeHtml(sourceUrl)}" target="_blank" rel="noopener noreferrer" class="btn-secondary">${escapeHtml(t.openSource)}</a>`
               : ''
           }
           ${
-            item.pdf_direct
-              ? `<a href="${escapeHtml(item.pdf_direct)}" target="_blank" rel="noopener noreferrer" class="btn-primary">${escapeHtml(t.openPdf)}</a>`
+            pdfUrl
+              ? `<a href="${escapeHtml(pdfUrl)}" target="_blank" rel="noopener noreferrer" class="btn-primary">${escapeHtml(t.openPdf)}</a>`
               : ''
           }
           <button type="button" id="fiche-fav-btn" class="btn-secondary">

@@ -1,6 +1,8 @@
+import json
 import unittest
+from unittest.mock import patch
 
-from pipeline.collectors import _bam_ckan_is_reference_directory
+from pipeline.collectors import _bam_ckan_is_reference_directory, collect_bank_al_maghrib_ckan
 
 
 class TestBamCkanReferenceDirectory(unittest.TestCase):
@@ -55,6 +57,44 @@ class TestBamCkanReferenceDirectory(unittest.TestCase):
             ["Crédits bancaires", "100", "110", "120"],
         ]
         self.assertFalse(_bam_ckan_is_reference_directory(rows))
+
+    @patch("pipeline.collectors._xlsx_read_sheets")
+    @patch("pipeline.collectors._fetch_bytes")
+    @patch("pipeline.collectors._fetch_text")
+    def test_reference_only_catalogue_returns_empty_without_collection_error(
+        self, fetch_text, fetch_bytes, read_sheets
+    ):
+        headers = [
+            "REGION",
+            "PREFECTURE / PROVINCE",
+            "LOCALITE",
+            "BANQUE",
+            "CATEGORIE",
+            "CODE GUICHET",
+            "NOM GUICHET",
+            "ADRESSE GUICHET",
+        ]
+        fetch_text.return_value = json.dumps({
+            "success": True,
+            "result": {
+                "results": [{
+                    "title": "Détail Implantation Bancaire",
+                    "resources": [{
+                        "format": "XLSX",
+                        "state": "active",
+                        "url": "https://example.test/bam-branches.xlsx",
+                        "name": "Détail_Implantation_Bancaire_2025.xlsx",
+                    }],
+                }]
+            },
+        })
+        fetch_bytes.return_value = b"mock-xlsx"
+        read_sheets.return_value = [("Feuil1", [headers])]
+
+        result = collect_bank_al_maghrib_ckan({"max_datasets": 1})
+
+        self.assertEqual(result, [])
+        fetch_bytes.assert_called_once()
 
     def test_requires_the_full_reference_header_signature(self):
         rows = [

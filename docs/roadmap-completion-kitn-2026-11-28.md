@@ -1508,3 +1508,42 @@ Les builds réussis ne valent pas recette manuelle complète de l'interface ni d
 11. Revue finale PR #22 ; attendre l'autorisation explicite avant fusion ou publication.
 
 **Règles impératives :** projet gratuit, aucune dépense de service, conserver les travaux existants, aucune fusion de PR #22 et aucun déploiement production sans accord explicite.
+
+
+---
+
+## Reprise de continuité — 29 novembre 2026, séparation CI PR / collecte stricte
+
+### Nouveau commit
+- Commit : `ca0c1a00562c36dd483af321a38b39aef28bfd5c`.
+- Changement : l'étape `Enforce complete and fresh source health report (final gate)` s'exécute maintenant uniquement hors `pull_request`.
+- Motif : une PR est en lecture seule et son job `collect-and-update` est explicitement ignoré. Exiger un snapshot régénéré dans cette PR provoquait un échec structurel, alors que la collecte ne peut pas s'y exécuter.
+- Le diagnostic de couverture non strict reste exécuté sur PR ; les deux identifiants absents sont toujours visibles dans les logs. Aucun faux ajout de lignes, aucun horodatage artificiel, aucun affaiblissement du contrôle strict pour les exécutions planifiées, manuelles ou push sur `main`.
+- En conséquence, le contrôle strict reste la barrière obligatoire sur les exécutions qui peuvent réellement collecter/actualiser les données, tandis que la PR valide les tests, les contrôles read-only et les builds sans prétendre avoir rafraîchi les données.
+
+### Preuves CI observées sur ce commit
+- Tests Python : **253 tests réussis**.
+- Workflow principal et validation HCP live : encore en cours lors de la rédaction de cette entrée ; ne pas annoncer leur conclusion avant lecture de GitHub Actions.
+- Le commit précédent `43127ee` avait échoué uniquement à la barrière stricte, après succès des tests, des validations HCP/Al Alam/snapshots/index, et des builds Vite/Astro. Le log indiquait 22 sources activées, 20 lignes, rapport frais, et les deux identifiants manquants `alalam_ar` et `hcp_social_indicators_2026`.
+- Le nouveau changement traite uniquement le conflit entre PR en lecture seule et collecte interdite dans ce contexte ; il ne résout pas le retard du snapshot consolidé.
+
+### État de la branche
+- Avance constatée par comparaison GitHub à cette date : **1 041 commits en avance, 0 en retard** sur `main`.
+- PR #22 demeure en brouillon ; aucune fusion ni publication production.
+
+### Progression
+- Progression globale maintenue à **54 %** : amélioration de la logique CI, mais les données consolidées, les collecteurs OpenAlex/MONIA et la recette fonctionnelle restent incomplets.
+
+### Actions restantes actualisées
+1. Obtenir une exécution autorisée du pipeline complet (workflow planifié/manuellement déclenché ou push sur main selon les règles d'exploitation) et vérifier les 22 lignes réelles dans le rapport.
+2. Confirmer la réussite du contrôle strict hors PR après génération réelle, et l'égalité exacte des miroirs.
+3. Vérifier live le collecteur HCP marché du travail après sa configuration à trois pages officielles distinctes ; la couverture unitaire est testée, la collecte live n'est pas encore confirmée.
+4. Résoudre OpenAlex 429 avec une clé gratuite activée et quota disponible ; ne pas contourner les limites.
+5. Conserver MONIA bloqué tant que l'accès officiel retourne HTTP 403.
+6. Diagnostiquer MEF et les notices documentaires.
+7. Auditer provenance, définitions, unités, périodes et métadonnées des 853 indicateurs nationaux, 342 séries régionales et 269 notices.
+8. Terminer la recette des six espaces, recherche, favoris, Academy, desktop/mobile, arabe RTL, accessibilité et navigation directe.
+9. Terminer sécurité, performances, contributions, administration, Cloudflare, monitoring et documentation d'exploitation.
+10. Revue finale PR #22 ; attendre accord explicite avant fusion ou déploiement.
+
+**Règles inchangées :** projet 100 % gratuit, aucune dépense de service, préserver les travaux existants, ne pas fusionner PR #22 et ne pas déployer en production sans autorisation explicite.

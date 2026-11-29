@@ -5,6 +5,7 @@ import { readFile } from "node:fs/promises";
 
 const source = await readFile(new URL("../src/main.js", import.meta.url), "utf8");
 const styles = await readFile(new URL("../src/style.css", import.meta.url), "utf8");
+const htmlShell = await readFile(new URL("../index.html", import.meta.url), "utf8");
 const searchSource = await readFile(new URL("../src/search.js", import.meta.url), "utf8");
 const knowledgeSource = await readFile(new URL("../src/knowledge-connections.js", import.meta.url), "utf8");
 const astroCompetitionSource = await readFile(new URL("../web/src/pages/academy.astro", import.meta.url), "utf8");
@@ -619,4 +620,11 @@ test("document metadata label dictionaries exist for every public renderer", () 
   ]) {
     assert.ok(docTypes.includes(`${type}:`), `document type label missing: ${type}`);
   }
+});
+
+
+test("homepage metadata describes recruitment opportunities without the retired Academy positioning", () => {
+  assert.match(htmlShell, /concours de recrutement/);
+  assert.match(htmlShell, /opportunités de recrutement/);
+  assert.doesNotMatch(htmlShell, /KITN Academy|préparation aux concours/i);
 });

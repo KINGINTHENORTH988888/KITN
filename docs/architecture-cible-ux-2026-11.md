@@ -84,3 +84,52 @@ Ces fonctions ne sont pas des espaces publics. L'administration sert au pilotage
 ## 10. État et limites
 
 Cette architecture est une proposition de travail. L'interface existante est une application Vite avec rendu côté client ; la première étape transforme la navigation et la composition des vues sans remplacer le pipeline de collecte. La migration vers de véritables routes multi-pages côté serveur pourra être envisagée après stabilisation, si elle apporte un bénéfice réel.
+
+## 11. Décision produit — concours de recrutement ciblés (29 novembre 2026)
+
+Cette section remplace l'ancienne interprétation « parcours de préparation DGSN / IRAT / Administrateur ». **KITN ne doit pas afficher de parcours pédagogiques DGSN ou IRAT, ni de cours, fiches de révision ou QCM associés à ces concours.** Les noms DGSN et IRAT sont conservés uniquement comme catégories possibles d'avis officiels de recrutement.
+
+### Objectif de la rubrique
+
+Créer une rubrique publique de veille intitulée **« Concours & opportunités »** (ou « Concours de recrutement »), alimentée prioritairement par les annonces officielles d'Emploi Public Maroc. Sa mission est de détecter, filtrer et publier les concours qui correspondent réellement au profil et aux objectifs professionnels du propriétaire du projet, et non de reproduire toutes les annonces du portail.
+
+### Cibles prioritaires de pertinence
+
+- **Administrateur 2e grade / Échelle 11** : priorité élevée, notamment lorsque les conditions de diplôme et de spécialité sont compatibles avec une Licence en gestion et un Master en Marketing stratégique et Management commercial et d'entreprise (MSMCE).
+- **IRAT** : publier uniquement les avis de recrutement/concours officiels de l'Institut royal de l'administration territoriale lorsqu'ils correspondent aux conditions du profil. Aucun parcours de préparation IRAT.
+- **Commissaire de police / DGSN** : publier uniquement les avis officiels de recrutement de commissaires lorsque l'annonce et les conditions correspondent au profil. Aucun parcours de préparation DGSN.
+- **Autres concours Échelle 11 / Administrateur** : acceptés si les diplômes, spécialités et conditions sont compatibles, même si le titre du concours ne reprend pas exactement les mots-clés prioritaires.
+
+### Règles de décision — ne pas confondre détection et pertinence
+
+1. Détecter les nouvelles annonces à partir des pages officielles d'Emploi Public, puis ouvrir la page de détail officielle de chaque annonce.
+2. Extraire au minimum : intitulé exact, administration organisatrice, grade/cadre, échelle si indiquée, nombre de postes, diplôme(s), spécialité(s), conditions d'accès, âge si indiqué, date limite, date du concours, code et documents joints.
+3. Évaluer la compatibilité à partir des conditions réellement publiées : niveau de diplôme, spécialité exigée, équivalences explicitement admises et autres critères d'éligibilité. La simple présence des mots « Maroc », « administrateur », « ministère » ou « concours » ne suffit jamais.
+4. Classer chaque annonce : **Correspondance forte**, **À vérifier** (information manquante ou formulation ambiguë) ou **Hors profil**. Les annonces « Hors profil » ne sont pas publiées dans le flux principal.
+5. Ne jamais affirmer qu'une candidature est éligible si une condition essentielle n'est pas vérifiée. Afficher clairement les critères manquants ou à confirmer.
+6. Dédupliquer par identifiant/code officiel et URL canonique ; mettre à jour une annonce existante si l'administration modifie ses dates ou documents ; conserver l'historique des changements.
+7. Afficher la date de détection et la date de dernière vérification. Les concours expirés passent dans les archives et ne sont plus présentés comme ouverts.
+8. Chaque fiche renvoie vers la page de détail officielle d'Emploi Public et, lorsqu'il existe, vers l'arrêté/PDF officiel. Ne jamais fabriquer une URL ni remplacer le lien de détail par la page d'accueil.
+9. En cas d'échec de collecte, d'absence de données ou de page inaccessible, afficher l'état « non vérifié » en interne ; ne pas inventer les informations manquantes.
+10. La publication automatique doit rester limitée aux correspondances fortes ; les cas ambigus attendent une validation éditoriale.
+
+### Présentation attendue d'une fiche
+
+- Intitulé et administration organisatrice.
+- Grade / cadre / échelle.
+- Nombre de postes.
+- Diplômes et spécialités demandés, avec comparaison lisible aux diplômes du profil.
+- Autres conditions importantes (âge, statut, expérience, équivalence), sans omission.
+- Date limite et date du concours, avec état ouvert / bientôt clôturé / expiré.
+- Badge de pertinence et justification factuelle courte.
+- Liens officiels vers l'annonce détaillée et les documents de candidature.
+
+Filtres souhaités : Échelle 11, Administrateur, IRAT, Commissaire DGSN, correspondance forte, à vérifier, candidatures ouvertes et archives.
+
+### Conséquence sur KITN Academy et les données existantes
+
+- Retirer de l'interface publique les trois onglets/parcours pédagogiques actuels DGSN, IRAT et concours administratifs génériques, ainsi que leur tableau de progression, leurs cours et leurs QCM.
+- Ne pas supprimer immédiatement les données historiques de préparation : les conserver hors de l'interface publique pendant la migration, afin d'éviter toute perte irréversible.
+- Réutiliser le collecteur Emploi Public existant comme point de départ, mais ajouter une vraie étape de qualification personnalisée avant l'indexation/publication.
+- La rubrique de concours est un service de veille de recrutement, pas une Academy de préparation.
+- Cette décision produit prévaut sur les formulations plus anciennes de ce document qui décrivent KITN Academy comme un espace de parcours/QCM DGSN ou IRAT.

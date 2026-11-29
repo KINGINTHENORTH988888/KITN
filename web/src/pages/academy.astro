@@ -25,7 +25,7 @@ const labels = {
 };
 
 function deadlineStatus(value?: string | null): 'open' | 'expired' | 'unknown' {
-  if (!value || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return 'unknown';
+  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return 'unknown';
   const [year, month, day] = value.split('-').map(Number);
   const date = new Date(year, month - 1, day, 23, 59, 59);
   if (Number.isNaN(date.getTime())) return 'unknown';
@@ -134,13 +134,13 @@ function categoryLabel(category: string): { fr: string; ar: string } {
   let activeFilter = 'all';
 
   function applyCompetitionFilters() {
-    const query = (searchInput?.value || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().trim();
+    const query = (searchInput?.value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
     let visible = 0;
     cards.forEach((card) => {
       const status = card.getAttribute('data-status');
       const categories = (card.getAttribute('data-category') || '').split(',');
       const deadline = card.getAttribute('data-deadline');
-      const searchable = (card.getAttribute('data-search') || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase();
+      const searchable = (card.getAttribute('data-search') || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
       const matchesFilter = activeFilter === 'all'
         || activeFilter === status
         || (activeFilter === 'open' && deadline === 'open')

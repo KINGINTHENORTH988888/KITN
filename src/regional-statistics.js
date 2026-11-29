@@ -38,8 +38,15 @@ export function buildRegionalStatisticsModel(payload, indicatorCode = "", reside
     if (!optionMap.has(item.indicator_code)) {
       optionMap.set(item.indicator_code, {
         code: item.indicator_code,
-        labelFr: item.label_fr || item.indicator_code,
-        labelAr: item.label_ar || item.label_fr || item.indicator_code,
+        // The source snapshot currently carries a mistranslated label for this
+        // well-defined HCP employment-rate series. Keep the source record intact,
+        // but expose the clear indicator name in the public selector.
+        labelFr: item.indicator_code === "HCP_EMO_REGIONAL_EMPLOYMENT_RATE"
+          ? "Taux d’emploi"
+          : (item.label_fr || item.indicator_code),
+        labelAr: item.indicator_code === "HCP_EMO_REGIONAL_EMPLOYMENT_RATE"
+          ? "معدل التشغيل"
+          : (item.label_ar || item.label_fr || item.indicator_code),
         unitFr: item.unit_fr || "%",
         unitAr: item.unit_ar || item.unit_fr || "%",
       });
@@ -125,6 +132,7 @@ export function buildRegionalStatisticsModel(payload, indicatorCode = "", reside
     periods,
     rows,
     latestPeriod,
+    latestPeriodIndex,
     regionalCount: regionalRows.length,
     latestAvailableCount: latestValues.length,
     latestMissingCount: latestMissing,

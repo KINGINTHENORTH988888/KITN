@@ -154,6 +154,11 @@ export function loadSearchIndex(): SearchIndexPayload {
       url_publication: safeExternalUrl(item.url_publication),
       pdf_direct: safeExternalUrl(item.pdf_direct),
       resume: typeof full.resume === 'string' && full.resume.trim() ? full.resume : item.resume,
+      collecte_le: typeof full.collecte_le === 'string' ? full.collecte_le : item.collecte_le,
+      concours:
+        full.concours && typeof full.concours === 'object' && !Array.isArray(full.concours)
+          ? (full.concours as CompetitionMetadata)
+          : item.concours,
       justification_pertinence:
         typeof pert.justification === 'string' ? pert.justification : undefined,
       statut_lien: typeof verif.url_statut === 'string' ? verif.url_statut : undefined

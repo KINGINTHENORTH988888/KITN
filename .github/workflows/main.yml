@@ -147,6 +147,7 @@ jobs:
           npm ci
           npm audit --json > /tmp/kitn-npm-audit.json || true
           node -e 'const a=require("/tmp/kitn-npm-audit.json"); for (const [name,v] of Object.entries(a.vulnerabilities||{})) console.log("NPM AUDIT:", name, "| severity:", v.severity, "| direct:", v.isDirect, "| fix:", JSON.stringify(v.fixAvailable), "| via:", (v.via||[]).map(x => typeof x === "string" ? x : x.name).join(", "))'
+          node -e 'const fs=require("node:fs"); const crypto=require("node:crypto"); const p="data/regional-statistics.json"; const raw=fs.readFileSync(p); const d=JSON.parse(raw); console.log("REGIONAL SNAPSHOT BEFORE FRONTEND TESTS:", JSON.stringify({cwd:process.cwd(),path:p,declared:d.series_count,actual:d.series?.length,sha256:crypto.createHash("sha256").update(raw).digest("hex")}));'
           npm run test:frontend
           npm run build
 

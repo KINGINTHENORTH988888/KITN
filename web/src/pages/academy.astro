@@ -1,9 +1,11 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { loadSearchIndex, safeExternalUrl } from '../lib/data';
+import { loadSearchIndex, loadSourcesHealth, safeExternalUrl } from '../lib/data';
 import { UI_TEXT } from '../lib/i18n';
 
 const indexData = loadSearchIndex();
+const sourceHealth = loadSourcesHealth();
+const employmentSource = sourceHealth.sources.find((source) => source.source_id === 'emploi_public_maroc');
 const competitions = indexData.items.filter((item) =>
   item.source_id === 'emploi_public_maroc'
   && item.concours?.matching
@@ -63,6 +65,11 @@ function categoryLabel(category: string): { fr: string; ar: string } {
       <button type="button" data-filter="category:commissaire_dgsn" data-i18n="competitionDgsn">{t.competitionDgsn}</button>
     </div>
     <p class="competition-count" id="competition-count">{competitions.length} annonce(s)</p>
+    <p class="competition-source-health">
+      <span data-fr="Dernière vérification de la source Emploi Public" data-ar="آخر تحقق من مصدر التشغيل العمومي">Dernière vérification de la source Emploi Public</span>
+      · {employmentSource?.checked_at || sourceHealth.updatedAt || '—'}
+      · <span data-fr={employmentSource?.status || 'non vérifié'} data-ar={employmentSource?.status || 'غير متحقق منه'}>{employmentSource?.status || 'non vérifié'}</span>
+    </p>
   </section>
 
   <section class="competition-list" id="competition-list">
@@ -175,7 +182,7 @@ function categoryLabel(category: string): { fr: string; ar: string } {
   .competition-filters { display: flex; flex-wrap: wrap; gap: .5rem; }
   .competition-filters button { padding: .48rem .75rem; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); cursor: pointer; }
   .competition-filters button.active { color: #fff; background: var(--primary); border-color: var(--primary); }
-  .competition-count, .competition-source-note { color: var(--muted); font-size: .84rem; margin: 0; }
+  .competition-count, .competition-source-note, .competition-source-health { color: var(--muted); font-size: .84rem; margin: 0; }
   .competition-list { display: grid; gap: 1rem; }
   .competition-card { display: grid; gap: .8rem; }
   .competition-card[hidden] { display: none; }

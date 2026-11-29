@@ -383,7 +383,8 @@ def process_raw_item(raw: dict, source: dict, now_iso: str | None = None, bypass
             key: clean_text(value) if isinstance(value, str) else value
             for key, value in competition.items()
             if key in {
-                "administration", "grade", "diploma", "specialty", "conditions",
+                "administration", "grade", "diploma", "diploma_source", "diploma_evidence",
+                "diploma_extraction_status", "diploma_pdf_text_chars", "specialty", "conditions",
                 "age", "posts", "deadline", "deadline_date", "exam_date", "published_date",
                 "published_date_raw", "published_date_iso",
                 "code", "detail_url", "document_url",

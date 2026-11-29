@@ -19,7 +19,7 @@ PROFILE = {
         "علوم التدبير", "إدارة المقاولات", "تسيير المقاولات",
     ),
 }
-REVIEW_SPECIALITIES = ("economie", "sciences economiques", "gestion publique")
+REVIEW_SPECIALITIES = ("economie", "sciences economiques", "gestion publique", "متصرفين", "متصرفون")
 
 ADMIN_GRADE_TOKENS = (
     "administrateur 2e grade", "administrateur deuxième grade",

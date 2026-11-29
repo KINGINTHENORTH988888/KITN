@@ -1378,7 +1378,7 @@ def collect_emploi_public(source: dict) -> list[dict]:
             "title": grade or listing_title, "abstract": " ".join(summary), "authors": [],
             "venue": "Emploi-Public.ma — " + administration,
             "keywords": ["concours", "recrutement", "fonction publique", "Maroc"],
-            "published_date": _emploi_date(published) or _emploi_date(body),
+            "published_date": _emploi_date(published) if published else None,
             "url": detail_url, "pdf_url": pdf_url, "texte_integral_disponible": bool(pdf_url),
             "source_lang_hint": "fr", "default_doc_type": "concours", "espace": "academy",
             "concours": {

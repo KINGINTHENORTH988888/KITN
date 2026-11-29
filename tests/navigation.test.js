@@ -460,6 +460,22 @@ test("dedicated spaces use immersive image covers with localized titles and cred
   assert.match(source, /id="index-count"/);
 });
 
+test("header section links use native route navigation instead of stale SPA interception", () => {
+  for (const [id, path] of [
+    ["all", "/"],
+    ["chiffres", "/maroc-en-chiffres"],
+    ["veille", "/veille"],
+    ["science", "/etudes-recherche"],
+    ["bibliotheque", "/bibliotheque"],
+    ["academy", "/academy"]
+  ]) {
+    assert.match(source, new RegExp('<a class="nav-link[^"]*" href="' + path.replaceAll("/", "\\/") + '" data-space-id="' + id + '"'));
+  }
+  const handler = source.slice(source.indexOf('document.addEventListener("click", (event) => {'), source.indexOf('render();\\ninitSourceHealth();'));
+  assert.match(handler, /if \(btn\.tagName === "A"\) return/);
+  assert.match(source, /public\\/_redirects|\\/\\* \\/index\\.html 200/);
+});
+
 test("space navigation is delegated and renders before committing the URL", () => {
   const handler = source.slice(source.indexOf('document.addEventListener("click", (event) => {'), source.indexOf('render();\ninitSourceHealth();'));
   assert.match(handler, /event\.target\?\.closest\?\.\("\[data-space-id\]"\)/);

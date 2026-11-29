@@ -1,0 +1,88 @@
+name: Emploi Public read-only bilingual smoke test
+
+on:
+  push:
+    branches:
+      - audit/kitn-quality-review-2026-11
+    paths:
+      - "pipeline/collectors.py"
+      - "pipeline/processors.py"
+      - "pipeline/competition_matching.py"
+      - "data/sources.json"
+      - ".github/workflows/emploi-public-live-smoke.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: emploi-public-live-smoke-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  read-only-collection:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout reviewed branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install parser dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+
+      - name: Fetch and classify a small live sample without writing data
+        env:
+          PYTHONPATH: .
+        run: |
+          python - <<'PY'
+          import json
+          from collections import Counter
+          from pathlib import Path
+          from pipeline.collectors import collect_emploi_public
+          from pipeline.processors import process_raw_item
+
+          sources = json.loads(Path("data/sources.json").read_text(encoding="utf-8"))
+          source = next(item for item in sources if item.get("id") == "emploi_public_maroc")
+          smoke_source = {**source, "max_items": 12}
+          raw_items = collect_emploi_public(smoke_source)
+          processed = [
+              item for raw in raw_items
+              if (item := process_raw_item(raw, source, bypass_relevance=True)) is not None
+          ]
+          statuses = Counter(
+              item.get("concours", {}).get("matching", {}).get("status", "missing")
+              for item in processed
+          )
+          languages = Counter(item.get("langue_originale") for item in processed)
+          print("LIVE EMPlOI PUBLIC SMOKE:", json.dumps({
+              "raw_notices": len(raw_items),
+              "processed_notices": len(processed),
+              "languages": languages,
+              "matching_statuses": statuses,
+          }, ensure_ascii=False))
+          for item in processed:
+              concours = item.get("concours") or {}
+              print(json.dumps({
+                  "title": item.get("titre_original"),
+                  "language": item.get("langue_originale"),
+                  "administration": concours.get("administration"),
+                  "grade": concours.get("grade"),
+                  "specialty": concours.get("specialty"),
+                  "code": concours.get("code"),
+                  "deadline": concours.get("deadline_date"),
+                  "published": concours.get("published_date_iso"),
+                  "match": (concours.get("matching") or {}).get("status"),
+                  "pdf": bool(item.get("pdf_direct")),
+              }, ensure_ascii=False))
+          if not raw_items:
+              raise SystemExit("No official notices were extracted from the live source.")
+          PY

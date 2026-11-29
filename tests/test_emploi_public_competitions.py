@@ -120,6 +120,27 @@ class TestEmploiPublicCompetitionExtraction(unittest.TestCase):
         self.assertEqual(items, [])
         fetch.assert_called_once()
 
+    def test_external_pdf_link_is_not_published_as_an_official_document(self):
+        listing = f'<html><body><a href="{DETAIL_URL}">Avis de concours</a></body></html>'
+        detail = """
+        <html><body>
+        Administration qui recrute : Ministère X
+        Grade : Administrateur 2ème grade - échelle 11
+        Diplôme requis : Master
+        Spécialité : Gestion
+        <a href="https://attacker.example/fake-official.pdf">Arrêté du concours</a>
+        </body></html>
+        """
+        with patch("pipeline.collectors._fetch_text", side_effect=[listing, detail]):
+            items = collect_emploi_public({
+                "id": "emploi_public_maroc",
+                "url": "https://www.emploi-public.ma/fr/concours-liste?page=1",
+                "max_items": 5,
+            })
+        self.assertEqual(len(items), 1)
+        self.assertIsNone(items[0]["pdf_url"])
+        self.assertFalse(items[0]["texte_integral_disponible"])
+
     def test_refresh_merges_competition_metadata_and_changes_fingerprint(self):
         existing = {"id": "notice-1", "titre_original": "Administrateur 2ème grade", "source_id": "emploi_public_maroc"}
         incoming = {

@@ -164,7 +164,7 @@ function categoryLabel(category: string): { fr: string; ar: string } {
     cards.forEach((card) => {
       const raw = card.getAttribute('data-deadline-date') || '';
       let status = 'unknown';
-      if (/^\\d{4}-\\d{2}-\\d{2}$/.test(raw)) {
+      if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) {
         const [year, month, day] = raw.split('-').map(Number);
         const parsed = new Date(Date.UTC(year, month - 1, day));
         if (

@@ -1352,7 +1352,7 @@ def collect_emploi_public(source: dict) -> list[dict]:
         except Exception:
             continue
         body = clean_text(" ".join(parser.text_parts))
-        fields_section = re.search(r"(?:معلومات عن المباراة|Description)\\s*", body, re.I)
+        fields_section = re.search(r"(?:معلومات عن المباراة|Description)\s*", body, re.I)
         fields_body = body[fields_section.end():] if fields_section else body
         admin_m = re.search(r"(?:Administration qui recrute|الإدارة المنظمة)\s*:?\s*(.+?)(?=\s*(?:Grade\s*:|الدرجة\s*:|Nombre de postes|عدد المناصب|Type de recrutement|نوع التوظيف|Type de dépôt|نوع الإيداع|Code du concours|رمز المباراة|Délai de dépôt|آخر أجل|Date du concours|تاريخ إجراء المباراة|Date de publication|تاريخ النشر|Téléchargement|تحميل الملفات|Description|معلومات عن المباراة))", body, re.I)
         grade_m = re.search(r"(?:Grade|الدرجة)\s*:?\s*(.+?)(?=\s*(?:Nombre de postes|عدد المناصب|Diplôme|Niveau d['’]études|الشهادة المطلوبة|المستوى الدراسي|Spécialité|Option|Filière|تخصص|التخصص|Conditions|Profil|شروط المشاركة|السن|Age|Âge|Délai|آخر أجل|Date du concours|تاريخ إجراء المباراة|Date de publication|تاريخ النشر|Type de recrutement|نوع التوظيف|Type de dépôt|نوع الإيداع|Code du concours|رمز المباراة|Administration organisatrice|الإدارة المنظمة))", fields_body, re.I)

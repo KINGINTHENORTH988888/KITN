@@ -154,6 +154,11 @@ jobs:
           npm run test:frontend
           npm run build
 
+      - name: Set up Node.js 22 for Astro 7
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
       - name: Verify Astro Worker assets (Astro)
         run: |
           npm --prefix web install --no-package-lock

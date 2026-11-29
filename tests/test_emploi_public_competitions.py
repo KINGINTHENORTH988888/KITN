@@ -44,6 +44,8 @@ class TestEmploiPublicCompetitionExtraction(unittest.TestCase):
         self.assertIn("Gestion", item["concours"]["specialty"])
         self.assertIn("management", item["concours"]["specialty"])
         self.assertIn("Nationalité marocaine", item["concours"]["conditions"])
+        self.assertNotIn("ABC123", item["concours"]["conditions"])
+        self.assertEqual(item["concours"]["age"], "45 ans")
         self.assertIn("45 ans", item["concours"]["age"])
         self.assertEqual(item["concours"]["posts"], 12)
         self.assertEqual(item["concours"]["code"], "ABC123")

@@ -468,8 +468,8 @@ class TestSourceHealthCoverage(unittest.TestCase):
                 }),
                 encoding="utf-8",
             )
-            with patch.object(validate_sources_health, "SOURCES_FILE", sources_path), \\
-                 patch.object(validate_sources_health, "HEALTH_FILE", health_path), \\
+            with patch.object(validate_sources_health, "SOURCES_FILE", sources_path), \
+                 patch.object(validate_sources_health, "HEALTH_FILE", health_path), \
                  patch.object(sys, "argv", ["validate_sources_health.py", "--strict"]):
                 self.assertEqual(validate_sources_health.main(), 1)
 

@@ -155,7 +155,7 @@ Travaux enregistrés sur `audit/kitn-quality-review-2026-11` :
 
 État des données : l'index actuellement versionné contient 21 notices Emploi Public, mais aucune ne porte encore les métadonnées `concours` attendues par la nouvelle interface. Le dernier rapport source consulté indique une collecte Emploi Public réussie le 28 novembre 2026 (16 éléments acceptés). Le prochain vrai passage du pipeline devra enrichir l'index avec les nouveaux champs ; aucun résultat de collecte n'a été fabriqué pendant cette reprise.
 
-État CI au dernier contrôle : le build Cloudflare Pages du SHA `bde1d6c` a réussi. Les builds plus récents doivent être contrôlés sur leur HEAD respectif. Aucun run GitHub Actions n'est associé au HEAD observé à ce contrôle ; les derniers workflows GitHub verts disponibles concernent `85377cd`, pas les changements de cette session. Les tests ciblés restent donc à exécuter.
+État CI : le build Cloudflare Pages du SHA `5cb7b45` a réussi et la prévisualisation de branche est disponible à `https://audit-kitn-quality-review-20.kitn.pages.dev`. Aucun run GitHub Actions n'est associé à ce HEAD ; les derniers workflows GitHub verts visibles concernent `85377cd`, pas les changements de cette série. Les 34 tests ciblés restent donc à exécuter.
 
 **Progression globale estimée : 55 %**. Le moteur et l'interface de la rubrique ont été renforcés, mais l'intégration sur données réellement collectées, l'exécution CI et la recette complète restent ouvertes.
 
@@ -182,3 +182,8 @@ Six tests Node déterministes couvrent les dates ISO, le format `JJ/MM/AAAA`, le
 - Date officielle de publication invalide : la valeur brute est conservée pour audit, mais elle n'est plus affichée comme date fiable ni normalisée dans l'index. Un test couvre explicitement ce cas.
 
 - Le calcul d'échéance Astro a également été aligné sur `Africa/Casablanca`, avec validation des dates calendaires avant comparaison. Les deux interfaces n'utilisent donc plus le fuseau système du serveur pour décider si une candidature est ouverte.
+
+
+## 14. Vérification de la prévisualisation après corrections (29 novembre)
+
+Cloudflare Pages a terminé avec succès le build du SHA `5cb7b45`. La prévisualisation de branche a été publiée ; ce résultat valide le build du site configuré sur Cloudflare, mais ne remplace pas les workflows Python/Node du dépôt et ne constitue pas une mise en production. Le contrôle GitHub Actions du HEAD courant ne retourne aucun run associé. La dernière collecte Emploi Public connue reste celle du 28 novembre : 16 éléments acceptés ; les deux index versionnés contiennent 21 notices historiques sans objet `concours`, sans résultat de matching. Aucun run de collecte/écriture n'a été lancé pour cette reprise.

@@ -540,3 +540,37 @@ L'absence de ces deux lignes est une lacune de couverture du snapshot ancien, pa
 Un test de configuration a été ajouté à `tests/test_hcp_social.py` pour verrouiller l'identifiant, le type, l'activation, l'URL PDF officielle, le référent et le classement documentaire de la source HCP. Commit : `dc66530265b665a6eee9a21700a44a10e03078ae`. L'exécution CI de ce nouveau test est à attendre sur le commit correspondant ; elle n'est pas présumée dans cette note.
 
 Aucune donnée de santé n'a été fabriquée, aucun snapshot n'a été remplacé, et aucune collecte ou publication n'a été lancée depuis cette vérification documentaire.
+
+
+## 27. Validation live indépendante des deux sources absentes du snapshot — 29 novembre 2026
+
+La validation intégrée en lecture seule du commit `a876143f9795697e8efaf7a6abcd0da5ff6c5e8f` a exécuté les deux validateurs ciblés :
+
+### HCP — PDF des indicateurs sociaux 2026
+- Collecteur réellement exécuté contre le PDF officiel, et non une fixture.
+- **8 séries nationales extraites**, correspondant exactement aux 8 codes attendus.
+- Valeurs les plus récentes extraites : population 36 828,0 milliers ; urbanisation 62,8 % ; fécondité 1,97 ; chômage 13,3 % ; scolarisation nette au primaire 99,1 % ; scolarisation brute au secondaire qualifiant 73,0 % ; mortalité infanto-juvénile 22,2 ‰ ; Gini 0,405.
+- **Aucun avertissement d'extraction** ; les 8 valeurs ont été comparées aux valeurs de référence explicites du validateur.
+- Cela confirme maintenant le fonctionnement du téléchargement et du parseur PDF en environnement CI.
+
+### Al Alam — flux RSS arabe
+- Requête live en lecture seule vers `https://www.alalam.ma/xml/syndication.rss`.
+- **20 entrées RSS détectées**, dont **9 pertinentes** selon les mots-clés de veille et **11 filtrées**.
+- Le validateur confirme : flux accessible et entrées arabes pertinentes détectées.
+
+### État du snapshot global — ne pas confondre les validations
+Le snapshot versionné reste inchangé : 20 lignes pour 22 sources actives, 12 statuts `ok`, 1 `warning` et 7 `error`. Les deux validateurs live ci-dessus prouvent le fonctionnement actuel de HCP social et d'Al Alam, mais ne réécrivent pas le snapshot et ne remplacent pas le workflow manuel qui exécute le pipeline complet des 22 sources.
+
+Les sept erreurs du snapshot historique sont : six requêtes OpenAlex en HTTP 429 et la source BAM MONIA en HTTP 403. L'avertissement concerne `hcp_labour_statistics`, qui n'a retourné aucun contenu exploitable. Ces statuts sont ceux du rapport horodaté du 28 novembre ; ils ne sont pas présentés comme un diagnostic live du 29 novembre.
+
+### CI intégrée du commit `a876143`
+- Tests Python : **332 réussis**.
+- Tests frontend : **211 réussis**, 0 échec.
+- Validation PR / lecture seule : **succès**, y compris HCP régional, HCP social, Al Alam, validateurs de données et builds Vite/Astro.
+- Audits npm racine et Astro : **0 vulnérabilité** chacun.
+- Job `collect-and-update` : ignoré comme prévu ; aucune collecte générale avec écriture, aucun commit de données et aucune publication n'ont été lancés.
+
+Run intégré : https://github.com/KINGINTHENORTH988888/KITN/actions/runs/46318603571  
+Run tests : https://github.com/KINGINTHENORTH988888/KITN/actions/runs/46318603543
+
+La tête de branche au moment de cette note est `a876143f9795697e8efaf7a6abcd0da5ff6c5e8f`. PR #22 reste ouverte, en brouillon et non fusionnée.

@@ -1557,3 +1557,54 @@ Les builds réussis ne valent pas recette manuelle complète de l'interface ni d
 - Le commit précédent `ca0c1a0` a obtenu le succès du workflow principal : tests, contrôles read-only et builds réussis ; la barrière finale stricte a été ignorée comme prévu dans le contexte PR. La validation live HCP de ce commit a été interrompue par l'arrivée d'un commit plus récent ; ne pas compter ce run comme un échec de collecte.
 - La couverture consolidée reste incomplète : ce changement de CI ne constitue pas une mise à jour des données ni une validation de la collecte des 22 sources.
 - Progression globale inchangée : **54 %**.
+
+
+---
+
+## Audit complémentaire — correction de la barrière de publication (29 novembre 2026)
+
+### Découverte et correction
+L'audit du workflow a révélé que le contrôle strict de santé était placé dans le job `validate-pull-request`, alors que la collecte réelle est exécutée dans le job séparé `collect-and-update`. Sur une exécution planifiée/manuelle, la validation ne garantissait donc pas que le rapport strict contrôlait le snapshot fraîchement produit par la collecte.
+
+Correction :
+- Suppression de la barrière stricte du job de validation read-only.
+- Déplacement de la barrière dans `collect-and-update`, immédiatement après `python -m pipeline.run_pipeline`.
+- Le contrôle strict s'exécute avant la synchronisation Academy, les builds et surtout avant le commit/push des données générées.
+- Si le rapport est incomplet ou périmé, le job échoue avant publication des fichiers générés.
+- Aucun contrôle strict n'est artificiellement exécuté dans la PR, où le job de collecte est ignoré.
+
+### Test de non-régression
+- Test ajouté dans `tests/test_sources_health.py` : vérifie qu'il existe une seule barrière stricte, positionnée après le pipeline et avant le commit des données.
+- Un run intermédiaire sur le commit `fa18f64` a échoué parce que l'ancien test attendait encore l'ancienne condition PR. Le test a été remplacé pour vérifier le nouvel emplacement réel.
+- Commit de code/test corrigé : `8abc742eff6dd2fd21b46e667cde91893c76ad5b`.
+- Sur `8abc742` : **254 tests Python réussis**, workflow principal réussi, validation HCP live réussie.
+
+### Preuves de validation live sur 29 novembre 2026
+Run HCP EMO Live Validation : `46222826322`, succès.
+- BAM CKAN : 1 048 séries candidates, 1 048 valides, 0 rejetées, 42 jeux de données ; une alerte concerne le classeur d'implantation des agences, qui est un répertoire et non une série temporelle.
+- MONIA : HTTP 403 du serveur officiel ; aucun contournement tenté.
+- HCP EMO : 8 indicateurs nationaux extraits ; 234 séries régionales ; 6 indicateurs, 3 périmètres de résidence, 13 géographies, périodes T1/2026 à T3/2026 ; aucune alerte d'extraction.
+- HCP social 2026 : 8 séries de prévisualisation nationales et 108 séries régionales.
+- Prévisualisation combinée : 853 indicateurs nationaux et 342 séries régionales.
+- Le résultat HCP a été produit dans un artefact de revue, pas publié en production.
+
+### État de la branche et prudence
+- Dernier commit de code/test à ce point : `8abc742`.
+- Branche : 1 047 commits en avance, 0 en retard sur `main`.
+- PR #22 toujours en brouillon ; aucune fusion et aucun déploiement.
+- Le rapport consolidé `data/sources-health.json` présent dans la branche est encore l'ancien snapshot de 20 lignes / 22 sources activées. Les validations live HCP/BAM en prévisualisation ne le remplacent pas.
+- Aucun run de collecte complet avec écriture du rapport consolidé n'a été déclenché dans cette reprise. La nouvelle barrière est désormais correctement positionnée pour le prochain run autorisé.
+
+### Progression globale
+Maintenue à **54 %** : amélioration critique de la sécurité de publication et validations live solides, mais le snapshot consolidé de 22 sources, les blocages fournisseurs et la recette complète de l'application restent ouverts.
+
+### Prochaines actions prioritaires
+1. Déclencher, sur la branche de revue et avec autorisation appropriée, une exécution manuelle du workflow principal pour collecter réellement les 22 sources et produire le rapport consolidé.
+2. Vérifier que le contrôle strict lit le rapport nouvellement écrit et passe avant tout commit généré.
+3. Auditer les statuts individuels des 22 sources (OK, warning, error) sans assimiler couverture complète à disponibilité totale.
+4. Diagnostiquer l'alerte BAM sur le classeur d'implantation bancaire ; le traiter comme répertoire de points de service, pas comme série chronologique.
+5. Obtenir un accès officiel à MONIA (HTTP 403) et une clé OpenAlex gratuite/activée pour résoudre le 429 sans contournement.
+6. Effectuer une validation live dédiée du collecteur HCP marché du travail après configuration des trois pages officielles.
+7. Continuer l'audit des données, des six espaces, de l'Academy, des interfaces, de l'accessibilité, de la sécurité et de l'exploitation.
+
+**Garde-fous :** aucune fusion de PR #22, aucun déploiement production, aucun service payant, aucun contournement de quotas ou d'accès officiels.

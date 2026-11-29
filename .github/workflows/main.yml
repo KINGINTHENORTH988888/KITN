@@ -203,13 +203,6 @@ jobs:
       - name: Enforce complete and fresh source health report (final gate)
         run: PYTHONPATH=. python scripts/validate_sources_health.py --strict
 
-      - name: Sync Academy content to public for Vite production build
-        run: |
-          if [ -f data/academy/academy.json ]; then
-            mkdir -p public/data/academy
-            cp data/academy/academy.json public/data/academy/academy.json
-          fi
-
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:

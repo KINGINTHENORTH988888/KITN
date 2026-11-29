@@ -2008,3 +2008,12 @@ Le tourisme ne sera pas une vidéo répétée dans les rubriques existantes. Il 
 - La recette navigateur interactive n'a pas pu être exécutée dans cette session ; l'automatisation navigateur n'a pas démarré. Les tests CI et la preview devront être contrôlés sur le nouveau commit.
 - Vérifier en particulier le clic réel sur « Maroc en chiffres » depuis l'accueil et les autres espaces, le retour/avance navigateur, les clics clavier/mobile, les erreurs console et le comportement FR/AR.
 - Confirmer visuellement l'absence de gouttière à gauche sur desktop et mobile, et la lisibilité du hero sur les différentes tailles d'écran.
+
+### Résultats de validation après corrections — commit `2c574f1`
+- Workflow [Tests #678](https://github.com/KINGINTHENORTH988888/KITN/actions/runs/46288076341) terminé avec succès : `python-tests` et `frontend-tests` verts ; les 180 tests frontend ont réussi et le build Vite a été exécuté avec succès.
+- Cloudflare Pages confirme une preview réussie : https://b081449a.kitn.pages.dev ; preview de branche : https://audit-kitn-quality-review-20.kitn.pages.dev.
+- Le premier passage des nouveaux tests avait révélé une ancienne assertion mobile qui recherchait l'ancien gestionnaire direct. L'assertion a été adaptée au gestionnaire délégué ; le passage suivant est entièrement vert.
+- La recette interactive réelle dans un navigateur reste non exécutée : l'automatisation n'a pas démarré. Ne pas présenter les tests unitaires comme une preuve de clic réel ou de lisibilité visuelle.
+- Le contrôle de production Cloudflare n'a pas été déclenché manuellement. Le commit courant est validé par Pages preview et CI, pas par une recette de production.
+
+**Progression globale inchangée : 57 %.** Les corrections améliorent la qualité et éliminent des défauts identifiés, mais la validation navigateur réelle et la suite des chantiers KITN restent à faire.

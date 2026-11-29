@@ -436,12 +436,10 @@ test("homepage space cards use editorial photography for all five destinations",
   assert.match(styles, /\.home-space-image img/);
 });
 
-test("homepage embeds two lazy-loaded, privacy-enhanced Morocco videos", () => {
-  assert.match(source, /youtube-nocookie\.com\/embed\/gEyDa7-VyRY/);
-  assert.match(source, /youtube-nocookie\.com\/embed\/r3rGNezvyOA/);
-  assert.equal((source.match(/<iframe src="https:\/\/www\.youtube-nocookie\.com\/embed\//g) || []).length, 2);
-  assert.match(source, /home-video-frame/);
-  assert.match(styles, /\.home-video-grid/);
+test("homepage and dedicated spaces do not inject repeated tourism videos", () => {
+  assert.doesNotMatch(source, /youtube-nocookie\.com\/embed\//);
+  assert.doesNotMatch(source, /home-video-grid|home-video-section|home-video-frame/);
+  assert.doesNotMatch(styles, /\.home-video-grid|\.home-video-frame/);
 });
 
 test("homepage hero is a full-bleed visual feature with responsive overlays", () => {
@@ -461,14 +459,16 @@ test("dedicated spaces use immersive image covers with localized titles and cred
   assert.match(source, /id="index-count"/);
 });
 
-test("space navigation responds to a category click without a manual page refresh", () => {
-  const handler = source.match(/document\.querySelectorAll\("\[data-space-id\]"\)[\s\S]*?\n  \}\);/)?.[0] || "";
+test("space navigation is delegated and renders before committing the URL", () => {
+  const handler = source.slice(source.indexOf('document.addEventListener("click", (event) => {'), source.indexOf('render();\ninitSourceHealth();'));
+  assert.match(handler, /event\.target\?\.closest\?\.\("\[data-space-id\]"\)/);
   assert.match(handler, /event\.preventDefault\(\)/);
   assert.match(handler, /event\.metaKey \|\| event\.ctrlKey \|\| event\.shiftKey \|\| event\.altKey/);
   assert.match(handler, /activeSpace = btn\.getAttribute\("data-space-id"\)/);
-  assert.match(handler, /window\.history\.pushState/);
-  assert.match(handler, /render\(\)/);
-  assert.match(handler, /mobileMenuOpen = false/);
+  assert.match(handler, /render\(\)[\s\S]*window\.history\.pushState/);
+  assert.match(handler, /console\.error\("KITN navigation render failed:"/);
+  assert.doesNotMatch(handler, /event\.button !== 0/);
+  assert.doesNotMatch(source, /querySelectorAll\("\[data-space-id\]"\)/);
 });
 
 test("dedicated space covers adapt to narrow screens and respect reduced motion", () => {

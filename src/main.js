@@ -163,6 +163,39 @@ const POLE_LABELS = {
   }
 };
 
+const DOC_TYPES = {
+  fr: {
+    article_presse: "Article de presse",
+    publication_scientifique: "Publication scientifique",
+    statistique: "Donnée statistique",
+    rapport: "Rapport",
+    rapport_institutionnel: "Rapport institutionnel",
+    document_juridique: "Document juridique",
+    concours: "Concours de recrutement",
+    ressource_pedagogique: "Ressource pédagogique"
+  },
+  ar: {
+    article_presse: "مقال صحفي",
+    publication_scientifique: "منشور علمي",
+    statistique: "معطى إحصائي",
+    rapport: "تقرير",
+    rapport_institutionnel: "تقرير مؤسساتي",
+    document_juridique: "وثيقة قانونية",
+    concours: "مباراة توظيف",
+    ressource_pedagogique: "مورد تعليمي"
+  }
+};
+
+const CONFIDENCE_LABELS = {
+  fr: { eleve: "Élevée", moyen: "Moyenne", faible: "Faible" },
+  ar: { eleve: "مرتفعة", moyen: "متوسطة", faible: "ضعيفة" }
+};
+
+const LANG_LABELS = {
+  fr: { fr: "Français", ar: "Arabe", en: "Anglais" },
+  ar: { fr: "الفرنسية", ar: "العربية", en: "الإنجليزية" }
+};
+
 const PRINCIPLES = {
   fr: [
     { num: "01", title: "Vérifier avant de conclure", text: "Croiser les sources académiques, institutionnelles et statistiques avant de retenir un fait." },

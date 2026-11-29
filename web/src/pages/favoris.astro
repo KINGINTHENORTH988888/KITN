@@ -33,7 +33,7 @@ const indexData = loadSearchIndex();
 
     function getFavs() {
       try {
-        const raw = JSON.parse(localStorage.getItem('kitn_favorites') || '[]');
+        const raw = JSON.parse(localStorage.getItem('kitn_favorites_v1') || localStorage.getItem('kitn_favorites') || '[]');
         return Array.isArray(raw) ? raw : [];
       } catch {
         return [];
@@ -48,19 +48,19 @@ const indexData = loadSearchIndex();
     function hasFavorite(favorites, id) {
       const legacyId = String(id ?? '');
       const key = getFavoriteKey(id);
-      return Boolean(key && favorites.includes(key)) || Boolean(legacyId && favorites.includes(legacyId));
+      return Boolean(key && favorites.some((entry) => String(entry).trim().toLowerCase() === key || String(entry).trim().toLowerCase() === legacyId.trim().toLowerCase()));
     }
 
     function removeFavorite(favorites, id) {
       const legacyId = String(id ?? '');
       const key = getFavoriteKey(id);
-      return favorites.filter((entry) => entry !== key && entry !== legacyId);
+      return favorites.filter((entry) => String(entry).trim().toLowerCase() !== key && String(entry).trim().toLowerCase() !== legacyId.trim().toLowerCase());
     }
 
     function removeFav(id) {
       const next = removeFavorite(getFavs(), id);
       try {
-        localStorage.setItem('kitn_favorites', JSON.stringify(next));
+        localStorage.setItem('kitn_favorites_v1', JSON.stringify(next));
       } catch {
         return;
       }

@@ -314,7 +314,7 @@ Un premier échec des nouveaux tests a révélé un mock qui n'implémentait pas
 Commit validé : `65649d1c36607f8af3f1fef29e22e46d41d9629e`.
 
 - Suite Python : **329 tests réussis**.
-- Suite frontend : **206 tests réussis, 0 échec**.
+- Suite frontend : **207 tests réussis, 0 échec**.
 - Build Vite : réussi.
 - Build Astro : **6 pages générées**.
 - Audits npm : **0 vulnérabilité connue** dans les deux projets.
@@ -364,3 +364,32 @@ Le rapport `data/sources-health.json` de `main`, daté du `2026-11-29T16:17:56Z`
 Si une nouvelle preuve consolidée de 22 diagnostics devient nécessaire, la voie à étudier est une exécution isolée à partir du code et du registre de la branche d'audit, avec permissions GitHub strictement en lecture seule, sans commit ni push, et conservation des fichiers générés uniquement comme artefact de revue. Cette voie doit être examinée avant toute exécution : elle ferait des requêtes réseau sur les 22 sources et produirait des fichiers temporaires dans le runner, mais ne modifierait ni la branche ni les snapshots suivis par Git.
 
 Aucune collecte n'a été déclenchée dans le cadre de cette analyse. Aucun cherry-pick, rebase, merge, changement de `main` ou déploiement n'a été effectué.
+
+## 21. Workflow de prévisualisation santé des sources — CI validée
+
+Fichier ajouté : `.github/workflows/audit-source-health-preview.yml`.
+
+Ce workflow est déclenchable manuellement (`workflow_dispatch`) uniquement sur `audit/kitn-quality-review-2026-11`. Il :
+1. vérifie la branche et le SHA exact du checkout ;
+2. dispose uniquement de `contents: read` ;
+3. supprime les deux snapshots de santé préexistants dans l'espace temporaire du runner avant la collecte, pour empêcher qu'un échec de collecte laisse passer un ancien rapport ;
+4. exécute le pipeline sur les 22 sources configurées dans cette branche ;
+5. valide couverture, fraîcheur (24 h par défaut), diagnostics et égalité des miroirs ;
+6. publie les deux rapports comme artefact de revue conservé 3 jours ;
+7. ne comporte aucune étape de commit, push, merge ou déploiement.
+
+Le paramètre de fraîcheur est transmis via une variable d'environnement (`MAX_AGE_HOURS`) plutôt qu'interpolé directement dans une commande shell. Le workflow vérifie aussi le SHA exact du checkout détaché.
+
+Un test de garde-fou a été ajouté dans `tests/workflow-coverage.test.js`, portant la suite frontend de 206 à **207 tests**.
+
+### Validation CI du commit `05d831b9ee6e70465d36f2418281ee0be1f0314e`
+- Workflow Tests : succès — **329 tests Python**, **207 tests frontend**, 0 échec.
+- Workflow KITN Veille Automatisée : succès — tous les contrôles du job PR sont passés, y compris les validations live HCP régional, HCP social 2026, Al Alam arabe RSS, statistiques nationales/régionales et index documentaire.
+- Job `collect-and-update` : `skipped`, comme attendu sur la PR.
+- Aucun lancement manuel du workflow de prévisualisation n'a encore été effectué ; son déclenchement nécessite une action `workflow_dispatch` via l'interface GitHub, non disponible dans cette session.
+
+Runs :
+- Tests : https://github.com/KINGINTHENORTH988888/KITN/actions/runs/46315635210
+- Validation intégrée : https://github.com/KINGINTHENORTH988888/KITN/actions/runs/46315635226
+
+**État final de cette session :** le code et les garde-fous du workflow de prévisualisation sont validés par CI. Les 22 diagnostics réels ne sont pas encore générés ; les erreurs OpenAlex 429 et MONIA 403 restent ouvertes. PR #22 demeure en brouillon et non fusionnée.

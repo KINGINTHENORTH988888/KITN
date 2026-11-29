@@ -3,9 +3,10 @@ import json
 import unittest
 from pathlib import Path
 from urllib.parse import unquote
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from pipeline.collectors import _emploi_date, collect_emploi_public
+from pipeline.competition_matching import classify_competition_notice
 from pipeline.processors import process_raw_item
 from pipeline.run_pipeline import _content_fingerprint, _merge_preserving_rich_fields
 
@@ -33,7 +34,15 @@ class TestEmploiPublicCompetitionExtraction(unittest.TestCase):
         <a href="/media/avis.pdf">Arrêté du concours</a>
         </body></html>
         """
-        with patch("pipeline.collectors._fetch_text", side_effect=[listing, detail]):
+        pdf_page = Mock()
+        pdf_page.extract_text.return_value = "شروط الترشيح: الحاصلين على شهادة الماستر أو الماستر المتخصص"
+        pdf_reader = Mock()
+        pdf_reader.pages = [pdf_page]
+        with (
+            patch("pipeline.collectors._fetch_text", side_effect=[listing, detail]),
+            patch("pipeline.collectors._fetch_pdf_bytes", return_value=b"%PDF-test"),
+            patch("pipeline.collectors.PdfReader", return_value=pdf_reader),
+        ):
             items = collect_emploi_public({
                 "id": "emploi_public_maroc",
                 "url": "https://www.emploi-public.ma/fr/concours-liste?page=1",
@@ -225,6 +234,18 @@ class TestEmploiPublicCompetitionExtraction(unittest.TestCase):
         self.assertEqual(item["concours"]["exam_date"], "31 يناير 2027")
         self.assertEqual(item["concours"]["published_date_iso"], "2026-11-24")
         self.assertEqual(item["pdf_url"], "https://www.emploi-public.ma/ar/تحميل/المباريات/arrete/12345678")
+        self.assertEqual(item["concours"]["diploma"], "Master")
+        self.assertEqual(item["concours"]["diploma_source"], "pdf_officiel")
+        self.assertIn("شهادة الماستر", item["concours"]["diploma_evidence"])
+        matching = classify_competition_notice({
+            "title": item["title"],
+            "grade": item["concours"]["grade"],
+            "administration": item["concours"]["administration"],
+            "diploma": item["concours"]["diploma"],
+            "specialty": item["concours"]["specialty"],
+            "conditions": item["concours"]["conditions"],
+        })
+        self.assertEqual(matching["status"], "correspondance_forte")
 
     def test_rejects_external_host_even_when_path_looks_like_official_notice(self):
         external_url = "https://attacker.example/fr/concours/details/1234567890abcdef1234567890abcdef"

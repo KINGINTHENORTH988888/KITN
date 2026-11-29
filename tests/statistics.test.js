@@ -189,3 +189,30 @@ test("statistics category navigation normalizes invalid pages and empty categori
   assert.deepEqual(getStatisticsCategoryNavigationState("all", "", 0), { category: "all", page: 1 });
   assert.deepEqual(getStatisticsCategoryNavigationState("all", "new-category", Number.NaN), { category: "new-category", page: 1 });
 });
+
+
+test("curated first-line statistics keep essential national indicators and omit granular breakdowns", () => {
+  const indicators = [
+    { indicator_code: "HCP_SOCIAL_POPULATION", label_fr: "Population légale" },
+    { indicator_code: "HCP_SOCIAL_UNEMPLOYMENT", label_fr: "Taux de chômage — national" },
+    { indicator_code: "BAM_POLICY_RATE", label_fr: "Taux directeur" },
+    { indicator_code: "HCP_GDP_GROWTH", label_fr: "Croissance du PIB réel" },
+    { indicator_code: "BAM_CREDIT_BY_SECTOR", label_fr: "Crédits bancaires par secteur" },
+    { indicator_code: "BAM_CREDIT_TOTAL", label_fr: "Encours total des crédits bancaires" },
+    { indicator_code: "OTHER", label_fr: "Indicateur technique sans priorité" },
+  ];
+  assert.deepEqual(getCoreStatistics(indicators).map((item) => item.indicator_code), [
+    "HCP_SOCIAL_POPULATION",
+    "HCP_SOCIAL_UNEMPLOYMENT",
+    "BAM_POLICY_RATE",
+    "HCP_GDP_GROWTH",
+    "BAM_CREDIT_TOTAL",
+  ]);
+  assert.equal(isCoreStatistic(null), false);
+  assert.deepEqual(getCoreStatistics(null), []);
+});
+
+test("core-statistic matching is accent-insensitive and supports Arabic population labels", () => {
+  assert.equal(isCoreStatistic({ label_fr: "Indice des prix à la consommation" }), true);
+  assert.equal(isCoreStatistic({ label_ar: "السكان القانونيون" }), true);
+});

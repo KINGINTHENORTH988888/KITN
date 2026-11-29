@@ -16,11 +16,12 @@ PROFILE = {
         "sciences de gestion", "economie", "économie",
     ),
 }
-ADMIN_TOKENS = (
+ADMIN_GRADE_TOKENS = (
     "administrateur 2e grade", "administrateur deuxième grade",
     "administrateur de 2eme grade", "administrateur 2ème grade",
-    "echelle 11", "échelle 11",
 )
+SCALE_11_TOKENS = ("echelle 11", "échelle 11")
+
 IRAT_TOKENS = ("institut royal de l'administration territoriale", "irat")
 DGSN_TOKENS = ("commissaire de police", "commissaire principal", "direction generale de la surete nationale", "dgsn")
 GENERIC_ADMIN_TOKENS = ("administrateur", "administration", "cadre administratif")
@@ -49,11 +50,15 @@ def classify_competition_notice(notice: dict) -> dict:
     full_requirements = " ".join((diploma, specialty, conditions))
 
     categories = []
-    if _contains(combined, tuple(_norm(x) for x in ADMIN_TOKENS)):
+    has_admin_second_grade = bool(_contains(combined, tuple(_norm(x) for x in ADMIN_GRADE_TOKENS)))
+    has_scale_11 = bool(_contains(combined, tuple(_norm(x) for x in SCALE_11_TOKENS)))
+    if has_admin_second_grade and has_scale_11:
         categories.append("administrateur_echelle_11")
     if _contains(combined, tuple(_norm(x) for x in IRAT_TOKENS)):
         categories.append("irat")
-    if _contains(combined, tuple(_norm(x) for x in DGSN_TOKENS)):
+    has_commissaire = "commissaire" in combined
+    has_dgsn = bool(_contains(combined, tuple(_norm(x) for x in DGSN_TOKENS)))
+    if has_commissaire and has_dgsn:
         categories.append("commissaire_dgsn")
     if not categories and _contains(combined, tuple(_norm(x) for x in GENERIC_ADMIN_TOKENS)):
         categories.append("administrateur_autre")
@@ -73,12 +78,15 @@ def classify_competition_notice(notice: dict) -> dict:
     else:
         reasons.append("Aucune spécialité gestion/marketing/management/commerce/économie confirmée")
 
-    if not categories:
+    priority_categories = {"administrateur_echelle_11", "irat", "commissaire_dgsn"}
+    if not priority_categories.intersection(categories):
         status = "hors_profil"
         score = 0
+        if categories:
+            reasons.append("Concours administratif générique hors des catégories prioritaires")
     elif not full_requirements.strip() or not degree_present:
         status = "a_verifier"
-        score = 45 if categories else 0
+        score = 45
     elif profile_match:
         status = "correspondance_forte"
         score = 90 if "administrateur_echelle_11" in categories else 80

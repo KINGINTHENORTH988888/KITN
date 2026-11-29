@@ -680,3 +680,35 @@ Run intégré : https://github.com/KINGINTHENORTH988888/KITN/actions/runs/463195
 
 ### Limite non levée
 Le snapshot versionné reste à **20 lignes pour 22 sources actives**. Les validations HCP Social et Al Alam sont des tests live ciblés ; elles ne remplacent pas l'exécution manuelle du workflow complet `audit-source-health-preview.yml`. Aucun rapport live complet des 22 sources n'est donc revendiqué dans cette session.
+
+
+## 32. Alignement de la fraîcheur des diagnostics Python / interface — 29 novembre 2026
+
+### Défaut identifié
+Le module frontend `src/source-health.js` accepte une avance d'horloge allant jusqu'à cinq minutes (`SOURCE_HEALTH_FUTURE_TOLERANCE_MS`), alors que `scripts/validate_sources_health.py` rejetait auparavant tout horodatage futur, même d'une seconde. Un rapport pouvait donc être considéré comme frais dans l'interface et rejeté par le contrôle strict CI.
+
+### Correctif
+- Ajout d'une tolérance Python de cinq minutes, identique au frontend.
+- Application de cette règle à `updated_at` et à chaque `checked_at`.
+- Les dates futures de plus de cinq minutes restent invalides.
+- Les petites avances tolérées ont un âge effectif de zéro heure, et non un âge négatif.
+
+### Tests et validation
+Deux tests Python supplémentaires couvrent les limites de quatre et six minutes. La suite frontend existante vérifie déjà ces mêmes cas.
+- Python : **337 tests réussis**.
+- Frontend : **211 tests réussis**.
+- Audit npm racine : **0 vulnérabilité**.
+- Audit npm Astro : **0 vulnérabilité**.
+- Build Vite : réussi.
+- Build Astro : **6 pages**.
+- Validation intégrée : réussie ; collecte/mise à jour ignorée comme prévu sur la branche d'audit.
+
+Run tests : https://github.com/KINGINTHENORTH988888/KITN/actions/runs/46320246263
+Run intégré : https://github.com/KINGINTHENORTH988888/KITN/actions/runs/46320246243
+
+### Signal live BAM CKAN à conserver
+Le validateur CKAN a échoué après deux tentatives sur un délai d'attente du catalogue (`catalogue timeout`). Son comportement prévu a été confirmé : création d'un aperçu avec statut `unavailable`, sans série inventée, et sans bloquer les validations indépendantes. Le run global demeure vert parce que cette indisponibilité externe est rapportée comme donnée de diagnostic, pas parce que le catalogue aurait été vérifié avec succès.
+
+Le validateur MONIA a également confirmé les refus HTTP 401 et 403 dans les tests : il signale l'accès bloqué sans contournement. Les validations HCP Social (8 séries, aucun avertissement) et Al Alam (20 entrées, 9 pertinentes) restent réussies.
+
+Aucune donnée de santé publiée n'a été modifiée ; aucun secret n'a été utilisé ; aucune collecte ni déploiement n'a été déclenché.

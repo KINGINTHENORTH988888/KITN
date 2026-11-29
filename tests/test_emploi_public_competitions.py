@@ -5,7 +5,13 @@ from pathlib import Path
 from urllib.parse import unquote
 from unittest.mock import Mock, patch
 
-from pipeline.collectors import _emploi_date, _extract_competition_pdf_diploma, collect_emploi_public
+from pipeline.collectors import (
+    _PdfTooLargeError,
+    _emploi_date,
+    _extract_competition_pdf_diploma,
+    _fetch_pdf_bytes,
+    collect_emploi_public,
+)
 from pipeline.competition_matching import classify_competition_notice
 from pipeline.processors import process_raw_item
 from pipeline.run_pipeline import _content_fingerprint, _merge_preserving_rich_fields
@@ -203,6 +209,45 @@ class TestEmploiPublicCompetitionExtraction(unittest.TestCase):
         self.assertEqual(_emploi_date("15 دجنبر 2026"), "2026-12-15")
         self.assertEqual(_emploi_date("24 نونبر 2026"), "2026-11-24")
         self.assertEqual(_emploi_date("31 فبراير 2026"), None)
+
+    def test_pdf_download_rejects_oversize_content_length_before_reading_body(self):
+        response = Mock()
+        response.headers = {"Content-Length": "5"}
+        response.read = Mock()
+        manager = Mock()
+        manager.__enter__.return_value = response
+        with (
+            patch("pipeline.collectors.urlopen", return_value=manager),
+            patch("pipeline.collectors._wait_for_openalex_slot"),
+            self.assertRaises(_PdfTooLargeError),
+        ):
+            _fetch_pdf_bytes("https://www.emploi-public.ma/notice.pdf", max_bytes=4)
+        response.read.assert_not_called()
+
+    def test_pdf_download_bounds_stream_when_content_length_is_missing(self):
+        response = Mock()
+        response.headers = {}
+        response.read.return_value = b"12345"
+        manager = Mock()
+        manager.__enter__.return_value = response
+        with (
+            patch("pipeline.collectors.urlopen", return_value=manager),
+            patch("pipeline.collectors._wait_for_openalex_slot"),
+            self.assertRaises(_PdfTooLargeError),
+        ):
+            _fetch_pdf_bytes("https://www.emploi-public.ma/notice.pdf", max_bytes=4)
+        response.read.assert_called_once_with(5)
+
+    def test_oversized_competition_pdf_keeps_explicit_size_diagnostic(self):
+        with patch(
+            "pipeline.collectors._fetch_pdf_bytes",
+            side_effect=_PdfTooLargeError("too large"),
+        ):
+            result = _extract_competition_pdf_diploma(
+                "https://www.emploi-public.ma/ar/تحميل/المباريات/arrete/large",
+                "https://www.emploi-public.ma/ar/تفاصيل/المباريات/large",
+            )
+        self.assertEqual(result["diploma_extraction_status"], "pdf_too_large")
 
     def test_scanned_official_pdf_without_extractable_text_does_not_invent_a_degree(self):
         pdf_page = Mock()

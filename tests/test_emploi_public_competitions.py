@@ -52,6 +52,43 @@ class TestEmploiPublicCompetitionExtraction(unittest.TestCase):
         self.assertEqual(item["concours"]["published_date"], "01/11/2026")
         self.assertEqual(item["published_date"], "2026-11-01")
 
+    def test_grade_extraction_stops_before_diploma_and_specialty_fields(self):
+        listing = f'<html><body><a href="{DETAIL_URL}">Avis de concours administrateur</a></body></html>'
+        detail = """
+        <html><body>
+        Administration qui recrute Ministère X
+        Grade : Administrateur 2ème grade - échelle 11
+        Diplôme requis : Master
+        Spécialité : Gestion
+        Conditions de participation : Nationalité marocaine
+        Nombre de postes : 3
+        Délai de dépôt des candidatures 15/12/2026
+        </body></html>
+        """
+        with patch("pipeline.collectors._fetch_text", side_effect=[listing, detail]):
+            items = collect_emploi_public({
+                "id": "emploi_public_maroc",
+                "url": "https://www.emploi-public.ma/fr/concours-liste?page=1",
+                "max_items": 5,
+            })
+        self.assertEqual(len(items), 1)
+        self.assertEqual(items[0]["concours"]["grade"], "Administrateur 2ème grade - échelle 11")
+        self.assertEqual(items[0]["concours"]["diploma"], "Master")
+        self.assertEqual(items[0]["concours"]["specialty"], "Gestion")
+        self.assertEqual(items[0]["concours"]["conditions"], "Nationalité marocaine")
+
+    def test_rejects_external_host_even_when_path_looks_like_official_notice(self):
+        external_url = "https://attacker.example/fr/concours/details/1234567890abcdef1234567890abcdef"
+        listing = f'<html><body><a href="{external_url}">Avis de concours</a></body></html>'
+        with patch("pipeline.collectors._fetch_text", return_value=listing) as fetch:
+            items = collect_emploi_public({
+                "id": "emploi_public_maroc",
+                "url": "https://www.emploi-public.ma/fr/concours-liste?page=1",
+                "max_items": 5,
+            })
+        self.assertEqual(items, [])
+        fetch.assert_called_once()
+
     def test_refresh_merges_competition_metadata_and_changes_fingerprint(self):
         existing = {"id": "notice-1", "titre_original": "Administrateur 2ème grade", "source_id": "emploi_public_maroc"}
         incoming = {

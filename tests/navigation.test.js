@@ -7,6 +7,7 @@ const source = await readFile(new URL("../src/main.js", import.meta.url), "utf8"
 const styles = await readFile(new URL("../src/style.css", import.meta.url), "utf8");
 const searchSource = await readFile(new URL("../src/search.js", import.meta.url), "utf8");
 const knowledgeSource = await readFile(new URL("../src/knowledge-connections.js", import.meta.url), "utf8");
+const astroCompetitionSource = await readFile(new URL("../web/src/pages/academy.astro", import.meta.url), "utf8");
 const spacesMatch = source.match(/const SPACES = \{([\s\S]*?)\n\};/);
 
 
@@ -24,6 +25,13 @@ test("recruitment space presents official competitions instead of lessons or qui
   assert.match(source, /Administrateur.*Échelle 11/);
   assert.match(source, /Commissaire.*DGSN/);
   assert.doesNotMatch(source, /activeTrack\.lessons|activeQuizQuestion|data-academy-export|ACADEMY_PROGRESS_KEY/);
+});
+
+test("PDF diploma extraction uncertainty is visible in both recruitment interfaces", () => {
+  assert.match(source, /diploma_extraction_status === "no_degree_evidence"/);
+  assert.match(source, /competition-pdf-review-note/);
+  assert.match(astroCompetitionSource, /diploma_extraction_status === 'no_degree_evidence'/);
+  assert.match(astroCompetitionSource, /competition-pdf-review-note/);
 });
 
 test("public recruitment feed only renders strong matches from the official Emploi Public source", () => {

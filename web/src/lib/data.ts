@@ -3,6 +3,31 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { safeExternalUrl } from '../../../src/url-safety.js';
 
+export interface CompetitionMetadata {
+  administration?: string;
+  grade?: string;
+  diploma?: string;
+  specialty?: string;
+  conditions?: string;
+  age?: string;
+  posts?: number | null;
+  deadline?: string;
+  deadline_date?: string | null;
+  exam_date?: string;
+  published_date?: string;
+  code?: string;
+  detail_url?: string | null;
+  document_url?: string | null;
+  matching?: {
+    status: 'correspondance_forte' | 'a_verifier' | 'hors_profil';
+    score: number;
+    categories: string[];
+    reasons: string[];
+    profile: string;
+    eligibility_certified: false;
+  };
+}
+
 export interface PublicationItem {
   id: string;
   titre_original: string;
@@ -21,6 +46,7 @@ export interface PublicationItem {
   resume: string | null;
   justification_pertinence?: string;
   statut_lien?: string;
+  concours?: CompetitionMetadata;
 }
 
 export interface SearchIndexPayload {

@@ -1,4 +1,4 @@
-name: Competition matching regression tests
+name: Recruitment and frontend regression tests
 
 on:
   pull_request:

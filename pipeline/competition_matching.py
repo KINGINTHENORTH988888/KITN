@@ -62,7 +62,7 @@ def classify_competition_notice(notice: dict) -> dict:
     has_admin_second_grade = bool(_contains(combined, tuple(_norm(x) for x in ADMIN_GRADE_TOKENS)))
     has_scale_11 = bool(_contains(combined, tuple(_norm(x) for x in SCALE_11_TOKENS)))
     has_admin_first_grade = bool(_contains(combined, tuple(_norm(x) for x in ADMIN_FIRST_GRADE_TOKENS)))
-    scale_match = re.search(r"\\bechelle\\s+(\\d+)\\b", combined)
+    scale_match = re.search(r"\bechelle\s+(\d+)\b", combined)
     explicit_scale = int(scale_match.group(1)) if scale_match else None
     second_grade_is_target_scale = has_admin_second_grade and explicit_scale in (None, 11)
     if not has_admin_first_grade and (
@@ -115,7 +115,6 @@ def classify_competition_notice(notice: dict) -> dict:
     elif review_specialty_hits:
         status = "a_verifier"
         score = 45
-        reasons.append("Spécialité proche mais équivalence à vérifier : " + ", ".join(review_specialty_hits))
     else:
         status = "hors_profil"
         score = 20

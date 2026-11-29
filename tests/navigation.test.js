@@ -463,6 +463,8 @@ test("dedicated spaces use immersive image covers with localized titles and cred
 
 test("space navigation responds to a category click without a manual page refresh", () => {
   const handler = source.match(/document\.querySelectorAll\("\[data-space-id\]"\)[\s\S]*?\n  \}\);/)?.[0] || "";
+  assert.match(handler, /event\.preventDefault\(\)/);
+  assert.match(handler, /event\.metaKey \|\| event\.ctrlKey \|\| event\.shiftKey \|\| event\.altKey/);
   assert.match(handler, /activeSpace = btn\.getAttribute\("data-space-id"\)/);
   assert.match(handler, /window\.history\.pushState/);
   assert.match(handler, /render\(\)/);

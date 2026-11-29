@@ -56,6 +56,29 @@ class TestCompetitionMatching(unittest.TestCase):
         })
         self.assertEqual(result["status"], "a_verifier")
 
+    def test_conditions_keywords_do_not_substitute_for_missing_diploma_or_speciality(self):
+        result = classify_competition_notice({
+            "title": "Concours administrateur 2ème grade - échelle 11",
+            "grade": "Administrateur 2ème grade - échelle 11",
+            "administration": "Ministère X",
+            "diploma": "",
+            "specialty": "",
+            "conditions": "Le candidat doit avoir un Master en gestion ou marketing.",
+        })
+        self.assertEqual(result["status"], "a_verifier")
+        self.assertFalse(result["eligibility_certified"])
+
+    def test_speciality_keyword_in_conditions_cannot_fake_a_speciality_match(self):
+        result = classify_competition_notice({
+            "title": "Concours administrateur 2ème grade - échelle 11",
+            "grade": "Administrateur 2ème grade - échelle 11",
+            "administration": "Ministère X",
+            "diploma": "Master",
+            "specialty": "",
+            "conditions": "Une expérience en gestion et marketing est souhaitée.",
+        })
+        self.assertEqual(result["status"], "a_verifier")
+
     def test_unrelated_specialty_is_out_of_profile(self):
         result = classify_competition_notice({
             "title": "Concours administrateur 2ème grade échelle 11",

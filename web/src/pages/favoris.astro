@@ -96,6 +96,17 @@ const indexData = loadSearchIndex();
         .replace(/"/g, '&quot;');
     }
 
+    function safeExternalUrl(value) {
+      if (typeof value !== 'string' || !value.trim()) return null;
+      try {
+        const url = new URL(value.trim());
+        if (!['http:', 'https:'].includes(url.protocol) || !url.hostname || url.username || url.password) return null;
+        return url.toString();
+      } catch {
+        return null;
+      }
+    }
+
     function renderFavs() {
       if (!listEl) return;
       const lang = getLang();
@@ -111,6 +122,7 @@ const indexData = loadSearchIndex();
       listEl.innerHTML = items
         .map((item) => {
           const poleText = poleLabels[item.pole]?.[lang] || item.pole;
+          const sourceUrl = safeExternalUrl(item.url_publication);
           return `
             <article class="card fav-card">
               <div class="fav-top">
@@ -121,8 +133,8 @@ const indexData = loadSearchIndex();
               <p class="fav-meta">${escapeHtml(item.source_nom)} • ${escapeHtml(item.date_publication || 'N/A')}</p>
               <div class="fav-actions">
                 ${
-                  item.url_publication
-                    ? `<a href="${escapeHtml(item.url_publication)}" target="_blank" rel="noopener noreferrer" class="btn-secondary">${escapeHtml(t.openSource)}</a>`
+                  sourceUrl
+                    ? `<a href="${escapeHtml(sourceUrl)}" target="_blank" rel="noopener noreferrer" class="btn-secondary">${escapeHtml(t.openSource)}</a>`
                     : ''
                 }
                 <button type="button" class="btn-secondary remove-fav" data-id="${escapeHtml(item.id)}">✕ ${escapeHtml(t.savedFav)}</button>

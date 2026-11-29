@@ -1325,8 +1325,10 @@ function renderCompetitionNotices(copy) {
     const categoryLabels = { administrateur_echelle_11: "Administrateur · Échelle 11", irat: "IRAT", commissaire_dgsn: "Commissaire · DGSN", administrateur_autre: "Administrateur" };
     const category = (match.categories || []).map((key) => categoryLabels[key] || key).join(" · ");
     const conditions = [c.conditions, c.age ? (isAr ? "العمر: " : "Âge : ") + c.age : ""].filter(Boolean).join(" · ");
+    const deadlineStatus = getCompetitionDeadlineStatus(c.deadline);
+    const deadlineLabel = deadlineStatus === "open" ? (isAr ? "الترشيح مفتوح" : "Candidature ouverte") : deadlineStatus === "expired" ? (isAr ? "انتهى الأجل" : "Délai expiré") : (isAr ? "الأجل غير مؤكد" : "Échéance à vérifier");
     return '<article class="competition-card">'
-      + '<div class="competition-card-top"><span class="competition-status ' + (match.status === "correspondance_forte" ? "is-strong" : "is-review") + '">' + (match.status === "correspondance_forte" ? labels.strongTag : labels.reviewTag) + '</span><span class="competition-category">' + escapeHtml(category) + '</span></div>'
+      + '<div class="competition-card-top"><span class="competition-status ' + (match.status === "correspondance_forte" ? "is-strong" : "is-review") + '">' + (match.status === "correspondance_forte" ? labels.strongTag : labels.reviewTag) + '</span><span class="competition-category">' + escapeHtml(category) + '</span><span class="competition-deadline ' + deadlineStatus + '">' + deadlineLabel + '</span></div>'
       + '<h3>' + escapeHtml(item.titre_original || c.grade || "Concours de recrutement") + '</h3>'
       + '<p class="competition-administration">' + escapeHtml(c.administration || "") + '</p>'
       + '<dl class="competition-fields">' + field(labels.grade, c.grade) + field(labels.posts, c.posts) + field(labels.diploma, c.diploma) + field(labels.specialty, c.specialty) + field(labels.conditions, conditions) + field(labels.deadline, c.deadline) + field(labels.exam, c.exam_date) + '</dl>'

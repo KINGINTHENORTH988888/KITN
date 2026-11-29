@@ -59,7 +59,7 @@ export function findRelatedKnowledgeItems(items, item, {
         ...[...sourceTerms.primary].filter((term) => candidateTerms.context.has(term)),
         ...[...sourceTerms.context].filter((term) => candidateTerms.primary.has(term)),
         ...[...sourceTerms.context].filter((term) => candidateTerms.context.has(term))
-      ])];
+      ])].filter((term) => !sharedPrimary.includes(term));
       const sharedTerms = [...new Set([...sharedPrimary, ...sharedContext])];
       const samePole = Boolean(item.pole && candidate.pole === item.pole);
       const crossSpace = Boolean(sourceSpace && candidateSpace && candidateSpace !== sourceSpace);

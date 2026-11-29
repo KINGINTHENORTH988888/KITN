@@ -10,6 +10,7 @@ from pipeline.collectors import (
     _emploi_date,
     _extract_competition_pdf_diploma,
     _fetch_pdf_bytes,
+    _is_priority_competition_for_diploma_extraction,
     collect_emploi_public,
 )
 from pipeline.competition_matching import classify_competition_notice
@@ -292,6 +293,91 @@ class TestEmploiPublicCompetitionExtraction(unittest.TestCase):
         self.assertTrue(any("/ar/" in url and "قائمة" in unquote(url) for url in source["listing_urls"]))
         self.assertTrue(any("/fr/concours-liste?page=1" in url for url in source["listing_urls"]))
         self.assertTrue(any("/fr/concours-liste?page=2" in url for url in source["listing_urls"]))
+
+    def test_priority_diploma_extraction_recognizes_irat_and_dgsn_word_boundaries(self):
+        self.assertTrue(_is_priority_competition_for_diploma_extraction(
+            "Cadre supérieur", "Concours d'accès à l'IRAT"
+        ))
+        self.assertTrue(_is_priority_competition_for_diploma_extraction(
+            "Cadre supérieur", "Concours de recrutement DGSN"
+        ))
+        self.assertTrue(_is_priority_competition_for_diploma_extraction(
+            "متصرف من الدرجة الثانية", "مباراة توظيف"
+        ))
+        self.assertFalse(_is_priority_competition_for_diploma_extraction(
+            "Technicien de 4ème grade", "Concours de recrutement"
+        ))
+
+    def test_irat_notice_attempts_official_pdf_diploma_extraction(self):
+        detail_url = "https://www.emploi-public.ma/fr/concours/details/aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"
+        listing = f'<html><body><a href="{detail_url}">Concours d\'accès à l\'IRAT</a></body></html>'
+        detail = """
+        <html><body>
+        Administration organisatrice : Ministère de l'Intérieur
+        Grade : Cadre supérieur - échelle 11
+        Délai de dépôt des candidatures : 15/12/2026
+        <a href="/media/arrete-irat.pdf">Arrêté d'ouverture du concours</a>
+        </body></html>
+        """
+        pdf_page = Mock()
+        pdf_page.extract_text.return_value = "Les candidats doivent être titulaires d'un Master."
+        pdf_reader = Mock()
+        pdf_reader.pages = [pdf_page]
+        with (
+            patch("pipeline.collectors._fetch_text", side_effect=[listing, detail]),
+            patch("pipeline.collectors._fetch_pdf_bytes", return_value=b"%PDF-IRAT") as fetch_pdf,
+            patch("pipeline.collectors.PdfReader", return_value=pdf_reader),
+        ):
+            items = collect_emploi_public({
+                "id": "emploi_public_maroc",
+                "url": "https://www.emploi-public.ma/fr/concours-liste?page=1",
+                "max_items": 5,
+            })
+        self.assertEqual(len(items), 1)
+        fetch_pdf.assert_called_once()
+        self.assertEqual(items[0]["concours"]["diploma"], "Master")
+        self.assertEqual(items[0]["concours"]["diploma_source"], "pdf_officiel")
+        self.assertEqual(items[0]["concours"]["diploma_extraction_status"], "extracted")
+
+    def test_diploma_extraction_status_distinguishes_official_page_from_missing_pdf(self):
+        detail_url = "https://www.emploi-public.ma/fr/concours/details/bbbbbbbb-cccc-dddd-eeee-ffffffffffff"
+        listing = f'<html><body><a href="{detail_url}">Avis de concours administrateur</a></body></html>'
+        detail_with_diploma = """
+        <html><body>
+        Administration organisatrice : Ministère X
+        Grade : Administrateur 2ème grade - échelle 11
+        Diplôme requis : Master
+        Spécialité : Gestion
+        </body></html>
+        """
+        detail_without_diploma = """
+        <html><body>
+        Administration organisatrice : Ministère X
+        Grade : Administrateur 2ème grade - échelle 11
+        Spécialité : Gestion
+        </body></html>
+        """
+        with patch("pipeline.collectors._fetch_text", side_effect=[
+            listing, detail_with_diploma, listing, detail_without_diploma
+        ]):
+            with_diploma = collect_emploi_public({
+                "id": "emploi_public_maroc",
+                "url": "https://www.emploi-public.ma/fr/concours-liste?page=1",
+                "max_items": 5,
+            })
+            without_diploma = collect_emploi_public({
+                "id": "emploi_public_maroc",
+                "url": "https://www.emploi-public.ma/fr/concours-liste?page=1",
+                "max_items": 5,
+            })
+        self.assertEqual(
+            with_diploma[0]["concours"]["diploma_extraction_status"],
+            "extracted_from_official_detail",
+        )
+        self.assertEqual(
+            without_diploma[0]["concours"]["diploma_extraction_status"],
+            "no_official_pdf",
+        )
 
     def test_extracts_arabic_official_competition_details_and_pdf(self):
         detail_url = "https://www.emploi-public.ma/ar/تفاصيل/المباريات/a1c6e668-6fb2-470a-818c-6d6b8d5f574d"

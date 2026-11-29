@@ -35,14 +35,32 @@ test("the dedicated Python test workflow runs when scripts, tests or documentati
   assert.match(pythonWorkflow, /python -m unittest discover -s tests -v/);
 });
 
-test("pull-request validation is read-only and never runs the collection job", () => {
+test("pull-request and manual validation are read-only on non-main branches", () => {
   assert.match(workflow, /permissions:\n  contents: read/);
+  const validationJob = workflow.match(/  validate-pull-request:\n([\s\S]*?)\n    runs-on:/)?.[1] || "";
+  assert.match(validationJob, /github\.event_name == 'workflow_dispatch'/);
   const collectionJob = workflow.match(/  collect-and-update:\n([\s\S]*)$/)?.[1] || "";
   assert.ok(collectionJob, "collection job must be present");
   assert.match(collectionJob, /github\.event_name == 'schedule'/);
-  assert.match(collectionJob, /github\.event_name == 'workflow_dispatch'/);
-  assert.match(collectionJob, /github\.ref == 'refs\/heads\/main'/);
+  assert.match(collectionJob, /github\.event_name == 'workflow_dispatch' && github\.ref == 'refs\/heads\/main'/);
+  assert.match(collectionJob, /github\.event_name == 'push' && github\.ref == 'refs\/heads\/main'/);
   assert.doesNotMatch(collectionJob, /pull_request/);
+});
+
+test("audit pushes run integrated checks for frontend and test changes without collecting generated snapshots", () => {
+  const pushBlock = workflow.match(/  push:\n([\s\S]*?)\n\n# Les vérifications/)?.[1] || "";
+  assert.ok(pushBlock, "main workflow must define a push trigger");
+  assert.ok(pushBlock.includes('"tests/**"'), "test changes must run integrated checks");
+  assert.ok(pushBlock.includes('"web/**"'), "Astro page changes must run the Astro build");
+  assert.doesNotMatch(pushBlock, /- "data\/\*\*"/);
+  assert.doesNotMatch(pushBlock, /- "public\/data\/\*\*"/);
+});
+
+test("generated data pushes do not recursively trigger another collection", () => {
+  const pushBlock = workflow.match(/  push:\n([\s\S]*?)\n\n# Les vérifications/)?.[1] || "";
+  assert.ok(pushBlock, "main workflow must define a push trigger");
+  assert.doesNotMatch(pushBlock, /- "data\/\*\*"/);
+  assert.doesNotMatch(pushBlock, /- "public\/data\/\*\*"/);
 });
 
 test("generated data pushes do not recursively trigger another collection", () => {

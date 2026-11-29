@@ -111,3 +111,26 @@ La revue de `pipeline/run_pipeline.py` confirme que chaque source activée reço
 
 ### Décision opérationnelle
 Aucun workflow de collecte complète n'a été lancé. La prochaine collecte doit être déclenchée uniquement dans une fenêtre autorisée, puis le rapport devra comporter 22 lignes récentes, avec les statuts réels de chaque source et une validation stricte réussie avant publication. OpenAlex 429 et MONIA 403 restent des incidents opérationnels à résoudre sans contournement.
+
+## Correction du mode non strict pour les rapports périmés — 29 novembre 2026
+
+### Défaut confirmé
+À 24,01 heures, le snapshot consolidé a fait échouer le validateur non strict parce que chaque ligne individuelle âgée de plus de 24 heures était classée dans `invalid_health_row_timestamps`. Le mode non strict ne pouvait donc pas remplir sa fonction d'avertissement, même si son option `--strict` est précisément destinée à réserver l'échec de fraîcheur à la gate finale.
+
+### Correction
+Le validateur distingue désormais :
+- **Horodatage absent, mal formé, décalage impossible ou futur** : erreur, même en mode non strict.
+- **Horodatage valide mais périmé** : avertissement en mode non strict ; échec en mode `--strict`.
+- **Rapport global périmé** : avertissement en mode non strict ; échec en mode `--strict`.
+- **Source activée sans ligne de santé** : avertissement en mode non strict ; échec en mode `--strict`.
+
+Les diagnostics périmés sont retournés dans `stale_health_row_timestamps`, séparés des timestamps réellement invalides. `diagnostics_complete` reste faux lorsqu'une ligne est périmée afin que la gate stricte la rejette.
+
+### Tests et preuve
+- Teste explicitement qu'un rapport périmé mais structurellement valide passe en mode non strict.
+- Vérifie que le même rapport échoue en mode strict.
+- Distingue les dates manquantes, mal formées, futures et simplement périmées.
+- Run Python : [46283493008](https://github.com/KINGINTHENORTH988888/KITN/actions/runs/46283493008) — **323 tests réussis** sur le commit `263fca94ed9ebb25dd401943292bf495d31dc9e0`.
+
+### Limite opérationnelle
+Le snapshot réel du dépôt reste ancien et incomplet (20 lignes pour 22 sources activées). Le mode non strict peut maintenant signaler cette situation sans faire échouer les contrôles de code ; la gate stricte après une collecte complète doit toujours refuser le snapshot tant qu'il n'a pas 22 diagnostics récents. Aucun statut n'a été inventé et aucune collecte complète n'a été lancée.

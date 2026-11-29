@@ -1811,3 +1811,19 @@ Le workflow d'artefacts HCP live n'a pas été déclenché pendant cette reprise
 
 ### Progression
 **55 % — inchangée.** Les workflows sont modernisés et validés, mais les phases majeures de données, de sources, de recette réelle, de réconciliation Git et de production restent ouvertes.
+
+## Ajustement du validateur de santé — distinction entre avertissement et gate stricte (29 novembre 2026)
+
+Le dernier snapshot a dépassé 24 heures pendant la revue. Le mode non strict échouait à tort parce que les timestamps individuels périmés étaient rangés parmi les timestamps invalides.
+
+Correction dans `scripts/validate_sources_health.py` :
+- timestamps absents, mal formés, impossibles ou futurs : erreurs ;
+- timestamps valides mais périmés : avertissements en mode normal ;
+- couverture manquante et fraîcheur globale : avertissements en mode normal ;
+- le mode `--strict` continue d'échouer si le rapport ou un diagnostic individuel est périmé ou si une source activée manque.
+
+Tests ajoutés pour garantir que le même rapport périmé passe en mode normal mais échoue en mode strict, et pour distinguer les timestamps invalides des timestamps simplement périmés. **323 tests Python réussis** sur le commit `263fca94ed9ebb25dd401943292bf495d31dc9e0` ([run 46283493008](https://github.com/KINGINTHENORTH988888/KITN/actions/runs/46283493008)).
+
+La correction ne rafraîchit pas les données : le snapshot réel reste à 20 lignes pour 22 sources activées. Il doit être remplacé par une collecte réelle avant que la gate stricte puisse passer.
+
+**Progression : 55 % — inchangée.** La correction évite un faux échec de validation de code, mais ne clôt pas la collecte réelle ni les autres phases ouvertes.

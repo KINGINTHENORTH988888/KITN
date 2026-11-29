@@ -1127,6 +1127,19 @@ function renderCompetitionNotices(copy) {
       ? { administrateur_echelle_11: "متصرف · السلم 11", irat: "المعهد الملكي للإدارة الترابية", commissaire_dgsn: "مفوض الشرطة · الأمن الوطني", administrateur_autre: "متصرف" }
       : { administrateur_echelle_11: "Administrateur · Échelle 11", irat: "IRAT", commissaire_dgsn: "Commissaire · DGSN", administrateur_autre: "Administrateur" };
     const category = (match.categories || []).map((key) => categoryLabels[key] || key).join(" · ");
+    const reasons = (match.reasons || []).map((reason) => {
+      if (!isAr) return reason;
+      if (reason.startsWith("Catégorie ciblée")) return "الفئة المستهدفة: " + category;
+      const translations = {
+        gestion: "التسيير", marketing: "التسويق", management: "التدبير", commerce: "التجارة",
+        "sciences de gestion": "علوم التسيير",
+        "administration des entreprises": "إدارة المقاولات",
+        "administration d entreprise": "إدارة المقاولات",
+        "gestion des entreprises": "تسيير المقاولات"
+      };
+      const hits = reason.includes(":") ? reason.split(":").slice(1).join(":").split(",").map((hit) => hit.trim()) : [];
+      return "التخصص المتوافق: " + hits.map((hit) => translations[hit] || hit).join("، ");
+    });
     const conditions = c.conditions || "";
     const deadlineStatus = getCompetitionDeadlineStatus(c.deadline_date || c.deadline);
     const deadlineLabel = deadlineStatus === "open" ? (isAr ? "الترشيح مفتوح" : "Candidature ouverte") : deadlineStatus === "expired" ? (isAr ? "انتهى الأجل" : "Délai expiré") : (isAr ? "الأجل غير مؤكد" : "Échéance à vérifier");
@@ -1135,7 +1148,7 @@ function renderCompetitionNotices(copy) {
       + '<h3>' + escapeHtml(item.titre_original || c.grade || "Concours de recrutement") + '</h3>'
       + '<p class="competition-administration">' + escapeHtml(c.administration || "") + '</p>'
       + '<dl class="competition-fields">' + field(labels.grade, c.grade) + field(labels.posts, c.posts) + field(labels.code, c.code) + field(labels.diploma, c.diploma) + field(labels.specialty, c.specialty) + field(labels.conditions, c.conditions) + field(labels.age, c.age) + field(labels.deadline, c.deadline) + field(labels.exam, c.exam_date) + field(labels.published, c.published_date) + '</dl>'
-      + '<p class="competition-reasons">' + (match.reasons || []).map(escapeHtml).join(" · ") + '</p>'
+      + '<p class="competition-reasons">' + reasons.map(escapeHtml).join(" · ") + '</p>'
       + '<p class="competition-disclaimer">' + labels.notCertified + '</p>'
       + '<div class="competition-links">' + (detailUrl ? '<a class="btn primary" href="' + escapeHtml(detailUrl) + '" target="_blank" rel="noopener noreferrer">' + labels.source + ' ↗</a>' : "") + (pdfUrl ? '<a class="btn secondary" href="' + escapeHtml(pdfUrl) + '" target="_blank" rel="noopener noreferrer">' + (isAr ? "تحميل الوثيقة الرسمية" : "Document officiel") + ' ↗</a>' : "") + '</div>'
       + '<p class="competition-source-note">' + labels.detected + ' · ' + escapeHtml(item.collecte_le || "") + '</p>'

@@ -2858,3 +2858,29 @@ html, body { width: 100%; min-width: 0; overflow-x: clip; }
   .hero { min-height: 620px; }
   .hero h1 { font-size: clamp(2.7rem, 11vw, 4.1rem); }
 }
+
+
+/* Final homepage guardrails: prevent decorative layers from creating a blank gutter
+   and render the secondary CTA as a real text link rather than a browser button. */
+.hero { position:relative; isolation:isolate; overflow:hidden; }
+.hero > .hero-orb { display:none !important; }
+.hero-art { position:absolute; inset:0; width:100%; height:100%; min-width:0; pointer-events:none; }
+.hero-photo {
+  position:absolute; inset:0; width:100%; height:100%; min-height:0;
+  margin:0; border:0; border-radius:0; background:#10251f;
+  clip-path:none; box-shadow:none;
+}
+.hero-photo::before { display:none !important; content:none !important; }
+.hero-photo img {
+  position:absolute; inset:0; display:block; width:100%; height:100%;
+  object-fit:cover; object-position:center 46%;
+}
+.hero .text-link {
+  appearance:none; display:inline-flex; align-items:center; gap:.35rem;
+  padding:.25rem 0; border:0; border-radius:0; background:transparent;
+  color:#fff; font:inherit; font-weight:700; text-decoration:underline;
+  text-decoration-color:rgba(255,255,255,.58); text-underline-offset:.24em;
+  box-shadow:none; cursor:pointer;
+}
+.hero .text-link:hover { color:#f2c98f; background:transparent; }
+.hero .text-link:focus-visible { outline:3px solid #f2c98f; outline-offset:5px; }

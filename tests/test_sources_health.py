@@ -133,6 +133,34 @@ class TestSourceHealthCoverage(unittest.TestCase):
         )
         self.assertEqual(result["freshness_status"], "invalid_future_timestamp")
 
+    def test_small_future_clock_skew_matches_frontend_five_minute_tolerance(self):
+        now = datetime(2026, 11, 29, 12, 0, tzinfo=timezone.utc)
+        result = compare_source_health(
+            [{"id": "a"}],
+            {
+                "updated_at": "2026-11-29T12:04:00Z",
+                "sources": [{"source_id": "a", "status": "ok", "checked_at": "2026-11-29T12:04:00Z"}],
+            },
+            now=now,
+        )
+        self.assertEqual(result["freshness_status"], "fresh")
+        self.assertEqual(result["report_age_hours"], 0.0)
+        self.assertTrue(result["diagnostics_complete"])
+        self.assertEqual(result["invalid_health_row_timestamps"], [])
+
+    def test_future_clock_skew_beyond_five_minutes_is_rejected(self):
+        now = datetime(2026, 11, 29, 12, 0, tzinfo=timezone.utc)
+        result = compare_source_health(
+            [{"id": "a"}],
+            {
+                "updated_at": "2026-11-29T12:06:00Z",
+                "sources": [{"source_id": "a", "status": "ok", "checked_at": "2026-11-29T12:06:00Z"}],
+            },
+            now=now,
+        )
+        self.assertEqual(result["freshness_status"], "invalid_future_timestamp")
+        self.assertEqual(result["invalid_health_row_timestamps"], ["0.future"])
+        self.assertFalse(result["diagnostics_complete"])
     def test_marks_old_health_snapshot_as_stale(self):
         result = compare_source_health(
             [{"id": "a"}],

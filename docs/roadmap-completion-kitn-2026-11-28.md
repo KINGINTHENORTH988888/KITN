@@ -1547,3 +1547,13 @@ Les builds réussis ne valent pas recette manuelle complète de l'interface ni d
 10. Revue finale PR #22 ; attendre accord explicite avant fusion ou déploiement.
 
 **Règles inchangées :** projet 100 % gratuit, aucune dépense de service, préserver les travaux existants, ne pas fusionner PR #22 et ne pas déployer en production sans autorisation explicite.
+
+
+### Complément — garde CI couverte par un test (29 novembre 2026)
+- Commit : `0667cf6626872498833015851f1f2ba3a7e42c59`.
+- Ajout d'un test qui protège explicitement la règle du workflow : la barrière stricte du rapport santé doit être conservée, mais ne doit pas s'exécuter dans le contexte `pull_request` en lecture seule.
+- Tests Python sur ce commit : **254 tests réussis**.
+- Le workflow principal de ce commit avait passé les tests et le premier validateur HCP régional ; ses autres étapes live étaient encore en cours à la dernière consultation.
+- Le commit précédent `ca0c1a0` a obtenu le succès du workflow principal : tests, contrôles read-only et builds réussis ; la barrière finale stricte a été ignorée comme prévu dans le contexte PR. La validation live HCP de ce commit a été interrompue par l'arrivée d'un commit plus récent ; ne pas compter ce run comme un échec de collecte.
+- La couverture consolidée reste incomplète : ce changement de CI ne constitue pas une mise à jour des données ni une validation de la collecte des 22 sources.
+- Progression globale inchangée : **54 %**.

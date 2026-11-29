@@ -1989,3 +1989,22 @@ Le filtre push inclut aussi les changements de tests, docs, sources, scripts et 
 - La feuille de route reste inchangée sur les tâches non prouvées : fiabilité réelle des sources, traçabilité complète, validation de chaque série, recette visuelle et interactive, sécurité/accessibilité, et stratégie de production.
 
 **Reprise prioritaire :** recette navigateur interactive sur la preview ; ensuite revalidation fraîche des 22 sources activées et analyse de la divergence/diff avant toute décision de fusion.
+
+## Refonte UX — 29 novembre 2026
+
+### Corrections appliquées sur la branche d'audit
+- Suppression du bloc vidéo tourisme de l'interface partagée : il était placé hors de la condition d'accueil et réapparaissait donc dans les espaces dédiés. Aucun lecteur vidéo n'est désormais injecté dans les espaces KITN.
+- Navigation par délégation d'événements sur le document stable, au lieu de rattacher les gestionnaires aux éléments reconstruits à chaque rendu.
+- Le rendu de la destination est exécuté avant `history.pushState` : une exception ne doit plus laisser l'URL afficher un espace qui n'a pas été rendu.
+- Suppression du filtre `event.button !== 0`, qui pouvait bloquer certains clics synthétiques/clavier/tactiles selon le navigateur ; les clics modifiés Ctrl/Cmd/Shift/Alt restent préservés.
+- Ajout d'un message d'erreur visible et d'un log explicite si le rendu d'une navigation échoue.
+- Refonte du hero d'accueil : débordement horizontal maîtrisé, pleine largeur, gradient sombre renforcé, typographie et crédits avec contraste accru.
+- Suppression des règles CSS vidéo devenues inutiles.
+
+### Décision produit — tourisme
+Le tourisme ne sera pas une vidéo répétée dans les rubriques existantes. Il est enregistré comme un futur espace indépendant, à concevoir comme un vrai produit : fiches de destinations, itinéraires et fiches de route, distances/durées sourcées, cartes, saisons, transports, budget indicatif, patrimoine, activités, accessibilité et liens officiels. Aucune donnée touristique ni itinéraire n'est inventé dans cette reprise.
+
+### Validation encore nécessaire
+- La recette navigateur interactive n'a pas pu être exécutée dans cette session ; l'automatisation navigateur n'a pas démarré. Les tests CI et la preview devront être contrôlés sur le nouveau commit.
+- Vérifier en particulier le clic réel sur « Maroc en chiffres » depuis l'accueil et les autres espaces, le retour/avance navigateur, les clics clavier/mobile, les erreurs console et le comportement FR/AR.
+- Confirmer visuellement l'absence de gouttière à gauche sur desktop et mobile, et la lisibilité du hero sur les différentes tailles d'écran.

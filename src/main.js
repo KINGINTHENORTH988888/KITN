@@ -1312,6 +1312,7 @@ function renderCompetitionNotices(copy) {
     if (competitionFilter === "strong" && match.status !== "correspondance_forte") return false;
     if (competitionFilter === "review" && match.status !== "a_verifier") return false;
     if (competitionFilter === "open" && getCompetitionDeadlineStatus(item.concours.deadline) !== "open") return false;
+    if (competitionFilter.startsWith("category:") && !(match.categories || []).includes(competitionFilter.slice(9))) return false;
     const c = item.concours;
     const haystack = normalizeSearchText([item.titre_original, c.administration, c.grade, c.diploma, c.specialty, c.conditions, ...(item.mots_cles || [])].join(" "));
     return !normalizedQuery || haystack.includes(normalizedQuery);
@@ -1346,7 +1347,10 @@ function renderCompetitionNotices(copy) {
     + '<button type="button" data-competition-filter="all" class="' + (competitionFilter === "all" ? "is-active" : "") + '">' + labels.all + '</button>'
     + '<button type="button" data-competition-filter="strong" class="' + (competitionFilter === "strong" ? "is-active" : "") + '">' + labels.strong + '</button>'
     + '<button type="button" data-competition-filter="review" class="' + (competitionFilter === "review" ? "is-active" : "") + '">' + labels.review + '</button>'
-    + '<button type="button" data-competition-filter="open" class="' + (competitionFilter === "open" ? "is-active" : "") + '">' + labels.open + '</button></div></div>'
+    + '<button type="button" data-competition-filter="open" class="' + (competitionFilter === "open" ? "is-active" : "") + '">' + labels.open + '</button>'
+    + '<button type="button" data-competition-filter="category:administrateur_echelle_11" class="' + (competitionFilter === "category:administrateur_echelle_11" ? "is-active" : "") + '">Administrateur · Échelle 11</button>'
+    + '<button type="button" data-competition-filter="category:irat" class="' + (competitionFilter === "category:irat" ? "is-active" : "") + '">IRAT</button>'
+    + '<button type="button" data-competition-filter="category:commissaire_dgsn" class="' + (competitionFilter === "category:commissaire_dgsn" ? "is-active" : "") + '">Commissaire · DGSN</button></div></div>'
     + '<p class="competition-count">' + filtered.length + ' / ' + notices.length + ' ' + (isAr ? "إعلان مطابق" : "annonce(s) ciblée(s)") + '</p>'
     + '<div class="competition-list">' + (cards || '<div class="competition-empty">' + labels.empty + '</div>') + '</div></section>';
 }

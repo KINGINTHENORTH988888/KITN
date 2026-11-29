@@ -1751,17 +1751,22 @@ function renderSpaceVisual(space) {
   if (!visual) return "";
   const isAr = lang === "ar";
   const spaceLabel = SPACES[lang].find((item) => item.id === space)?.label || "";
+  const description = SPACE_DESCRIPTIONS[lang][space] || "";
   return `
-    <figure class="space-heading-photo">
-      <img src="${visual.src}" alt="${escapeHtml(isAr ? visual.altAr : visual.altFr)}" loading="lazy" decoding="async" />
-      <figcaption>
-        <span>${escapeHtml(isAr ? "صورة توضيحية · " + spaceLabel : "Repère visuel · " + spaceLabel)}</span>
-        <span class="space-photo-credit">
-          <a href="${visual.url}" target="_blank" rel="noopener noreferrer">${escapeHtml(visual.credit)}</a>
-          ${visual.licenseUrl ? `<a href="${visual.licenseUrl}" target="_blank" rel="noopener noreferrer">${escapeHtml(visual.licenseLabel)}</a>` : ""}
-        </span>
-      </figcaption>
-    </figure>`;
+    <div class="space-cover space-cover--${escapeHtml(space)}">
+      <img class="space-cover-image" src="${visual.src}" alt="${escapeHtml(isAr ? visual.altAr : visual.altFr)}" loading="eager" decoding="async" />
+      <div class="space-cover-shade" aria-hidden="true"></div>
+      <div class="space-cover-content">
+        <span class="space-cover-kicker">${escapeHtml(isAr ? "اكتشف KITN" : "EXPLORER KITN")} <span aria-hidden="true">/</span> ${escapeHtml(spaceLabel)}</span>
+        <h1>${escapeHtml(spaceLabel)}</h1>
+        <p>${escapeHtml(description)}</p>
+        <span class="count-badge space-cover-count" id="index-count">0</span>
+      </div>
+      <div class="space-cover-credit">
+        <a href="${visual.url}" target="_blank" rel="noopener noreferrer">${escapeHtml(visual.credit)}</a>
+        ${visual.licenseUrl ? `<a href="${visual.licenseUrl}" target="_blank" rel="noopener noreferrer">${escapeHtml(visual.licenseLabel)}</a>` : ""}
+      </div>
+    </div>`;
 }
 
 function render() {
@@ -2044,16 +2049,8 @@ function render() {
 
     ${isDedicatedSpace ? `
     <section class="section ${activeSpace === "academy" ? "competition-only" : ""}" id="research">
-      <div class="section-head">
-        <div class="space-heading-layout">
-          <div>
-            <span class="eyebrow">${escapeHtml(activeSpaceObj.label)}</span>
-            <h2>${escapeHtml(activeSpaceObj.label)}</h2>
-            <p class="space-heading-description">${escapeHtml(SPACE_DESCRIPTIONS[lang][activeSpace] || "")}</p>
-          </div>
-          ${renderSpaceVisual(activeSpace)}
-        </div>
-        <span class="count-badge" id="index-count">0</span>
+      <div class="space-page-heading">
+        ${renderSpaceVisual(activeSpace)}
       </div>
 
       ${activeSpace === "chiffres" ? renderStatisticsDashboard() : ""}

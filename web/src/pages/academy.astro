@@ -54,9 +54,21 @@ function hasFuturePublicationDate(item: { date_publication?: string | null; date
 function deadlineStatus(value?: string | null): 'open' | 'expired' | 'unknown' {
   if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return 'unknown';
   const [year, month, day] = value.split('-').map(Number);
-  const date = new Date(year, month - 1, day, 23, 59, 59);
-  if (Number.isNaN(date.getTime())) return 'unknown';
-  return date.getTime() >= Date.now() ? 'open' : 'expired';
+  const parsed = new Date(Date.UTC(year, month - 1, day));
+  if (
+    parsed.getUTCFullYear() !== year
+    || parsed.getUTCMonth() !== month - 1
+    || parsed.getUTCDate() !== day
+  ) return 'unknown';
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Africa/Casablanca',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit'
+  }).formatToParts(new Date());
+  const todayParts = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+  const today = `${todayParts.year}-${todayParts.month}-${todayParts.day}`;
+  return value >= today ? 'open' : 'expired';
 }
 
 function translateSpecialityHit(value: string): string {

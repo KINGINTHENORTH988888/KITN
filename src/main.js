@@ -1853,7 +1853,7 @@ function render() {
   window.__KITN_RENDER_STAGE = "render:template";
   app.innerHTML = `
     <header class="topbar">
-      <a href="#" class="brand" id="brand-home">
+      <a href="/" class="brand" id="brand-home" data-space-id="all">
         <span class="brand-mark">K</span>
         <span>KITN<span class="brand-dot">.</span></span>
       </a>
@@ -1896,7 +1896,7 @@ function render() {
         <a class="nav-link ${activeSpace === "academy" ? "is-active" : ""}" href="/academy" data-space-id="academy">${c.navAcademy}</a>
       </nav>
       <div class="topbar-actions">
-        ${isDedicatedSpace ? `<button type="button" class="lang" id="back-portal-top">${escapeHtml(c.backPortalBtn)}</button>` : ""}
+        ${isDedicatedSpace ? `<button type="button" class="lang" id="back-portal-top" data-space-id="all">${escapeHtml(c.backPortalBtn)}</button>` : ""}
         <button type="button" class="menu-toggle" id="menu-toggle" aria-expanded="${mobileMenuOpen}" aria-controls="main-nav">${c.menuBtn}</button>
         <button type="button" class="lang" id="lang-toggle">${c.langBtn}</button>
       </div>
@@ -2247,22 +2247,6 @@ function render() {
   document.body.classList.toggle("is-article-view", Boolean(activeArticleItem));
 
   window.__KITN_RENDER_STAGE = "render:dom-ready";
-  document.getElementById("brand-home")?.addEventListener("click", (e) => {
-    e.preventDefault();
-    activeSpace = "all";
-    activeArticleId = null;
-    window.history.pushState({ kitnSpace: "all" }, "", SPACE_PATHS.all);
-    render();
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  });
-
-  document.getElementById("back-portal-top")?.addEventListener("click", () => {
-    activeSpace = "all";
-    activeArticleId = null;
-    window.history.pushState({ kitnSpace: "all" }, "", SPACE_PATHS.all);
-    render();
-  });
-
   document.getElementById("lang-toggle")?.addEventListener("click", () => {
     lang = lang === "fr" ? "ar" : "fr";
     if (Array.isArray(selectedPolesFilter) && selectedPolesFilter.length) {
@@ -2283,17 +2267,6 @@ function render() {
   });
 
   
-
-  document.querySelectorAll("[data-jump-space]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const target = getSpaceNavigationTarget(btn.getAttribute("data-jump-space"), SPACE_PATHS);
-      activeSpace = target.space;
-      activeArticleId = null;
-      window.history.pushState({ kitnSpace: target.space }, "", target.path);
-      render();
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    });
-  });
 
   document.querySelectorAll("[data-theme-idx]").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -2785,7 +2758,7 @@ window.addEventListener("popstate", () => {
 // Delegate navigation from the stable document root. The app shell is rebuilt on
 // every render, so navigation must not depend on listeners attached to old nodes.
 document.addEventListener("click", (event) => {
-  const btn = event.target?.closest?.("[data-space-id]");
+  const btn = event.target?.closest?.("[data-space-id], [data-jump-space]");
   if (!btn) return;
   // Keep first-party space navigation inside the SPA. A full document reload
   // was leaving the URL updated while the dedicated view could remain blank on
@@ -2807,7 +2780,10 @@ document.addEventListener("click", (event) => {
     mobileMenuOpen,
     mobileOpenSubmenu
   };
-  activeSpace = btn.getAttribute("data-space-id") || "all";
+  const jumpTarget = btn.hasAttribute("data-jump-space")
+    ? getSpaceNavigationTarget(btn.getAttribute("data-jump-space"), SPACE_PATHS)
+    : null;
+  activeSpace = jumpTarget?.space || btn.getAttribute("data-space-id") || "all";
   activeArticleId = null;
   if (btn.hasAttribute("data-stat-view-shortcut")) statisticsView = "regional";
   if (btn.hasAttribute("data-stat-category-shortcut")) {
@@ -2863,7 +2839,7 @@ document.addEventListener("click", (event) => {
     return;
   }
 
-  window.history.pushState({ kitnSpace: activeSpace }, "", SPACE_PATHS[activeSpace] || "/");
+  window.history.pushState({ kitnSpace: activeSpace }, "", jumpTarget?.path || SPACE_PATHS[activeSpace] || "/");
   window.scrollTo({ top: 0, behavior: "smooth" });
 });
 render();

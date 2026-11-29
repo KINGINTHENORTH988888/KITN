@@ -465,3 +465,20 @@ Runs :
 Les exécutions intermédiaires ayant échoué pendant l'ajout des tests sont conservées dans l'historique CI ; elles ont révélé une erreur de continuation de ligne Python et une assertion frontend obsolète. Les deux ont été corrigées avant le commit validé ci-dessus.
 
 **État :** aucun test navigateur interactif réel n'a encore été exécuté ; le raccourci est couvert par tests de code et le comportement de clic reste à confirmer sur une preview. PR #22 reste en brouillon, non fusionnée. Aucun snapshot de données n'a été modifié.
+
+## 24. Deux raccourcis de publication : validation et ordre de navigation
+
+Une seconde passe sur les interactions a trouvé deux autres chemins locaux qui modifiaient l'historique avant d'avoir terminé le rendu :
+- les contenus associés dans la fenêtre de détail ;
+- les cartes et liens d'ouverture d'une publication depuis la page d'accueil.
+
+Les deux gestionnaires vérifient maintenant que la clé correspond à un élément réellement présent dans l'index avant de modifier l'état. Ils rendent ensuite la page, puis engagent l'URL `/publication/<clé>`. Une clé vide ou inexistante ne modifie ni l'article actif ni l'historique du navigateur.
+
+Un test frontend dédié vérifie les deux gestionnaires, leurs validations de cible et l'ordre rendu → historique.
+
+Commit de code : `b166afcf4d524ad820b08d09be2a2c48c2ff0d28`.
+Commit du test complémentaire : `c83c2374dd1053e911421c77239f7948176d5cd2`.
+
+Le CI du commit `b166afc` a réussi. Le CI du commit `c83c237` est en cours de vérification au moment de cette mise à jour documentaire ; les résultats ne sont pas présumés avant la fin des jobs.
+
+Cette correction améliore la robustesse de navigation mais ne remplace pas un parcours navigateur E2E sur les liens réels, les boutons de retour/avance et les différents formats d'écran.

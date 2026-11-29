@@ -59,6 +59,34 @@ class TestEmploiPublicCompetitionExtraction(unittest.TestCase):
         self.assertEqual(item["concours"]["published_date"], "01/11/2026")
         self.assertEqual(item["published_date"], "2026-11-01")
 
+    def test_extracts_administration_organisatrice_label_used_by_official_portal(self):
+        listing = f'<html><body><a href="{DETAIL_URL}">Avis de concours administrateur</a></body></html>'
+        detail = """
+        <html><body>
+        Administration organisatrice : Ministère de la Santé et de la Protection sociale
+        Description
+        Grade : Administrateur 2ème grade - échelle 11
+        Spécialité : Gestion et management
+        Nombre de postes : 100
+        Délai de dépôt des candidatures : 31/12/2026
+        </body></html>
+        """
+        with patch("pipeline.collectors._fetch_text", side_effect=[listing, detail]):
+            items = collect_emploi_public({
+                "id": "emploi_public_maroc",
+                "url": "https://www.emploi-public.ma/fr/concours-liste?page=1",
+                "max_items": 5,
+            })
+
+        self.assertEqual(len(items), 1)
+        self.assertEqual(
+            items[0]["concours"]["administration"],
+            "Ministère de la Santé et de la Protection sociale",
+        )
+        self.assertEqual(items[0]["concours"]["grade"], "Administrateur 2ème grade - échelle 11")
+        self.assertEqual(items[0]["concours"]["posts"], 100)
+        self.assertEqual(items[0]["concours"]["deadline_date"], "2026-12-31")
+
     def test_grade_extraction_stops_before_diploma_and_specialty_fields(self):
         listing = f'<html><body><a href="{DETAIL_URL}">Avis de concours administrateur</a></body></html>'
         detail = """

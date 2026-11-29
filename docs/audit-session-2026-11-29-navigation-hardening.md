@@ -71,3 +71,18 @@ Aucun merge, rebase, modification de `main`, déploiement de production, suppres
 - Les validations du PDF HCP et des instantanés sont des contrôles ponctuels de la prévisualisation et des données fournies ; elles ne remplacent pas une collecte complète des 22 sources activées.
 - Une tentative de test interactif du navigateur n'a pas démarré : le fournisseur d'automatisation a répondu que son solde était négatif. Aucun rechargement, paiement ou nouvel essai n'a été effectué. Le contrôle manuel des clics d'en-tête reste donc à faire.
 - PR #22 reste ouverte, en brouillon et non fusionnée. Aucun changement de `main`, aucun déploiement de production, aucune suppression de données.
+
+
+## Durcissement supplémentaire des rendus asynchrones — 29 novembre 2026
+
+- Commit applicatif : `8e49fbc08e92d655bdf73df54da74ef692d71aa4`.
+- Les chargements asynchrones Statistiques nationales, Statistiques régionales, rapport de santé des sources et index de recherche déclenchent des rendus après les réponses réseau. Ces rendus étaient auparavant appelés sans frontière d'exception uniforme.
+- Ajout de `renderSafelyAfterAsync(context)` : les exceptions de ces rafraîchissements sont capturées, consignées avec le contexte, la phase, le nom et le message, puis signalées dans l'interface sans laisser une promesse rejetée sans diagnostic.
+- Les deux phases de rendu des statistiques (chargement et données chargées) sont protégées. Le rendu des résultats déclenché hors de l'espace Statistiques dispose aussi d'une récupération protégée.
+- Tests de non-régression dédiés ajoutés dans `tests/navigation.test.js`.
+- Une première exécution CI a révélé une assertion de test incorrecte (elle cherchait un attribut HTML littéral au lieu de la propriété `dataset`) ; le test a été corrigé avant validation finale.
+- Commit de test corrigé : `9bd57086c067584691862909372c5bb260c8fb04`.
+- Validation finale sur `9bd5708` : **323 tests Python réussis**, **187 tests frontend réussis (0 échec)**, workflow `KITN Veille Automatisée` réussi, contrôles HCP/statistiques/index et build racine/Astro réussis.
+- Cloudflare Pages preview réussi : https://f5eb2697.kitn.pages.dev.
+- Le build Worker Cloudflare était encore en cours au dernier contrôle ; il reste à confirmer séparément.
+- La navigation réelle par clic n'a pas été testée dans un navigateur : le fournisseur d'automatisation a refusé de démarrer faute de solde. Aucun paiement ou rechargement n'a été effectué.

@@ -260,7 +260,8 @@ test("mobile top-level category buttons navigate immediately and submenus have s
     assert.ok(source.includes(`data-submenu-toggle="${id}"`));
     assert.ok(source.includes(`aria-controls="nav-submenu-${id}"`));
   }
-  const handler = source.slice(source.indexOf('document.querySelectorAll("[data-space-id]")'), source.indexOf('document.querySelectorAll("[data-open-home-item]")'));
+  const handler = source.slice(source.indexOf('document.addEventListener("click", (event) => {'), source.indexOf('render();\ninitSourceHealth();'));
+  assert.match(handler, /event\.target\?\.closest\?\.\("\[data-space-id\]"\)/);
   assert.ok(handler.includes('activeSpace = btn.getAttribute("data-space-id")'));
   assert.ok(!handler.includes("mobileSubmenu"));
   assert.ok(!handler.includes("window.matchMedia"));

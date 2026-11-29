@@ -177,6 +177,50 @@ class TestCompetitionMatching(unittest.TestCase):
         self.assertEqual(result["status"], "correspondance_forte")
         self.assertIn("administrateur_echelle_11", result["categories"])
 
+    def test_arabic_echelle_11_administrator_and_speciality_match(self):
+        result = classify_competition_notice({
+            "title": "مباراة توظيف متصرف من الدرجة الثانية - السلم 11",
+            "grade": "متصرف من الدرجة الثانية - السلم 11",
+            "administration": "وزارة الاقتصاد والمالية",
+            "diploma": "شهادة الماستر",
+            "specialty": "التسيير والتسويق",
+        })
+        self.assertEqual(result["status"], "correspondance_forte")
+        self.assertIn("administrateur_echelle_11", result["categories"])
+
+    def test_arabic_first_grade_administrator_is_excluded(self):
+        result = classify_competition_notice({
+            "title": "مباراة توظيف متصرف من الدرجة الأولى",
+            "grade": "متصرف من الدرجة الأولى",
+            "administration": "وزارة X",
+            "diploma": "الماستر",
+            "specialty": "التسيير",
+        })
+        self.assertEqual(result["status"], "hors_profil")
+        self.assertNotIn("administrateur_echelle_11", result["categories"])
+
+    def test_arabic_irat_and_management_profile_are_detected(self):
+        result = classify_competition_notice({
+            "title": "مباراة ولوج المعهد الملكي للإدارة الترابية",
+            "grade": "متدرب",
+            "administration": "المعهد الملكي للإدارة الترابية",
+            "diploma": "الإجازة",
+            "specialty": "التدبير",
+        })
+        self.assertEqual(result["status"], "correspondance_forte")
+        self.assertIn("irat", result["categories"])
+
+    def test_arabic_dgsn_commissaire_title_is_detected(self):
+        result = classify_competition_notice({
+            "title": "مباراة توظيف عميد شرطة",
+            "grade": "عميد شرطة",
+            "administration": "المديرية العامة للأمن الوطني",
+            "diploma": "الماستر",
+            "specialty": "إدارة المقاولات",
+        })
+        self.assertEqual(result["status"], "correspondance_forte")
+        self.assertIn("commissaire_dgsn", result["categories"])
+
     def test_generic_administrator_without_grade_or_scale_is_not_priority_match(self):
         result = classify_competition_notice({
             "title": "Concours administrateur",

@@ -84,3 +84,30 @@ Le mode strict échoue si une ligne ne possède pas un statut valide ou un contr
 
 ### Limites de validation
 Les modifications sont poussées sur la branche de revue. Les tests GitHub Actions du commit doivent terminer avant de considérer ce renforcement comme validé. Le rapport actuellement présent dans le dépôt reste ancien (20 lignes pour 22 sources activées) : le nouveau contrôle ne crée aucune donnée et ne remplace pas une collecte complète.
+
+## Contrôle après ajout des sources et validation CI — 29 novembre 2026
+
+### État du snapshot toujours présent
+Le registre contient toujours 22 sources activées sur 64, tandis que le snapshot hérité contient 20 lignes datées du 28 novembre 2026 à 16:19:02 UTC. Les lignes absentes restent exactement :
+- `alalam_ar`
+- `hcp_social_indicators_2026`
+
+Le validateur exécuté dans le workflow PR a confirmé :
+- 22 sources actives dans la configuration ;
+- 20 lignes de santé dans le snapshot ;
+- aucune ligne inattendue, aucun identifiant dupliqué, aucun statut individuel invalide et aucun horodatage individuel invalide ;
+- fraîcheur globale calculée à 23,81 heures au moment du contrôle ;
+- avertissement explicite pour les deux identifiants manquants.
+
+Le workflow reste vert parce que le contrôle de PR est non strict et signale une couverture incomplète sans prétendre que le snapshot est complet. Le contrôle strict post-collecte est séparé ; il n'a pas été exécuté sur un rapport nouvellement généré pour 22 sources.
+
+### Pourquoi je ne modifie pas le snapshot à la main
+La revue de `pipeline/run_pipeline.py` confirme que chaque source activée reçoit une ligne de santé, y compris si son collecteur renvoie une liste vide ou lève une exception. Une exécution complète produira donc un statut `warning` ou `error` pour ces sources si nécessaire. Ajouter aujourd'hui des lignes artificielles ou avancer leur `checked_at` donnerait une fausse preuve d'exécution ; aucune donnée de santé n'a donc été inventée.
+
+### Validations indépendantes
+- Le workflow PR a exécuté les validateurs read-only dédiés à Al Alam RSS et au recueil social HCP ; les deux étapes sont réussies sur le commit `9ea12756a4b428100ad9e637222b4ac8f4c13525`.
+- La suite Python complète a ensuite réussi avec 322 tests sur le commit `5406f1c21fc3245809a86b9e5170a1c5d261cac0`.
+- Ces validations prouvent que les scripts de contrôle fonctionnent sur leurs fixtures/accès read-only ; elles ne constituent pas une collecte générale qui actualise le snapshot consolidé.
+
+### Décision opérationnelle
+Aucun workflow de collecte complète n'a été lancé. La prochaine collecte doit être déclenchée uniquement dans une fenêtre autorisée, puis le rapport devra comporter 22 lignes récentes, avec les statuts réels de chaque source et une validation stricte réussie avant publication. OpenAlex 429 et MONIA 403 restent des incidents opérationnels à résoudre sans contournement.

@@ -68,6 +68,7 @@ export interface SourceHealthRow {
   accepted: number;
   error: string | null;
   reported: boolean;
+  checked_at?: string;
 }
 
 export interface SourceHealthSnapshot {

@@ -659,3 +659,18 @@ test("homepage metadata describes recruitment opportunities without the retired 
   assert.match(htmlShell, /opportunités de recrutement/);
   assert.doesNotMatch(htmlShell, /KITN Academy|préparation aux concours/i);
 });
+
+
+test("popstate rollback restores the last successfully rendered entry, not the activated destination", () => {
+  assert.match(source, /let lastSuccessfulNavigation = \{[\s\S]*?state: window\.history\.state,[\s\S]*?url: window\.location\.pathname/);
+  assert.match(source, /const previousNavigation = lastSuccessfulNavigation/);
+  assert.match(source, /window\.history\.replaceState\(previousNavigation\.state, "", previousNavigation\.url\)/);
+  assert.match(source, /lastSuccessfulNavigation = \{[\s\S]*?state: window\.history\.state,[\s\S]*?url: window\.location\.pathname/);
+  assert.doesNotMatch(source, /const previousHistoryState = window\.history\.state/);
+});
+
+test("successful article and space navigation refresh the rollback snapshot", () => {
+  assert.equal((source.match(/lastSuccessfulNavigation = \{/g) || []).length, 4);
+  assert.match(source, /window\.history\.pushState\(\{ kitnArticle: key \}[^\n]*\n\s*lastSuccessfulNavigation = \{/);
+  assert.match(source, /window\.history\.pushState\(\{ kitnSpace: activeSpace \}[^\n]*\n\s*lastSuccessfulNavigation = \{/);
+});

@@ -1706,6 +1706,59 @@ function renderResults() {
   });
 }
 
+const SPACE_VISUALS = {
+  chiffres: {
+    src: "https://images.pexels.com/photos/37401852/pexels-photo-37401852/free-photo-of-breathtaking-landscape-of-the-atlas-mountains-morocco.jpeg?auto=compress&cs=tinysrgb&w=1200",
+    altFr: "Paysage des montagnes de l’Atlas au Maroc",
+    altAr: "منظر طبيعي لجبال الأطلس في المغرب",
+    credit: "pierre matile · Pexels",
+    url: "https://www.pexels.com/photo/breathtaking-landscape-of-the-atlas-mountains-morocco-37401852/"
+  },
+  veille: {
+    src: "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/Moroccan_Parliament_Building.jpg/1280px-Moroccan_Parliament_Building.jpg",
+    altFr: "Façade du Parlement marocain à Rabat",
+    altAr: "واجهة البرلمان المغربي بالرباط",
+    credit: "Fernando Pascullo · Wikimedia Commons · CC BY-SA 4.0",
+    url: "https://commons.wikimedia.org/wiki/File:Moroccan_Parliament_Building.jpg"
+  },
+  science: {
+    src: "https://images.pexels.com/photos/6550123/pexels-photo-6550123.jpeg?auto=compress&cs=tinysrgb&w=1200",
+    altFr: "Étudiant consultant des ouvrages et travaillant sur ordinateur dans une bibliothèque",
+    altAr: "طالب يطالع الكتب ويعمل على الحاسوب داخل مكتبة",
+    credit: "Tima Miroshnichenko · Pexels",
+    url: "https://www.pexels.com/photo/a-man-reading-a-book-in-the-library-6550123/"
+  },
+  bibliotheque: {
+    src: "https://images.pexels.com/photos/17428653/pexels-photo-17428653/free-photo-of-reading-room-in-library.jpeg?auto=compress&cs=tinysrgb&w=1200",
+    altFr: "Salle de lecture avec tables en bois et rayonnages",
+    altAr: "قاعة مطالعة تضم طاولات خشبية ورفوفاً للكتب",
+    credit: "Titchenko Valeria · Pexels",
+    url: "https://www.pexels.com/photo/reading-room-in-library-17428653/"
+  },
+  academy: {
+    src: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/88/Moroccan_Parliament_Building.jpg/1280px-Moroccan_Parliament_Building.jpg",
+    altFr: "Le Parlement marocain, symbole des institutions publiques",
+    altAr: "البرلمان المغربي، أحد رموز المؤسسات العمومية",
+    credit: "Fernando Pascullo · Wikimedia Commons · CC BY-SA 4.0",
+    url: "https://commons.wikimedia.org/wiki/File:Moroccan_Parliament_Building.jpg"
+  }
+};
+
+function renderSpaceVisual(space) {
+  const visual = SPACE_VISUALS[space];
+  if (!visual) return "";
+  const isAr = lang === "ar";
+  const spaceLabel = SPACES[lang].find((item) => item.id === space)?.label || "";
+  return `
+    <figure class="space-heading-photo">
+      <img src="${visual.src}" alt="${escapeHtml(isAr ? visual.altAr : visual.altFr)}" loading="lazy" decoding="async" />
+      <figcaption>
+        <span>${escapeHtml(isAr ? "صورة توضيحية · " + spaceLabel : "Repère visuel · " + spaceLabel)}</span>
+        <a href="${visual.url}" target="_blank" rel="noopener noreferrer">${escapeHtml(visual.credit)}</a>
+      </figcaption>
+    </figure>`;
+}
+
 function render() {
   // Local contribution tools are not a public navigation space; keep old sessions safe.
   if (activeSpace === "contribuer") activeSpace = "all";
@@ -1812,31 +1865,18 @@ function render() {
         </div>
 
         <div class="hero-art">
-          <div class="art-card card-back">
-            <div class="art-top">
-              <span>${c.card1Top}</span>
-              <span class="live-dot"></span>
-            </div>
-            <div class="art-lines">
-              <i></i>
-              <i style="width:72%"></i>
-              <i style="width:86%"></i>
-            </div>
-            <div class="art-map">
-              <span>${c.card1Map}</span>
-              <span class="map-shape"></span>
-            </div>
-          </div>
-
-          <div class="art-card card-front">
-            <div class="art-top"><span>${c.card2Top}</span></div>
-            <div class="art-number">01 <span>→</span> 04</div>
-            <div class="art-caption">${c.card2Cap}</div>
-            <div class="art-bars">
-              <i></i><i></i><i></i><i></i><i></i><i></i>
-            </div>
-          </div>
-
+          <figure class="hero-photo">
+            <img
+              src="https://images.pexels.com/photos/35839272/pexels-photo-35839272/free-photo-of-hassan-tower-in-rabat-morocco-with-architectural-details.jpeg?auto=compress&cs=tinysrgb&w=1500"
+              alt="${lang === "ar" ? "صومعة حسان في الرباط بين الأعمدة التاريخية" : "La tour Hassan à Rabat, encadrée par les colonnes historiques"}"
+              fetchpriority="high"
+              decoding="async"
+            />
+            <figcaption>
+              <span>${lang === "ar" ? "الرباط · صومعة حسان" : "Rabat · Tour Hassan"}</span>
+              <a href="https://www.pexels.com/photo/hassan-tower-in-rabat-morocco-with-architectural-details-35839272/" target="_blank" rel="noopener noreferrer">Hassan Bouamoud · Pexels</a>
+            </figcaption>
+          </figure>
           <div class="floating-chip">${c.chip}</div>
         </div>
       </section>
@@ -1962,9 +2002,13 @@ function render() {
     ${isDedicatedSpace ? `
     <section class="section ${activeSpace === "academy" ? "competition-only" : ""}" id="research">
       <div class="section-head">
-        <div>
-          <span class="eyebrow">${escapeHtml(isDedicatedSpace ? activeSpaceObj.label : c.researchEyebrow)}</span>
-          <h2>${escapeHtml(isDedicatedSpace ? activeSpaceObj.label : c.researchTitle)}</h2>
+        <div class="space-heading-layout">
+          <div>
+            <span class="eyebrow">${escapeHtml(activeSpaceObj.label)}</span>
+            <h2>${escapeHtml(activeSpaceObj.label)}</h2>
+            <p class="space-heading-description">${escapeHtml(SPACE_DESCRIPTIONS[lang][activeSpace] || "")}</p>
+          </div>
+          ${renderSpaceVisual(activeSpace)}
         </div>
         <span class="count-badge" id="index-count">0</span>
       </div>

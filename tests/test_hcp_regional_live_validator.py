@@ -24,15 +24,16 @@ class HcpRegionalLiveValidatorTests(unittest.TestCase):
         for indicator in indicators:
             for scope in scopes:
                 for region in regions:
+                    history = [
+                        {"year": period, "value": 10.0, "quality_flag": "standard"}
+                        for period in ("T1/2026", "T2/2026", "T3/2026")
+                    ]
                     series = {
                         "indicator_code": indicator,
                         "residence_scope": scope,
                         "geography_code": region,
-                        "history": [
-                            {"year": period, "value": 10.0, "quality_flag": "standard"}
-                            for period in ("T1/2026", "T2/2026", "T3/2026")
-                        ],
-                        "latest": {"year": "T3/2026", "value": 10.0},
+                        "history": history,
+                        "latest": dict(history[-1]),
                     }
                     items.append({"regional_statistics": [series]})
         return items

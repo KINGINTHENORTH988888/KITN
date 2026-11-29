@@ -17,6 +17,16 @@ class TestCompetitionMatching(unittest.TestCase):
         self.assertIn("administrateur_echelle_11", result["categories"])
         self.assertFalse(result["eligibility_certified"])
 
+    def test_business_administration_speciality_matches_management_profile(self):
+        result = classify_competition_notice({
+            "title": "Concours administrateur 2ème grade",
+            "grade": "Administrateur 2ème grade",
+            "administration": "Ministère X",
+            "diploma": "Master",
+            "specialty": "Administration des entreprises",
+        })
+        self.assertEqual(result["status"], "correspondance_forte")
+
     def test_second_grade_administrator_without_specialty_is_review_even_if_scale_is_not_spelled_out(self):
         result = classify_competition_notice({
             "title": "Concours administrateur 2ème grade",

@@ -6,6 +6,13 @@ import { UI_TEXT } from '../lib/i18n';
 const indexData = loadSearchIndex();
 const sourceHealth = loadSourcesHealth();
 const employmentSource = sourceHealth.sources.find((source) => source.source_id === 'emploi_public_maroc');
+const sourceStatusLabel = employmentSource?.status === 'ok'
+  ? { fr: 'Opérationnelle', ar: 'تعمل بشكل سليم' }
+  : employmentSource?.status === 'warning'
+    ? { fr: 'À surveiller', ar: 'تحتاج إلى المراقبة' }
+    : employmentSource?.status === 'error'
+      ? { fr: 'En erreur', ar: 'خطأ في المصدر' }
+      : { fr: 'Non vérifiée', ar: 'غير متحقق منها' };
 const competitions = indexData.items.filter((item) =>
   item.source_id === 'emploi_public_maroc'
   && item.concours?.matching
@@ -68,7 +75,7 @@ function categoryLabel(category: string): { fr: string; ar: string } {
     <p class="competition-source-health">
       <span data-fr="Dernière vérification de la source Emploi Public" data-ar="آخر تحقق من مصدر التشغيل العمومي">Dernière vérification de la source Emploi Public</span>
       · {employmentSource?.checked_at || sourceHealth.updatedAt || '—'}
-      · <span data-fr={employmentSource?.status || 'non vérifié'} data-ar={employmentSource?.status || 'غير متحقق منه'}>{employmentSource?.status || 'non vérifié'}</span>
+      · <span data-fr={sourceStatusLabel.fr} data-ar={sourceStatusLabel.ar}>{sourceStatusLabel.fr}</span>
     </p>
   </section>
 

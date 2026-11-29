@@ -1975,3 +1975,17 @@ Le filtre push inclut aussi les changements de tests, docs, sources, scripts et 
 - Comparaison main...branche : diverged. Aucun merge, rebase ou déplacement de main.
 - Aucun déploiement de production, dépense, abonnement ou écrasement de données.
 - Progression globale maintenue à 56 % : les validations CI renforcent la confiance technique, mais la recette navigateur et plusieurs phases métier/données restent ouvertes.
+
+## Revalidation — 29 novembre 2026 (tête `d0b3f8d`)
+
+- PR #22 : ouverte, brouillon, non fusionnée ; tête exacte `d0b3f8d25f24c3f8a2ace571b26664868694ebe3`. Comparaison avec `main` : 1 355 commits en avance, 2 en retard, état `diverged`. Aucun rebase, cherry-pick ou merge effectué.
+- **CI sur la tête exacte : validée.** Workflow [Tests #672](https://github.com/KINGINTHENORTH988888/KITN/actions/runs/46286685115) : jobs `python-tests` et `frontend-tests` réussis. Le job frontend a exécuté `npm ci`, `npm run test:frontend` et `npm run build`.
+- Workflow [KITN Veille Automatisée #824](https://github.com/KINGINTHENORTH988888/KITN/actions/runs/46286685051) : réussite. `validate-pull-request` réussi ; `collect-and-update` ignoré conformément à la condition du workflow, donc aucune nouvelle collecte de données n'est revendiquée.
+- **Cloudflare Pages preview : réussite confirmée** pour `d0b3f8d`, URL de branche : https://audit-kitn-quality-review-20.kitn.pages.dev ; URL de commit : https://23185a91.kitn.pages.dev.
+- **Cloudflare Workers Builds : réussite confirmée**, mais le détail du contrôle pointe explicitement vers le chemin de prévisualisation de la branche `/production/previews/audit-kitn-quality-review-2026-11/`. Ce résultat ne constitue pas un déploiement du Worker en production.
+- Aucun déploiement Pages de production, aucune fusion, aucun changement de `main`, aucune collecte manuelle, aucun abonnement ni achat effectué pendant cette session.
+- La vérification interactive par navigateur (clic réel, historique, console, réseau, mobile et RTL) n'a pas pu être menée à terme ; elle reste une tâche ouverte. Les tests automatisés de code ne remplacent pas cette recette.
+- Le contrôle de navigation du code confirme que les éléments `data-space-id` sont des boutons et que leur gestionnaire appelle `preventDefault()` avant la mise à jour SPA ; les clics modifiés (Ctrl/Cmd/Shift/Alt) sont laissés au comportement natif.
+- La feuille de route reste inchangée sur les tâches non prouvées : fiabilité réelle des sources, traçabilité complète, validation de chaque série, recette visuelle et interactive, sécurité/accessibilité, et stratégie de production.
+
+**Reprise prioritaire :** recette navigateur interactive sur la preview ; ensuite revalidation fraîche des 22 sources activées et analyse de la divergence/diff avant toute décision de fusion.

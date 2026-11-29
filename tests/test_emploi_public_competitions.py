@@ -254,6 +254,13 @@ class TestEmploiPublicCompetitionExtraction(unittest.TestCase):
             "conditions": item["concours"]["conditions"],
         })
         self.assertEqual(matching["status"], "correspondance_forte")
+        processed = process_raw_item(item, {
+            "id": "emploi_public_maroc",
+            "name": "Emploi Public — Concours Maroc",
+            "type": "emploi_public",
+        }, bypass_relevance=True)
+        self.assertEqual(processed["concours"]["diploma_source"], "pdf_officiel")
+        self.assertEqual(processed["concours"]["matching"]["status"], "correspondance_forte")
 
     def test_rejects_external_host_even_when_path_looks_like_official_notice(self):
         external_url = "https://attacker.example/fr/concours/details/1234567890abcdef1234567890abcdef"

@@ -2587,3 +2587,10 @@ textarea {
     aspect-ratio: 16 / 7.5;
   }
 }
+
+.space-photo-credit {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.55rem;
+}

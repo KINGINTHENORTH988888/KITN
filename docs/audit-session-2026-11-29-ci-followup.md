@@ -210,3 +210,10 @@ Commits de cette séquence :
 - `0b3085a5e388e6890dfde2ccaa1951f0dfcf5498` — import déterministe du module de pipeline.
 
 Ce test est écrit, pas encore exécuté. La CI doit le valider sur le SHA de tête exact. Ne pas confondre cette couverture ajoutée avec un résultat de test passé.
+
+
+## 15. Contrôle après ajout du test d'intégration
+
+La tête de branche est maintenant `352a142c847ebfcf44116281a728f1f8dd93af8d`. La PR #22 est toujours ouverte, en brouillon et non fusionnée. Elle contient 1 085 commits d'avance sur `main` et reste 1 commit derrière `main`.
+
+Les workflows visibles sur la branche restent associés à l'ancien SHA `85377cd69cd312bc2805353c661b27a0518f42e5` (et antérieurs). Aucun résultat CI n'a été trouvé pour `352a142c847ebfcf44116281a728f1f8dd93af8d`. Le test d'intégration ajouté ne doit donc pas être considéré comme exécuté.

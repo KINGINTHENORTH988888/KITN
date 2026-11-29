@@ -190,3 +190,63 @@ export function getStatisticsCategoryNavigationState(currentCategory, nextCatego
     : 1;
   return { category, page };
 }
+
+// Curated first-line indicators for the public dashboard. The complete source
+// catalogue remains available; this selector only identifies the small set
+// that should be featured before users explore specialist series.
+const CORE_STATISTIC_PATTERNS = [
+  /\b(population|habitants|demograph|السكان)\b/i,
+  /\b(pib|produit interieur brut|gdp|gross domestic product)\b/i,
+  /\b(croissance economique|croissance du pib|gdp growth)\b/i,
+  /\b(chomage|taux de chomage|unemployment)\b/i,
+  /\b(taux d.?emploi|emploi total|employment rate|employment)\b/i,
+  /\b(taux d.?activite|activite de la population|labor force participation)\b/i,
+  /\b(inflation|indice des prix a la consommation|ipc|consumer price)\b/i,
+  /\b(taux directeur|key policy rate|policy rate)\b/i,
+  /\b(masse monetaire|monnaie m3|\bm3\b|money supply)\b/i,
+  /\b(credit bancaire|credits bancaires|encours des credits|bank credit)\b/i,
+  /\b(depots bancaires|depots aupres des banques|bank deposits)\b/i,
+  /\b(reserves de change|avoirs officiels de reserve|foreign exchange reserves)\b/i,
+  /\b(taux de change|cours du dirham|exchange rate)\b/i,
+  /\b(balance courante|compte courant|balance des paiements|current account)\b/i,
+  /\b(exportations|importations|commerce exterieur|foreign trade)\b/i,
+  /\b(deficit budgetaire|solde budgetaire|dette publique|public debt|budget balance)\b/i,
+  /\b(pauvrete|poverty|vulnerabilite)\b/i,
+  /\b(indice de gini|coefficient de gini|gini index)\b/i,
+  /\b(taux de scolarisation|scolarisation au primaire|school enrollment)\b/i,
+  /\b(esperance de vie|life expectancy)\b/i,
+  /\b(recettes touristiques|revenus du tourisme|tourism receipts)\b/i,
+];
+
+function normalizeCoreStatisticText(value) {
+  return String(value || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[’']/g, " ")
+    .replace(/[_-]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .toLocaleLowerCase("fr");
+}
+
+export function isCoreStatistic(indicator) {
+  if (!indicator || typeof indicator !== "object") return false;
+  const text = normalizeCoreStatisticText([
+    indicator.indicator_code,
+    indicator.label_fr,
+    indicator.description_fr,
+    indicator.label_ar,
+  ].filter(Boolean).join(" "));
+  if (!text) return false;
+  // Exclude granular breakdowns from the first-line view. They remain
+  // searchable in the complete catalogue and are not deleted from source data.
+  if (/\b(par region|par branche|par secteur|par categorie|ventilation|detaille|detailles)\b/.test(text)) {
+    return false;
+  }
+  return CORE_STATISTIC_PATTERNS.some((pattern) => pattern.test(text));
+}
+
+export function getCoreStatistics(indicators) {
+  if (!Array.isArray(indicators)) return [];
+  return indicators.filter(isCoreStatistic);
+}

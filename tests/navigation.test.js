@@ -483,6 +483,13 @@ test("navigation failures expose the exact render phase for diagnosis", () => {
   assert.match(source, /notice\.dataset\.errorMessage/);
 });
 
+test("navigation diagnostics wrap safely on narrow screens", () => {
+  const block = styles.match(/\.navigation-error\s*\{([^}]*)\}/)?.[1] || "";
+  assert.match(block, /overflow-wrap:\s*anywhere/);
+  assert.match(block, /white-space:\s*normal/);
+  assert.match(block, /line-height:\s*1\.55/);
+});
+
 test("navigation failures expose actionable error name, message and render stage", () => {
   assert.equal((source.match(/notice\.dataset\.diagnostic = diagnostic/g) || []).length, 2);
   assert.match(source, /Diagnostic : " \+ diagnostic/);

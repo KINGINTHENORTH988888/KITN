@@ -187,3 +187,24 @@ Six tests Node déterministes couvrent les dates ISO, le format `JJ/MM/AAAA`, le
 ## 14. Vérification de la prévisualisation après corrections (29 novembre)
 
 Cloudflare Pages a terminé avec succès le build du SHA `5cb7b45`. La prévisualisation de branche a été publiée ; ce résultat valide le build du site configuré sur Cloudflare, mais ne remplace pas les workflows Python/Node du dépôt et ne constitue pas une mise en production. Le contrôle GitHub Actions du HEAD courant ne retourne aucun run associé. La dernière collecte Emploi Public connue reste celle du 28 novembre : 16 éléments acceptés ; les deux index versionnés contiennent 21 notices historiques sans objet `concours`, sans résultat de matching. Aucun run de collecte/écriture n'a été lancé pour cette reprise.
+
+
+## 15. Qualification arabe et validation automatisée ciblée (29 novembre)
+
+- Le moteur de correspondance conserve maintenant les caractères arabes dans sa normalisation, retire le tatweel et les diacritiques, harmonise plusieurs formes d'alif et de ya, puis applique des frontières de mots compatibles avec l'écriture arabe.
+- Ajout de variantes arabes pour les grades de متصرف de deuxième et première catégorie, l'échelle/salam 11, l'IRAT, la DGSN, les titres de commissaire, les diplômes de master/licence et les spécialités gestion/marketing/commerce.
+- La première catégorie reste explicitement exclue ; la qualification ne certifie toujours pas l'éligibilité juridique.
+- Ajout de quatre tests arabes couvrant Échelle 11, exclusion du premier grade, IRAT et commissaire DGSN.
+- Ajout d'un workflow GitHub Actions isolé, en lecture seule, pour compiler le pipeline et exécuter les tests ciblés de correspondance et de collecte sans lancer la collecte générale ni écrire dans les données publiques.
+
+### Résultats réels du workflow ciblé
+
+Le workflow `Competition matching regression tests` a réussi sur le commit `ca3732c` :
+- `test_competition_matching.py` : 21 tests réussis.
+- `test_emploi_public_competitions.py` : 12 tests réussis.
+- Compilation Python du pipeline et des deux fichiers de tests : réussie.
+- Total : 33 tests ciblés réussis.
+
+Le premier passage du workflow a révélé des défauts réels dans le parseur de date (mois français stockés sous forme de chaîne), l'import du helper de date dans les tests, la borne de capture du code concours et la conservation d'une date officielle invalide. Ces points ont été corrigés, puis le workflow complet a réussi sur le commit indiqué. Les tests ne sont pas une validation de collecte réelle en production.
+
+La prévisualisation Cloudflare du dernier commit reste à contrôler séparément ; aucun déploiement production ni fusion de PR n'a été effectué.

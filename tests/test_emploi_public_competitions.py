@@ -77,6 +77,28 @@ class TestEmploiPublicCompetitionExtraction(unittest.TestCase):
         self.assertEqual(items[0]["concours"]["specialty"], "Gestion")
         self.assertEqual(items[0]["concours"]["conditions"], "Nationalité marocaine")
 
+    def test_missing_official_publication_date_is_not_inferred_from_exam_or_deadline(self):
+        listing = f'<html><body><a href="{DETAIL_URL}">Avis de concours administrateur</a></body></html>'
+        detail = """
+        <html><body>
+        Administration qui recrute Ministère X
+        Grade : Administrateur 2ème grade - échelle 11
+        Diplôme requis : Master
+        Spécialité : Gestion
+        Délai de dépôt des candidatures 15/12/2026
+        Date du concours 20/12/2026
+        </body></html>
+        """
+        with patch("pipeline.collectors._fetch_text", side_effect=[listing, detail]):
+            items = collect_emploi_public({
+                "id": "emploi_public_maroc",
+                "url": "https://www.emploi-public.ma/fr/concours-liste?page=1",
+                "max_items": 5,
+            })
+        self.assertEqual(len(items), 1)
+        self.assertIsNone(items[0]["published_date"])
+        self.assertEqual(items[0]["concours"]["deadline_date"], "2026-12-15")
+
     def test_rejects_external_host_even_when_path_looks_like_official_notice(self):
         external_url = "https://attacker.example/fr/concours/details/1234567890abcdef1234567890abcdef"
         listing = f'<html><body><a href="{external_url}">Avis de concours</a></body></html>'

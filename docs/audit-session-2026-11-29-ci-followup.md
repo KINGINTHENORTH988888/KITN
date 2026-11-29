@@ -148,9 +148,11 @@ Correction appliquée :
 - les erreurs de téléchargement ou d'extraction réelles restent des erreurs et ne sont pas masquées ;
 - si le catalogue ne contient aucun XLSX actif et aucun répertoire de référence reconnu, le garde-fou initial reste actif.
 
-Un test d'intégration ciblé simule un catalogue CKAN contenant uniquement le classeur de détail des implantations bancaires. Il vérifie que le collecteur renvoie `[]` sans lever d'exception.
+Deux tests d'intégration ciblés couvrent les chemins opposés :
+- catalogue CKAN contenant uniquement le classeur de détail des implantations bancaires : le collecteur renvoie `[]` sans lever d'exception ;
+- erreur réelle de téléchargement XLSX : le collecteur conserve l'erreur et l'expose au pipeline, sans la masquer.
 
 Commit code : `2fba462d4ee0792be34183efd62fff7aec6178a9`.
-Commit test : `158d4fe8274d962d545d0c16d12a08000f0ca675`.
+Commits tests : `158d4fe8274d962d545d0c16d12a08000f0ca675` et `b13a9fadeb52305d41f503ee8c646b1b0f1b047d`.
 
-Le fichier BAM compte désormais six tests. Ils sont enregistrés sur la branche, mais la CI doit encore s'exécuter sur la tête actuelle avant de considérer cette correction comme validée.
+Le fichier BAM compte désormais sept tests. Ils sont enregistrés sur la branche, mais la CI doit encore s'exécuter sur la tête actuelle avant de considérer cette correction comme validée.

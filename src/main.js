@@ -2697,11 +2697,13 @@ window.addEventListener("popstate", () => {
 document.addEventListener("click", (event) => {
   const btn = event.target?.closest?.("[data-space-id]");
   if (!btn) return;
-  // Header anchors perform a native document navigation. This deliberately
-  // avoids a stale SPA shell when a browser/CDN cache serves an older bundle.
-  if (btn.tagName === "A") return;
+  // Keep first-party space navigation inside the SPA. A full document reload
+  // was leaving the URL updated while the dedicated view could remain blank on
+  // some Pages preview/cache paths. Modified clicks still retain native behavior.
   if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  if (btn.tagName === "A" && btn.target && btn.target !== "_self") return;
   event.preventDefault();
+  document.querySelectorAll(".navigation-error").forEach((notice) => notice.remove());
 
   const previousSpace = activeSpace;
   activeSpace = btn.getAttribute("data-space-id") || "all";
@@ -2728,6 +2730,10 @@ document.addEventListener("click", (event) => {
   } catch (error) {
     activeSpace = previousSpace;
     console.error("KITN navigation render failed:", error);
+    // Restore the previous view if the destination renderer failed part-way.
+    try { render(); } catch (restoreError) {
+      console.error("KITN navigation rollback render failed:", restoreError);
+    }
     const notice = document.createElement("p");
     notice.className = "navigation-error";
     notice.setAttribute("role", "alert");

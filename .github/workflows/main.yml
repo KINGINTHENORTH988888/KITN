@@ -37,6 +37,7 @@ on:
       - "package-lock.json"
       - "requirements.txt"
       - "src/**"
+      - "docs/**"
 
 # Les vérifications de pull request sont strictement en lecture seule.
 permissions:

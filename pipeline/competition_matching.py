@@ -89,6 +89,8 @@ def classify_competition_notice(notice: dict) -> dict:
         reasons.append("Diplôme et spécialité non renseignés ou non extraits")
     elif profile_match:
         reasons.append("Spécialité compatible détectée : " + ", ".join(specialty_hits))
+    elif review_specialty_hits:
+        reasons.append("Spécialité proche à confirmer : " + ", ".join(review_specialty_hits))
     else:
         reasons.append("Aucune spécialité compatible confirmée dans le champ de spécialité officiel")
 

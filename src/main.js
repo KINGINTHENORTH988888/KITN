@@ -2850,21 +2850,19 @@ document.addEventListener("click", (event) => {
   const jumpTarget = btn.hasAttribute("data-jump-space")
     ? getSpaceNavigationTarget(btn.getAttribute("data-jump-space"), SPACE_PATHS)
     : null;
+  const statSearchCode = btn.getAttribute("data-stat-search-code") || "";
+  if (
+    btn.hasAttribute("data-stat-search-code")
+    && !(Array.isArray(statisticsData?.indicators) ? statisticsData.indicators : [])
+      .some((item) => item.indicator_code === statSearchCode)
+  ) return;
   activeSpace = jumpTarget?.space || btn.getAttribute("data-space-id") || "all";
   activeArticleId = null;
   if (btn.hasAttribute("data-stat-search-code")) {
-    const code = btn.getAttribute("data-stat-search-code") || "";
-    const indicator = (Array.isArray(statisticsData?.indicators) ? statisticsData.indicators : [])
-      .find((item) => item.indicator_code === code);
-    if (!indicator) {
-      activeSpace = previousNavigationState.activeSpace;
-      activeArticleId = previousNavigationState.activeArticleId;
-      return;
-    }
     statisticsView = "national";
     statisticsCategory = "all";
     statisticsPage = 1;
-    statisticsSearch = code;
+    statisticsSearch = statSearchCode;
   }
   if (btn.hasAttribute("data-stat-view-shortcut")) statisticsView = "regional";
   if (btn.hasAttribute("data-stat-category-shortcut")) {

@@ -13,7 +13,7 @@ PROFILE = {
     "degrees": ("master", "licence"),
     "specialities": (
         "gestion", "marketing", "management", "commerce",
-        "sciences de gestion", "economie", "économie",
+        "sciences de gestion", "economie",
     ),
 }
 ADMIN_GRADE_TOKENS = (

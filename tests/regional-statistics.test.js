@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 
 import { buildRegionalStatisticsModel, filterRegionalStatisticOptions } from "../src/regional-statistics.js";
 
@@ -296,4 +297,17 @@ test("regional essential view keeps four headline metrics and preserves full cat
   );
   assert.deepEqual(filterRegionalStatisticOptions(options, "all"), options);
   assert.deepEqual(filterRegionalStatisticOptions(null), []);
+});
+
+
+test("the four essential regional indicators exist in the published HCP dataset", () => {
+  const regionalPayload = JSON.parse(readFileSync(new URL("../data/regional-statistics.json", import.meta.url), "utf8"));
+  const allModel = buildRegionalStatisticsModel(regionalPayload);
+  const coreOptions = filterRegionalStatisticOptions(allModel.indicatorOptions);
+  assert.equal(coreOptions.length, 4);
+  for (const option of coreOptions) {
+    const rows = regionalPayload.series.filter((item) => item.indicator_code === option.code);
+    assert.ok(rows.length > 0, `missing regional series for ${option.code}`);
+    assert.ok(rows.some((item) => Array.isArray(item.history) && item.history.some((point) => Number.isFinite(Number(point.value)))), `missing numeric history for ${option.code}`);
+  }
 });

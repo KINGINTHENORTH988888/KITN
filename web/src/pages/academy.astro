@@ -59,6 +59,20 @@ function deadlineStatus(value?: string | null): 'open' | 'expired' | 'unknown' {
   return date.getTime() >= Date.now() ? 'open' : 'expired';
 }
 
+function translateSpecialityHit(value: string): string {
+  const labels: Record<string, string> = {
+    gestion: 'التسيير',
+    marketing: 'التسويق',
+    management: 'التدبير',
+    commerce: 'التجارة',
+    'sciences de gestion': 'علوم التسيير',
+    'administration des entreprises': 'إدارة المقاولات',
+    'administration d entreprise': 'إدارة المقاولات',
+    'gestion des entreprises': 'تسيير المقاولات'
+  };
+  return labels[value.trim().toLowerCase()] || value.trim();
+}
+
 function categoryLabel(category: string): { fr: string; ar: string } {
   const map: Record<string, { fr: string; ar: string }> = {
     administrateur_echelle_11: { fr: 'Administrateur · Échelle 11', ar: 'متصرف · السلم 11' },
@@ -104,6 +118,11 @@ function categoryLabel(category: string): { fr: string; ar: string } {
       const category = (match.categories || []).map(categoryLabel);
       const categoryFr = category.map((x) => x.fr).join(' · ');
       const categoryAr = category.map((x) => x.ar).join(' · ');
+      const matchReasons = (match.reasons || []).map((reason) => {
+        if (reason.startsWith('Catégorie ciblée')) return { fr: 'Catégorie ciblée : ' + categoryFr, ar: 'الفئة المستهدفة: ' + categoryAr };
+        const hits = reason.includes(':') ? reason.split(':').slice(1).join(':').split(',').map((hit) => hit.trim()) : [];
+        return { fr: reason, ar: 'التخصص المتوافق: ' + hits.map(translateSpecialityHit).join('، ') };
+      });
       const detailUrl = safeExternalUrl(c.detail_url || item.url_publication);
       const documentUrl = safeExternalUrl(c.document_url || item.pdf_direct);
       const conditions = c.conditions || '';
@@ -146,12 +165,12 @@ function categoryLabel(category: string): { fr: string; ar: string } {
             {c.published_date && <div><dt data-fr={labels.published.fr} data-ar={labels.published.ar}>{labels.published.fr}</dt><dd>{c.published_date}</dd></div>}
           </dl>
           <ul class="competition-reasons">
-            {(match.reasons || []).map((reason) => <li>{reason}</li>)}
+            {matchReasons.map((reason) => <li data-fr={reason.fr} data-ar={reason.ar}>{reason.fr}</li>)}
           </ul>
           <p class="competition-disclaimer" data-i18n="competitionNotCertified">{t.competitionNotCertified}</p>
           <div class="competition-links">
             {detailUrl && <a class="btn-primary" href={detailUrl} target="_blank" rel="noopener noreferrer" data-i18n="competitionSource">{t.competitionSource}</a>}
-            {documentUrl && <a class="btn-secondary" href={documentUrl} target="_blank" rel="noopener noreferrer">PDF / Document officiel</a>}
+            {documentUrl && <a class="btn-secondary" href={documentUrl} target="_blank" rel="noopener noreferrer" data-i18n="competitionPdf">{t.competitionPdf}</a>}
           </div>
           <p class="competition-source-note"><span data-fr={labels.detected.fr} data-ar={labels.detected.ar}>{labels.detected.fr}</span> · {item.collecte_le || '—'}</p>
         </article>

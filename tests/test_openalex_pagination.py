@@ -241,6 +241,42 @@ class TestOpenAlexPagination(unittest.TestCase):
         self.assertIn("différée", items[0]["statistics_collection_warnings"][0])
         self.assertEqual(items[0]["source_lang_hint"], "en")
 
+    def test_rate_limit_error_includes_provider_reason_retry_and_quota_headers(self):
+        source = {
+            "url": "https://api.openalex.org/works?search=Morocco&per-page=1",
+            "max_items": 3,
+        }
+        headers = Message()
+        headers["Retry-After"] = "1"
+        headers["X-RateLimit-Remaining"] = "0"
+        headers["X-RateLimit-Reset"] = "1200"
+        error = HTTPError(
+            "https://api.openalex.org/works",
+            429,
+            "Too Many Requests",
+            headers,
+            BytesIO(json.dumps({
+                "error": "Rate limit exceeded",
+                "reason": "daily_budget",
+            }).encode("utf-8")),
+        )
+        error.openalex_payload = {"error": "Rate limit exceeded", "reason": "daily_budget"}
+
+        with (
+            patch.dict("os.environ", {}, clear=True),
+            patch("pipeline.collectors._fetch_text", side_effect=error),
+        ):
+            with self.assertRaises(RuntimeError) as caught:
+                collect_openalex(source)
+
+        message = str(caught.exception)
+        self.assertIn("motif=daily_budget", message)
+        self.assertIn("Retry-After=1s", message)
+        self.assertIn("quota restant=0", message)
+        self.assertIn("réinitialisation dans=1200s", message)
+        self.assertIn("OPENALEX_API_KEY", message)
+        self.assertNotIn("test-openalex-key", message)
+
     def test_rate_limit_without_key_reports_required_secret(self):
         source = {
             "url": "https://api.openalex.org/works?search=Morocco&per-page=1",

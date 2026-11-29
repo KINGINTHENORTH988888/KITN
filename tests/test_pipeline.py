@@ -1,3 +1,4 @@
+import importlib
 import json
 import tempfile
 import unittest
@@ -18,7 +19,7 @@ from pipeline.processors import (
     sanitize_url,
     validate_publication_date,
 )
-from pipeline import run_pipeline as pipeline_runner
+pipeline_runner = importlib.import_module("pipeline.run_pipeline")
 from pipeline.run_pipeline import _content_fingerprint, _doi_key, _merge_preserving_rich_fields, _statistics_warning_stage, run
 
 

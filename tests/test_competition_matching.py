@@ -17,6 +17,27 @@ class TestCompetitionMatching(unittest.TestCase):
         self.assertIn("administrateur_echelle_11", result["categories"])
         self.assertFalse(result["eligibility_certified"])
 
+    def test_second_grade_administrator_without_specialty_is_review_even_if_scale_is_not_spelled_out(self):
+        result = classify_competition_notice({
+            "title": "Concours administrateur 2ème grade",
+            "grade": "Administrateur 2ème grade",
+            "administration": "Ministère X",
+            "diploma": "Master",
+        })
+        self.assertEqual(result["status"], "a_verifier")
+        self.assertIn("administrateur_echelle_11", result["categories"])
+
+    def test_dgsn_category_requires_commissaire_context(self):
+        result = classify_competition_notice({
+            "title": "Concours de recrutement de commissaire de police",
+            "grade": "Commissaire de police",
+            "administration": "Direction Générale de la Sûreté Nationale",
+            "diploma": "Master",
+            "specialty": "Gestion",
+        })
+        self.assertEqual(result["status"], "correspondance_forte")
+        self.assertIn("commissaire_dgsn", result["categories"])
+
     def test_missing_diploma_or_specialty_is_review_not_strong_match(self):
         result = classify_competition_notice({
             "title": "Concours administrateur 2ème grade échelle 11",

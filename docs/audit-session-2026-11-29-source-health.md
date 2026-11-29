@@ -225,3 +225,30 @@ Le workflow de validation ciblée a été étendu pour couvrir les changements d
 - Compilation Python : réussie.
 
 Les anciennes assertions qui échouaient ont été adaptées au nouveau périmètre fonctionnel ; elles ne sont pas simplement ignorées. La recette confirme la cohérence des deux interfaces et des tests automatisés, mais ne remplace pas encore une collecte réelle Emploi Public et une vérification éditoriale d'avis effectivement publiés.
+
+
+## 17. Collecte bilingue du portail officiel Emploi Public (29 novembre)
+
+Vérification du portail officiel : sa navigation arabe expose une liste dédiée aux concours et ses fiches détaillées emploient des libellés arabes pour l'administration organisatrice, le grade, la spécialité, le nombre de postes, le code, les échéances et la date de publication. La fiche arabe d'un concours d'administrateur de deuxième grade montre notamment le grade « متصرف من الدرجة الثانية - سلم 11 », la spécialité, les 38 postes, le code C 44904/26 et un lien « قرار فتح المباراة ».
+
+Le collecteur prend maintenant en charge :
+- les fiches françaises `/fr/concours/details/<uuid>` et arabes `/ar/تفاصيل/المباريات/<uuid>` ;
+- les libellés officiels arabes des champs d'administration, grade, spécialité, effectifs, code, délais et dates ;
+- les liens de documents libellés « قرار فتح المباراة », toujours limités au domaine officiel en HTTPS ;
+- les mois français et arabes du calendrier marocain (janvier/décembre, يناير/دجنبر, نونبر, etc.) avec validation calendaire réelle ;
+- l'indication de langue de la fiche source ;
+- la déduplication des versions française et arabe d'une même annonce à partir de l'UUID officiel commun.
+
+La source `emploi_public_maroc` surveille désormais la liste arabe officielle en plus des deux listes françaises, avec un plafond de 25 fiches candidates. L'UUID partagé évite de créer deux annonces publiques lorsque le même concours apparaît dans les deux langues.
+
+### Validation automatisée bilingue
+
+Sur le commit `b590d5c`, le workflow `Recruitment migration and frontend regression tests` a terminé avec succès :
+- 21 tests de qualification de profil, dont les cas français et arabes ;
+- 15 tests de collecte et de persistance, dont extraction arabe, mois arabes, PDF officiel et déduplication FR/AR ;
+- 173 tests frontend Node : tous réussis ;
+- build Vite réussi ;
+- build Astro réussi ;
+- compilation Python réussie.
+
+Le build Cloudflare Pages de ce même commit a également réussi et a publié une prévisualisation de branche. Il s'agit toujours d'un preview, pas de la production. Aucune collecte générale ni écriture de données publiques n'a été lancée pendant cette session.

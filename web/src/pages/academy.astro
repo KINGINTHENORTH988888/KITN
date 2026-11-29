@@ -16,6 +16,7 @@ const labels = {
   grade: { fr: 'Grade / cadre', ar: 'الإطار والدرجة' },
   administration: { fr: 'Administration', ar: 'الإدارة' },
   posts: { fr: 'Nombre de postes', ar: 'عدد المناصب' },
+  code: { fr: 'Code du concours', ar: 'رمز المباراة' },
   diploma: { fr: 'Diplôme demandé', ar: 'الشهادة المطلوبة' },
   specialty: { fr: 'Spécialité', ar: 'التخصص' },
   conditions: { fr: 'Conditions supplémentaires', ar: 'شروط إضافية' },
@@ -103,6 +104,7 @@ function categoryLabel(category: string): { fr: string; ar: string } {
           <dl class="competition-fields">
             {c.grade && <div><dt data-fr={labels.grade.fr} data-ar={labels.grade.ar}>{labels.grade.fr}</dt><dd>{c.grade}</dd></div>}
             {c.posts != null && <div><dt data-fr={labels.posts.fr} data-ar={labels.posts.ar}>{labels.posts.fr}</dt><dd>{c.posts}</dd></div>}
+            {c.code && <div><dt data-fr={labels.code.fr} data-ar={labels.code.ar}>{labels.code.fr}</dt><dd>{c.code}</dd></div>}
             {c.diploma && <div><dt data-fr={labels.diploma.fr} data-ar={labels.diploma.ar}>{labels.diploma.fr}</dt><dd>{c.diploma}</dd></div>}
             {c.specialty && <div><dt data-fr={labels.specialty.fr} data-ar={labels.specialty.ar}>{labels.specialty.fr}</dt><dd>{c.specialty}</dd></div>}
             {conditions && <div><dt data-fr={labels.conditions.fr} data-ar={labels.conditions.ar}>{labels.conditions.fr}</dt><dd>{conditions}</dd></div>}

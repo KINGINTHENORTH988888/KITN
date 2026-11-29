@@ -5,6 +5,7 @@ import { safeExternalUrl } from "./url-safety.js";
 import { matchesSearchQuery, normalizeSearchText, getSearchResultWindow } from "./search.js";
 import { getHomeFeaturedItems } from "./home-discovery.js";
 import { getPageSlice } from "./pagination.js";
+import { getCompetitionDeadlineStatus } from "./competition.js";
 import { getEffectiveSourceStatus, getSourceHealthFreshness, reconcileSourceHealth } from "./source-health.js";
 import configuredSources from "../data/sources.json";
 import { getLibraryQualitySummary } from "./library-quality.js";
@@ -1065,39 +1066,6 @@ function renderRegionalStatisticsDashboard() {
   </section>`;
 }
 
-
-function getCompetitionDeadlineStatus(rawValue) {
-  const raw = String(rawValue || "").trim();
-  if (!raw) return "unknown";
-  let isoDate = "";
-  let match = raw.match(/^(\\d{4})-(\\d{2})-(\\d{2})(?:$|T)/);
-  if (match) {
-    const year = Number(match[1]), month = Number(match[2]), day = Number(match[3]);
-    const parsed = new Date(Date.UTC(year, month - 1, day));
-    if (parsed.getUTCFullYear() === year && parsed.getUTCMonth() === month - 1 && parsed.getUTCDate() === day) {
-      isoDate = `${match[1]}-${match[2]}-${match[3]}`;
-    }
-  } else {
-    match = raw.match(/^(\\d{1,2})[\\/. -](\\d{1,2})[\\/. -](\\d{4})$/);
-    if (match) {
-      const day = Number(match[1]), month = Number(match[2]), year = Number(match[3]);
-      const parsed = new Date(Date.UTC(year, month - 1, day));
-      if (parsed.getUTCFullYear() === year && parsed.getUTCMonth() === month - 1 && parsed.getUTCDate() === day) {
-        isoDate = `${match[3]}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
-      }
-    }
-  }
-  if (!isoDate) return "unknown";
-  const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Africa/Casablanca",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit"
-  }).formatToParts(new Date());
-  const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
-  const today = `${values.year}-${values.month}-${values.day}`;
-  return isoDate >= today ? "open" : "expired";
-}
 
 function renderCompetitionNotices(copy) {
   const isAr = lang === "ar";

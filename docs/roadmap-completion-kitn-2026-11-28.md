@@ -2465,3 +2465,18 @@ Workflow tests : [Tests — run 46307231672](https://github.com/KINGINTHENORTH98
 - Le workflow smoke affiche désormais les URL PDF officielles et le compteur des statuts d'extraction, pour faciliter une éventuelle étape OCR contrôlée.
 - Runs read-only : `46312863635` (nouveau résumé des statuts PDF) et `46312844030` (validation de la classification) terminés avec succès. Tests Python/frontend et régression concours/PDF du commit suivant également réussis.
 - Limite maintenue : aucune OCR n'est ajoutée et aucun diplôme n'est déduit des intitulés de spécialité. Les deux concours restent « à vérifier » tant que les conditions de diplôme des arrêtés ne sont pas lisibles et vérifiées.
+
+
+### Audit complémentaire — couverture des sources et validations live — 29 novembre 2026
+- Analyse du rapport `data/sources-health.json` par comparaison directe avec `data/sources.json` : 22 sources activées, 20 lignes de diagnostic. Les deux identifiants absents sont `alalam_ar` et `hcp_social_indicators_2026`.
+- Cette absence ne doit pas être interprétée comme une panne confirmée. Le job de validation en lecture seule exécute des validateurs live séparés ; seul le pipeline complet reconstruit `sources-health.json` à partir de toutes les sources activées. La copie de santé actuelle a été générée le 28 novembre à 16:19:02 UTC et n'a pas été rafraîchie par les validations isolées.
+- Preuves extraites des logs du workflow intégré `46313043643` (job `141503576990`) :
+  - Al Alam : flux RSS accessible, 20 entrées, 11 après filtrage initial et 9 pertinentes ; validation `ALALAM RSS OK`.
+  - HCP social 2026 : 8 séries extraites, 8 indicateurs reconnus, aucun avertissement. Valeurs les plus récentes rapportées : population 36 828 milliers, urbanisation 62,8 %, fécondité 1,97, chômage 13,3 %, scolarisation primaire nette 99,1 %, secondaire qualifiant brut 73,0 %, mortalité des moins de cinq ans 22,2 ‰ et indice de Gini 0,405.
+  - Statistiques nationales : 853 indicateurs et 80 186 observations ; miroir public identique octet pour octet.
+  - Statistiques régionales : 342 séries et 930 observations ; miroir public identique octet pour octet.
+  - Tests Python : 326 réussis ; suite frontend : 206 réussis ; builds Vite et Astro réussis ; audits npm sans vulnérabilité connue.
+- Le même job confirme toutefois que le rapport de santé statique est ancien (29,29 h au contrôle), avec 20 diagnostics périmés et deux sources activées absentes. Le validateur non strict signale correctement cet état ; il ne faut ni modifier manuellement l'horodatage, ni ajouter des lignes de santé inventées.
+- La collecte complète n'a pas été déclenchée sur la branche d'audit : le job `collect-and-update` est resté ignoré, conformément à la barrière de sécurité du workflow. La prochaine actualisation complète du rapport doit passer par une collecte autorisée sur la branche principale, après résolution/acceptation des limites OpenAlex 429 et BAM MONIA 403.
+- Conclusion : Al Alam et HCP social ont une preuve de fonctionnement live récente, mais le rapport consolidé demeure périmé et incomplet. Ces deux états sont désormais distingués dans l'audit ; aucune donnée publiée n'a été fabriquée ou modifiée.
+- Références : commit audité `d5d08371225793fb93aef02e8671a91b8368785e` ; workflow intégré [46313043643](https://github.com/KINGINTHENORTH988888/KITN/actions/runs/46313043643) ; tests [46313043663](https://github.com/KINGINTHENORTH988888/KITN/actions/runs/46313043663).

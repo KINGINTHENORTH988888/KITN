@@ -12,7 +12,7 @@ on:
       - "requirements.txt"
       - ".github/workflows/tests.yml"
   push:
-    branches: [main]
+    branches: [main, "audit/kitn-quality-review-2026-11"]
     paths:
       - "pipeline/**"
       - "scripts/**"

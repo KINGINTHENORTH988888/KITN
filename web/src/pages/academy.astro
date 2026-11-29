@@ -75,7 +75,7 @@ function categoryLabel(category: string): { fr: string; ar: string } {
     <p class="competition-count" id="competition-count">{competitions.length} annonce(s)</p>
     <p class="competition-source-health">
       <span data-fr="Dernière vérification de la source Emploi Public" data-ar="آخر تحقق من مصدر التشغيل العمومي">Dernière vérification de la source Emploi Public</span>
-      · {employmentSource?.checked_at || sourceHealth.updatedAt || '—'}
+      · {employmentSource?.checked_at || '—'}
       · <span data-fr={sourceStatusLabel.fr} data-ar={sourceStatusLabel.ar}>{sourceStatusLabel.fr}</span>
     </p>
   </section>
@@ -91,7 +91,7 @@ function categoryLabel(category: string): { fr: string; ar: string } {
       const detailUrl = safeExternalUrl(c.detail_url || item.url_publication);
       const documentUrl = safeExternalUrl(c.document_url || item.pdf_direct);
       const conditions = [c.conditions, c.age ? 'Âge : ' + c.age : ''].filter(Boolean).join(' · ');
-      const searchable = [item.titre_original, c.administration, c.grade, c.diploma, c.specialty, c.conditions, categoryFr].filter(Boolean).join(' ').toLowerCase();
+      const searchable = [item.titre_original, c.administration, c.grade, c.diploma, c.specialty, c.conditions, categoryFr, categoryAr].filter(Boolean).join(' ').toLowerCase();
       const statusLabel = match.status === 'correspondance_forte'
         ? { fr: 'Correspondance forte', ar: 'توافق قوي' }
         : { fr: 'À vérifier', ar: 'يحتاج إلى التحقق' };

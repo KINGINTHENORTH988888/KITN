@@ -250,8 +250,22 @@ def _fetch_text(url: str, timeout: int = 20, referer: str | None = None, extra_h
 
 
 
-def _fetch_pdf_bytes(url: str, timeout: int = 30, referer: str | None = None) -> bytes:
-    """Download a binary source document with the same bounded retry policy as HTML requests."""
+class _PdfTooLargeError(ValueError):
+    """Raised when a PDF exceeds the caller's explicit download budget."""
+
+
+def _fetch_pdf_bytes(
+    url: str,
+    timeout: int = 30,
+    referer: str | None = None,
+    max_bytes: int | None = None,
+) -> bytes:
+    """Download a PDF with bounded retries and an optional hard response-size limit."""
+    if max_bytes is not None and (
+        isinstance(max_bytes, bool) or not isinstance(max_bytes, int) or max_bytes < 0
+    ):
+        raise ValueError("max_bytes doit être un entier positif ou nul.")
+
     parsed = urlsplit(url)
     origin = f"{parsed.scheme}://{parsed.netloc}" if parsed.scheme and parsed.netloc else "https://www.hcp.ma/"
     host = parsed.hostname or ""
@@ -267,7 +281,20 @@ def _fetch_pdf_bytes(url: str, timeout: int = 30, referer: str | None = None) ->
         _wait_for_openalex_slot(host)
         try:
             with urlopen(req, timeout=timeout) as resp:
-                return resp.read()
+                if max_bytes is None:
+                    return resp.read()
+                content_length = resp.headers.get("Content-Length") if resp.headers else None
+                try:
+                    if content_length is not None and int(content_length) > max_bytes:
+                        raise _PdfTooLargeError("PDF exceeds configured download budget.")
+                except (TypeError, ValueError):
+                    # An absent or malformed Content-Length is not trusted; the
+                    # bounded read below remains the authoritative size check.
+                    pass
+                payload = resp.read(max_bytes + 1)
+                if len(payload) > max_bytes:
+                    raise _PdfTooLargeError("PDF exceeds configured download budget.")
+                return payload
         except HTTPError as exc:
             if exc.code not in (429, 500, 502, 503, 504) or attempt == 3:
                 raise
@@ -288,7 +315,12 @@ def _extract_competition_pdf_diploma(pdf_url: str | None, referer: str) -> dict:
     ):
         return {"diploma_extraction_status": "invalid_pdf_url"}
     try:
-        payload = _fetch_pdf_bytes(pdf_url, timeout=20, referer=referer)
+        payload = _fetch_pdf_bytes(
+            pdf_url,
+            timeout=20,
+            referer=referer,
+            max_bytes=12 * 1024 * 1024,
+        )
         if not payload:
             return {"diploma_extraction_status": "empty_pdf"}
         if len(payload) > 12 * 1024 * 1024:
@@ -327,6 +359,8 @@ def _extract_competition_pdf_diploma(pdf_url: str | None, referer: str) -> dict:
             "diploma_extraction_status": "extracted",
             "diploma_pdf_text_chars": len(pdf_text),
         }
+    except _PdfTooLargeError:
+        return {"diploma_extraction_status": "pdf_too_large"}
     except Exception as exc:
         return {"diploma_extraction_status": f"pdf_error_{type(exc).__name__}"}
 

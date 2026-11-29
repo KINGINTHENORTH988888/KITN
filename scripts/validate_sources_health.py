@@ -150,6 +150,7 @@ def compare_source_health(
     checked_now = checked_now.astimezone(timezone.utc)
     invalid_health_row_statuses: list[str] = []
     invalid_health_row_timestamps: list[str] = []
+    stale_health_row_timestamps: list[str] = []
     for index, row in enumerate(rows):
         if not isinstance(row, dict):
             continue
@@ -172,10 +173,14 @@ def compare_source_health(
             if row_age_hours < 0:
                 invalid_health_row_timestamps.append(f"{index}.future")
             elif row_age_hours > max_age_hours:
-                invalid_health_row_timestamps.append(f"{index}.stale")
+                stale_health_row_timestamps.append(f"{index}.stale")
         except ValueError:
             invalid_health_row_timestamps.append(f"{index}.invalid")
-    diagnostics_complete = not invalid_health_row_statuses and not invalid_health_row_timestamps
+    diagnostics_complete = (
+        not invalid_health_row_statuses
+        and not invalid_health_row_timestamps
+        and not stale_health_row_timestamps
+    )
     updated_at = report.get("updated_at")
     report_age_hours = None
     freshness_status = "unknown"
@@ -231,6 +236,7 @@ def compare_source_health(
         "invalid_health_row_count_fields": invalid_health_row_count_fields,
         "invalid_health_row_statuses": invalid_health_row_statuses,
         "invalid_health_row_timestamps": invalid_health_row_timestamps,
+        "stale_health_row_timestamps": stale_health_row_timestamps,
         "diagnostics_complete": diagnostics_complete,
         "aggregate_count_mismatches": aggregate_count_mismatches,
         "coverage_complete": (
@@ -287,12 +293,18 @@ def main() -> int:
         or result["invalid_health_row_count_fields"]
         or result["invalid_health_row_statuses"]
         or result["invalid_health_row_timestamps"]
+        or result["freshness_status"] in {"invalid_timestamp", "invalid_future_timestamp"}
         or result["aggregate_count_mismatches"]
     ):
         print("SOURCE HEALTH ERROR: couverture, compteurs ou diagnostics individuels invalides.")
         return 1
     if result["missing_source_ids"]:
         print("SOURCE HEALTH WARNING: rapport incomplet pour les sources activées :", ", ".join(result["missing_source_ids"]))
+    if result["stale_health_row_timestamps"]:
+        print(
+            "SOURCE HEALTH WARNING: diagnostics individuels périmés :",
+            ", ".join(result["stale_health_row_timestamps"]),
+        )
     if result["freshness_status"] != "fresh":
         print(
             "SOURCE HEALTH WARNING: fraîcheur du rapport :",

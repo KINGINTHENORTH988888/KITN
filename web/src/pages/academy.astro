@@ -52,7 +52,7 @@ function categoryLabel(category: string): { fr: string; ar: string } {
 
   <section class="competition-tools card" aria-label="Filtres des concours">
     <label for="competition-search" data-i18n="competitionSearch">{t.competitionSearch}</label>
-    <input id="competition-search" type="search" placeholder={t.competitionSearch} />
+    <input id="competition-search" type="search" data-i18n-placeholder="competitionSearch" placeholder={t.competitionSearch} />
     <div class="competition-filters" role="group" aria-label="Filtrer les annonces">
       <button type="button" class="active" data-filter="all" data-i18n="competitionAll">{t.competitionAll}</button>
       <button type="button" data-filter="correspondance_forte" data-i18n="competitionStrong">{t.competitionStrong}</button>

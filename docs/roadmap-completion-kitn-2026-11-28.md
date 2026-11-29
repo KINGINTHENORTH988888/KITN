@@ -2276,3 +2276,15 @@ Comparaison relue après les correctifs du validateur :
 - Les tests de dispatch sont présents et contrôlent les deux niveaux (types déclarés et appel effectif du collecteur sans réseau). Leur présence ne vaut pas exécution : aucun workflow ni status check n'est attaché au SHA `c62193457488a8d356dd06084470de9d59c838c9` lors de cette vérification.
 - Conséquence opérationnelle : la résolution sûre reste une exécution réelle de `pipeline.run_pipeline` sur la branche d'intégration, puis validation du nouveau rapport avec `scripts/validate_sources_health.py --strict`. Ne pas fabriquer de lignes de santé ni modifier les compteurs à la main.
 - Aucun changement du registre des sources, aucun snapshot généré modifié, aucune fusion/rebase et aucun déploiement.
+
+### Correction validée par CI — validation des statuts de santé (29 novembre 2026)
+
+- La CI a révélé un défaut dans le contrat du validateur : les statuts JSON non textuels (listes/objets) étaient bien diagnostiqués, mais `coverage_complete` pouvait rester à `true`.
+- Correctif : séparation entre les statuts absents (diagnostic incomplet, mais couverture des identifiants distincte) et les statuts explicitement présents mais mal formés (couverture invalide). Cela préserve le contrat historique du test de couverture 1:1 tout en rejetant les valeurs non textuelles et les statuts inconnus.
+- La première tentative de correction a été rejetée par le test de couverture 1:1 ; le correctif a été affiné à partir du journal CI, sans masquer ni supprimer le test existant.
+- Validation du commit final `bffb90e89da9650bf54ea77d0ae96c164f854d9c` : workflow GitHub Actions **Tests réussi**.
+  - Python : **324 tests exécutés, tous réussis**.
+  - Frontend : **200 tests réussis**.
+  - Build Vite : **réussi** (17 modules transformés).
+- Le workflow séparé `KITN Veille Automatisée` sur les commits précédents avait échoué car il réexécutait la suite Python contenant le défaut désormais corrigé. Le workflow `Tests` du commit final est vert ; cela ne certifie pas encore une collecte réelle des 22 sources ni les contrôles live HCP/Al Alam de l'autre workflow.
+- Aucun snapshot de données modifié ; aucune fusion, aucun rebase et aucun déploiement de production.

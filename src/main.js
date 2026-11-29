@@ -210,6 +210,7 @@ const COPY = {
     academyEyebrow: "VEILLE PERSONNALISÉE · EMPLOI PUBLIC",
     academyTitle: "Les concours qui correspondent à ton profil.",
     academyText: "KITN repère les avis officiels de recrutement et les classe selon les diplômes, spécialités et conditions réellement publiés. Les annonces incomplètes ou ambiguës restent en vérification et ne sont pas publiées. Une correspondance forte ne garantit pas juridiquement l’éligibilité.",
+    academyProfile: "Profil de référence : Master MSMCE (Marketing stratégique et Management commercial et d’entreprise) + Licence en Gestion.",
     academyLevelLabel: "Profil / Niveau",
     academyDomainLabel: "Domaine",
     academyDeadlineLabel: "Échéance / Repère",
@@ -336,6 +337,7 @@ const COPY = {
     academyEyebrow: "رصد مخصص · التشغيل العمومي",
     academyTitle: "مباريات التوظيف المناسبة لملفك.",
     academyText: "يرصد KITN إعلانات التوظيف الرسمية ويصنفها حسب الشهادات والتخصصات والشروط المنشورة. تبقى الإعلانات الناقصة أو الغامضة قيد التحقق ولا تُنشر. ولا يشكل التوافق القوي ضماناً قانونياً للأهلية.",
+    academyProfile: "الملف المرجعي: ماستر التسويق الاستراتيجي والتدبير التجاري وتسيير المقاولات + الإجازة في التسيير.",
     academyLevelLabel: "الإطار / المستوى",
     academyDomainLabel: "المجال",
     academyDeadlineLabel: "الآجال / معلم",
@@ -1147,6 +1149,7 @@ function renderCompetitionNotices(copy) {
   }).join("");
   return '<section class="section competition-section" id="academy">'
     + '<div class="section-head"><div><span class="eyebrow">' + copy.academyEyebrow + '</span><h2>' + copy.academyTitle + '</h2></div><p>' + copy.academyText + '</p></div>'
+    + '<p class="competition-profile">' + copy.academyProfile + '</p>'
     + '<div class="competition-toolbar"><label class="competition-search-label" for="competition-search">' + (isAr ? "ابحث عن مباراة أو إدارة أو تخصص" : "Rechercher un concours, une administration ou une spécialité") + '</label>'
     + '<input id="competition-search" type="search" data-competition-search value="' + escapeHtml(competitionSearch) + '" placeholder="' + (isAr ? "مثال: متصرف، تدبير، تسويق..." : "Ex. administrateur, gestion, marketing...") + '">'
     + '<div class="competition-filters" role="group" aria-label="' + (isAr ? "تصفية المباريات" : "Filtrer les concours") + '">'

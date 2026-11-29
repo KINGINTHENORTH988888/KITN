@@ -503,6 +503,9 @@ test("navigation failures expose actionable error name, message and render stage
 test("asynchronous data loaders surface rerender exceptions instead of leaking rejected promises", () => {
   assert.match(source, /function renderSafelyAfterAsync\(context\)/);
   assert.match(source, /notice\.dataset\.asyncRenderContext/);
+  assert.match(source, /notice\.dataset\.diagnostic = diagnostic/);
+  assert.match(source, /Diagnostic : " \+ diagnostic/);
+  assert.match(source, /String\(context \|\| "unknown"\)/);
   for (const context of [
     "statistics-loading",
     "statistics-loaded",

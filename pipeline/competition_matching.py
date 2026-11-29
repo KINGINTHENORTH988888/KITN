@@ -78,7 +78,7 @@ def classify_competition_notice(notice: dict) -> dict:
     elif profile_match:
         reasons.append("Spécialité compatible détectée : " + ", ".join(specialty_hits))
     else:
-        reasons.append("Aucune spécialité gestion/marketing/management/commerce/économie confirmée")
+        reasons.append("Aucune spécialité gestion/marketing/management/commerce/administration des entreprises/économie confirmée")
 
     priority_categories = {"administrateur_echelle_11", "irat", "commissaire_dgsn"}
     if not priority_categories.intersection(categories):

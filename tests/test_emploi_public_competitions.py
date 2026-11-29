@@ -48,6 +48,8 @@ class TestEmploiPublicCompetitionExtraction(unittest.TestCase):
         self.assertEqual(item["concours"]["posts"], 12)
         self.assertEqual(item["concours"]["code"], "ABC123")
         self.assertEqual(item["concours"]["deadline_date"], "2026-12-15")
+        self.assertEqual(item["concours"]["published_date"], "01/11/2026")
+        self.assertEqual(item["published_date"], "2026-11-01")
 
     def test_refresh_merges_competition_metadata_and_changes_fingerprint(self):
         existing = {"id": "notice-1", "titre_original": "Administrateur 2ème grade", "source_id": "emploi_public_maroc"}

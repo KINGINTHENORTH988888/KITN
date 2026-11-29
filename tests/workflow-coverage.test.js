@@ -107,7 +107,7 @@ test("audit source-health preview is manual, isolated, read-only and artifact-on
   assert.match(preview, /  push:/);
   assert.ok(preview.includes("- audit/kitn-quality-review-2026-11"));
   assert.ok(preview.includes("- .github/workflows/audit-source-health-preview.yml"));
-  assert.match(preview, /if: github\\.ref == 'refs\\/heads\\/audit\\/kitn-quality-review-2026-11'/);
+  assert.match(preview, /if: github\.ref == 'refs\/heads\/audit\/kitn-quality-review-2026-11'/);
   assert.match(preview, /permissions:\s+contents: read/);
   assert.match(preview, /git rev-parse HEAD/);
   assert.match(preview, /rm -f data\/sources-health\.json public\/data\/sources-health\.json/);
@@ -125,5 +125,5 @@ test("audit source-health preview is manual, isolated, read-only and artifact-on
   assert.match(preview, /retention-days: 3/);
   assert.doesNotMatch(preview, /contents: write|secrets\./);
   assert.doesNotMatch(preview, /^\s*git (?:add|commit|push)\b/m);
-  assert.doesNotMatch(preview, /^\s*(?:push|pull_request|schedule):/m);
+  assert.doesNotMatch(preview, /^\s*(?:pull_request|schedule):/m);
 });

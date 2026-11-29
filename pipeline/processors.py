@@ -385,6 +385,7 @@ def process_raw_item(raw: dict, source: dict, now_iso: str | None = None, bypass
             if key in {
                 "administration", "grade", "diploma", "specialty", "conditions",
                 "age", "posts", "deadline", "deadline_date", "exam_date", "published_date",
+                "published_date_raw", "published_date_iso",
                 "code", "detail_url", "document_url",
             }
         }

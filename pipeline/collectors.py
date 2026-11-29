@@ -1399,15 +1399,51 @@ def _emploi_date(text: str) -> str | None:
         return None
     return parsed.isoformat()
 
-def _is_priority_competition_for_diploma_extraction(grade: str, listing_title: str) -> bool:
-    """Identify target recruitment notices without relying on malformed word boundaries."""
+def _is_priority_competition_for_diploma_extraction(
+    grade: str, listing_title: str, administration: str = ""
+) -> bool:
+    """Limit official-PDF extraction to the user's target competition categories."""
     text = f"{grade or ''} {listing_title or ''}"
-    return bool(re.search(
-        r"\badministrateur\b|متصرف|institut\s+royal|المعهد\s+الملكي|"
-        r"\birat\b|\bcommissaire\b|\bdgsn\b|عميد\s+شرطة|محافظ\s+شرطة",
-        text,
+    context = f"{text} {administration or ''}"
+    normalized_context = clean_text(context).casefold()
+    digit_translation = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "01234567890123456789")
+    scale_values = {
+        int(value.translate(digit_translation))
+        for value in re.findall(
+            r"(?:\bechelle\b|السلم|سلم)\s*([0-9٠-٩۰-۹]+)",
+            normalized_context,
+        )
+    }
+    has_administrator_role = bool(re.search(r"\badministrateur\b|متصرف|المتصرف", normalized_context, re.I))
+    has_second_grade = bool(re.search(
+        r"administrateur\s+(?:de\s+)?(?:2e|2eme|2ème|deuxième|second)\s+grade|"
+        r"متصرف\s+(?:من\s+)?الدرجة\s+(?:الثانية|2)",
+        normalized_context,
         re.I,
     ))
+    administrator_target = (
+        has_administrator_role
+        and len(scale_values) <= 1
+        and (scale_values == {11} or (not scale_values and has_second_grade))
+    )
+    irat_target = bool(re.search(
+        r"\birat\b|institut\s+royal\s+de\s+l['’]?administration\s+territoriale|"
+        r"المعهد\s+الملكي\s+للإدارة\s+الترابية|المعهد\s+الملكي\s+للادارة\s+الترابية",
+        normalized_context,
+        re.I,
+    ))
+    commissaire_role = bool(re.search(
+        r"\bcommissaire\b|عميد\s+شرطة|محافظ\s+شرطة|مفوض\s+الشرطة",
+        normalized_context,
+        re.I,
+    ))
+    dgsn_authority = bool(re.search(
+        r"\bdgsn\b|direction\s+generale\s+de\s+la\s+surete\s+nationale|"
+        r"المديرية\s+العامة\s+للأمن\s+الوطني|المديرية\s+العامة\s+للامن\s+الوطني",
+        normalized_context,
+        re.I,
+    ))
+    return administrator_target or irat_target or (commissaire_role and dgsn_authority)
 
 
 def collect_emploi_public(source: dict) -> list[dict]:
@@ -1497,7 +1533,7 @@ def collect_emploi_public(source: dict) -> list[dict]:
             }
         elif not pdf_url:
             pdf_diploma = {"diploma_extraction_status": "no_official_pdf"}
-        elif _is_priority_competition_for_diploma_extraction(grade, listing_title):
+        elif _is_priority_competition_for_diploma_extraction(grade, listing_title, administration):
             pdf_diploma = _extract_competition_pdf_diploma(pdf_url, detail_url)
             if pdf_diploma.get("diploma"):
                 diploma = pdf_diploma["diploma"]

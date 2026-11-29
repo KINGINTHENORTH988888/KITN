@@ -62,12 +62,17 @@ jobs:
               item.get("concours", {}).get("matching", {}).get("status", "missing")
               for item in processed
           )
+          diploma_statuses = Counter(
+              (item.get("concours") or {}).get("diploma_extraction_status", "not_attempted")
+              for item in processed
+          )
           languages = Counter(item.get("langue_originale") for item in processed)
           print("LIVE EMPLOI PUBLIC SMOKE:", json.dumps({
               "raw_notices": len(raw_items),
               "processed_notices": len(processed),
               "languages": languages,
               "matching_statuses": statuses,
+              "diploma_extraction_statuses": diploma_statuses,
           }, ensure_ascii=False))
           for item in processed:
               concours = item.get("concours") or {}
@@ -86,6 +91,7 @@ jobs:
                   "published": concours.get("published_date_iso"),
                   "match": (concours.get("matching") or {}).get("status"),
                   "pdf": bool(item.get("pdf_direct")),
+                  "pdf_url": item.get("pdf_direct"),
               }, ensure_ascii=False))
           if not raw_items:
               raise SystemExit("No official notices were extracted from the live source.")

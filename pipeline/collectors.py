@@ -1325,7 +1325,7 @@ def collect_emploi_public(source: dict) -> list[dict]:
         except Exception:
             continue
         body = clean_text(" ".join(parser.text_parts))
-        admin_m = re.search(r"Administration qui recrute\s+(.+?)(?=\s*(?:Délai de dépôt|Date du concours|Date de publication|Téléchargement|Description))", body, re.I)
+        admin_m = re.search(r"Administration qui recrute\s+(.+?)(?=\s*(?:Grade\s*:|Nombre de postes|Type de recrutement|Type de dépôt|Code du concours|Délai de dépôt|Date du concours|Date de publication|Téléchargement|Description))", body, re.I)
         grade_m = re.search(r"Grade\s*:\s*(.+?)(?=\s*(?:Nombre de postes|Type de recrutement|Type de dépôt|Code du concours|Administration organisatrice))", body, re.I)
         posts_m = re.search(r"Nombre de postes\s*:\s*(\d+)", body, re.I)
         code_m = re.search(r"Code du concours\s*:\s*([A-Z0-9/.-]+)", body, re.I)

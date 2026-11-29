@@ -105,7 +105,7 @@ test("audit source-health preview is manual, isolated, read-only and artifact-on
   );
   assert.match(preview, /  workflow_dispatch:/);
   assert.match(preview, /if: github\.ref == 'refs\/heads\/audit\/kitn-quality-review-2026-11'/);
-  assert.match(preview, /permissions:\n  contents: read/);
+  assert.match(preview, /permissions:\n  contents: read/);\n  assert.match(preview, /git rev-parse HEAD/);
   assert.match(preview, /python -m pipeline\.run_pipeline/);
   assert.match(preview, /scripts\/validate_sources_health\.py --strict/);
   assert.match(preview, /actions\/upload-artifact@v4/);

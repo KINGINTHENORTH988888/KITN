@@ -894,7 +894,7 @@ def _extract_hcp_emo_regional_statistics(
                 except TypeError:
                     page_text = page.extract_text() or ""
                 pages.append(page_text)
-                compact_page = re.sub(r"\\s+", " ", page_text).strip()
+                compact_page = re.sub(r"\s+", " ", page_text).strip()
                 if "indicateur" in compact_page.casefold() or "taux de" in compact_page.casefold():
                     page_diagnostics.append(
                         f"p{len(pages)} ({len(page_text)} caractères): {compact_page[:220]}"

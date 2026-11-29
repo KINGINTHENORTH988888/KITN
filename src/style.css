@@ -2408,3 +2408,5 @@ textarea {
 .competition-deadline.open { background: var(--ok-bg); color: var(--ok-text); }
 .competition-deadline.expired { background: var(--surface-alt); color: var(--muted); }
 .competition-deadline.unknown { background: var(--warn-bg); color: var(--warn-text); }
+
+.competition-profile { margin: -.35rem 0 1rem; color: var(--muted); font-size: .88rem; }

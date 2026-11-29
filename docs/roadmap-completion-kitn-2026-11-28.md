@@ -1890,3 +1890,45 @@ I. **Production** — clarifier Vite vs prototype Astro, vérifier domaine, prev
 J. **Exploitation durable** — alertes, quotas, sauvegarde/restauration, monitoring et maintenance.
 
 Aucune opération protégée n'a été effectuée : pas de fusion, rebase, collecte générale, déploiement de production ou dépense.
+
+
+## Reprise — refonte des pages internes KITN (29 novembre 2026, session suivante)
+
+### État GitHub vérifié avant intervention
+- PR #22 ouverte, en brouillon, non fusionnée ; mergeable=false.
+- Tête initiale : 2537cd7390bc1c4b15f06b85917ef2c06064144f.
+- 1 346 commits en avance et 2 en retard sur main ; 115 fichiers modifiés.
+- Aucun workflow PR ni status check retourné pour cette tête. La preview ne doit donc pas être considérée comme certifiée sur ce SHA.
+- Comparaison main...audit/kitn-quality-review-2026-11 : diverged. Aucun merge, rebase, changement de main ou déploiement de production.
+
+### Amélioration de l'expérience des pages internes
+Le premier retour utilisateur sur l'accueil a été pris en compte : les pages internes ne doivent plus donner l'impression d'un portail administratif ou d'un document Word.
+
+Modifications enregistrées :
+- src/main.js : remplacement du petit visuel latéral par un bandeau éditorial immersif pour chacun des espaces dédiés ; grande photographie, voile de contraste, titre localisé FR/AR, introduction courte, compteur et crédits/licences visibles.
+- src/style.css : palette ivoire / vert profond, typographie Manrope et DM Sans, navigation plus légère, bandeaux photo responsives, traitement mobile et respect de prefers-reduced-motion.
+- tests/navigation.test.js : tests de présence des bandeaux, de la navigation immédiate au clic et de l'adaptation mobile / réduction des animations.
+
+Commits de cette intervention :
+- a7867f9de978c48b603ce9b7a46078f14e7c2319 — bandeaux éditoriaux immersifs dans les pages internes.
+- 034bf8c3436223e45a742c9815222b2736f29cd7 — système visuel associé.
+- 2192f2a81411ac5db50fa21121bef4c97742ea10 — tests de non-régression.
+
+### Navigation : résultat du contrôle de code
+- Le clic sur un élément [data-space-id] met à jour activeSpace, pousse l'URL avec history.pushState, ferme le menu mobile, appelle immédiatement render() et remonte en haut de page.
+- Le retour navigateur est géré par popstate.
+- Le fichier public/_redirects contient /* /index.html 200, nécessaire au fallback SPA des routes profondes Cloudflare Pages.
+- Un test de non-régression vérifie désormais le chemin de clic sans rechargement manuel.
+- Limite : cela prouve la présence du comportement dans le code et les tests source, pas encore son fonctionnement réel dans un navigateur sur la preview.
+
+### Validation à faire sur la tête courante
+- Après le commit des tests, GitHub ne retourne toujours aucun workflow PR ni status check associé à la tête 2192f2a81411ac5db50fa21121bef4c97742ea10.
+- Les nouveaux tests et le build Vite ne sont donc pas déclarés exécutés.
+- La preview Cloudflare n'a pas pu être inspectée avec le navigateur web disponible ; la recette visuelle réelle desktop/mobile/RTL et les erreurs console/réseau restent ouvertes.
+- L'URL de preview précédemment documentée ne doit pas être présentée comme preuve du déploiement du SHA courant.
+
+### État et garde-fous
+- Tête après les trois commits : 2192f2a81411ac5db50fa21121bef4c97742ea10.
+- PR #22 : 1 349 commits en avance, 2 en retard, 115 fichiers modifiés ; toujours ouverte, brouillon, non fusionnée et mergeable=false.
+- Aucun merge, rebase, déploiement de production, dépense ou collecte générale.
+- Progression globale : 56 % — inchangée. Le travail visuel interne est implémenté, mais les validations automatisées et la recette navigateur ne sont pas confirmées ; il ne justifie pas encore un point de progression global supplémentaire.

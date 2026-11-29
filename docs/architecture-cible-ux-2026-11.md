@@ -133,3 +133,16 @@ Filtres souhaités : Échelle 11, Administrateur, IRAT, Commissaire DGSN, corres
 - Réutiliser le collecteur Emploi Public existant comme point de départ, mais ajouter une vraie étape de qualification personnalisée avant l'indexation/publication.
 - La rubrique de concours est un service de veille de recrutement, pas une Academy de préparation.
 - Cette décision produit prévaut sur les formulations plus anciennes de ce document qui décrivent KITN Academy comme un espace de parcours/QCM DGSN ou IRAT.
+
+
+### Implémentation engagée sur la branche d'audit
+
+- La navigation française et arabe présente désormais « Concours & opportunités » / « مباريات وفرص التوظيف » à la place de KITN Academy.
+- La vue publique a été remplacée par un flux de concours, une recherche textuelle et des filtres de correspondance, d'échéance, d'Administrateur Échelle 11, d'IRAT et de Commissaire DGSN. Les anciens QCM et parcours ne sont plus rendus dans cette vue.
+- Le collecteur Emploi Public enrichit chaque avis officiel avec administration, grade, nombre de postes, diplôme, spécialité, conditions, âge, dates, code et liens officiels lorsqu'ils sont présents dans la page.
+- Un moteur conservateur classe les annonces en « correspondance_forte », « a_verifier » ou « hors_profil ». Les concours génériques non ciblés sont exclus du flux. L'absence d'une information essentielle conduit à « a_verifier », jamais à une éligibilité supposée.
+- La correspondance n'est jamais présentée comme une décision juridique d'éligibilité. La fiche conserve le lien de détail Emploi Public et le document officiel lorsqu'il est extrait.
+- Les métadonnées de concours sont intégrées au fingerprint et à la fusion des notices, afin qu'une mise à jour de diplôme, de spécialité ou de délai ne soit pas perdue lors d'une collecte ultérieure.
+- Les données historiques de l'ancienne Academy sont conservées dans le dépôt, mais son chargement public a été désactivé pour éviter une suppression irréversible pendant la migration.
+
+**Validation restante :** les tests unitaires ajoutés couvrent la qualification, l'extraction HTML et la persistance des métadonnées. Ils doivent encore être exécutés par GitHub Actions sur le dernier SHA. Aucune collecte Emploi Public en direct n'a été déclenchée pendant cette modification ; le contenu réel affiché dépendra de la prochaine collecte autorisée du pipeline.

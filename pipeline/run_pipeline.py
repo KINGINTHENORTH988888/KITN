@@ -164,7 +164,7 @@ def _merge_preserving_rich_fields(existing: dict, incoming: dict, now_iso: str) 
                     changed = True
             if changed:
                 merged["concours"] = refreshed_competition
-            refreshed_competition["matching"] = classify_competition_notice({
+            recalculated_matching = classify_competition_notice({
                 "title": incoming.get("titre_original") or merged.get("titre_original"),
                 "grade": refreshed_competition.get("grade"),
                 "administration": refreshed_competition.get("administration"),
@@ -172,6 +172,9 @@ def _merge_preserving_rich_fields(existing: dict, incoming: dict, now_iso: str) 
                 "specialty": refreshed_competition.get("specialty"),
                 "conditions": refreshed_competition.get("conditions"),
             })
+            if refreshed_competition.get("matching") != recalculated_matching:
+                refreshed_competition["matching"] = recalculated_matching
+                changed = True
             merged["concours"] = refreshed_competition
 
     incoming_doi = incoming.get("doi")

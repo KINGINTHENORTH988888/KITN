@@ -190,6 +190,7 @@ class TestEmploiPublicCompetitionExtraction(unittest.TestCase):
         listing = f'<html><body><a href="{detail_url}">مباراة لتوظيف متصرف من الدرجة الثانية - سلم 11 وزارة الفلاحة</a></body></html>'
         detail = """
         <html><body>
+        الهيئة : الدرجة : [Select]
         الإدارة المنظمة وزارة الفلاحة والصيد البحري والسيادة الغذائية - قطاع الفلاحة
         آخر أجل لإيداع الترشيحات 15 دجنبر 2026 - 16:30
         تاريخ إجراء المباراة 31 يناير 2027

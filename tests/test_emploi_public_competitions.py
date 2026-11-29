@@ -102,6 +102,12 @@ class TestEmploiPublicCompetitionExtraction(unittest.TestCase):
         self.assertIsNone(items[0]["published_date"])
         self.assertEqual(items[0]["concours"]["deadline_date"], "2026-12-15")
 
+    def test_invalid_calendar_dates_are_not_normalized(self):
+        self.assertIsNone(_emploi_date("31/02/2026"))
+        self.assertIsNone(_emploi_date("32 mars 2026"))
+        self.assertEqual(_emploi_date("15/12/2026"), "2026-12-15")
+        self.assertEqual(_emploi_date("15 décembre 2026"), "2026-12-15")
+
     def test_rejects_external_host_even_when_path_looks_like_official_notice(self):
         external_url = "https://attacker.example/fr/concours/details/1234567890abcdef1234567890abcdef"
         listing = f'<html><body><a href="{external_url}">Avis de concours</a></body></html>'

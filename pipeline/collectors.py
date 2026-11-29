@@ -921,11 +921,16 @@ def collect_hcp_labour_statistics(source: dict) -> list[dict]:
     listing_urls = source.get("listing_urls") or ["/Actualite-marche-du-travail_r424.html"]
     candidates: list[dict] = []
     listing_errors: list[str] = []
+    listing_pages_checked = 0
+    listing_candidates_seen = 0
     seen: set[str] = set()
     for listing in listing_urls:
         listing_url = urljoin(base_url, str(listing))
         try:
-            for candidate in _collect_hcp_page(listing_url, source, strict_tokens=True):
+            page_candidates = _collect_hcp_page(listing_url, source, strict_tokens=True)
+            listing_pages_checked += 1
+            listing_candidates_seen += len(page_candidates)
+            for candidate in page_candidates:
                 title = clean_text(candidate.get("title"))
                 url = sanitize_url(candidate.get("url"))
                 url_slug = ""
@@ -951,7 +956,15 @@ def collect_hcp_labour_statistics(source: dict) -> list[dict]:
     if not candidates:
         if listing_errors:
             raise RuntimeError("Impossible de lire les pages de veille HCP EMO : " + " | ".join(listing_errors[:2]))
-        return []
+        return [{
+            "statistics_collection_warnings": [
+                "HCP EMO : aucune publication trimestrielle reconnue après consultation de "
+                f"{listing_pages_checked} page(s) officielle(s) ; "
+                f"{listing_candidates_seen} lien(s) candidat(s) examiné(s). "
+                "Vérifier l'évolution du balisage ou des URL des publications HCP."
+            ],
+            "source_lang_hint": source.get("lang_hint") or "fr",
+        }]
 
     def period_key(candidate: dict) -> tuple[int, int]:
         title = str(candidate.get("title") or "").casefold()

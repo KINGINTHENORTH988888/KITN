@@ -2267,3 +2267,12 @@ Comparaison relue après les correctifs du validateur :
 3. Réconcilier les quatre snapshots générés et leurs miroirs publics à partir d'une collecte complète exécutée sur une branche d'intégration propre.
 4. Relancer la suite Python, les tests frontend et les builds Vite/Astro sur le résultat réconcilié.
 5. Recalculer la mergeabilité de la PR après intégration contrôlée des deux commits de données.
+
+### Vérification complémentaire du dispatch et de la génération des diagnostics — 29 novembre 2026
+
+- Relecture du registre `data/sources.json` : les 22 sources activées couvrent bien les 13 types de collecteurs déclarés dans `tests/test_enabled_source_dispatch.py`. Le dispatch explicite associe notamment `alalam_ar` à `collect_rss_atom` et `hcp_social_indicators_2026` à `collect_hcp_social_indicators`.
+- Relecture de `pipeline/collectors.py` : les deux types disposent bien d'un chemin de collecte dans `collect_from_source`.
+- Relecture de `pipeline/run_pipeline.py` : chaque source active traitée reçoit une ligne `health_records` après le bloc de collecte, y compris lorsqu'une exception est interceptée (statut `error`). Le rapport incomplet ne s'explique donc pas par une absence de dispatch connue dans le code : le snapshot de santé est ancien et ne doit pas être interprété comme le résultat de la configuration actuelle.
+- Les tests de dispatch sont présents et contrôlent les deux niveaux (types déclarés et appel effectif du collecteur sans réseau). Leur présence ne vaut pas exécution : aucun workflow ni status check n'est attaché au SHA `c62193457488a8d356dd06084470de9d59c838c9` lors de cette vérification.
+- Conséquence opérationnelle : la résolution sûre reste une exécution réelle de `pipeline.run_pipeline` sur la branche d'intégration, puis validation du nouveau rapport avec `scripts/validate_sources_health.py --strict`. Ne pas fabriquer de lignes de santé ni modifier les compteurs à la main.
+- Aucun changement du registre des sources, aucun snapshot généré modifié, aucune fusion/rebase et aucun déploiement.

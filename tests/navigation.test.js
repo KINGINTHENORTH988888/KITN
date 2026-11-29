@@ -261,8 +261,9 @@ test("mobile top-level category buttons navigate immediately and submenus have s
     assert.ok(source.includes(`aria-controls="nav-submenu-${id}"`));
   }
   const handler = source.slice(source.indexOf('document.querySelectorAll("[data-space-id]")'), source.indexOf('document.querySelectorAll("[data-open-home-item]")'));
-  assert.match(handler, /activeSpace = btn\\.getAttribute\\("data-space-id"\\)/);
-  assert.doesNotMatch(handler, /mobileSubmenu|window\\.matchMedia/);
+  assert.ok(handler.includes('activeSpace = btn.getAttribute("data-space-id")'));
+  assert.ok(!handler.includes("mobileSubmenu"));
+  assert.ok(!handler.includes("window.matchMedia"));
   assert.match(source, /data-submenu-toggle/);
 });
 

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { buildRegionalStatisticsModel } from "../src/regional-statistics.js";
+import { buildRegionalStatisticsModel, filterRegionalStatisticOptions } from "../src/regional-statistics.js";
 
 const payload = {
   generated_at: "2026-11-27T14:00:00Z",
@@ -278,4 +278,22 @@ test("ignores malformed period labels when calculating latest regional coverage 
   assert.equal(model.latestMissingCount, 0);
   assert.equal(model.latestAverage, 4.6);
   assert.equal(model.periods.at(-1), "2026-02-31");
+});
+
+
+test("regional essential view keeps four headline metrics and preserves full catalogue access", () => {
+  const options = [
+    { code: "HCP_EMO_REGIONAL_STRICT_UNEMPLOYMENT", labelFr: "Taux de chômage strict" },
+    { code: "HCP_EMO_REGIONAL_EMPLOYMENT_RATE", labelFr: "Taux d’emploi" },
+    { code: "HCP_EMO_REGIONAL_LABOUR_FORCE_PARTICIPATION", labelFr: "Participation" },
+    { code: "HCP_SOCIAL_REGIONAL_MONETARY_POVERTY", labelFr: "Pauvreté monétaire" },
+    { code: "HCP_EMO_REGIONAL_UNDERUTILIZATION", labelFr: "Sous-utilisation" },
+    { code: "HCP_SOCIAL_REGIONAL_FERTILITY", labelFr: "Fécondité" },
+  ];
+  assert.deepEqual(
+    filterRegionalStatisticOptions(options).map((item) => item.code),
+    options.slice(0, 4).map((item) => item.code),
+  );
+  assert.deepEqual(filterRegionalStatisticOptions(options, "all"), options);
+  assert.deepEqual(filterRegionalStatisticOptions(null), []);
 });

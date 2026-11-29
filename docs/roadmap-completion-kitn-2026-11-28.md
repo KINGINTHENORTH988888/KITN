@@ -2368,3 +2368,40 @@ Workflow tests : [Tests — run 46307231672](https://github.com/KINGINTHENORTH98
 - Le rapport de santé embarqué n'a pas été régénéré : la réserve des **20 diagnostics sur 22 sources activées** demeure.
 - La collecte complète, la réconciliation prudente des deux commits de données manquants sur `main`, et la revue UX finale restent ouvertes.
 - PR #22 toujours en brouillon et non fusionnée ; aucune modification de `main`, aucune fusion, aucun déploiement.
+
+## Correctifs de rendu, métadonnées et recette de prévisualisation — 29 novembre 2026, 21:03 UTC
+
+### Défaut runtime corrigé
+- La recette read-only de la preview a reproduit un `ReferenceError: DOC_TYPES is not defined` pendant le rendu de l'espace de recrutement.
+- La revue statique a montré que trois dictionnaires utilisés par les fonctions de formatage n'étaient pas déclarés : `DOC_TYPES`, `CONFIDENCE_LABELS` et `LANG_LABELS`.
+- Les dictionnaires bilingues français/arabe ont été rétablis dans `src/main.js`, avec les types documentaires utilisés par le registre et les données indexées.
+- Un test de non-régression vérifie la présence des trois dictionnaires et la couverture des huit types documentaires pris en charge.
+- Commits : `dacda7e` (correctif), `60a0819` puis `a6e6365` (test et durcissement de l'assertion).
+
+### Métadonnées d'accueil alignées sur la décision produit
+- Les balises description et Open Graph de `index.html` ne présentent plus « KITN Academy » ni la préparation aux concours.
+- Elles décrivent désormais les concours et opportunités de recrutement.
+- Un test protège le positionnement public contre le retour de l'ancien libellé.
+- Commits : `238e377` (métadonnées) et `4d2096f` (test).
+
+### Validation CI et preview du commit `4d2096f`
+- Python : **324 tests réussis**.
+- Frontend : **206 tests réussis, 0 échec**.
+- Build Vite : réussi.
+- Build Astro Worker : **6 pages** construites.
+- Audit npm racine : **0 vulnérabilité**.
+- Audit npm Astro : **0 vulnérabilité**.
+- Validation HCP régional : réussie, **234 séries**.
+- Validation HCP social 2026 : réussie, **8 indicateurs**, sans avertissement.
+- Validation du flux RSS Al Alam : étape réussie.
+- Index documentaire contrôlé : **269 notices**, dont **24 dates futures à vérifier**.
+- Cloudflare Pages : déploiement de prévisualisation réussi : https://23bdc0db.kitn.pages.dev.
+- Recette read-only des routes `/`, `/academy`, `/veille`, `/etudes-recherche`, `/maroc-en-chiffres` et `/bibliotheque` : aucune erreur `DOC_TYPES` ni alerte de rendu détectée dans le contenu extrait. Cette vérification HTTP ne remplace pas une recette interactive par clic.
+
+### Réserves non résolues
+- Le rapport `data/sources-health.json` reste daté du **28 novembre 2026 à 16:19:02 UTC**. Au contrôle du 29 novembre à 21:02 UTC, il avait **28,72 heures**.
+- Le registre déclare **22 sources activées**, mais le snapshot ne contient que **20 diagnostics**. Les deux lignes manquantes restent `alalam_ar` et `hcp_social_indicators_2026`.
+- Les 20 diagnostics existants sont périmés. Le contrôle non strict avertit ; le contrôle strict de publication doit rester bloquant tant qu'une collecte complète n'a pas généré 22 lignes récentes.
+- La preview de la rubrique « Concours & opportunités » affiche actuellement **0 annonce classée en correspondance forte**. Le snapshot indexé ne contient encore aucun objet `concours.matching` ; il faut une collecte/qualification réelle avant de publier des annonces, sans inventer de correspondances.
+- La recette interactive des clics, du menu mobile et du RTL n'a pas pu être exécutée dans cette session. Les extractions de pages confirment le contenu des routes, pas les interactions réelles.
+- Le job `collect-and-update` est resté ignoré sur la branche d'audit. Aucun snapshot généré n'a été modifié, aucune collecte complète n'a été lancée, aucune modification de `main` et aucun déploiement de production n'ont eu lieu.

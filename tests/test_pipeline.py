@@ -845,13 +845,20 @@ class TestPipelineProcessors(unittest.TestCase):
             root = Path(tmp)
             data_dir = root / "data"
             idx_dir = data_dir / "index"
-            pub_idx = root / "public" / "data" / "index" / "search-index.json"
+            public_data_dir = root / "public" / "data"
+            pub_idx = public_data_dir / "index" / "search-index.json"
             idx_dir.mkdir(parents=True, exist_ok=True)
+            public_data_dir.mkdir(parents=True, exist_ok=True)
 
             sources_path = data_dir / "sources.json"
             manual_path = data_dir / "manual_contributions.json"
             index_path = idx_dir / "search-index.json"
             health_path = data_dir / "sources-health.json"
+            public_health_path = public_data_dir / "sources-health.json"
+            statistics_path = data_dir / "statistics.json"
+            public_statistics_path = public_data_dir / "statistics.json"
+            regional_statistics_path = data_dir / "regional-statistics.json"
+            public_regional_statistics_path = public_data_dir / "regional-statistics.json"
 
             sources_path.write_text(
                 json.dumps([{
@@ -925,6 +932,11 @@ class TestPipelineProcessors(unittest.TestCase):
                 patch("pipeline.run_pipeline.INDEX_FILE", index_path),
                 patch("pipeline.run_pipeline.PUBLIC_INDEX_FILE", pub_idx),
                 patch("pipeline.run_pipeline.SOURCES_HEALTH_FILE", health_path),
+                patch("pipeline.run_pipeline.PUBLIC_SOURCES_HEALTH_FILE", public_health_path),
+                patch("pipeline.run_pipeline.STATISTICS_FILE", statistics_path),
+                patch("pipeline.run_pipeline.PUBLIC_STATISTICS_FILE", public_statistics_path),
+                patch("pipeline.run_pipeline.REGIONAL_STATISTICS_FILE", regional_statistics_path),
+                patch("pipeline.run_pipeline.PUBLIC_REGIONAL_STATISTICS_FILE", public_regional_statistics_path),
                 patch("pipeline.run_pipeline.collect_from_source", return_value=[]),
                 patch("pipeline.run_pipeline.collect_crossref_by_doi", return_value={
                     "title": "Étude scientifique à enrichir sur le Maroc",

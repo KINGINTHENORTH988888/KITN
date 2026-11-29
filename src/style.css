@@ -2414,3 +2414,5 @@ textarea {
 .competition-only .filters-bar,
 .competition-only .filters-secondary,
 .competition-only #results-grid { display: none !important; }
+
+.competition-pdf-review-note { margin: .5rem 0; font-size: .9rem; color: var(--muted, #667085); }

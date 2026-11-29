@@ -78,6 +78,15 @@ def _extract_domain(source: dict) -> str:
         return ""
 
 
+def _statistics_warning_stage(statistics_count: int) -> str:
+    """Name a warning stage according to whether any statistical series were collected."""
+    return (
+        "collecte_statistique_partielle"
+        if statistics_count > 0
+        else "collecte_statistique_sans_serie"
+    )
+
+
 def _content_fingerprint(item: dict) -> str:
     payload = {
         "id": item.get("id"),
@@ -871,14 +880,11 @@ def run() -> dict:
                     # Statistical series are valid data outputs even when they are
                     # intentionally not indexed as documentary notices.
                     status = "warning" if statistics_warnings else "ok"
-                    if statistics_warnings:
-                        stage = (
-                            "collecte_statistique_partielle"
-                            if statistics_count > 0
-                            else "collecte_statistique_sans_serie"
-                        )
-                    else:
-                        stage = "series_statistiques_collectees"
+                    stage = (
+                        _statistics_warning_stage(statistics_count)
+                        if statistics_warnings
+                        else "series_statistiques_collectees"
+                    )
                     error_msg = "; ".join(statistics_warnings[:3]) if statistics_warnings else None
                 else:
                     status = "warning"

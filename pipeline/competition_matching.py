@@ -21,6 +21,10 @@ ADMIN_GRADE_TOKENS = (
     "administrateur 2e grade", "administrateur deuxième grade",
     "administrateur de 2eme grade", "administrateur 2ème grade",
 )
+ADMIN_FIRST_GRADE_TOKENS = (
+    "administrateur 1er grade", "administrateur premier grade",
+    "administrateur de 1er grade", "administrateur 1er grade",
+)
 SCALE_11_TOKENS = ("echelle 11", "échelle 11")
 
 IRAT_TOKENS = ("institut royal de l'administration territoriale", "irat")
@@ -53,7 +57,8 @@ def classify_competition_notice(notice: dict) -> dict:
     categories = []
     has_admin_second_grade = bool(_contains(combined, tuple(_norm(x) for x in ADMIN_GRADE_TOKENS)))
     has_scale_11 = bool(_contains(combined, tuple(_norm(x) for x in SCALE_11_TOKENS)))
-    if has_admin_second_grade or (has_scale_11 and "administrateur" in combined):
+    has_admin_first_grade = bool(_contains(combined, tuple(_norm(x) for x in ADMIN_FIRST_GRADE_TOKENS)))
+    if has_admin_second_grade or (has_scale_11 and "administrateur" in combined and not has_admin_first_grade):
         categories.append("administrateur_echelle_11")
     if _contains(combined, tuple(_norm(x) for x in IRAT_TOKENS)):
         categories.append("irat")

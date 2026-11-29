@@ -63,12 +63,7 @@ test("generated data pushes do not recursively trigger another collection", () =
   assert.doesNotMatch(pushBlock, /- "public\/data\/\*\*"/);
 });
 
-test("generated data pushes do not recursively trigger another collection", () => {
-  const pushBlock = workflow.match(/  push:\n([\s\S]*?)\n\n# Les vérifications/)?.[1] || "";
-  assert.ok(pushBlock, "main workflow must define a push trigger");
-  assert.doesNotMatch(pushBlock, /- "data\/\*\*"/);
-  assert.doesNotMatch(pushBlock, /- "public\/data\/\*\*"/);
-});
+
 
 test("the full PR workflow runs every publication validator and frontend build", () => {
   for (const command of [

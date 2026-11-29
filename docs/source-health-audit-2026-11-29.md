@@ -86,3 +86,44 @@ Le détail des statuts du rapport brut montre exactement :
 - 1 avertissement HCP EMO (collecte partielle et rejets régionaux listés ci-dessus).
 
 Le rapport contient donc 13 statuts `ok`, 7 `warning` et 2 `error`. Les cinq avertissements OpenAlex sont une conséquence de protection contre la limitation, pas cinq erreurs HTTP 429 indépendantes.
+
+
+## Annexe — comparaison directe des snapshots nationaux et de l'index
+
+Les blobs Git complets ont été récupérés par leur SHA et analysés en mémoire ; la réponse tronquée de l'endpoint de contenu n'a pas été assimilée à un fichier vide.
+
+### Statistiques nationales
+
+- `main` : 845 indicateurs, génération `2026-11-29T16:17:56Z`.
+- Branche d'audit : 853 indicateurs, génération `2026-11-27T20:01:29Z`.
+- Identifiants communs : 845 ; objets JSON entièrement identiques pour les 845.
+- Ajouts de la branche : exactement 8 identifiants HCP Social 2026 : `HCP_SOCIAL_POPULATION`, `HCP_SOCIAL_URBANIZATION`, `HCP_SOCIAL_FERTILITY`, `HCP_SOCIAL_UNEMPLOYMENT`, `HCP_SOCIAL_PRIMARY_NET_SCHOOLING`, `HCP_SOCIAL_UPPER_SECONDARY_GROSS_SCHOOLING`, `HCP_SOCIAL_UNDER5_MORTALITY`, `HCP_SOCIAL_GINI`.
+- Aucun indicateur de `main` n'est absent de la branche et aucun des 845 indicateurs communs ne diffère.
+
+Conclusion : une fusion par identifiant peut conserver les 845 objets de `main` inchangés et ajouter les 8 séries HCP uniquement après contrôle de leurs définitions, périodes, unités et valeurs. Attention particulière au taux net de scolarisation primaire : la série HCP ajoutée présente 111,6 % en 2023/24 puis 99,1 % en 2024/25 ; le point de 111,6 % doit rester signalé pour examen méthodologique et ne doit pas être « corrigé » arbitrairement.
+
+### Index documentaire
+
+- `main` : 272 notices, génération `2026-11-29T16:17:56Z`.
+- Branche d'audit : 269 notices, génération `2026-11-28T16:19:02Z`.
+- Les deux index n'ont aucun identifiant dupliqué.
+- Les 269 identifiants de la branche existent dans `main`.
+- Les 3 notices uniquement présentes dans `main` sont les concours technicien 4e grade / échelle 8 des communes de Guigou (8 postes), Aït El Mane (3 postes) et Imouzzer Marmoucha (4 postes), avec dates limites indiquées au 30 novembre 2026.
+
+Conclusion : l'index de `main` est plus récent et strictement plus complet selon les identifiants ; il doit être conservé intégralement. Ne pas remplacer l'index de `main` par celui de la branche.
+
+## Annexe — audit structurel indépendant des 342 séries régionales
+
+L'analyse directe du JSON régional de la branche donne :
+
+- 342 séries déclarées et 342 réellement présentes ;
+- 342 identifiants uniques ;
+- 234 séries EMO et 108 séries sociales HCP ;
+- 12 régions territoriales, chacune avec 27 séries EMO ; les 18 séries restantes sous le code géographique `MAR` sont des séries de niveau national, pas une treizième région ;
+- 13 codes géographiques au total si l'on compte le niveau national `MAR` ;
+- 234 séries EMO portent une rupture méthodologique explicite ; elles ne doivent pas être raccordées automatiquement aux anciennes séries ENE ;
+- 79 observations nulles dans l'historique : 72 portent `not_available`, 7 portent `insufficient_significance` ; aucune des 79 n'est dépourvue de justification qualité ;
+- 25 séries ont une dernière observation nulle, explicitement signalée par leur drapeau qualité ;
+- toutes les séries ont un historique non vide et une dernière observation présente dans le champ `latest`.
+
+Les valeurs nulles sont donc documentées, pas des zéros. Elles doivent être conservées telles quelles dans toute fusion. Le contrôle structurel confirme les identifiants, les historiques et les drapeaux qualité ; il ne remplace pas une validation métier de chaque valeur source ni une vérification visuelle de l'interface.

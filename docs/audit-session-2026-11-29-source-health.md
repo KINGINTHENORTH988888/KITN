@@ -424,3 +424,44 @@ Les documents officiels BAM retrouvés confirment la définition de MONIA et la 
 - Fiche métadonnées FMI (source déclarée : BAM) : https://dsbb.imf.org/sdds/dqaf-base/country/MAR/category/INR00
 
 **Décision :** conserver le 403 comme indisponibilité réelle du collecteur ; demander un accès autorisé ou trouver un flux public institutionnel alternatif explicitement documenté. Ne pas scraper via un proxy, usurper un navigateur, contourner une protection, ni remplacer les observations BAM par des chiffres de presse ou des valeurs inventées.
+
+## 23. Fiabilisation du diagnostic et navigation des raccourcis statistiques
+
+### Diagnostic de santé : couverture complète ≠ toutes les sources opérationnelles
+Une revue du validateur a révélé que son message de succès pouvait être interprété à tort comme une confirmation que toutes les sources fonctionnaient, alors qu'il vérifiait surtout la couverture et la fraîcheur des diagnostics.
+
+Correction dans `scripts/validate_sources_health.py` :
+- ajout de `health_status_counts` pour compter séparément `ok`, `warning` et `error` ;
+- message `SOURCE HEALTH OK` réservé à une couverture récente sans avertissement ni erreur ;
+- message `SOURCE HEALTH COMPLETE WITH ISSUES` lorsque tous les diagnostics sont présents et récents mais qu'au moins une source est en avertissement ou en erreur ;
+- le mode strict continue à valider la complétude et la fraîcheur du rapport, sans confondre un diagnostic valide d'échec HTTP avec une panne du validateur.
+
+Deux tests Python couvrent le comptage et le comportement du CLI en présence d'une source en erreur HTTP 403.
+
+### Navigation : raccourcis d'indicateurs statistiques
+Le bouton de résultat statistique global utilisait encore un gestionnaire local qui appelait `history.pushState` avant `render()`. Il contournait ainsi le gestionnaire centralisé qui protège déjà la navigation principale.
+
+Correction dans `src/main.js` :
+- le bouton utilise désormais `data-space-id="chiffres"` et `data-stat-search-code` ;
+- le gestionnaire délégué vérifie que le code indicateur existe avant de modifier l'état ;
+- il ouvre la vue nationale, réinitialise la pagination et renseigne la recherche ;
+- le rendu précède la mise à jour de l'URL, selon le même mécanisme que les autres espaces ;
+- suppression de l'ancien gestionnaire local et de son `pushState` direct.
+
+Un test frontend dédié vérifie ce chemin et empêche le retour de l'ancien gestionnaire.
+
+### Validation CI du commit `1c99ba4315eecbe7aef37e56c52d41bb0144d87f`
+- Tests Python : **331 réussis**, 0 échec.
+- Tests frontend : **208 réussis**, 0 échec.
+- npm audit : **0 vulnérabilité**.
+- Build Vite : réussi.
+- Validation intégrée PR : au dernier contrôle, les tests Python, la couverture des sources, les contrôles HCP régional, HCP social 2026, RSS Al Alam arabe, statistiques nationales/régionales et index scientifique avaient réussi ; les étapes de build Vite et Astro étaient encore en cours.
+- Collecte générale avec écriture : toujours ignorée.
+
+Runs :
+- Tests : https://github.com/KINGINTHENORTH988888/KITN/actions/runs/46316395664
+- Validation intégrée : https://github.com/KINGINTHENORTH988888/KITN/actions/runs/46316395654
+
+Les exécutions intermédiaires ayant échoué pendant l'ajout des tests sont conservées dans l'historique CI ; elles ont révélé une erreur de continuation de ligne Python et une assertion frontend obsolète. Les deux ont été corrigées avant le commit validé ci-dessus.
+
+**État :** aucun test navigateur interactif réel n'a encore été exécuté ; le raccourci est couvert par tests de code et le comportement de clic reste à confirmer sur une preview. PR #22 reste en brouillon, non fusionnée. Aucun snapshot de données n'a été modifié.

@@ -185,8 +185,56 @@ export function loadAcademyModules(): AcademyModule[] {
   const academyPath = path.join(dataRoot, 'academy', 'academy.json');
   if (!fs.existsSync(academyPath)) return [];
   try {
-    const parsed = JSON.parse(fs.readFileSync(academyPath, 'utf-8'));
-    return Array.isArray(parsed.modules) ? parsed.modules : [];
+    const parsed = JSON.parse(fs.readFileSync(academyPath, 'utf-8')) as {
+      modules?: AcademyModule[];
+      tracks?: { fr?: Record<string, unknown>[]; ar?: Record<string, unknown>[] };
+    };
+
+    // Keep compatibility with the former module catalogue while adapting the
+    // current bilingual tracks schema used by the Vite Academy.
+    if (Array.isArray(parsed.modules)) return parsed.modules;
+    const frenchTracks = Array.isArray(parsed.tracks?.fr) ? parsed.tracks.fr : [];
+    const arabicTracks = Array.isArray(parsed.tracks?.ar) ? parsed.tracks.ar : [];
+    const arabicById = new Map(
+      arabicTracks
+        .filter((track) => typeof track.id === 'string')
+        .map((track) => [String(track.id), track])
+    );
+    const poleByTrack: Record<string, string> = {
+      dgsn: 'securite_affaires_interieures',
+      irat: 'institutions_gouvernance',
+      admin: 'economie_finances_publiques'
+    };
+    const asText = (value: unknown): string => typeof value === 'string' ? value : '';
+    const asTextList = (value: unknown): string[] =>
+      Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string' && Boolean(item.trim())) : [];
+
+    return frenchTracks
+      .filter((track) => typeof track.id === 'string')
+      .map((track) => {
+        const id = String(track.id);
+        const arabic = arabicById.get(id) || track;
+        const frenchObjectives = asTextList(track.learning_objectives);
+        const arabicObjectives = asTextList(arabic.learning_objectives);
+        const lessonCount = Array.isArray(track.lessons) ? track.lessons.length : 0;
+        const questionCount = Array.isArray(track.questions) ? track.questions.length : 0;
+        return {
+          id,
+          level: asText(track.level) || '—',
+          pole: poleByTrack[id] || 'institutions_gouvernance',
+          duration: `${lessonCount} leçons · ${questionCount} questions`,
+          fr: {
+            title: asText(track.title) || asText(track.label) || id,
+            summary: asText(track.sheet) || asText(track.methodology),
+            keyPoints: frenchObjectives
+          },
+          ar: {
+            title: asText(arabic.title) || asText(arabic.label) || asText(track.title) || id,
+            summary: asText(arabic.sheet) || asText(arabic.methodology) || asText(track.sheet),
+            keyPoints: arabicObjectives.length ? arabicObjectives : frenchObjectives
+          }
+        };
+      });
   } catch {
     return [];
   }

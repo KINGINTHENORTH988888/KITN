@@ -1746,6 +1746,27 @@ const SPACE_VISUALS = {
   }
 };
 
+function renderSafelyAfterAsync(context) {
+  try {
+    render();
+    return true;
+  } catch (error) {
+    console.error(`KITN asynchronous render failed [${context}]:`, error);
+    const notice = document.createElement("p");
+    notice.className = "navigation-error";
+    notice.setAttribute("role", "alert");
+    notice.dataset.errorName = String(error?.name || "Error").slice(0, 80);
+    notice.dataset.errorMessage = String(error?.message || "Unknown render error").slice(0, 180);
+    notice.dataset.renderStage = String(window.__KITN_RENDER_STAGE || "unknown").slice(0, 80);
+    notice.dataset.asyncRenderContext = String(context || "unknown").slice(0, 80);
+    notice.textContent = lang === "ar"
+      ? "تعذر تحديث هذا الفضاء. يمكنك متابعة استخدام بقية KITN."
+      : "Une erreur a empêché la mise à jour de cet espace. Les autres fonctions restent disponibles.";
+    document.getElementById("app")?.prepend(notice);
+    return false;
+  }
+}
+
 function renderSectionSafely(sectionName, renderer) {
   try {
     return renderer();
@@ -2616,7 +2637,7 @@ async function initStatistics({ renderOnStart = true } = {}) {
   if (statisticsLoading || statisticsLoaded) return;
   statisticsLoading = true;
   statisticsLoadFailed = false;
-  if (renderOnStart) render();
+  if (renderOnStart) renderSafelyAfterAsync("statistics-loading");
   try {
     const res = await fetch("/data/statistics.json", { cache: "no-store" });
     if (!res.ok) throw new Error(`Statistics request failed: ${res.status}`);
@@ -2631,8 +2652,14 @@ async function initStatistics({ renderOnStart = true } = {}) {
   } finally {
     statisticsLoading = false;
     statisticsLoaded = true;
-    if (renderOnStart || activeSpace === "chiffres") render();
-    else renderResults();
+    if (renderOnStart || activeSpace === "chiffres") renderSafelyAfterAsync("statistics-loaded");
+    else {
+      try { renderResults(); }
+      catch (error) {
+        console.error("KITN asynchronous results render failed [statistics-loaded]:", error);
+        renderSafelyAfterAsync("statistics-results-recovery");
+      }
+    }
   }
 }
 
@@ -2640,7 +2667,7 @@ async function initRegionalStatistics() {
   if (regionalStatisticsLoading || regionalStatisticsLoaded) return;
   regionalStatisticsLoading = true;
   regionalStatisticsLoadFailed = false;
-  render();
+  renderSafelyAfterAsync("regional-statistics-loading");
   try {
     const res = await fetch("/data/regional-statistics.json", { cache: "no-store" });
     if (!res.ok) throw new Error(`Regional statistics request failed: ${res.status}`);
@@ -2655,7 +2682,7 @@ async function initRegionalStatistics() {
   } finally {
     regionalStatisticsLoading = false;
     regionalStatisticsLoaded = true;
-    render();
+    renderSafelyAfterAsync("regional-statistics-loaded");
   }
 }
 
@@ -2668,7 +2695,7 @@ async function initSourceHealth() {
   } catch {
     sourceHealthData = null;
   }
-  if (activeSpace === "veille") render();
+  if (activeSpace === "veille") renderSafelyAfterAsync("source-health-loaded");
 }
 
 async function initIndex() {
@@ -2684,7 +2711,7 @@ async function initIndex() {
   rebuildCombinedIndex();
   // Refresh the full portal after remote data arrives so its summary counters
   // are computed from the loaded index, not the initial empty state.
-  render();
+  renderSafelyAfterAsync("search-index-loaded");
 }
 
 const SPACE_PATHS = {

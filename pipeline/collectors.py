@@ -1305,7 +1305,15 @@ def collect_emploi_public(source: dict) -> list[dict]:
         parser.feed(_fetch_text(str(listing_url)))
         for href, label in parser.links:
             url = sanitize_url(urljoin(str(listing_url), href))
-            if not url or not re.search(r"/fr/concours/details/[0-9a-f-]{20,}", url, re.I) or url in seen:
+            parsed_url = urlsplit(url) if url else None
+            if (
+                not url
+                or not parsed_url
+                or (parsed_url.hostname or "").lower() not in {"emploi-public.ma", "www.emploi-public.ma"}
+                or parsed_url.scheme != "https"
+                or not re.search(r"/fr/concours/details/[0-9a-f-]{20,}", parsed_url.path, re.I)
+                or url in seen
+            ):
                 continue
             seen.add(url)
             title = re.sub(r"^Avis de concours de recrutement de\s+", "", clean_text(label), flags=re.I)
@@ -1326,7 +1334,11 @@ def collect_emploi_public(source: dict) -> list[dict]:
             continue
         body = clean_text(" ".join(parser.text_parts))
         admin_m = re.search(r"Administration qui recrute\s+(.+?)(?=\s*(?:Grade\s*:|Nombre de postes|Type de recrutement|Type de dépôt|Code du concours|Délai de dépôt|Date du concours|Date de publication|Téléchargement|Description))", body, re.I)
-        grade_m = re.search(r"Grade\s*:\s*(.+?)(?=\s*(?:Nombre de postes|Type de recrutement|Type de dépôt|Code du concours|Administration organisatrice))", body, re.I)
+        grade_m = re.search(
+            r"Grade\s*:\s*(.+?)(?=\s*(?:Nombre de postes|Diplôme|Niveau d['’]études|Spécialité|Option|Filière|Conditions|Profil|Age|Âge|Délai|Date du concours|Date de publication|Type de recrutement|Type de dépôt|Code du concours|Administration organisatrice))",
+            body,
+            re.I,
+        )
         posts_m = re.search(r"Nombre de postes\s*:\s*(\d+)", body, re.I)
         code_m = re.search(r"Code du concours\s*:\s*([A-Z0-9/.-]+)", body, re.I)
         deadline_m = re.search(r"Délai de dépôt des candidatures\s+(.+?)(?=\s*(?:Date du concours|Date de publication|Téléchargement|Description))", body, re.I)

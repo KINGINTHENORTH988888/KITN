@@ -2,7 +2,7 @@
 import unittest
 from unittest.mock import patch
 
-from pipeline.collectors import collect_emploi_public
+from pipeline.collectors import _emploi_date, collect_emploi_public
 from pipeline.processors import process_raw_item
 from pipeline.run_pipeline import _content_fingerprint, _merge_preserving_rich_fields
 

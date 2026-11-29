@@ -228,7 +228,7 @@ class TestEmploiPublicCompetitionExtraction(unittest.TestCase):
         response = Mock()
         response.headers = {}
         response.read.return_value = b"12345"
-        manager = Mock()
+        manager = MagicMock()
         manager.__enter__.return_value = response
         with (
             patch("pipeline.collectors.urlopen", return_value=manager),

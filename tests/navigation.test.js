@@ -704,3 +704,11 @@ test("statistics category and view shortcuts remain addressable after refresh", 
     "/maroc-en-chiffres?view=regional"
   );
 });
+test("header statistics shortcuts switch to the intended view and clear stale filters", () => {
+  const handler = source.slice(source.indexOf('document.addEventListener("click", (event) => {'), source.indexOf('render();\ninitSourceHealth();'));
+  assert.match(handler, /if \(activeSpace === "chiffres"\)/);
+  assert.match(handler, /statisticsView = "national"/);
+  assert.match(handler, /statisticsPriorityMode = "all"/);
+  assert.match(handler, /statisticsSearch = ""/);
+  assert.match(handler, /statisticsCategory = navigationState.category/);
+});

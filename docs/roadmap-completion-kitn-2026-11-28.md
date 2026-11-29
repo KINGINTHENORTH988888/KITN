@@ -2306,3 +2306,33 @@ Comparaison relue après les correctifs du validateur :
 - Workflow Tests sur cette tête : **succès** — 324 tests Python, 200 tests frontend et build Vite réussis.
 - La validation intégrée du commit précédent `b368fe9` reste verte. Le job de collecte avec droits d'écriture a été ignoré sur la branche d'audit, comme prévu ; aucun rapport de santé frais des 22 sources n'est donc revendiqué.
 - La PR #22 reste en brouillon et non fusionnable ; aucun changement de `main`, aucune collecte avec écriture, aucun déploiement de production.
+
+## Validation intégrée de la tête d'audit — 29 novembre 2026, 20:34 UTC
+
+La validation complète en lecture seule a réussi sur le commit `cd1a1f2e08104a871a052eb4b44fbe2ba01a10ab`.
+
+- Tests Python : **324 réussis**.
+- Tests frontend : **200 réussis**.
+- Build Vite : réussi.
+- Build Astro / Worker : réussi, **6 pages** construites.
+- Audit npm racine : **0 vulnérabilité** (info, faible, modérée, élevée ou critique).
+- Audit npm Astro : **0 vulnérabilité**.
+- Validation HCP régionale : réussie.
+- Validation du PDF HCP « Indicateurs sociaux 2026 » : réussie.
+- Validation du flux RSS arabe Al Alam : réussie.
+- Données nationales : **853 indicateurs / 80 186 observations**, miroir public identique.
+- Données régionales : **342 séries / 930 observations**, miroir public identique.
+- Index documentaire : **269 notices**, dont 24 dates futures explicitement signalées pour vérification ; miroir public identique.
+
+### Réserve maintenue sur la fraîcheur des sources
+
+Le contrôle de couverture non strict signale toujours exactement deux sources activées sans ligne de santé dans le snapshot publié : `alalam_ar` et `hcp_social_indicators_2026`. Le snapshot embarqué date du 28 novembre à 16:19 UTC (28,25 heures au moment du contrôle) et ne couvre que 20 des 22 sources activées. Les validateurs live ponctuels des trois ressources concernées ont réussi pendant le workflow, mais ils ne remplacent pas une collecte complète.
+
+Le job `collect-and-update` est volontairement ignoré sur cette branche d'audit : aucune écriture de données générées n'a été effectuée. La collecte complète et la mise à jour du rapport de santé restent donc un point ouvert, à réaliser dans un contexte autorisé.
+
+### Écart avec `main` — décision de ne pas synchroniser automatiquement
+
+La comparaison montre que les deux commits présents sur `main` et absents de la branche d'audit ne modifient que les snapshots générés : index documentaire, rapport de santé et horodatage des statistiques (ainsi que le miroir public de l'index). Le rapport de santé de `main` concerne toujours 20 sources, alors que la branche d'audit en active 22. Le reprendre tel quel créerait un rapport frais mais incomplet pour la configuration de cette branche. Aucun cherry-pick, rebase ou fusion automatique n'a été effectué.
+
+Workflow intégré : [KITN Veille Automatisée — run 46307231635](https://github.com/KINGINTHENORTH988888/KITN/actions/runs/46307231635).  
+Workflow tests : [Tests — run 46307231672](https://github.com/KINGINTHENORTH988888/KITN/actions/runs/46307231672).

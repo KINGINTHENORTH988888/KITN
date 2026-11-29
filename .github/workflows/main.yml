@@ -56,6 +56,10 @@ jobs:
     steps:
       - name: Checkout pull request
         uses: actions/checkout@v4
+        with:
+          # Validate the exact reviewed head. The branch already contains the
+          # current main history; avoid a stale synthetic PR merge snapshot.
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
 
       - name: Set up Python
         uses: actions/setup-python@v5

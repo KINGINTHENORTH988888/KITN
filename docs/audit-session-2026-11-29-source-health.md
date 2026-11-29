@@ -245,8 +245,8 @@ La source `emploi_public_maroc` surveille désormais la liste arabe officielle e
 
 Sur le commit `b590d5c`, le workflow `Recruitment migration and frontend regression tests` a terminé avec succès :
 - 21 tests de qualification de profil, dont les cas français et arabes ;
-- 16 tests de collecte et de persistance, dont extraction arabe, mois arabes, PDF officiel, déduplication FR/AR et contrôle de la configuration des trois listes officielles ;
-- 173 tests frontend Node : tous réussis ;
+- 17 tests de collecte et de persistance, dont extraction arabe, mois arabes, PDF officiel, déduplication FR/AR, contrôle de la configuration des trois listes officielles et rejet des PDF sans texte extractible ;
+- 174 tests frontend Node : tous réussis ;
 - build Vite réussi ;
 - build Astro réussi ;
 - compilation Python réussie.
@@ -255,3 +255,36 @@ Le build Cloudflare Pages du commit précédent `b590d5c` a également réussi e
 
 
 La configuration source est également couverte par un test dédié : l'URL arabe officielle est décodée puis vérifiée, et les deux listes françaises sont exigées. Le workflow cible donc les changements de `data/sources.json` pour éviter qu'une modification de la surveillance bilingue échappe aux contrôles.
+
+
+## 18. Preuve de diplôme depuis les PDF officiels et contrôle en direct (29 novembre)
+
+Le collecteur télécharge désormais, uniquement pour les avis susceptibles d'appartenir aux catégories ciblées, les PDF HTTPS hébergés sur le domaine officiel Emploi Public. Il limite l'extraction aux quatre premières pages et à 12 Mo. Quand le texte est réellement extractible, il repère les mentions explicites de Master ou de Licence, conserve la provenance `pdf_officiel` et une courte preuve textuelle, puis transmet ces métadonnées jusqu'à l'index et aux deux interfaces.
+
+Le test automatisé couvre deux cas :
+- PDF lisible contenant « الحاصلين على شهادة الماستر » : le niveau Master est extrait, la provenance est conservée après `process_raw_item`, et la combinaison grade Échelle 11 + spécialité marketing/gestion peut devenir une correspondance forte ;
+- PDF sans texte extractible : aucune qualification n'est inventée, le dossier reste à vérifier.
+
+### Résultat du contrôle live en lecture seule
+
+Le portail arabe officiel a livré 12 avis au collecteur ; 12 ont été traités. Les résultats du dernier échantillon sont :
+- 10 avis classés hors profil ;
+- 2 avis d'administrateur de deuxième grade Échelle 11 conservés en `a_verifier` ;
+- les PDF de ces deux avis n'ont livré aucun texte extractible par pypdf (0 caractère), donc le niveau de diplôme n'a pas été confirmé automatiquement ;
+- aucun de ces avis ambigus n'a été publié comme correspondance forte.
+
+Le site fournit bien les PDF officiels, mais certains sont des documents image/scannés. L'interface affiche maintenant explicitement qu'une vérification manuelle du diplôme est nécessaire lorsque l'extraction du PDF échoue. Il faut ajouter une vraie étape OCR avec validation humaine avant de promouvoir ces avis ; ne pas transformer une simple présence de PDF en preuve de diplôme.
+
+### Dernière recette
+
+Sur le commit `e969217` :
+- 21 tests de correspondance ;
+- 17 tests de collecte/persistance ;
+- 174 tests Node : 174 réussis, 0 échec ;
+- build Vite réussi ;
+- build Astro réussi ;
+- compilation Python réussie ;
+- contrôle live Emploi Public en lecture seule réussi ;
+- prévisualisation Cloudflare Pages réussie.
+
+Le check Cloudflare Workers `Workers Builds: kitn` est encore en cours au dernier contrôle. Le build Pages est un preview de branche ; aucune fusion de PR n'a été effectuée. Le pipeline live smoke n'écrit aucun fichier de données et ne publie aucune annonce.

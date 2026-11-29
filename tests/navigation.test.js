@@ -203,7 +203,8 @@ test("library source cards reflect the real indexed institutional and internal s
 
 
 test("global search includes national statistical indicators and opens their dedicated view", () => {
-  assert.match(source, /globalStatisticMatches = activeSpace === "all"/);
+  assert.match(source, /const globalStatisticWindow = getSearchResultWindow\(allGlobalStatisticMatches, 12\)/);
+  assert.match(source, /const globalStatisticMatches = globalStatisticWindow\.items/);
   assert.match(source, /statisticsData\?\.indicators/);
   assert.match(source, /data-global-stat=/);
   assert.match(source, /statisticsSearch = code/);

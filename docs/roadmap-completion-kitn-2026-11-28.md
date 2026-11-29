@@ -2017,3 +2017,14 @@ Le tourisme ne sera pas une vidéo répétée dans les rubriques existantes. Il 
 - Le contrôle de production Cloudflare n'a pas été déclenché manuellement. Le commit courant est validé par Pages preview et CI, pas par une recette de production.
 
 **Progression globale inchangée : 57 %.** Les corrections améliorent la qualité et éliminent des défauts identifiés, mais la validation navigateur réelle et la suite des chantiers KITN restent à faire.
+
+
+## Correctif navigation en-tête et hero — 29 novembre 2026
+
+- Les liens de premier niveau de l'en-tête sont désormais interceptés par le routeur SPA délégué : rendu de la destination, puis mise à jour de l'URL via `pushState`. Les clics modifiés (Ctrl/Cmd/Shift/Alt) conservent le comportement natif.
+- En cas d'exception pendant le rendu d'une destination, KITN restaure l'espace précédent avant d'afficher l'alerte ; les alertes précédentes sont nettoyées au prochain essai.
+- Le CTA secondaire du hero est normalisé visuellement (suppression du style natif gris du bouton HTML).
+- Le hero force une image plein cadre et neutralise les couches décoratives susceptibles de créer une marge/gouttière visuelle.
+- Tests CI du commit `580e049` : tests frontend et Python réussis. Le build de prévisualisation Cloudflare est encore en cours au moment de cette note.
+- La vérification interactive réelle dans un navigateur reste à effectuer ; les changements CSS et le comportement de navigation ne sont donc pas déclarés visuellement confirmés.
+- Aucun merge, aucune modification de `main`, aucun déploiement de production.

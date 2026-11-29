@@ -2720,9 +2720,33 @@ function getSpaceFromLocation() {
 activeSpace = getSpaceFromLocation();
 activeArticleId = getArticleIdFromLocation();
 window.addEventListener("popstate", () => {
+  const previousSpace = activeSpace;
+  const previousArticleId = activeArticleId;
+  const previousPath = SPACE_PATHS[previousSpace] || "/";
   activeSpace = getSpaceFromLocation();
   activeArticleId = getArticleIdFromLocation();
-  render();
+  try {
+    render();
+    document.querySelectorAll(".navigation-error").forEach((notice) => notice.remove());
+  } catch (error) {
+    activeSpace = previousSpace;
+    activeArticleId = previousArticleId;
+    console.error("KITN history navigation render failed:", error);
+    try { render(); } catch (restoreError) {
+      console.error("KITN history navigation rollback render failed:", restoreError);
+    }
+    window.history.replaceState({ kitnSpace: previousSpace }, "", previousPath);
+    const notice = document.createElement("p");
+    notice.className = "navigation-error";
+    notice.setAttribute("role", "alert");
+    notice.dataset.errorName = String(error?.name || "Error").slice(0, 80);
+    notice.dataset.errorMessage = String(error?.message || "Unknown render error").slice(0, 180);
+    notice.dataset.renderStage = String(window.__KITN_RENDER_STAGE || "unknown").slice(0, 80);
+    notice.textContent = lang === "ar"
+      ? "تعذر عرض هذا الفضاء. يرجى المحاولة مجدداً."
+      : "Impossible d'afficher cet espace. Réessayez dans un instant.";
+    document.getElementById("app")?.prepend(notice);
+  }
 });
 
 // Delegate navigation from the stable document root. The app shell is rebuilt on

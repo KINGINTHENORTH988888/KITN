@@ -1439,7 +1439,7 @@ def collect_emploi_public(source: dict) -> list[dict]:
                 pdf_candidates.append(candidate)
         pdf_url = pdf_candidates[0] if pdf_candidates else None
         pdf_diploma = {"diploma_extraction_status": "not_attempted"}
-        if pdf_url and not diploma and re.search(r"administrateur|متصرف|institut royal|\\birat\\b|commissaire|\\bdgsn\\b|عميد شرطة|محافظ شرطة", grade + " " + listing_title, re.I):
+        if pdf_url and not diploma and re.search(r"administrateur|متصرف|institut royal|المعهد الملكي|\\birat\\b|commissaire|\\bdgsn\\b|عميد شرطة|محافظ شرطة", grade + " " + listing_title, re.I):
             pdf_diploma = _extract_competition_pdf_diploma(pdf_url, detail_url)
             if pdf_diploma.get("diploma"):
                 diploma = pdf_diploma["diploma"]

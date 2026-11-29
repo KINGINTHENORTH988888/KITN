@@ -57,3 +57,17 @@ Les validations précédentes du commit `dc503e8` ont également passé les test
 ## Garde-fous
 
 Aucun merge, rebase, modification de `main`, déploiement de production, suppression de données, consultation/modification de secrets, achat ou souscription n'a été effectué.
+
+
+## Validation complémentaire — tête 9e66b03 (29 novembre 2026)
+
+- Commit contrôlé : `9e66b0303ca6c058ad5af959aecacaf2726d02ee`.
+- Suite Python : **323 tests réussis**.
+- Suite frontend : **186 tests réussis, 0 échec**.
+- Workflow `KITN Veille Automatisée` : réussi. Le job de validation PR a terminé tous les contrôles.
+- Étapes validées : couverture des sources, PDF HCP régional, PDF HCP social 2026, flux RSS Al Alam arabe, snapshots nationaux/régionaux, index scientifique, distribution statistique, build Vite racine et assets Astro Worker.
+- Contrôles Cloudflare : build Pages preview réussi et build Worker preview réussi. Pages preview : https://0fe3fa47.kitn.pages.dev.
+- Le contrôle de couverture du rapport versionné confirme **22 sources activées, 20 lignes de santé, 2 absentes** (`alalam_ar`, `hcp_social_indicators_2026`). Le rapport a été mis à jour le 28 novembre 2026 à 16:19:02 UTC ; au moment du workflow, il avait 25,26 heures et les 20 diagnostics individuels dépassaient 24 heures. Le job avertit mais ne déclenche pas de collecte ni de modification du snapshot.
+- Les validations du PDF HCP et des instantanés sont des contrôles ponctuels de la prévisualisation et des données fournies ; elles ne remplacent pas une collecte complète des 22 sources activées.
+- Une tentative de test interactif du navigateur n'a pas démarré : le fournisseur d'automatisation a répondu que son solde était négatif. Aucun rechargement, paiement ou nouvel essai n'a été effectué. Le contrôle manuel des clics d'en-tête reste donc à faire.
+- PR #22 reste ouverte, en brouillon et non fusionnée. Aucun changement de `main`, aucun déploiement de production, aucune suppression de données.

@@ -2896,3 +2896,20 @@ html, body { width: 100%; min-width: 0; overflow-x: clip; }
   color: #563b20;
 }
 .render-fallback p { margin: .35rem 0 0; line-height: 1.6; }
+
+
+/* Guarantee contrast even when the source photograph contains a pale wall or sky. */
+.hero-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(4,17,13,.92) 0%, rgba(4,17,13,.78) 38%, rgba(4,17,13,.36) 72%, rgba(4,17,13,.18) 100%),
+    linear-gradient(0deg, rgba(4,17,13,.58), transparent 64%);
+}
+.hero-photo { z-index: 0; }
+.hero-photo figcaption { z-index: 2; }
+.hero > div:nth-child(2) { position: relative; z-index: 2; }
+.render-fallback { box-shadow: 0 8px 24px rgba(50,35,15,.05); }

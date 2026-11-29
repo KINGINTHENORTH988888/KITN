@@ -4,7 +4,6 @@ import { buildRegionalStatisticsModel } from "./regional-statistics.js";
 import { safeExternalUrl } from "./url-safety.js";
 import { matchesSearchQuery, normalizeSearchText, getSearchResultWindow } from "./search.js";
 import { getHomeFeaturedItems } from "./home-discovery.js";
-import { getAcademyProgressSummary, mergeAcademyProgress, normalizeAcademyProgress, parseAcademyProgressStorage } from "./academy-progress.js";
 import { getPageSlice } from "./pagination.js";
 import { getEffectiveSourceStatus, getSourceHealthFreshness, reconcileSourceHealth } from "./source-health.js";
 import configuredSources from "../data/sources.json";
@@ -16,7 +15,6 @@ import { getFavoriteStorageKey, hasFavorite, normalizeFavoriteEntries, removeFav
 const FAVORITES_KEY = "kitn_favorites_v1";
 const LEGACY_FAVORITES_KEY = "kitn_favorites";
 const MANUAL_ITEMS_KEY = "kitn_manual_items_v1";
-const ACADEMY_PROGRESS_KEY = "kitn_academy_progress_v1";
 
 function getDynamicReferenceDate() {
   const now = new Date();
@@ -158,178 +156,6 @@ const POLE_LABELS = {
     relations_internationales_geopolitique: "العلاقات الدولية والجيوسياسة",
     securite_affaires_interieures: "الأمن والشؤون الداخلية",
     recherche_scientifique: "البحث العلمي"
-  }
-};
-
-const ACADEMY_TRACKS = {
-  fr: [
-    {
-      id: "dgsn",
-      label: "DGSN",
-      level: "Supérieur / Cadres",
-      domain: "Sécurité publique & ordre public",
-      deadline: "Session annuelle — selon annonce officielle",
-      title: "Concours DGSN — Sécurité & ordre public",
-      sheet: "Police de proximité, coopération sécuritaire, digitalisation des services et protection des droits.",
-      methodology: "Structurer l'analyse autour du cadre juridique, de la prévention de proximité et de la coordination territoriale.",
-      past_topics: ["La police de proximité et la confiance citoyenne"],
-      question: "Quel principe résume le mieux la doctrine moderne de sécurité publique au Maroc ?",
-      options: [
-        "La prévention, la proximité citoyenne et la légalité",
-        "L'isolement administratif des services",
-        "L'absence de coordination territoriale"
-      ],
-      answer: 0,
-      correction: "La sécurité moderne repose sur la prévention, la proximité avec le citoyen, l'efficacité opérationnelle et le respect de la loi."
-    },
-    {
-      id: "irat",
-      label: "IRAT",
-      level: "Administrateurs / Cadres territoriaux",
-      domain: "Administration territoriale & gouvernance",
-      deadline: "Session annuelle — selon annonce officielle",
-      title: "IRAT — Administration territoriale & gouvernance",
-      sheet: "Déconcentration administrative, régionalisation avancée, coordination locale et politiques publiques.",
-      methodology: "Croiser le cadre de la déconcentration, les collectivités territoriales et la cohérence locale.",
-      past_topics: ["La déconcentration administrative au service des politiques territoriales"],
-      question: "Quel levier renforce l'efficacité de l'action publique au niveau territorial ?",
-      options: [
-        "La déconcentration et la convergence des programmes locaux",
-        "La multiplication des procédures sans coordination",
-        "L'absence d'évaluation des politiques publiques"
-      ],
-      answer: 0,
-      correction: "La déconcentration administrative et la cohérence territoriale permettent de mieux adapter les politiques publiques aux réalités locales."
-    },
-    {
-      id: "admin",
-      label: "Concours admin",
-      level: "Administration publique",
-      domain: "Finances publiques & réformes",
-      deadline: "Selon annonces Emploi Public & ministères",
-      title: "Concours administratifs — Finances & réformes",
-      sheet: "Budgétisation axée sur la performance, protection sociale, transition numérique et service public.",
-      methodology: "Analyser l'enjeu stratégique, le dispositif budgétaire/juridique et l'impact sur l'usager.",
-      past_topics: ["Performance de la dépense publique et qualité du service"],
-      question: "Que vise principalement la réforme de la gestion publique axée sur les résultats ?",
-      options: [
-        "L'efficacité de la dépense, la redevabilité et la qualité du service",
-        "La suppression du contrôle budgétaire",
-        "La réduction de la transparence"
-      ],
-      answer: 0,
-      correction: "La gestion axée sur les résultats lie les moyens engagés aux objectifs et à l'impact réel pour l'usager."
-    }
-  ],
-  ar: [
-    {
-      id: "dgsn",
-      label: "الأمن الوطني DGSN",
-      level: "أطر عليا / أمني",
-      domain: "الأمن العمومي والنظام العام",
-      deadline: "حسب الإعلان الرسمي للمباراة",
-      title: "مباريات الأمن الوطني — الأمن والنظام العام",
-      sheet: "شرطة القرب، التعاون الأمني، رقمنة الخدمات وحماية الحقوق.",
-      methodology: "هيكلة التحليل حول الإطار القانوني والوقاية القريبة والتنسيق الترابي.",
-      past_topics: ["شرطة القرب وتعزيز الثقة مع المواطن"],
-      question: "ما المبدأ الذي يلخص بأفضل شكل المقاربة الحديثة للأمن العمومي بالمغرب؟",
-      options: [
-        "الوقاية والقرب من المواطن واحترام القانون",
-        "انغلاق المصالح الإدارية",
-        "غياب التنسيق الترابي"
-      ],
-      answer: 0,
-      correction: "يرتكز العمل الأمني الحديث على الوقاية والقرب من المواطن والنجاعة الميدانية وسيادة القانون."
-    },
-    {
-      id: "irat",
-      label: "الإدارة الترابية IRAT",
-      level: "أطر الإدارة الترابية",
-      domain: "الإدارة الترابية والحكامة",
-      deadline: "حسب الإعلان الرسمي للمباراة",
-      title: "الإدارة الترابية والحكامة",
-      sheet: "اللاتمركز الإداري، الجهوية المتقدمة، التنسيق المحلي والسياسات العمومية.",
-      methodology: "الربط بين ميثاق اللاتمركز وأدوار الجماعات الترابية والتقائية السياسات العمومية.",
-      past_topics: ["اللاتمركز الإداري في خدمة انسجام السياسات الترابية"],
-      question: "ما الآلية التي تعزز نجاعة العمل العمومي على المستوى الترابي؟",
-      options: [
-        "اللاتمركز وتكامل البرامج المحلية",
-        "تعدد المساطر دون تنسيق",
-        "غياب تقييم السياسات العمومية"
-      ],
-      answer: 0,
-      correction: "يساعد اللاتمركز الإداري والالتقائية الترابية على ملاءمة السياسات العمومية مع خصوصيات كل مجال."
-    },
-    {
-      id: "admin",
-      label: "المباريات الإدارية",
-      level: "الإدارة العمومية",
-      domain: "المالية العمومية والإصلاحات",
-      deadline: "حسب إعلانات التشغيل العمومي والوزارات",
-      title: "المباريات الإدارية — المالية والإصلاحات",
-      sheet: "الميزانية المبنية على النجاعة، الحماية الاجتماعية، التحول الرقمي والمرفق العام.",
-      methodology: "تحديد الرهان الاستراتيجي وتحليل الآلية المالية أو التنظيمية والأثر على المرتفق.",
-      past_topics: ["نجاعة الإنفاق العمومي وجودة الخدمة المقدمة للمرتفق"],
-      question: "ما الهدف الأساسي لإصلاح التدبير العمومي القائم على النتائج؟",
-      options: [
-        "نجاعة الإنفاق والمساءلة وجودة الخدمة للمرتفق",
-        "إلغاء المراقبة الميزانياتية",
-        "تقليص الشفافية"
-      ],
-      answer: 0,
-      correction: "يربط التدبير القائم على النتائج الاعتمادات المرصودة بالأهداف والأثر الفعلي على المواطن."
-    }
-  ]
-};
-
-const DOC_TYPES = {
-  fr: {
-    publication_scientifique: "Publication scientifique",
-    statistique: "Statistique / Jeu de données",
-    rapport: "Rapport",
-    rapport_institutionnel: "Rapport institutionnel",
-    document_juridique: "Document juridique",
-    article: "Article",
-    article_presse: "Article de presse",
-    concours: "Concours / Ressource",
-    ressource_pedagogique: "Ressource pédagogique"
-  },
-  ar: {
-    publication_scientifique: "منشور علمي",
-    statistique: "إحصائية / مجموعة بيانات",
-    rapport: "تقرير",
-    rapport_institutionnel: "تقرير مؤسساتي",
-    document_juridique: "وثيقة قانونية",
-    article: "مقال",
-    article_presse: "مقال صحفي",
-    concours: "مباراة / مورد",
-    ressource_pedagogique: "مورد بيداغوجي"
-  }
-};
-
-const CONFIDENCE_LABELS = {
-  fr: {
-    eleve: "Confiance élevée",
-    moyen: "Confiance moyenne",
-    faible: "Confiance faible"
-  },
-  ar: {
-    eleve: "موثوقية عالية",
-    moyen: "موثوقية متوسطة",
-    faible: "موثوقية منخفضة"
-  }
-};
-
-const LANG_LABELS = {
-  fr: {
-    fr: "Français",
-    en: "Anglais",
-    ar: "Arabe"
-  },
-  ar: {
-    fr: "الفرنسية",
-    en: "الإنجليزية",
-    ar: "العربية"
   }
 };
 
@@ -611,19 +437,6 @@ function loadJsonStorage(key, fallback) {
   }
 }
 
-function loadAcademyProgress() {
-  try {
-    const raw = localStorage.getItem(ACADEMY_PROGRESS_KEY);
-    // The full Academy catalogue is loaded asynchronously. Validate the
-    // answer shape now, but defer question/option validation until that
-    // catalogue has arrived so valid answers beyond the fallback questions
-    // are not discarded during startup.
-    return parseAcademyProgressStorage(raw);
-  } catch {
-    return {};
-  }
-}
-
 function saveJsonStorage(key, value) {
   try {
     localStorage.setItem(key, JSON.stringify(value));
@@ -699,11 +512,6 @@ let dateFromFilter = "";
 let dateToFilter = "";
 let sortOrder = "newest";
 let selectedPrincipleIndex = 0;
-let selectedAcademyIndex = 0;
-let quizAnswers = loadAcademyProgress();
-let academyCatalogueLoaded = false;
-let academyProgressNotice = "";
-let selectedQuizQuestionIndex = 0;
 let searchQuery = "";
 let scienceAuthorFilter = "";
 let scienceDisciplineFilter = "";
@@ -1910,26 +1718,6 @@ function render() {
   const c = COPY[lang];
   const themes = THEMES[lang];
   const principles = PRINCIPLES[lang];
-  const tracks = ACADEMY_TRACKS[lang];
-  const academyProgressSummary = getAcademyProgressSummary(tracks, quizAnswers);
-  const spaces = SPACES[lang];
-  const activeTheme = themes[selectedThemeIndex] || themes[0];
-  const activeTrack = tracks[selectedAcademyIndex] || tracks[0];
-  const quizQuestions = Array.isArray(activeTrack.questions) && activeTrack.questions.length
-    ? activeTrack.questions
-    : [{ question: activeTrack.question, options: activeTrack.options, answer: activeTrack.answer, correction: activeTrack.correction }];
-  const activeQuizQuestion = quizQuestions[Math.min(selectedQuizQuestionIndex, quizQuestions.length - 1)];
-  const quizAnswerKey = `${activeTrack.id}:${selectedQuizQuestionIndex}`;
-  const selectedQuizOption = Object.prototype.hasOwnProperty.call(quizAnswers, quizAnswerKey)
-    ? quizAnswers[quizAnswerKey]
-    : null;
-  const quizAnsweredCount = quizQuestions.filter((_, qIdx) =>
-    Object.prototype.hasOwnProperty.call(quizAnswers, `${activeTrack.id}:${qIdx}`)
-  ).length;
-  const quizCorrectCount = quizQuestions.filter((question, qIdx) =>
-    Object.prototype.hasOwnProperty.call(quizAnswers, `${activeTrack.id}:${qIdx}`)
-    && quizAnswers[`${activeTrack.id}:${qIdx}`] === question.answer
-  ).length;
   const activeSpaceObj = spaces.find((s) => s.id === activeSpace) || spaces[0];
   const activeArticleItem = activeArticleId ? indexItems.find((item) => getItemKey(item) === activeArticleId) || null : null;
   document.title = activeArticleItem
@@ -1966,8 +1754,6 @@ function render() {
 
   const app = document.getElementById("app");
   if (!app) return;
-
-  const isCorrect = selectedQuizOption === activeQuizQuestion.answer;
 
   app.innerHTML = `
     <header class="topbar">
@@ -2431,73 +2217,6 @@ function render() {
     document.getElementById("research")?.scrollIntoView({ behavior: "smooth" });
   });
 
-  document.querySelectorAll("[data-academy-export]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const payload = {
-        format: "kitn-academy-progress",
-        version: 1,
-        exportedAt: new Date().toISOString(),
-        answers: mergeAcademyProgress({}, quizAnswers, ACADEMY_TRACKS[lang])
-      };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-      const objectUrl = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = objectUrl;
-      link.download = "kitn-academy-progress.json";
-      link.click();
-      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
-      academyProgressNotice = lang === "ar" ? "تم تجهيز نسخة من تقدمك." : "Sauvegarde téléchargée.";
-      render();
-    });
-  });
-
-  document.querySelectorAll("[data-academy-import]").forEach((input) => {
-    input.addEventListener("change", async () => {
-      const file = input.files?.[0];
-      if (!file) return;
-      try {
-        if (file.size > 1024 * 1024) {
-          throw new Error("Backup file exceeds the 1 MiB safety limit");
-        }
-        const payload = JSON.parse(await file.text());
-        if (payload?.format !== "kitn-academy-progress" || payload?.version !== 1) {
-          throw new Error("Unsupported backup format");
-        }
-        // The user can import immediately after opening Academy, before its
-        // full catalogue fetch completes. In that window, validate only the
-        // answer shape; initAcademy() will validate question/option indexes
-        // against the real catalogue once it arrives.
-        const availableTracks = academyCatalogueLoaded ? ACADEMY_TRACKS[lang] : null;
-        const imported = mergeAcademyProgress({}, payload.answers, availableTracks);
-        const importedCount = Object.keys(imported).length;
-        const nextAnswers = mergeAcademyProgress(quizAnswers, imported, availableTracks);
-        if (!saveJsonStorage(ACADEMY_PROGRESS_KEY, nextAnswers)) {
-          academyProgressNotice = c.manualStorageErrorMsg;
-        } else {
-          quizAnswers = nextAnswers;
-          academyProgressNotice = lang === "ar"
-            ? `تم استيراد ${importedCount} إجابة.`
-            : `${importedCount} réponse(s) récupérée(s) depuis la sauvegarde.`;
-        }
-      } catch {
-        academyProgressNotice = lang === "ar"
-          ? "تعذر قراءة النسخة. تحقق من الملف."
-          : "Sauvegarde illisible ou incompatible. Vérifie le fichier.";
-      }
-      input.value = "";
-      render();
-    });
-  });
-
-  document.querySelectorAll("[data-academy-progress-idx]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      selectedAcademyIndex = Number(btn.getAttribute("data-academy-progress-idx")) || 0;
-      selectedQuizQuestionIndex = 0;
-      render();
-      document.getElementById("academy")?.scrollIntoView({ behavior: "smooth", block: "start" });
-    });
-  });
-
   document.querySelectorAll("[data-competition-filter]").forEach((btn) => {
     btn.addEventListener("click", () => {
       competitionFilter = btn.getAttribute("data-competition-filter") || "all";
@@ -2512,55 +2231,6 @@ function render() {
       const next = document.querySelector("[data-competition-search]");
       next?.focus();
       if (cursor !== null) next?.setSelectionRange(cursor, cursor);
-    });
-  });
-
-  document.querySelectorAll("[data-academy-idx]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      selectedAcademyIndex = Number(btn.getAttribute("data-academy-idx")) || 0;
-      selectedQuizQuestionIndex = 0;
-      render();
-    });
-  });
-
-  document.querySelectorAll("[data-quiz-question]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      selectedQuizQuestionIndex = Number(btn.getAttribute("data-quiz-question")) || 0;
-      render();
-    });
-  });
-
-  document.querySelectorAll("[data-quiz-reset]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const trackId = ACADEMY_TRACKS[lang][selectedAcademyIndex]?.id || "default";
-      const nextAnswers = Object.fromEntries(
-        Object.entries(quizAnswers).filter(([key]) => !key.startsWith(`${trackId}:`))
-      );
-      if (!saveJsonStorage(ACADEMY_PROGRESS_KEY, nextAnswers)) {
-        academyProgressNotice = c.manualStorageErrorMsg;
-      } else {
-        quizAnswers = nextAnswers;
-        academyProgressNotice = "";
-        selectedQuizQuestionIndex = 0;
-      }
-      render();
-    });
-  });
-
-  document.querySelectorAll("[data-quiz-opt]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const trackId = ACADEMY_TRACKS[lang][selectedAcademyIndex]?.id || "default";
-      const nextAnswers = {
-        ...quizAnswers,
-        [`${trackId}:${selectedQuizQuestionIndex}`]: Number(btn.getAttribute("data-quiz-opt"))
-      };
-      if (!saveJsonStorage(ACADEMY_PROGRESS_KEY, nextAnswers)) {
-        academyProgressNotice = c.manualStorageErrorMsg;
-      } else {
-        quizAnswers = nextAnswers;
-        academyProgressNotice = "";
-      }
-      render();
     });
   });
 
@@ -2873,34 +2543,6 @@ function render() {
     }
   }
 }
-
-async function initAcademy() {
-  try {
-    const res = await fetch("/data/academy/academy.json", { cache: "no-store" });
-    if (!res.ok) return;
-    const data = await res.json();
-    const hasCatalogue = ["fr", "ar"].some((language) =>
-      Array.isArray(data?.tracks?.[language]) && data.tracks[language].length
-    );
-    if (hasCatalogue && data?.tracks && typeof data.tracks === "object") {
-      if (Array.isArray(data.tracks.fr) && data.tracks.fr.length) {
-        ACADEMY_TRACKS.fr = data.tracks.fr;
-      }
-      if (Array.isArray(data.tracks.ar) && data.tracks.ar.length) {
-        ACADEMY_TRACKS.ar = data.tracks.ar;
-      }
-      // Reconcile saved and just-imported answers only after the real
-      // catalogue is available.
-      academyCatalogueLoaded = true;
-      quizAnswers = normalizeAcademyProgress(quizAnswers, ACADEMY_TRACKS[lang]);
-      saveJsonStorage(ACADEMY_PROGRESS_KEY, quizAnswers);
-      render();
-    }
-  } catch {
-    // Fallback sur les pistes intégrées par défaut
-  }
-}
-
 
 async function initStatistics({ renderOnStart = true } = {}) {
   if (statisticsLoading || statisticsLoaded) return;

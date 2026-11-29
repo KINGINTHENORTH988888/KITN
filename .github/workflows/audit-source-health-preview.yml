@@ -8,6 +8,11 @@ on:
         required: false
         default: "24"
         type: string
+  push:
+    branches:
+      - audit/kitn-quality-review-2026-11
+    paths:
+      - .github/workflows/audit-source-health-preview.yml
 
 # This workflow may collect into its temporary runner workspace, but it has
 # read-only repository permissions and never commits or pushes generated data.
@@ -58,7 +63,7 @@ jobs:
 
       - name: Enforce complete and fresh source diagnostics
         env:
-          MAX_AGE_HOURS: ${{ inputs.max_age_hours }}
+          MAX_AGE_HOURS: ${{ inputs.max_age_hours || '24' }}
         run: |
           PYTHONPATH=. python scripts/validate_sources_health.py --strict --max-age-hours "$MAX_AGE_HOURS"
           cmp --silent data/sources-health.json public/data/sources-health.json

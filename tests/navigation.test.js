@@ -120,8 +120,10 @@ test("each dedicated space updates the browser document title", () => {
   assert.ok(source.includes('${activeSpaceObj.label} | KITN'));
 });
 
-test("returning to the home space also restores the root URL", () => {
-  assert.ok(source.includes('window.history.pushState({ kitnSpace: "all" }, "", SPACE_PATHS.all)'));
+test("returning to the home space also restores the root URL through guarded navigation", () => {
+  assert.match(source, /id="brand-home" data-space-id="all"/);
+  assert.match(source, /id="back-portal-top" data-space-id="all"/);
+  assert.match(source, /window\.history\.pushState\(\{ kitnSpace: activeSpace \}, "", jumpTarget\?\.path \|\| SPACE_PATHS\[activeSpace\] \|\| "\/"\)/);
 });
 
 

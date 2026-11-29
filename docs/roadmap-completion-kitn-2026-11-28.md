@@ -1327,12 +1327,12 @@ Priorité inchangée : obtenir une exécution CI sur une tête actuelle, puis po
 
 ## Reprise vérifiée — 29 novembre 2026, session complémentaire
 
-**Ce bloc remplace les anciens chiffres d'état de branche/CI et constitue le point de reprise prioritaire.** Les validations décrites ci-dessous concernent la tête exacte 5de30c58dcc0169edbf4c47dc1a7ab6fea50e936.
+**Ce bloc remplace les anciens chiffres d'état de branche/CI et constitue le point de reprise prioritaire.** Les validations décrites ci-dessous concernent la tête exacte 1ebd8c83801083ebe8bcb68e68efea516cdce4df.
 
 ### Branche et PR
-- HEAD : 5de30c58dcc0169edbf4c47dc1a7ab6fea50e936.
+- HEAD : 1ebd8c83801083ebe8bcb68e68efea516cdce4df.
 - PR #22 : ouverte, toujours en brouillon, mergeable=true, mergeable_state=clean.
-- Comparaison avec main : **1 028 commits en avance, 0 en retard**.
+- Comparaison avec main : **1 030 commits en avance, 0 en retard**.
 - Aucun merge, aucune modification de main, aucune publication sur le domaine de production.
 - Les validations PR restent en lecture seule ; le job collect-and-update est ignoré.
 
@@ -1345,9 +1345,10 @@ Priorité inchangée : obtenir une exécution CI sur une tête actuelle, puis po
 - Mise à niveau du prototype Astro de ^4.16.0 vers ^7.4.13. Le build Astro utilise désormais Node **22.23.5** ; le build Vite racine reste sous Node 20.
 - Audit npm après mise à niveau Astro : **0 vulnérabilité** sur les 196 paquets installés. Le build statique Astro a généré les six pages : accueil, veille, bibliothèque, favoris, fiche et Academy.
 - Audit npm racine : **0 vulnérabilité**.
+- Le workflow principal fait maintenant échouer la CI si l'audit npm racine ou Astro détecte au moins une vulnérabilité ; une erreur de lecture de l'audit échoue également.
 
 ### CI sur la tête exacte 5de30c5
-Les trois workflows associés à ce SHA sont terminés avec succès :
+Les trois workflows associés au SHA de code 1ebd8c83801083ebe8bcb68e68efea516cdce4df sont terminés avec succès :
 - Tests : **248 tests Python réussis**.
 - KITN Veille Automatisée : couverture de santé, validations HCP, validateur Al Alam, miroirs de données, **173 tests frontend réussis**, build Vite et build Astro 7 réussis.
 - HCP EMO Live Validation : validation live et génération de l'artefact de prévisualisation réussies.

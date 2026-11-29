@@ -146,3 +146,8 @@ Filtres souhaités : Échelle 11, Administrateur, IRAT, Commissaire DGSN, corres
 - Les données historiques de l'ancienne Academy sont conservées dans le dépôt, mais son chargement public a été désactivé pour éviter une suppression irréversible pendant la migration.
 
 **Validation restante :** les tests unitaires ajoutés couvrent la qualification, l'extraction HTML et la persistance des métadonnées. Ils doivent encore être exécutés par GitHub Actions sur le dernier SHA. Aucune collecte Emploi Public en direct n'a été déclenchée pendant cette modification ; le contenu réel affiché dépendra de la prochaine collecte autorisée du pipeline.
+
+
+### Règle de publication publique renforcée
+
+Seules les annonces classées « correspondance_forte » apparaissent dans le flux public. Les annonces « à vérifier » restent dans l'index de travail et ne sont pas publiées tant qu'une validation éditoriale n'a pas levé l'ambiguïté. Les annonces « hors profil » sont exclues du flux. Cette règle s'applique aux deux interfaces présentes dans le dépôt : l'application Vite (src/) et le site Astro (web/).

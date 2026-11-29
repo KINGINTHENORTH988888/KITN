@@ -13,6 +13,7 @@ import {
   parseStatisticsPeriod,
   getCoreStatistics,
   isCoreStatistic,
+  getStatisticComparisonLabel,
 } from "../src/statistics.js";
 
 test("category filtering uses the stable pole before a descriptive category label", () => {
@@ -239,4 +240,24 @@ test("matching a familiar label alone cannot promote an unreviewed series", () =
   assert.equal(isCoreStatistic({ label_fr: "Taux directeur" }), false);
   assert.equal(isCoreStatistic({ label_fr: "Population totale" }), false);
   assert.equal(isCoreStatistic({ indicator_code: "BAM_CKAN_CONTREPARTIES_DE_M3_CR_ANCES_DE_BAM", label_fr: "Créances de BAM" }), false);
+});
+
+
+test("comparison labels never invent an annual or quarterly cadence", () => {
+  assert.equal(
+    getStatisticComparisonLabel({ history: [{ year: "2014" }, { year: "2022" }] }),
+    "par rapport à l’observation précédente",
+  );
+  assert.equal(
+    getStatisticComparisonLabel({ history: [{ year: "2023" }, { year: "2024" }] }, "ar"),
+    "مقارنة بالملاحظة السابقة",
+  );
+  assert.equal(
+    getStatisticComparisonLabel({ comparison_label_fr: "par rapport au trimestre précédent" }),
+    "par rapport au trimestre précédent",
+  );
+  assert.equal(
+    getStatisticComparisonLabel({ comparison_label_ar: "مقارنة بالفترة السابقة" }, "ar"),
+    "مقارنة بالفترة السابقة",
+  );
 });

@@ -176,3 +176,37 @@ Les commits de synchronisation de l'index sur la branche sont `e27da97538c9c8143
 ### CI après synchronisation
 
 Le workflow `.github/workflows/tests.yml` se déclenche sur les pushes de la branche d'audit lorsque des fichiers `docs/**` changent. Le présent ajout documentaire déclenche donc les suites Python et frontend. Les résultats doivent être lus depuis GitHub Actions avant de déclarer les tests réussis ; aucun résultat n'est présumé dans ce document.
+
+
+## Annexe — reconstruction sur main courant et contrôle de l'archive Academy
+
+### Réconciliation Git sans réécriture d'historique
+
+- Branche isolée `audit/kitn-reconciled-main-2026-11-29` créée depuis `main` au commit `52caf3b97c645af7ec83aac9da60a9b2c25cef12`.
+- Les 116 chemins de contenu différents de la branche d'audit ont été réappliqués en un commit, en réutilisant les blobs Git existants.
+- Les six chemins présents dans main mais absents de l'ancienne branche ont été conservés à la reconstruction : cinq fichiers `__pycache__` et l'ancien asset public Academy.
+- Comparaison Git : `ahead`, 1 commit devant, 0 derrière, merge-base égal au commit courant de main. Aucune modification de main et aucune fusion.
+- Les workflows Tests et KITN Veille Automatisée ont été activés pour cette branche. Le job de collecte/mise à jour reste exclu sur cette branche.
+
+### Contrôle Academy : archive conservée, copie publique retirée
+
+Le premier contrôle frontend a échoué sur `legacy Academy course catalogue remains archived but is no longer a public asset`, car la copie publique avait été conservée lors de la reconstruction.
+
+Avant retrait, les données ont été comparées :
+- Archive `data/academy/academy.json` : version 1.1, pistes FR et AR, 9 identifiants.
+- Ancienne copie publique : version 1.1, pistes FR et AR, 3 identifiants.
+- Les 3 identifiants de la copie publique sont tous présents dans l'archive.
+
+Le correctif retire uniquement `public/data/academy/academy.json` et conserve intégralement `data/academy/academy.json`. L'historique pédagogique est donc conservé dans l'archive non publique.
+
+### Santé des sources : snapshot versionné et audit temporaire
+
+Le registre déclare 22 sources activées. Le snapshot versionné contient 20 diagnostics, horodatés `2026-11-28T16:19:02Z` : 12 OK, 1 avertissement et 7 erreurs. Les identifiants absents sont `alalam_ar` et `hcp_social_indicators_2026` ; ils restent non vérifiés.
+
+L'artefact temporaire du workflow en lecture seule `46323075775` a produit le 29 novembre à 23:23:43 UTC un rapport de 22 lignes : 13 OK, 7 avertissements, 2 erreurs, 1 208 éléments collectés et 142 acceptés. Il n'a pas été publié ni copié dans les snapshots versionnés. Anomalies observées : OpenAlex HTTP 429, MONIA HTTP 403 et 9 éléments Al Alam collectés dont aucun n'a passé le filtre de pertinence. Les cinq sous-sources OpenAlex différées par coupe-circuit ne sont pas cinq erreurs HTTP indépendantes.
+
+### Cibles de déploiement et recette interactive
+
+Le site public Pages actif est l'application Vite racine (`index.html`, `src/`, build `dist/`). `web/` est un prototype Astro distinct ; `wrangler.jsonc` pointe vers `web/dist`. Un succès de build Worker Astro ne valide donc pas à lui seul la version Vite publique. Aucun déploiement de production n'a été effectué.
+
+La recette navigateur interactive (clics d'en-tête, précédent/suivant, RTL) n'a pas démarré : le portefeuille du fournisseur d'automatisation était négatif. Aucun rechargement de crédit n'a été effectué. Les tests unitaires ne remplacent pas cette recette réelle.

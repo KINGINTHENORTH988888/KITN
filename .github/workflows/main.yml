@@ -28,6 +28,7 @@ on:
     branches:
       - main
       - "chatgpt/kitn-stabilisation-2026-11"
+      - "audit/kitn-quality-review-2026-11"
     paths:
       - ".github/workflows/main.yml"
       - "pipeline/**"

@@ -72,6 +72,11 @@ test("today and yesterday labels are anchored to the generated statistics date",
   assert.equal(parseStatisticsPeriod("Veille", "2026-11-27T04:00:00Z")?.toISOString(), "2026-11-26T00:00:00.000Z");
 });
 
+test("relative statistical periods safely reject an invalid explicit calendar anchor", () => {
+  assert.equal(parseStatisticsPeriod("Aujourd'hui", "2026-02-31T04:00:00Z"), null);
+  assert.equal(parseStatisticsPeriod("Hier", "2026-13-01T04:00:00Z"), null);
+});
+
 test("five-year range filters by calendar period, not by number of observations", () => {
   const history = [
     { year: "2021-11-26", value: 1 },

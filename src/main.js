@@ -1718,8 +1718,10 @@ const SPACE_VISUALS = {
     src: "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/Moroccan_Parliament_Building.jpg/1280px-Moroccan_Parliament_Building.jpg",
     altFr: "Façade du Parlement marocain à Rabat",
     altAr: "واجهة البرلمان المغربي بالرباط",
-    credit: "Fernando Pascullo · Wikimedia Commons · CC BY-SA 4.0",
-    url: "https://commons.wikimedia.org/wiki/File:Moroccan_Parliament_Building.jpg"
+    credit: "Fernando Pascullo · Wikimedia Commons",
+    url: "https://commons.wikimedia.org/wiki/File:Moroccan_Parliament_Building.jpg",
+    licenseLabel: "CC BY-SA 4.0",
+    licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/"
   },
   science: {
     src: "https://images.pexels.com/photos/6550123/pexels-photo-6550123.jpeg?auto=compress&cs=tinysrgb&w=1200",
@@ -1754,7 +1756,10 @@ function renderSpaceVisual(space) {
       <img src="${visual.src}" alt="${escapeHtml(isAr ? visual.altAr : visual.altFr)}" loading="lazy" decoding="async" />
       <figcaption>
         <span>${escapeHtml(isAr ? "صورة توضيحية · " + spaceLabel : "Repère visuel · " + spaceLabel)}</span>
-        <a href="${visual.url}" target="_blank" rel="noopener noreferrer">${escapeHtml(visual.credit)}</a>
+        <span class="space-photo-credit">
+          <a href="${visual.url}" target="_blank" rel="noopener noreferrer">${escapeHtml(visual.credit)}</a>
+          ${visual.licenseUrl ? `<a href="${visual.licenseUrl}" target="_blank" rel="noopener noreferrer">${escapeHtml(visual.licenseLabel)}</a>` : ""}
+        </span>
       </figcaption>
     </figure>`;
 }

@@ -41,6 +41,8 @@ class TestEmploiPublicCompetitionExtraction(unittest.TestCase):
         self.assertEqual(item["concours"]["administration"], "Ministère de l'Économie et des Finances")
         self.assertIn("Master", item["concours"]["diploma"])
         self.assertIn("Gestion", item["concours"]["specialty"])
+        self.assertIn("management", item["concours"]["specialty"])
+        self.assertIn("Nationalité marocaine", item["concours"]["conditions"])
         self.assertIn("45 ans", item["concours"]["age"])
         self.assertEqual(item["concours"]["posts"], 12)
         self.assertEqual(item["concours"]["deadline_date"], "2026-12-15")

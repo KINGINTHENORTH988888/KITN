@@ -314,7 +314,7 @@ def main() -> int:
             "| seuil :",
             result["max_age_hours"],
         )
-    if not result["missing_source_ids"] and result["freshness_status"] == "fresh":
+    if not result["missing_source_ids"] and result["freshness_status"] == "fresh" and result["diagnostics_complete"]:
         print("SOURCE HEALTH OK: couverture complète et rapport récent.")
     print("Ce contrôle est statique : une collecte réelle reste nécessaire pour actualiser le rapport.")
     if args.strict and (result["missing_source_ids"] or result["freshness_status"] != "fresh" or not result["diagnostics_complete"]):

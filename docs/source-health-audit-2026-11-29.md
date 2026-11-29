@@ -127,3 +127,20 @@ L'analyse directe du JSON régional de la branche donne :
 - toutes les séries ont un historique non vide et une dernière observation présente dans le champ `latest`.
 
 Les valeurs nulles sont donc documentées, pas des zéros. Elles doivent être conservées telles quelles dans toute fusion. Le contrôle structurel confirme les identifiants, les historiques et les drapeaux qualité ; il ne remplace pas une validation métier de chaque valeur source ni une vérification visuelle de l'interface.
+
+
+## Annexe — état Git de la PR et risque de fusion
+
+Contrôle GitHub effectué après les commits de documentation :
+
+- PR `#22` : ouverte, brouillon, non fusionnée.
+- Branche source : `audit/kitn-quality-review-2026-11`.
+- Base `main` : `52caf3b97c645af7ec83aac9da60a9b2c25cef12`.
+- Tête audit : `d692376b3a652efbf57ae4464b0e43660e3bfc23`.
+- Comparaison GitHub : état `diverged`, 1 567 commits en avance et 2 commits de retard sur `main`.
+- API Pull Request : `mergeable=false`, `mergeable_state=dirty`.
+- 121 fichiers modifiés ; 285 253 additions et 226 930 suppressions selon l'API GitHub.
+
+Ce statut est un bloqueur majeur indépendant de la qualité des tests. Il ne faut pas tenter de fusionner la PR en l'état, ni conclure qu'un simple rafraîchissement des snapshots suffira. Les fichiers de données volumineux (`data/statistics.json`, index et miroirs publics), les workflows, le pipeline et l'application doivent être comparés au point de divergence avant toute résolution.
+
+L'API consultée ne fournit pas ici une liste fiable des chemins exacts en conflit. Aucun chemin de conflit n'est donc inventé dans ce rapport. Prochaine opération sûre : identifier le merge-base, récupérer les deux commits de `main` absents de la branche, produire un plan de réconciliation fichier par fichier et seulement ensuite proposer une branche de préparation dédiée. Ne pas rebaser, fusionner ou écraser `main` sans validation explicite.

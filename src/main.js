@@ -2738,7 +2738,18 @@ document.addEventListener("click", (event) => {
   event.preventDefault();
   document.querySelectorAll(".navigation-error").forEach((notice) => notice.remove());
 
-  const previousSpace = activeSpace;
+  const previousNavigationState = {
+    activeSpace,
+    activeArticleId,
+    statisticsView,
+    statisticsCategory,
+    statisticsPage,
+    selectedSinglePoleFilter,
+    selectedPolesFilter,
+    activePoleLabel,
+    mobileMenuOpen,
+    mobileOpenSubmenu
+  };
   activeSpace = btn.getAttribute("data-space-id") || "all";
   activeArticleId = null;
   if (btn.hasAttribute("data-stat-view-shortcut")) statisticsView = "regional";
@@ -2761,7 +2772,16 @@ document.addEventListener("click", (event) => {
   try {
     render();
   } catch (error) {
-    activeSpace = previousSpace;
+    activeSpace = previousNavigationState.activeSpace;
+    activeArticleId = previousNavigationState.activeArticleId;
+    statisticsView = previousNavigationState.statisticsView;
+    statisticsCategory = previousNavigationState.statisticsCategory;
+    statisticsPage = previousNavigationState.statisticsPage;
+    selectedSinglePoleFilter = previousNavigationState.selectedSinglePoleFilter;
+    selectedPolesFilter = previousNavigationState.selectedPolesFilter;
+    activePoleLabel = previousNavigationState.activePoleLabel;
+    mobileMenuOpen = previousNavigationState.mobileMenuOpen;
+    mobileOpenSubmenu = previousNavigationState.mobileOpenSubmenu;
     console.error("KITN navigation render failed:", error);
     // Restore the previous view if the destination renderer failed part-way.
     try { render(); } catch (restoreError) {

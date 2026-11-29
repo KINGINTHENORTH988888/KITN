@@ -2124,3 +2124,29 @@ Contrôle distant en lecture seule de la branche et du dépôt effectué le 29 n
 - Le commit `52caf3b` observé dans le dépôt est un commit de collecte automatique du 29 novembre à 16:23 UTC, limité aux cinq fichiers de données générées ; aucun workflow PR ni status check n'y est associé. Il ne valide donc pas la tête de la branche d'audit.
 
 **Actions immédiates :** obtenir le SHA exact de la tête de la branche, exécuter les contrôles sur ce SHA, lancer une collecte cohérente sur la branche isolée, vérifier les 22 lignes de santé et les 22 diagnostics, puis analyser les éventuels rejets avant toute publication de preview. Ne pas toucher à `main` ni à la production.
+
+
+## Audit approfondi des jeux de données — 29 novembre 2026
+
+Contrôle statique des instantanés de données de la branche (sans appel aux fournisseurs et sans modification des données publiées).
+
+### Statistiques nationales
+- `data/statistics.json` : 853 indicateurs déclarés et 853 objets réels ; aucun identifiant dupliqué ; aucune série sans historique ; aucune observation non numérique/non finie ; aucune période dupliquée ; aucune métadonnée de base manquante.
+- Répartition observée : 828 séries Banque Al-Maghrib CKAN, 9 MEF, 8 HCP social, 6 Banque mondiale, 2 BAM autres. Répartition par pôle : 842 économie/finances publiques et 11 société/développement humain. Cette concentration doit être évaluée côté produit (équilibre éditorial), pas traitée comme une erreur d'intégrité.
+- Les libellés identiques existent pour plusieurs séries BAM ; leur identité doit rester fondée sur le code/source/secteur et non sur le libellé seul.
+
+### Statistiques régionales
+- `data/regional-statistics.json` : 342 séries déclarées et 342 objets réels ; aucune clé dupliquée ; aucun historique vide ; aucune période dupliquée ; aucune observation non numérique/non finie.
+- 24 séries HCP du marché du travail sont entièrement `null` pour les périodes conservées, principalement pour les zones Dakhla-Oued Ed-Dahab et Laâyoune-Sakia El Hamra. Les observations portent explicitement `quality_flag=not_available` ; elles ne doivent pas être converties en zéro ni présentées comme des valeurs mesurées. Le validateur régional autorise ces valeurs nulles uniquement avec un indicateur de qualité explicite.
+- 79 observations régionales nulles au total ; ce sont des valeurs manquantes signalées, pas des zéros.
+
+### Index documentaire
+- `data/index/search-index.json` : 269 notices déclarées et 269 réelles ; aucun identifiant dupliqué ; aucun titre vide ; aucun espace cible manquant.
+- 24 notices sont signalées comme dates futures/anormales et doivent rester soumises à vérification ; ne pas les supprimer sans vérifier les métadonnées originales.
+- Trois notices manuelles n'ont pas de `url_publication` : `kitn_manual_biblio_securite`, `kitn_manual_chiffres_macro` et `kitn_manual_veille_gouvernance`. Leur provenance éditoriale doit être explicitée dans la fiche ou dans un champ de référence documentaire ; ne pas inventer d'URL.
+
+### Miroirs publics
+- Les SHA des instantanés nationaux, régionaux et documentaires consultés correspondent entre `data/` et `public/data/` ; les miroirs examinés sont donc identiques au niveau du blob Git.
+- Les instantanés de statistiques et de statistiques régionales sont datés du 27 novembre 2026 à 20:01:29 UTC ; l'index documentaire est daté du 28 novembre 2026 à 16:19:02 UTC. La cohérence structurelle ne remplace pas une vérification de fraîcheur des sources.
+
+**Conclusion :** aucun défaut d'intégrité structurelle majeur n'a été confirmé dans ces trois instantanés. Les points de travail prioritaires sont la fraîcheur réelle, l'équilibre éditorial des 853 indicateurs, la transparence des 24 séries régionales indisponibles, les 3 notices manuelles sans URL et la vérification des 24 dates documentaires signalées.

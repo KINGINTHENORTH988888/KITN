@@ -311,3 +311,22 @@ test("the four essential regional indicators exist in the published HCP dataset"
     assert.ok(rows.some((item) => Array.isArray(item.history) && item.history.some((point) => Number.isFinite(Number(point.value)))), `missing numeric history for ${option.code}`);
   }
 });
+
+
+test("uses a clear HCP employment-rate label and exposes the last valid period index", () => {
+  const model = buildRegionalStatisticsModel(payload, "HCP_EMO_REGIONAL_EMPLOYMENT_RATE", "all");
+  assert.equal(model.selectedIndicator.labelFr, "Taux d’emploi");
+  assert.equal(model.selectedIndicator.labelAr, "معدل التشغيل");
+  assert.equal(model.latestPeriod, "T3/2026");
+  assert.equal(model.latestPeriodIndex, model.periods.indexOf("T3/2026"));
+});
+
+test("regional latest period index ignores malformed trailing period labels", () => {
+  const malformedPayload = structuredClone(payload);
+  const series = malformedPayload.series.find((item) => item.geography_code === "MAR" && item.residence_scope === "all");
+  series.history.push({ year: "2026-02-31", value: 999 });
+  const model = buildRegionalStatisticsModel(malformedPayload, "HCP_EMO_REGIONAL_STRICT_UNEMPLOYMENT", "all");
+  assert.equal(model.latestPeriod, "T3/2026");
+  assert.equal(model.latestPeriodIndex, model.periods.indexOf("T3/2026"));
+  assert.notEqual(model.latestPeriodIndex, model.periods.length - 1);
+});

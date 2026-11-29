@@ -713,12 +713,14 @@ let favoritesOnly = false;
 let resultsPage = 1;
 let lastResultsFilterKey = "";
 const RESULTS_PAGE_SIZE = 24;
+const legacyFavorites = loadJsonStorage(LEGACY_FAVORITES_KEY, []);
 let favorites = normalizeFavoriteEntries(
   loadJsonStorage(FAVORITES_KEY, []),
-  loadJsonStorage(LEGACY_FAVORITES_KEY, [])
+  legacyFavorites
 );
-if (favorites.length) saveJsonStorage(FAVORITES_KEY, favorites);
-try { localStorage.removeItem(LEGACY_FAVORITES_KEY); } catch { /* Keep the canonical in-memory list when storage is unavailable. */ }
+if (legacyFavorites.length && saveJsonStorage(FAVORITES_KEY, favorites)) {
+  try { localStorage.removeItem(LEGACY_FAVORITES_KEY); } catch { /* The canonical copy is already safe. */ }
+}
 let manualItems = loadJsonStorage(MANUAL_ITEMS_KEY, []);
 let statusOverrides = {};
 let activeModalItem = null;

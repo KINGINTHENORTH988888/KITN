@@ -1331,7 +1331,7 @@ def collect_emploi_public(source: dict) -> list[dict]:
         code_m = re.search(r"Code du concours\s*:\s*([A-Z0-9/.-]+)", body, re.I)
         deadline_m = re.search(r"Délai de dépôt des candidatures\s+(.+?)(?=\s*(?:Date du concours|Date de publication|Téléchargement|Description))", body, re.I)
         exam_m = re.search(r"Date du concours\s+(.+?)(?=\s*(?:Date de publication|Téléchargement|Description))", body, re.I)
-        published_m = re.search(r"Date de publication\\s+(.+?)(?=\\s*(?:Téléchargement|Description))", body, re.I)
+        published_m = re.search(r"Date de publication\s+(.+?)(?=\s*(?:Téléchargement|Description))", body, re.I)
         diploma_m = re.search(r"\b(?:Diplôme(?:s)?(?:\s+(?:requis|demandé(?:s)?)?)?|Niveau d['’]études)\s*:?\s*(.+?)(?=\s*(?:\bSpécialité\b|\bSpécialités\b|\bOption\b|\bConditions\b|\bProfil\b|\bAge\b|\bÂge\b|\bDélai\b|\bDate du concours\b|\bDate de publication\b|\bTéléchargement\b|\bDescription\b))", body, re.I)
         specialty_m = re.search(r"\b(?:Spécialité(?:s)?|Option(?:s)?|Filière(?:s)?)\s*:?\s*(.+?)(?=\s*(?:\bConditions\b|\bProfil\b|\bAge\b|\bÂge\b|\bDélai\b|\bDate du concours\b|\bDate de publication\b|\bTéléchargement\b|\bDescription\b))", body, re.I)
         conditions_m = re.search(r"\b(?:Conditions de participation|Conditions(?: d['’]accès)?|Profil recherché)\s*:?\s*(.+?)(?=\s*(?:\bDélai de dépôt\b|\bDate du concours\b|\bDate de publication\b|\bTéléchargement\b|\bDescription\b))", body, re.I)

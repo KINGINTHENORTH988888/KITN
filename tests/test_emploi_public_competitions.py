@@ -15,7 +15,7 @@ class TestEmploiPublicCompetitionExtraction(unittest.TestCase):
         listing = f'<html><body><a href="{DETAIL_URL}">Avis de concours de recrutement de Ministère X</a></body></html>'
         detail = """
         <html><body>
-        Administration qui recrute Ministère de l'Économie et des Finances
+        Administration qui recrute : Ministère de l'Économie et des Finances
         Grade : Administrateur 2ème grade - échelle 11
         Nombre de postes : 12
         Diplôme requis : Master ou diplôme reconnu équivalent
@@ -23,9 +23,9 @@ class TestEmploiPublicCompetitionExtraction(unittest.TestCase):
         Conditions de participation : Nationalité marocaine
         Code du concours : ABC123
         Âge maximum : 45 ans
-        Délai de dépôt des candidatures 15/12/2026
-        Date du concours 20/12/2026
-        Date de publication 01/11/2026
+        Délai de dépôt des candidatures : 15/12/2026
+        Date du concours : 20/12/2026
+        Date de publication : 01/11/2026
         Téléchargement
         <a href="/media/avis.pdf">Arrêté du concours</a>
         </body></html>

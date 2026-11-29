@@ -244,7 +244,7 @@ const uniqueMonths = [
 
     function getFavs() {
       try {
-        const raw = JSON.parse(localStorage.getItem('kitn_favorites') || '[]');
+        const raw = JSON.parse(localStorage.getItem('kitn_favorites_v1') || localStorage.getItem('kitn_favorites') || '[]');
         return new Set(Array.isArray(raw) ? raw : []);
       } catch {
         return new Set();
@@ -253,10 +253,18 @@ const uniqueMonths = [
 
     function toggleFav(id) {
       const favs = getFavs();
-      if (favs.has(id)) favs.delete(id);
-      else favs.add(id);
+      const key = `id:${String(id ?? '').trim().toLowerCase()}`;
+      const isSaved = [...favs].some((entry) => String(entry).trim().toLowerCase() === key || String(entry).trim().toLowerCase() === String(id ?? '').trim().toLowerCase());
+      if (isSaved) {
+        for (const entry of [...favs]) {
+          const normalized = String(entry).trim().toLowerCase();
+          if (normalized === key || normalized === String(id ?? '').trim().toLowerCase()) favs.delete(entry);
+        }
+      } else if (key !== 'id:') {
+        favs.add(key);
+      }
       try {
-        localStorage.setItem('kitn_favorites', JSON.stringify([...favs]));
+        localStorage.setItem('kitn_favorites_v1', JSON.stringify([...favs]));
       } catch {
         return;
       }

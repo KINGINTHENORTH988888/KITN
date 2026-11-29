@@ -1827,3 +1827,17 @@ Tests ajoutés pour garantir que le même rapport périmé passe en mode normal 
 La correction ne rafraîchit pas les données : le snapshot réel reste à 20 lignes pour 22 sources activées. Il doit être remplacé par une collecte réelle avant que la gate stricte puisse passer.
 
 **Progression : 55 % — inchangée.** La correction évite un faux échec de validation de code, mais ne clôt pas la collecte réelle ni les autres phases ouvertes.
+
+## Dernier ajustement du contrôle de santé — 29 novembre 2026
+
+Un dernier garde-fou empêche l'affichage du message vert `SOURCE HEALTH OK` lorsqu'une ligne individuelle est périmée alors que l'horodatage global semble encore récent. Le mode non strict doit afficher l'avertissement et retourner 0 ; le mode strict doit rester bloquant.
+
+Le test CLI vérifie maintenant le code retour, la présence de l'avertissement et l'absence du message vert trompeur. Modification enregistrée dans `1c5313ae54ede7022111d2c2813fc2f76942b475`.
+
+### État du correctif de fraîcheur
+- Le contrôle complet sur le commit `3fbbc699` a réussi alors que le vrai snapshot était âgé de 24,05 heures et incomplet (20 lignes / 22 sources). Il a affiché les avertissements explicites, puis a terminé les validateurs, tests frontend, builds et contrôles de données.
+- La suite Python a exécuté 323 tests avec succès sur le commit `c238fc18807bb4100dfccf8fd657424810476f2b`.
+- L'assertion finale « aucun faux message vert » est ajoutée après ce run et doit être confirmée sur le prochain SHA CI.
+- Le snapshot n'a pas été rafraîchi : une collecte réelle reste requise pour 22 diagnostics récents.
+
+**Progression globale : 55 % — inchangée.**

@@ -134,3 +134,9 @@ Les diagnostics périmés sont retournés dans `stale_health_row_timestamps`, s�
 
 ### Limite opérationnelle
 Le snapshot réel du dépôt reste ancien et incomplet (20 lignes pour 22 sources activées). Le mode non strict peut maintenant signaler cette situation sans faire échouer les contrôles de code ; la gate stricte après une collecte complète doit toujours refuser le snapshot tant qu'il n'a pas 22 diagnostics récents. Aucun statut n'a été inventé et aucune collecte complète n'a été lancée.
+
+## Absence de faux statut vert pour un diagnostic périmé
+
+Un dernier ajustement évite qu'un rapport globalement récent soit annoncé « OK » si une ligne individuelle est déjà périmée. Le message de succès exige désormais `diagnostics_complete=true`. En mode normal, une ligne périmée déclenche un avertissement explicite sans message vert ; en mode strict, elle reste bloquante.
+
+Le test CLI couvre maintenant les trois propriétés ensemble : code retour 0 en mode normal, avertissement présent et absence du message `SOURCE HEALTH OK`. Le test strict continue d'exiger un échec. Cette assertion est ajoutée dans le commit `1c5313ae54ede7022111d2c2813fc2f76942b475` et sera exécutée par le prochain run CI déclenché avec la mise à jour documentaire.

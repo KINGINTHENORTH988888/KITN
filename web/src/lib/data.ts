@@ -9,6 +9,8 @@ export interface CompetitionMetadata {
   diploma?: string;
   diploma_source?: string;
   diploma_evidence?: string;
+  diploma_extraction_status?: string;
+  diploma_pdf_text_chars?: number;
   specialty?: string;
   conditions?: string;
   age?: string;

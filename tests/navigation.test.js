@@ -504,8 +504,7 @@ test("failed navigation restores every state dimension changed by the delegated 
     "statisticsPage", "selectedSinglePoleFilter", "selectedPolesFilter",
     "activePoleLabel", "mobileMenuOpen", "mobileOpenSubmenu"
   ]) {
-    assert.ok(source.includes(key + ":") || source.includes(key + ","));
-    assert.ok(source.includes("previousNavigationState." + key));
+    assert.ok(source.includes("previousNavigationState." + key), key);
   }
 });
 

@@ -156,3 +156,25 @@ Commit code : `2fba462d4ee0792be34183efd62fff7aec6178a9`.
 Commits tests : `158d4fe8274d962d545d0c16d12a08000f0ca675` et `b13a9fadeb52305d41f503ee8c646b1b0f1b047d`.
 
 Le fichier BAM compte désormais sept tests. Ils sont enregistrés sur la branche, mais la CI doit encore s'exécuter sur la tête actuelle avant de considérer cette correction comme validée.
+
+
+## 12. Diagnostic HCP EMO — absence de publication reconnue
+
+L'analyse du snapshot de santé a confirmé que `hcp_labour_statistics` était en avertissement avec zéro élément récupéré. Le validateur live HCP régional, qui contrôle l'extraction PDF régionale, ne constitue pas à lui seul une preuve que le collecteur de publications trimestrielles trouve son article dans les pages de listing.
+
+Amélioration apportée :
+- lorsque les pages officielles sont consultées sans erreur mais qu'aucun article trimestriel EMO n'est reconnu, le collecteur renvoie maintenant un diagnostic explicite au lieu d'une liste vide silencieuse ;
+- le diagnostic indique le nombre de pages officielles consultées et le nombre de liens candidats examinés ;
+- les véritables erreurs de consultation des pages continuent à être remontées comme erreurs, sans être transformées en avertissement bénin ;
+- le pipeline distingue désormais `collecte_statistique_sans_serie` de `collecte_statistique_partielle`, pour ne pas qualifier de « partielle » une collecte qui n'a produit aucune série.
+
+Tests ajoutés :
+- listing HCP sans publication trimestrielle : un diagnostic explicite est retourné et les deux pages sont bien comptabilisées ;
+- le stade de santé distingue zéro série et collecte partielle.
+
+Commits :
+- `76c9c31e62a55e62789660dd3e55c15aa63e5369` — diagnostic collecteur HCP ;
+- `21497a8fb2c089f63658c4cf83f0f40b7c04a606` puis `c2a47e76d8cd471bf6ecfbf6d2a01d4a6c625824` — étape de santé pipeline ;
+- `896bfc1a462def49a0f59d30727fc79d5c4625e8` et `0213fc6fe42ab25557d25f0c6a528480a0aceaeb` — tests de régression.
+
+La suite complète et la CI doivent encore être exécutées sur le SHA de tête avant validation. Le snapshot santé existant reste inchangé ; aucun diagnostic synthétique ni horodatage artificiel n'a été publié.

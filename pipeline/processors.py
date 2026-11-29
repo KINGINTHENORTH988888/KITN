@@ -384,7 +384,7 @@ def process_raw_item(raw: dict, source: dict, now_iso: str | None = None, bypass
             for key, value in competition.items()
             if key in {
                 "administration", "grade", "diploma", "specialty", "conditions",
-                "age", "posts", "deadline", "exam_date", "published_date",
+                "age", "posts", "deadline", "deadline_date", "exam_date", "published_date",
                 "code", "detail_url", "document_url",
             }
         }

@@ -2173,3 +2173,13 @@ Contrôle statique des instantanés de données de la branche (sans appel aux fo
 - Tests de non-régression ajoutés dans `tests/statistics.test.js` pour les deux semestres et les formes alternatives.
 - Commit source : `184022607e12d71737f2da06441372016121f0c2` ; commit tests / tête PR : `d3e437161526b238938f2907ad39447c693f2af1`.
 - Les deux fichiers ont été relus sur la branche et le commit `d3e4371` est la tête de PR #22 au contrôle. Aucun status check ni résultat de workflow n'était encore visible pour ce SHA ; les tests restent donc à exécuter/confirmer dans GitHub Actions avant de considérer la correction validée.
+
+
+## Protection des ancres calendaires invalides — 29 novembre 2026
+
+- Défaut reproduit par lecture du code : un ancrage explicite invalide tel que `2026-02-31T04:00:00Z` renvoyait `null` depuis `anchorAsDate`, puis les libellés relatifs « Aujourd'hui » / « Hier » tentaient d'utiliser cette valeur comme objet Date.
+- Correction : les périodes relatives refusent maintenant une ancre calendaire explicite invalide au lieu de provoquer une exception.
+- Correction complémentaire : le filtre historique utilise une ancre de repli valide si la date explicite est invalide, évitant `new Date(null)` et une coupure artificielle au 1er janvier 1970.
+- Tests ajoutés pour les ancres calendaires invalides en février et les mois hors plage.
+- Commits : `12abbef1f246e5bcf0a885c16d31c8a4b421c18f` (source) et `7cb2b934da163cc89d2f5720d2faee93d322c5a3` (tests).
+- Validation : les fichiers ont été enregistrés sur la branche. L'exécution locale et GitHub Actions n'ont pas pu être confirmées pendant cette session ; ne pas considérer les tests comme verts avant leur exécution.

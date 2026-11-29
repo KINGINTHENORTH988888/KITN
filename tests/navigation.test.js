@@ -497,6 +497,18 @@ test("dedicated space renderers are isolated so a component failure cannot blank
   assert.match(source, /KITN modal render failed:/);
 });
 
+test("failed navigation restores every state dimension changed by the delegated handler", () => {
+  assert.match(source, /const previousNavigationState = \{/);
+  for (const key of [
+    "activeSpace", "activeArticleId", "statisticsView", "statisticsCategory",
+    "statisticsPage", "selectedSinglePoleFilter", "selectedPolesFilter",
+    "activePoleLabel", "mobileMenuOpen", "mobileOpenSubmenu"
+  ]) {
+    assert.ok(source.includes(key + ":") || source.includes(key + ","));
+    assert.ok(source.includes("previousNavigationState." + key));
+  }
+});
+
 test("header section links use immediate SPA navigation without a document reload", () => {
   for (const [id, path] of [
     ["all", "/"],

@@ -2769,9 +2769,15 @@ window.addEventListener("popstate", () => {
     notice.dataset.errorName = String(error?.name || "Error").slice(0, 80);
     notice.dataset.errorMessage = String(error?.message || "Unknown render error").slice(0, 180);
     notice.dataset.renderStage = String(window.__KITN_RENDER_STAGE || "unknown").slice(0, 80);
+    const diagnostic = [
+      String(error?.name || "Error"),
+      String(error?.message || "Unknown render error"),
+      String(window.__KITN_RENDER_STAGE || "unknown")
+    ].join(" · ").slice(0, 280);
+    notice.dataset.diagnostic = diagnostic;
     notice.textContent = lang === "ar"
-      ? "تعذر عرض هذا الفضاء. يرجى المحاولة مجدداً."
-      : "Impossible d'afficher cet espace. Réessayez dans un instant.";
+      ? "تعذر عرض هذا الفضاء. يرجى المحاولة مجدداً. تفاصيل تقنية: " + diagnostic
+      : "Impossible d'afficher cet espace. Réessayez dans un instant. Diagnostic : " + diagnostic;
     document.getElementById("app")?.prepend(notice);
   }
 });
@@ -2844,9 +2850,15 @@ document.addEventListener("click", (event) => {
     notice.dataset.errorName = String(error?.name || "Error").slice(0, 80);
     notice.dataset.errorMessage = String(error?.message || "Unknown render error").slice(0, 180);
     notice.dataset.renderStage = String(window.__KITN_RENDER_STAGE || "unknown").slice(0, 80);
+    const diagnostic = [
+      String(error?.name || "Error"),
+      String(error?.message || "Unknown render error"),
+      String(window.__KITN_RENDER_STAGE || "unknown")
+    ].join(" · ").slice(0, 280);
+    notice.dataset.diagnostic = diagnostic;
     notice.textContent = lang === "ar"
-      ? "تعذر عرض هذا الفضاء. يرجى المحاولة مجدداً."
-      : "Impossible d'afficher cet espace. Réessayez dans un instant.";
+      ? "تعذر عرض هذا الفضاء. يرجى المحاولة مجدداً. تفاصيل تقنية: " + diagnostic
+      : "Impossible d'afficher cet espace. Réessayez dans un instant. Diagnostic : " + diagnostic;
     document.getElementById("app")?.prepend(notice);
     return;
   }

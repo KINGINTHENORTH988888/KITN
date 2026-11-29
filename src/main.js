@@ -1759,9 +1759,16 @@ function renderSafelyAfterAsync(context) {
     notice.dataset.errorMessage = String(error?.message || "Unknown render error").slice(0, 180);
     notice.dataset.renderStage = String(window.__KITN_RENDER_STAGE || "unknown").slice(0, 80);
     notice.dataset.asyncRenderContext = String(context || "unknown").slice(0, 80);
+    const diagnostic = [
+      String(error?.name || "Error"),
+      String(error?.message || "Unknown render error"),
+      String(window.__KITN_RENDER_STAGE || "unknown"),
+      String(context || "unknown")
+    ].join(" · ").slice(0, 280);
+    notice.dataset.diagnostic = diagnostic;
     notice.textContent = lang === "ar"
-      ? "تعذر تحديث هذا الفضاء. يمكنك متابعة استخدام بقية KITN."
-      : "Une erreur a empêché la mise à jour de cet espace. Les autres fonctions restent disponibles.";
+      ? "تعذر تحديث هذا الفضاء. يمكنك متابعة استخدام بقية KITN. تفاصيل تقنية: " + diagnostic
+      : "Une erreur a empêché la mise à jour de cet espace. Les autres fonctions restent disponibles. Diagnostic : " + diagnostic;
     document.getElementById("app")?.prepend(notice);
     return false;
   }

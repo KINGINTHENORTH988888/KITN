@@ -3,7 +3,7 @@ import json
 import unittest
 from pathlib import Path
 from urllib.parse import unquote
-from unittest.mock import Mock, patch
+from unittest.mock import MagicMock, Mock, patch
 
 from pipeline.collectors import (
     _PdfTooLargeError,
@@ -214,7 +214,7 @@ class TestEmploiPublicCompetitionExtraction(unittest.TestCase):
         response = Mock()
         response.headers = {"Content-Length": "5"}
         response.read = Mock()
-        manager = Mock()
+        manager = MagicMock()
         manager.__enter__.return_value = response
         with (
             patch("pipeline.collectors.urlopen", return_value=manager),

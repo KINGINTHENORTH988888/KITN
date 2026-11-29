@@ -603,10 +603,10 @@ test("dedicated space covers adapt to narrow screens and respect reduced motion"
 
 test("document metadata label dictionaries exist for every public renderer", () => {
   for (const name of ["DOC_TYPES", "CONFIDENCE_LABELS", "LANG_LABELS"]) {
-    assert.match(source, new RegExp(`const ${name} = \\\\{`), `${name} must be defined before rendering`);
+    assert.ok(source.includes(`const ${name} = {`), `${name} must be defined before rendering`);
   }
 
-  const docTypes = source.match(/const DOC_TYPES = \\{([\\s\\S]*?)\\n\\};/)?.[1] || "";
+  const docTypes = source.match(/const DOC_TYPES = \{([\s\S]*?)\n\};/)?.[1] || "";
   for (const type of [
     "article_presse",
     "publication_scientifique",
@@ -617,6 +617,6 @@ test("document metadata label dictionaries exist for every public renderer", () 
     "concours",
     "ressource_pedagogique"
   ]) {
-    assert.match(docTypes, new RegExp(`\\\\b${type}:`), `document type label missing: ${type}`);
+    assert.ok(docTypes.includes(`${type}:`), `document type label missing: ${type}`);
   }
 });

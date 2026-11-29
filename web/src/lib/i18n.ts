@@ -118,6 +118,7 @@ export const UI_TEXT = {
     academyDesc:
       'Avis officiels de recrutement sélectionnés selon les diplômes, spécialités et conditions de votre profil.',
     competitionSearch: 'Rechercher un concours, une administration ou une spécialité...',
+    competitionProfile: 'Profil de référence : Master MSMCE (Marketing stratégique et Management commercial et d’entreprise) + Licence en Gestion.',
     competitionAll: 'Toutes',
     competitionStrong: 'Correspondance forte',
     competitionReview: 'À vérifier',
@@ -209,6 +210,7 @@ export const UI_TEXT = {
     academyDesc:
       'إعلانات توظيف رسمية مختارة حسب الشهادات والتخصصات والشروط المناسبة لملفك.',
     competitionSearch: 'ابحث عن مباراة أو إدارة أو تخصص...',
+    competitionProfile: 'الملف المرجعي: ماستر التسويق الاستراتيجي والتدبير التجاري وتسيير المقاولات + الإجازة في التسيير.',
     competitionAll: 'الكل',
     competitionStrong: 'توافق قوي',
     competitionReview: 'يحتاج إلى التحقق',

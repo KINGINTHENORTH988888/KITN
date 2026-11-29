@@ -1,4 +1,9 @@
+import json
+import sys
+import tempfile
 import unittest
+from pathlib import Path
+from unittest.mock import patch
 from datetime import datetime, timezone
 
 from scripts.validate_sources_health import compare_source_health
@@ -214,6 +219,52 @@ class TestSourceHealthCoverage(unittest.TestCase):
         )
         self.assertEqual(result["aggregate_count_mismatches"], ["total_fetched"])
         self.assertFalse(result["coverage_complete"])
+
+    def test_strict_cli_fails_when_enabled_source_is_missing(self):
+        from scripts import validate_sources_health
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            sources_path = root / "sources.json"
+            health_path = root / "sources-health.json"
+            sources_path.write_text(json.dumps([{"id": "a"}, {"id": "b"}]), encoding="utf-8")
+            health_path.write_text(
+                json.dumps({
+                    "updated_at": datetime.now(timezone.utc).isoformat(),
+                    "active_sources": 1,
+                    "total_fetched": 0,
+                    "total_accepted": 0,
+                    "sources": [{"source_id": "a", "fetched": 0, "accepted": 0}],
+                }),
+                encoding="utf-8",
+            )
+            with patch.object(validate_sources_health, "SOURCES_FILE", sources_path), \
+                 patch.object(validate_sources_health, "HEALTH_FILE", health_path), \
+                 patch.object(sys, "argv", ["validate_sources_health.py", "--strict"]):
+                self.assertEqual(validate_sources_health.main(), 1)
+
+    def test_strict_cli_accepts_complete_fresh_report(self):
+        from scripts import validate_sources_health
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            sources_path = root / "sources.json"
+            health_path = root / "sources-health.json"
+            sources_path.write_text(json.dumps([{"id": "a"}]), encoding="utf-8")
+            health_path.write_text(
+                json.dumps({
+                    "updated_at": datetime.now(timezone.utc).isoformat(),
+                    "active_sources": 1,
+                    "total_fetched": 0,
+                    "total_accepted": 0,
+                    "sources": [{"source_id": "a", "fetched": 0, "accepted": 0}],
+                }),
+                encoding="utf-8",
+            )
+            with patch.object(validate_sources_health, "SOURCES_FILE", sources_path), \
+                 patch.object(validate_sources_health, "HEALTH_FILE", health_path), \
+                 patch.object(sys, "argv", ["validate_sources_health.py", "--strict"]):
+                self.assertEqual(validate_sources_health.main(), 0)
 
     def test_accepts_complete_one_to_one_coverage(self):
         result = compare_source_health(

@@ -200,7 +200,7 @@ const CORE_STATISTIC_PATTERNS = [
   /\b(pib|produit interieur brut|gdp|gross domestic product)\b/i,
   /\b(croissance economique|croissance du pib|gdp growth)\b/i,
   /\b(chomage|taux de chomage|unemployment)\b/i,
-  /\b(taux d.?emploi|emploi total|employment rate|employment)\b/i,
+  /\b(taux d.?emploi|emploi total|employment rate|total employment)\b/i,
   /\b(taux d.?activite|activite de la population|labor force participation)\b/i,
   /\b(inflation|indice des prix a la consommation|ipc|consumer price)\b/i,
   /\b(taux directeur|key policy rate|policy rate)\b/i,
@@ -240,7 +240,7 @@ export function isCoreStatistic(indicator) {
   if (!text) return false;
   // Exclude granular breakdowns from the first-line view. They remain
   // searchable in the complete catalogue and are not deleted from source data.
-  if (/\b(par region|par branche|par secteur|par categorie|ventilation|detaille|detailles)\b/.test(text)) {
+  if (/\b(par region|par branche|par secteur|par categorie|par sexe|par age|par tranche d.?age|par milieu|par province|par prefecture|par niveau|ventilation|detaille|detailles|by region|by sector|by category|by sex|by age|by province|by branch)\b|حسب (الجهة|القطاع|الجنس|الفئة|العمر|الوسط|الإقليم|المستوى)/.test(text)) {
     return false;
   }
   return CORE_STATISTIC_PATTERNS.some((pattern) => pattern.test(text));

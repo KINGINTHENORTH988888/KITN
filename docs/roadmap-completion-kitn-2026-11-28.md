@@ -2028,3 +2028,16 @@ Le tourisme ne sera pas une vidéo répétée dans les rubriques existantes. Il 
 - Tests CI du commit `580e049` : tests frontend et Python réussis. Le build de prévisualisation Cloudflare est encore en cours au moment de cette note.
 - La vérification interactive réelle dans un navigateur reste à effectuer ; les changements CSS et le comportement de navigation ne sont donc pas déclarés visuellement confirmés.
 - Aucun merge, aucune modification de `main`, aucun déploiement de production.
+
+
+## Isolation des erreurs de rendu et contraste du hero — 29 novembre 2026
+
+- Ajout de `renderSectionSafely` autour des couvertures et principaux modules des espaces (statistiques, bibliothèque, veille, recherche globale, Academy) : une exception dans un module ne doit plus faire échouer toute la navigation.
+- Les erreurs de rendu des résultats et de la fenêtre modale sont isolées afin de préserver le reste de la page.
+- Le message d'erreur global de navigation conserve une formulation utilisateur simple, mais expose désormais dans le DOM un nom et un message d'erreur limités pour faciliter le diagnostic (sans afficher la pile technique au public).
+- Ajout d'un voile sombre indépendant sur toute l'image du hero pour maintenir le contraste même si la photo contient une zone très claire à gauche.
+- Ajout de tests de non-régression pour les frontières d'erreur, les diagnostics et le contraste du hero.
+- CI sur le commit `d30966c` : tests frontend, tests Python et build Vite réussis.
+- La vérification visuelle interactive reste non confirmée : l'outil de navigateur automatisé n'a pas démarré. Aucun coût ou rechargement de crédit n'a été engagé.
+- La prévisualisation Cloudflare doit être confirmée sur ce dernier commit avant de demander une validation visuelle utilisateur.
+- Aucun merge, aucune modification de `main`, aucun déploiement de production.

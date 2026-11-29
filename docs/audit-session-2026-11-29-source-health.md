@@ -652,3 +652,31 @@ Références officielles :
 Un test supplémentaire dans `tests/test_openalex_pagination.py` vérifie qu'un 429 contenant un motif imbriqué et les en-têtes de quota produit un diagnostic exploitable : motif, délai `Retry-After`, quota restant, temps avant réinitialisation et indication de configuration de clé, sans exposer la valeur de la clé.
 
 Aucune clé API n'a été lue, affichée ou ajoutée au dépôt. Le workflow de prévisualisation reste sans secrets, avec permissions `contents: read`, et sans écriture des snapshots publiés.
+
+
+## 31. Validation consolidée après le diagnostic OpenAlex — 29 novembre 2026
+
+### Tests du commit `ae9ace5`
+- Python : **335 tests réussis**.
+- Frontend : **211 tests réussis**, aucun échec.
+- Audit npm racine : **0 vulnérabilité**.
+- Build Vite : réussi.
+
+Le nouveau test OpenAlex vérifie qu'une réponse 429 comportant un motif `daily_budget` et les en-têtes de quota est restituée dans le diagnostic KITN, sans fuite de clé.
+
+Run Tests : https://github.com/KINGINTHENORTH988888/KITN/actions/runs/46319522741
+
+### Validation intégrée du commit documentaire `a753cd2`
+- Workflow intégré : **succès**.
+- Collecte et mise à jour : **ignorées comme prévu** sur la branche d'audit.
+- Validateur HCP Social : **8 séries**, **0 avertissement**.
+- Al Alam RSS : **20 entrées**, **9 pertinentes**, **11 filtrées**.
+- BAM MONIA : tests de refus HTTP 401/403 confirmant un rapport bloqué sans série artificielle.
+- Audit npm racine et Astro : **0 vulnérabilité**.
+- Build Vite et build Astro : réussis ; Astro a construit **6 pages**.
+- Aucun snapshot publié n'a été mis à jour.
+
+Run intégré : https://github.com/KINGINTHENORTH988888/KITN/actions/runs/46319582113
+
+### Limite non levée
+Le snapshot versionné reste à **20 lignes pour 22 sources actives**. Les validations HCP Social et Al Alam sont des tests live ciblés ; elles ne remplacent pas l'exécution manuelle du workflow complet `audit-source-health-preview.yml`. Aucun rapport live complet des 22 sources n'est donc revendiqué dans cette session.

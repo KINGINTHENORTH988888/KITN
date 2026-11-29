@@ -1,4 +1,4 @@
-name: Recruitment migration and frontend regression tests
+name: Recruitment and PDF review frontend regression tests
 
 on:
   pull_request:

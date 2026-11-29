@@ -600,3 +600,26 @@ Il faut donc :
 - FMI, SDDS — Morocco, Interest rates : https://dsbb.imf.org/sdds/dqaf-base/country/MAR/category/INR00
 
 La page MONIA BAM reste refusée en HTTP 403 à la consultation automatisée testée ; aucune donnée ni estimation n'a été extraite de cette tentative.
+
+
+## 29. Durcissement du validateur MONIA et non-régression — 29 novembre 2026
+
+Un nouveau test des chemins HTTP 401/403 du validateur MONIA a mis au jour un défaut réel : lorsque `OUTPUT_FILE` était redirigé vers un répertoire temporaire (cas courant pour les tests isolés), le validateur écrivait correctement l'artefact `blocked`, puis échouait en essayant d'afficher un chemin obligatoirement relatif à la racine du dépôt.
+
+Correction dans `scripts/validate_bam_monia_live.py` :
+- ajout de `_output_path_label()` ;
+- affichage du chemin relatif lorsque le fichier se trouve dans le dépôt ;
+- repli sur le chemin temporaire lorsque le fichier est hors du dépôt ;
+- application identique au chemin de sortie bloqué et au chemin de sortie normal.
+
+Le test `test_authorized_endpoint_refusal_writes_blocked_preview_without_fabricated_series` couvre désormais HTTP 401 et 403 et vérifie que le rapport contient `status=blocked`, le code HTTP reçu et une liste `series=[]`, sans donnée fabriquée.
+
+Validation sur le commit `e7ccedc6eaee432f681329c2160863ff7331d383` :
+- Python : **334 tests réussis** ;
+- frontend : **211 tests réussis** ;
+- npm audit racine : **0 vulnérabilité** ;
+- build Vite : réussi.
+
+Les exécutions intermédiaires qui avaient échoué sur ce nouveau test sont conservées dans l'historique CI ; elles ont permis d'identifier le problème de chemin et ne sont pas présentées comme des validations vertes. La dernière exécution du workflow Tests sur le commit ci-dessus est verte.
+
+Run Tests : https://github.com/KINGINTHENORTH988888/KITN/actions/runs/46319134868

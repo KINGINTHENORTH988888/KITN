@@ -468,6 +468,20 @@ test("dedicated spaces use immersive image covers with localized titles and cred
   assert.match(source, /id="index-count"/);
 });
 
+test("navigation failures expose the exact render phase for diagnosis", () => {
+  for (const stage of [
+    "render:state",
+    "render:derived-data",
+    "render:template",
+    "render:dom-ready",
+    "render:results",
+    "render:modal",
+    "render:statistics-init"
+  ]) assert.ok(source.includes('window.__KITN_RENDER_STAGE = "' + stage + '"'), stage);
+  assert.match(source, /notice\.dataset\.renderStage/);
+  assert.match(source, /notice\.dataset\.errorMessage/);
+});
+
 test("dedicated space renderers are isolated so a component failure cannot blank navigation", () => {
   assert.match(source, /function renderSectionSafely\(sectionName, renderer\)/);
   assert.match(source, /KITN section render failed \[\$\{sectionName\}\]/);

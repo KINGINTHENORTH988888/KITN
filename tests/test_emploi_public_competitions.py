@@ -221,6 +221,23 @@ class TestEmploiPublicCompetitionExtraction(unittest.TestCase):
         self.assertEqual(result["diploma_extraction_status"], "no_text_extracted")
         self.assertEqual(result["diploma_pdf_text_chars"], 0)
 
+    def test_readable_official_pdf_without_degree_terms_is_distinct_from_scanned_pdf(self):
+        pdf_page = Mock()
+        pdf_page.extract_text.return_value = "Avis de concours. Les candidats doivent respecter les conditions."
+        pdf_reader = Mock()
+        pdf_reader.pages = [pdf_page]
+        with (
+            patch("pipeline.collectors._fetch_pdf_bytes", return_value=b"%PDF-readable"),
+            patch("pipeline.collectors.PdfReader", return_value=pdf_reader),
+        ):
+            result = _extract_competition_pdf_diploma(
+                "https://www.emploi-public.ma/ar/تحميل/المباريات/arrete/readable",
+                "https://www.emploi-public.ma/ar/تفاصيل/المباريات/readable",
+            )
+        self.assertNotIn("diploma", result)
+        self.assertEqual(result["diploma_extraction_status"], "no_degree_evidence")
+        self.assertGreater(result["diploma_pdf_text_chars"], 0)
+
     def test_source_configuration_covers_official_arabic_and_french_lists(self):
         config_path = Path(__file__).resolve().parents[1] / "data" / "sources.json"
         sources = json.loads(config_path.read_text(encoding="utf-8"))

@@ -88,3 +88,32 @@ Estimation globale maintenue à **54 %**. La CI sur la tête exacte est confirm�
 - Fusion et publication uniquement après autorisation explicite.
 
 **Garde-fous :** gratuit, préserver le travail existant, aucun merge, aucun rebase, aucune modification de `main`, aucun déploiement de production et aucune dépense sans autorisation explicite.
+
+
+## 8. Correctif BAM — classeur de référence non temporel
+
+Après lecture du journal live du 29 novembre, le classeur `Détail_Implantation_Bancaire_2025.xlsx` a été identifié comme un répertoire d'agences (région, province, localité, banque, code guichet, adresse), pas comme une série chronologique. Le collecteur le signalait à tort comme une extraction de série échouée.
+
+Correctif ajouté sur la branche :
+- `pipeline/collectors.py` : reconnaissance d'une signature stricte de sept colonnes d'en-tête avant de classer le classeur comme répertoire non temporel ; ce cas est ignoré sans être compté comme échec d'extraction.
+- `tests/test_bam_ckan_reference_directory.py` : trois cas couvrent le répertoire officiel, un tableau temporel ordinaire et une signature partielle.
+- Les séries temporelles restent traitées par le parseur existant ; le détecteur exige les sept champs ensemble et inspecte les 40 premières lignes seulement.
+
+Commits :
+- `d4469263ee4ff42404e47c3ec65e1e040064cc31` — correctif et test ajoutés.
+- `e050e86cea4dabcc346582929c503228e2878ff5` — correction du motif regex d'espacement après vérification du diff.
+
+Vérification disponible :
+- Les deux fichiers sont relus sur la branche et le diff du correctif est confirmé.
+- Test de logique ciblé exécuté isolément : répertoire reconnu ; table temporelle rejetée ; signature partielle rejetée.
+- **La suite complète et la CI ne sont pas encore validées sur ces nouveaux commits.** Aucun run GitHub n'est associé au SHA courant ; le contrôle doit être relancé avant de considérer le correctif comme validé.
+
+## 9. Évolution indépendante de `main`
+
+La branche `main` a reçu un commit automatique de collecte `0dbf9abfc6ee44b81ad4f884cfd976041f5f5d7a` (29 novembre 2026, 04:26 UTC) :
+- 20 sources activées dans la configuration `main`, 20 lignes dans le rapport santé, aucune source manquante.
+- Rapport actualisé : 1 141 éléments récupérés, 123 acceptés.
+- Index documentaire : 272 notices, soit trois ajouts.
+- Les statuts source restent 12 `ok`, 7 `error`, 1 `warning`.
+
+Cette collecte automatique est un changement indépendant sur `main`, pas un résultat du correctif de cette branche. La branche d'audit est maintenant en avance de 1 065 commits et en retard de 1 commit par rapport à `main`. Aucun rebase ou merge n'a été effectué ; le retard est laissé visible pour une réconciliation ultérieure autorisée.

@@ -1283,6 +1283,20 @@ function renderRegionalStatisticsDashboard() {
 }
 
 
+function getCompetitionDeadlineStatus(rawValue) {
+  const raw = String(rawValue || "").trim();
+  if (!raw) return "unknown";
+  let parsed = null;
+  let match = raw.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (match) parsed = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]), 23, 59, 59);
+  if (!parsed) {
+    match = raw.match(/^(\d{1,2})[\/. -](\d{1,2})[\/. -](\d{4})$/);
+    if (match) parsed = new Date(Number(match[3]), Number(match[2]) - 1, Number(match[1]), 23, 59, 59);
+  }
+  if (!parsed || Number.isNaN(parsed.getTime())) return "unknown";
+  return parsed.getTime() >= Date.now() ? "open" : "expired";
+}
+
 function renderCompetitionNotices(copy) {
   const isAr = lang === "ar";
   const labels = isAr
@@ -1297,7 +1311,7 @@ function renderCompetitionNotices(copy) {
     const match = item.concours.matching;
     if (competitionFilter === "strong" && match.status !== "correspondance_forte") return false;
     if (competitionFilter === "review" && match.status !== "a_verifier") return false;
-    if (competitionFilter === "open" && !item.concours.deadline) return false;
+    if (competitionFilter === "open" && getCompetitionDeadlineStatus(item.concours.deadline) !== "open") return false;
     const c = item.concours;
     const haystack = normalizeSearchText([item.titre_original, c.administration, c.grade, c.diploma, c.specialty, c.conditions, ...(item.mots_cles || [])].join(" "));
     return !normalizedQuery || haystack.includes(normalizedQuery);

@@ -1311,3 +1311,13 @@ Priorité inchangée : obtenir une exécution CI sur une tête actuelle, puis po
 ### Avancement et reste à faire
 - Progression globale de travail estimée à **53 %** (estimation prudente, pas un pourcentage de tests réussis). La hausse correspond à la résolution de la divergence Git, à l'isolation des tests, aux corrections de favoris/recommandations/collecteur, à l'adaptation Academy et aux validations exactes sur la branche.
 - Restent : terminer la validation live du SHA courant ; traiter les 429 OpenAlex et l'accès MONIA ; confirmer Al Alam RSS en live ; vérifier les dates futures et les métadonnées des 269 notices ; contrôler l'exhaustivité et la provenance des 853 indicateurs nationaux et 342 séries régionales ; finaliser les six espaces ; achever les parcours et exercices Academy ; audit interactif complet mobile/desktop, français/arabe RTL, accessibilité, navigation, recherche, filtres, pagination et favoris ; sécurité/permissions/contributions ; performance et dépendances ; routes et builds Cloudflare ; tests d'acceptation utilisateur ; préparer la fusion de PR #22 et attendre l'autorisation explicite avant tout merge ou déploiement de production ; documenter l'exploitation et la surveillance continues.
+
+
+### Clôture des validations du 29 novembre — SHA `f4b8611`
+- Tous les contrôles du SHA `f4b8611cff919f3827c6422eb2eb1c39f774718b` sont verts : `Tests`, `KITN Veille Automatisée / validate-pull-request`, `HCP EMO Live Validation`, `Cloudflare Pages` et `Workers Builds: kitn`.
+- Le job PR a confirmé **245 tests Python**, **173 tests Node**, build Vite réussi, build Astro/Worker réussi et les validations structurelles des miroirs de données.
+- La validation HCP live a confirmé 1 048 séries BAM CKAN valides sans rejet, MONIA toujours en HTTP 403, 234 séries HCP EMO, 8 séries nationales sociales et 108 séries sociales régionales ; total de prévisualisation régionale : 342.
+- État GitHub final vérifié : PR #22 `mergeable=true`, `mergeable_state=clean`, 0 commit derrière `main`, 1 020 commits en avance, toujours `draft=true`. Aucun merge ni déploiement manuel en production.
+- Dernier Preview Pages validé : https://66466c7f.kitn.pages.dev/ . Le build Cloudflare Workers est réussi ; ce contrôle ne constitue pas une autorisation de fusion ou de publication en production.
+- La collecte automatique `collect-and-update` reste volontairement ignorée sur les PR : les validations live produisent un artefact de contrôle qualité, sans écrire dans les données publiées.
+- Pour la suite, repartir du HEAD de la branche `audit/kitn-quality-review-2026-11` et de ce document. Ne pas refaire l'audit de divergence Git, les corrections de favoris, l'isolation du test de pipeline ou les validations vertes ci-dessus.

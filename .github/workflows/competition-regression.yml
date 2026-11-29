@@ -68,3 +68,25 @@ jobs:
         env:
           PYTHONPATH: .
         run: python -m unittest discover -s tests -p 'test_emploi_public_competitions.py' -v
+
+      - name: Set up Node.js for Vite frontend
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+
+      - name: Test and build root Vite frontend
+        run: |
+          npm ci
+          npm run test:frontend
+          npm run build
+
+      - name: Set up Node.js for Astro 7
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Build Astro public frontend
+        run: |
+          npm --prefix web install --no-package-lock
+          npm --prefix web run build

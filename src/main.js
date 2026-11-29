@@ -1,6 +1,6 @@
 import "./style.css";
 import { filterStatisticsHistory, getLocalizedStatisticField, getStatisticsCategory, getStatisticsCategoryNavigationState, isFiniteStatisticValue, normalizeStatisticFormatting, countValidStatisticObservations, getCoreStatistics } from "./statistics.js";
-import { buildRegionalStatisticsModel } from "./regional-statistics.js";
+import { buildRegionalStatisticsModel, filterRegionalStatisticOptions } from "./regional-statistics.js";
 import { safeExternalUrl } from "./url-safety.js";
 import { matchesSearchQuery, normalizeSearchText, getSearchResultWindow } from "./search.js";
 import { getHomeFeaturedItems } from "./home-discovery.js";
@@ -522,6 +522,7 @@ let regionalStatisticsLoaded = false;
 let regionalStatisticsLoadFailed = false;
 let sourceHealthData = null;
 let regionalIndicatorCode = "HCP_EMO_REGIONAL_STRICT_UNEMPLOYMENT";
+let regionalPriorityMode = "core";
 let regionalResidenceScope = "all";
 let statisticsCategory = "all";
 let statisticsPriorityMode = "core";
@@ -964,9 +965,14 @@ function renderStatisticsDashboard() {
 
 function renderRegionalStatisticsDashboard() {
   const isAr = lang === "ar";
+  const catalogueModel = buildRegionalStatisticsModel(regionalStatisticsData, "", regionalResidenceScope);
+  const visibleRegionalOptions = filterRegionalStatisticOptions(catalogueModel.indicatorOptions, regionalPriorityMode);
+  const selectedRegionalCode = visibleRegionalOptions.some((item) => item.code === regionalIndicatorCode)
+    ? regionalIndicatorCode
+    : visibleRegionalOptions[0]?.code || "";
   const model = buildRegionalStatisticsModel(
     regionalStatisticsData,
-    regionalIndicatorCode,
+    selectedRegionalCode,
     regionalResidenceScope
   );
   const title = isAr ? "المقارنة الإحصائية بين الجهات" : "Comparaison statistique entre les régions";
@@ -990,7 +996,12 @@ function renderRegionalStatisticsDashboard() {
 
   regionalIndicatorCode = model.activeIndicatorCode;
   regionalResidenceScope = model.activeScope;
-  const indicatorOptions = model.indicatorOptions.map((item) =>
+  const priorityControls = `
+    <div class="stats-filter-group" role="group" aria-label="${isAr ? "مستوى المؤشرات الجهوية" : "Niveau des indicateurs régionaux"}">
+      <button type="button" class="stats-filter-btn ${regionalPriorityMode === "core" ? "is-active" : ""}" data-regional-priority="core" aria-pressed="${regionalPriorityMode === "core"}">${isAr ? "المؤشرات الأساسية" : "Indicateurs essentiels"}</button>
+      <button type="button" class="stats-filter-btn ${regionalPriorityMode === "all" ? "is-active" : ""}" data-regional-priority="all" aria-pressed="${regionalPriorityMode === "all"}">${isAr ? "كل المؤشرات" : "Tout le catalogue"}</button>
+    </div>`;
+  const indicatorOptions = visibleRegionalOptions.map((item) =>
     `<option value="${escapeHtml(item.code)}" ${item.code === model.activeIndicatorCode ? "selected" : ""}>${escapeHtml(isAr ? item.labelAr : item.labelFr)}</option>`
   ).join("");
   const scopeLabels = {
@@ -1062,6 +1073,7 @@ function renderRegionalStatisticsDashboard() {
   return `<section class="regional-stats-dashboard">
     <div class="stats-heading"><div><span class="mini-label">${isAr ? "بيانات جهوية" : "DONNÉES TERRITORIALES"}</span><h3>${title}</h3><p>${intro}</p></div><span class="stats-updated">${escapeHtml(collectionLabel)} : ${escapeHtml(updateDate || "—")}</span></div>
     <div class="regional-controls">
+      ${priorityControls}
       <label><span>${isAr ? "المؤشر" : "Indicateur"}</span><select data-regional-indicator aria-label="${isAr ? "اختيار المؤشر" : "Choisir un indicateur"}">${indicatorOptions}</select></label>
       <div class="stats-filter-group" role="group" aria-label="${isAr ? "مجال الإقامة" : "Milieu de résidence"}">${scopeButtons}</div>
     </div>
@@ -2410,6 +2422,12 @@ function render() {
     });
   });
 
+  document.querySelectorAll("[data-regional-priority]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      regionalPriorityMode = btn.getAttribute("data-regional-priority") === "all" ? "all" : "core";
+      render();
+    });
+  });
   document.querySelector("[data-regional-indicator]")?.addEventListener("change", (event) => {
     regionalIndicatorCode = event.target.value || "";
     render();

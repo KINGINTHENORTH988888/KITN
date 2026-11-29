@@ -265,7 +265,7 @@ test("mobile top-level category buttons navigate immediately and submenus have s
   }
   const handler = source.slice(source.indexOf('document.addEventListener("click", (event) => {'), source.indexOf('render();\ninitSourceHealth();'));
   assert.match(handler, /event\.target\?\.closest\?\.\("\[data-space-id\], \[data-jump-space\]"\)/);
-  assert.ok(handler.includes('activeSpace = btn.getAttribute("data-space-id")'));
+  assert.match(handler, /activeSpace = jumpTarget\?\.space \|\| btn\.getAttribute\("data-space-id"\)/);
   assert.ok(!handler.includes("mobileSubmenu"));
   assert.ok(!handler.includes("window.matchMedia"));
   assert.match(source, /data-submenu-toggle/);
@@ -370,11 +370,12 @@ test("document detail modal lets readers follow a related item into its full pag
 });
 
 
-test("home space shortcuts update the canonical URL and browser history", () => {
-  const handler = source.slice(source.indexOf('document.querySelectorAll("[data-jump-space]")'), source.indexOf('document.querySelectorAll("[data-theme-idx]")'));
+test("home space shortcuts update the canonical URL through guarded navigation", () => {
+  const handler = source.slice(source.indexOf('document.addEventListener("click", (event) => {'), source.indexOf('render();\ninitSourceHealth();'));
   assert.match(handler, /getSpaceNavigationTarget\(btn\.getAttribute\("data-jump-space"\), SPACE_PATHS\)/);
-  assert.match(handler, /window\.history\.pushState\(\{ kitnSpace: target\.space \}, "", target\.path\)/);
+  assert.match(handler, /window\.history\.pushState\(\{ kitnSpace: activeSpace \}, "", jumpTarget\?\.path \|\| SPACE_PATHS\[activeSpace\]/);
   assert.match(handler, /activeArticleId = null/);
+  assert.match(handler, /catch \(error\)/);
 });
 
 test("space navigation resolves known routes and safely rejects unknown keys", () => {

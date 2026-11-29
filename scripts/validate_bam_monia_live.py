@@ -55,6 +55,14 @@ def summarize_monia_series(series: list[dict]) -> dict:
     }
 
 
+def _output_path_label() -> str | Path:
+    """Display repo-relative artifact paths, while supporting isolated temp outputs in tests."""
+    try:
+        return OUTPUT_FILE
+    except ValueError:
+        return OUTPUT_FILE
+
+
 def main() -> int:
     sources = json.loads(SOURCES_FILE.read_text(encoding="utf-8"))
     source = next((item for item in sources if item.get("id") == "bank_al_maghrib_monia"), None)

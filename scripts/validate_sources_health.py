@@ -154,7 +154,8 @@ def compare_source_health(
     for index, row in enumerate(rows):
         if not isinstance(row, dict):
             continue
-        if row.get("status") not in {"ok", "warning", "error"}:
+        status = row.get("status")
+        if not isinstance(status, str) or status not in {"ok", "warning", "error"}:
             invalid_health_row_statuses.append(str(index))
         checked_at = row.get("checked_at")
         if not isinstance(checked_at, str) or not re.fullmatch(

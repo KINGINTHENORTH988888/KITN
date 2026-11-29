@@ -262,7 +262,7 @@ test("mobile top-level category buttons navigate immediately and submenus have s
     assert.ok(source.includes(`aria-controls="nav-submenu-${id}"`));
   }
   const handler = source.slice(source.indexOf('document.addEventListener("click", (event) => {'), source.indexOf('render();\ninitSourceHealth();'));
-  assert.match(handler, /event\.target\?\.closest\?\.\("\[data-space-id\]"\)/);
+  assert.match(handler, /event\.target\?\.closest\?\.\("\[data-space-id\], \[data-jump-space\]"\)/);
   assert.ok(handler.includes('activeSpace = btn.getAttribute("data-space-id")'));
   assert.ok(!handler.includes("mobileSubmenu"));
   assert.ok(!handler.includes("window.matchMedia"));
@@ -563,6 +563,17 @@ test("header section links use immediate SPA navigation without a document reloa
   assert.ok(handler.includes('btn.tagName === "A" && btn.target'));
   assert.ok(!handler.includes('if (btn.tagName === "A") return'));
   assert.ok(handler.indexOf("render();") < handler.indexOf("window.history.pushState"));
+});
+
+test("brand, back-to-portal and homepage jump cards share the guarded navigation path", () => {
+  assert.match(source, /id="brand-home" data-space-id="all"/);
+  assert.match(source, /id="back-portal-top" data-space-id="all"/);
+  assert.match(source, /closest\?\.\("\[data-space-id\], \[data-jump-space\]"\)/);
+  assert.match(source, /getSpaceNavigationTarget\(btn\.getAttribute\("data-jump-space"\), SPACE_PATHS\)/);
+  assert.match(source, /jumpTarget\?\.path \|\| SPACE_PATHS\[activeSpace\]/);
+  assert.doesNotMatch(source, /querySelectorAll\("\[data-jump-space\]"\)/);
+  assert.doesNotMatch(source, /getElementById\("brand-home"\)\?\.addEventListener/);
+  assert.doesNotMatch(source, /getElementById\("back-portal-top"\)\?\.addEventListener/);
 });
 
 test("space navigation is delegated and renders before committing the URL", () => {

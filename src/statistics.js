@@ -111,6 +111,7 @@ export function parseStatisticsPeriod(value, anchor = null) {
 
   const normalized = raw.toLocaleLowerCase("fr").replace(/[’']/g, "’");
   const base = anchorAsDate(anchor);
+  if (!base) return null;
   if (["aujourd’hui", "aujourd'hui", "aujourdhui", "today"].includes(normalized)) return base;
   if (["veille", "hier", "yesterday"].includes(normalized)) {
     base.setUTCDate(base.getUTCDate() - 1);
@@ -123,7 +124,9 @@ export function parseStatisticsPeriod(value, anchor = null) {
 export function filterStatisticsHistory(history, range, referenceDate = null) {
   if (!Array.isArray(history)) return [];
 
-  const anchor = anchorAsDate(referenceDate);
+  // An explicitly malformed calendar anchor must not turn the cutoff into
+  // the Unix epoch (new Date(null)); fall back to the current UTC calendar day.
+  const anchor = anchorAsDate(referenceDate) || anchorAsDate(null);
   const years = Number(range);
   const useCalendarWindow = range !== "all" && [5, 10].includes(years);
   const cutoff = new Date(anchor);

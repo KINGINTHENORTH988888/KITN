@@ -1399,6 +1399,17 @@ def _emploi_date(text: str) -> str | None:
         return None
     return parsed.isoformat()
 
+def _is_priority_competition_for_diploma_extraction(grade: str, listing_title: str) -> bool:
+    """Identify target recruitment notices without relying on malformed word boundaries."""
+    text = f"{grade or ''} {listing_title or ''}"
+    return bool(re.search(
+        r"\badministrateur\b|متصرف|institut\s+royal|المعهد\s+الملكي|"
+        r"\birat\b|\bcommissaire\b|\bdgsn\b|عميد\s+شرطة|محافظ\s+شرطة",
+        text,
+        re.I,
+    ))
+
+
 def collect_emploi_public(source: dict) -> list[dict]:
     """Read official competition listings, then enrich from each official detail page."""
     listing_urls = source.get("listing_urls") or [source.get("url") or "https://www.emploi-public.ma/fr/concours-liste?page=1"]
@@ -1479,11 +1490,19 @@ def collect_emploi_public(source: dict) -> list[dict]:
             ):
                 pdf_candidates.append(candidate)
         pdf_url = pdf_candidates[0] if pdf_candidates else None
-        pdf_diploma = {"diploma_extraction_status": "not_attempted"}
-        if pdf_url and not diploma and re.search(r"administrateur|متصرف|institut royal|المعهد الملكي|\\birat\\b|commissaire|\\bdgsn\\b|عميد شرطة|محافظ شرطة", grade + " " + listing_title, re.I):
+        if diploma:
+            pdf_diploma = {
+                "diploma_extraction_status": "extracted_from_official_detail",
+                "diploma_source": "page_officielle",
+            }
+        elif not pdf_url:
+            pdf_diploma = {"diploma_extraction_status": "no_official_pdf"}
+        elif _is_priority_competition_for_diploma_extraction(grade, listing_title):
             pdf_diploma = _extract_competition_pdf_diploma(pdf_url, detail_url)
             if pdf_diploma.get("diploma"):
                 diploma = pdf_diploma["diploma"]
+        else:
+            pdf_diploma = {"diploma_extraction_status": "not_attempted_non_priority"}
         summary = [
             "Concours de recrutement de la fonction publique au Maroc.",
             f"Administration organisatrice : {administration}.", f"Grade : {grade}.",

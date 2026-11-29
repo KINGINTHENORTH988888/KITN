@@ -1979,17 +1979,46 @@ function render() {
           <p>${lang === "ar" ? "كل مساحة لها محتواها وأدواتها الخاصة." : "Des espaces indépendants, chacun organisé autour d'un besoin précis."}</p>
         </div>
         <div class="home-space-grid">
-          ${spaces.filter((sp) => !["all", "contribuer"].includes(sp.id)).map((sp) => `
-            <button type="button" class="home-space-card" data-space-id="${sp.id}">
-              <span class="home-space-mark">${({ chiffres: "01", veille: "02", science: "03", bibliotheque: "04", academy: "05" })[sp.id] || "•"}</span>
-              <strong>${escapeHtml(sp.label)}</strong>
-              <p>${escapeHtml(SPACE_DESCRIPTIONS[lang][sp.id] || "")}</p>
-              <span>${lang === "ar" ? "اكتشف المساحة" : "Explorer cet espace"} ↗</span>
-            </button>
-          `).join("")}
+          ${spaces.filter((sp) => !["all", "contribuer"].includes(sp.id)).map((sp) => {
+            const visual = SPACE_VISUALS[sp.id];
+            return `
+              <button type="button" class="home-space-card" data-space-id="${sp.id}">
+                <span class="home-space-image">
+                  ${visual ? `<img src="${visual.src}" alt="${escapeHtml(lang === "ar" ? visual.altAr : visual.altFr)}" loading="lazy" decoding="async" />` : ""}
+                  <span class="home-space-image-index">${({ chiffres: "01", veille: "02", science: "03", bibliotheque: "04", academy: "05" })[sp.id] || "•"}</span>
+                  <span class="home-space-image-arrow" aria-hidden="true">↗</span>
+                </span>
+                <strong>${escapeHtml(sp.label)}</strong>
+                <p>${escapeHtml(SPACE_DESCRIPTIONS[lang][sp.id] || "")}</p>
+                <span>${lang === "ar" ? "اكتشف المساحة" : "Explorer cet espace"} ↗</span>
+              </button>`;
+          }).join("")}
         </div>
       </section>
     ` : ""}
+      <section class="section home-video-section" aria-labelledby="home-video-title">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">${lang === "ar" ? "المغرب في صور" : "LE MAROC EN IMAGES"}</span>
+            <h2 id="home-video-title">${lang === "ar" ? "بلد يُكتشف بالحركة" : "Un pays qui se découvre en mouvement"}</h2>
+          </div>
+          <p>${lang === "ar" ? "لقطات مختارة من جمال المغرب وتنوعه." : "Deux regards en vidéo pour découvrir les paysages et les lieux qui font le Maroc."}</p>
+        </div>
+        <div class="home-video-grid">
+          <article class="home-video-card">
+            <div class="home-video-frame">
+              <iframe src="https://www.youtube-nocookie.com/embed/gEyDa7-VyRY?rel=0" title="The Perfect Day at the Majorelle Garden in Marrakech — Visit Morocco" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+            </div>
+            <div class="home-video-caption"><span>${lang === "ar" ? "مراكش · حدائق ماجوريل" : "Marrakech · Jardin Majorelle"}</span><strong>The Perfect Day at the Majorelle Garden</strong><small>Vidéo : Visit Morocco</small></div>
+          </article>
+          <article class="home-video-card">
+            <div class="home-video-frame">
+              <iframe src="https://www.youtube-nocookie.com/embed/r3rGNezvyOA?rel=0" title="Epic Sunrise in the Atlas Mountains — Visit Morocco" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+            </div>
+            <div class="home-video-caption"><span>${lang === "ar" ? "جبال الأطلس" : "Montagnes de l’Atlas"}</span><strong>Epic Sunrise in the Atlas Mountains</strong><small>Vidéo : Visit Morocco</small></div>
+          </article>
+        </div>
+      </section>
     ${activeSpace === "academy" ? renderCompetitionNotices(c) : ""}
     ${false ? `
       <section class="section" id="method">

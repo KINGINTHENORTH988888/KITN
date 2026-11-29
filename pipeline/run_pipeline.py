@@ -110,6 +110,7 @@ def _content_fingerprint(item: dict) -> str:
         "metadata_source_enrichissement": item.get("metadata_source_enrichissement"),
         "pdf_direct": item.get("pdf_direct"),
         "resume": item.get("resume"),
+        "concours": item.get("concours"),
         "analyse_strategique": item.get("analyse_strategique"),
     }
     raw = json.dumps(payload, ensure_ascii=False, sort_keys=True)
@@ -145,6 +146,23 @@ def _merge_preserving_rich_fields(existing: dict, incoming: dict, now_iso: str) 
             if cur != val:
                 merged[sf] = val
                 changed = True
+
+    incoming_competition = incoming.get("concours")
+    if isinstance(incoming_competition, dict):
+        current_competition = merged.get("concours")
+        if not isinstance(current_competition, dict):
+            merged["concours"] = incoming_competition
+            changed = True
+        else:
+            refreshed_competition = dict(current_competition)
+            for key, value in incoming_competition.items():
+                if value is None or value == "" or value == []:
+                    continue
+                if refreshed_competition.get(key) != value:
+                    refreshed_competition[key] = value
+                    changed = True
+            if changed:
+                merged["concours"] = refreshed_competition
 
     incoming_doi = incoming.get("doi")
     incoming_doi_status = incoming.get("doi_statut")

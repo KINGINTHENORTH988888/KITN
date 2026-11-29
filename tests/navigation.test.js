@@ -215,11 +215,21 @@ test("global search includes national statistical indicators and opens their ded
   assert.match(source, /const globalStatisticWindow = getSearchResultWindow\(allGlobalStatisticMatches, 12\)/);
   assert.match(source, /const globalStatisticMatches = globalStatisticWindow\.items/);
   assert.match(source, /statisticsData\?\.indicators/);
-  assert.match(source, /data-global-stat=/);
-  assert.match(source, /statisticsSearch = code/);
+  assert.match(source, /data-space-id="chiffres" data-stat-search-code=/);
+  assert.match(source, /statisticsSearch = statSearchCode/);
   assert.match(source, /INDICATEURS STATISTIQUES/);
   assert.match(styles, /\.global-stat-results/);
   assert.match(styles, /\.global-stat-result/);
+});
+
+test("global statistic shortcuts use the guarded delegated navigation path", () => {
+  assert.match(source, /data-space-id="chiffres" data-stat-search-code=/);
+  assert.match(source, /const statSearchCode = btn\.getAttribute\("data-stat-search-code"\)/);
+  assert.match(source, /statisticsPage = 1/);
+  assert.match(source, /statisticsSearch = statSearchCode/);
+  assert.match(source, /render\(\)[\s\S]*window\.history\.pushState/);
+  assert.doesNotMatch(source, /querySelectorAll\("\[data-global-stat\]"\)/);
+  assert.doesNotMatch(source, /window\.history\.pushState\(\{ kitnSpace: "chiffres" \}/);
 });
 
 test("mobile navigation exposes its controlled region and restores keyboard focus", () => {

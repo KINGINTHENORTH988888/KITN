@@ -1538,6 +1538,10 @@ function renderModal() {
       activeSpace = "all";
       render();
       window.history.pushState({ kitnArticle: key }, "", "/publication/" + encodeURIComponent(key));
+      lastSuccessfulNavigation = {
+        state: window.history.state,
+        url: window.location.pathname + window.location.search + window.location.hash
+      };
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
   });
@@ -2380,6 +2384,10 @@ function render() {
       activeSpace = "all";
       render();
       window.history.pushState({ kitnArticle: key }, "", "/publication/" + encodeURIComponent(key));
+      lastSuccessfulNavigation = {
+        state: window.history.state,
+        url: window.location.pathname + window.location.search + window.location.hash
+      };
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
   });
@@ -2787,15 +2795,25 @@ function getSpaceFromLocation() {
 }
 activeSpace = getSpaceFromLocation();
 activeArticleId = getArticleIdFromLocation();
+// popstate fires after the browser has already activated the destination entry.
+// Keep our own last successfully rendered entry so a failed render can roll back
+// to the page the user actually saw, not the already-activated destination.
+let lastSuccessfulNavigation = {
+  state: window.history.state,
+  url: window.location.pathname + window.location.search + window.location.hash
+};
 window.addEventListener("popstate", () => {
   const previousSpace = activeSpace;
   const previousArticleId = activeArticleId;
-  const previousHistoryState = window.history.state;
-  const previousUrl = window.location.pathname + window.location.search + window.location.hash;
+  const previousNavigation = lastSuccessfulNavigation;
   activeSpace = getSpaceFromLocation();
   activeArticleId = getArticleIdFromLocation();
   try {
     render();
+    lastSuccessfulNavigation = {
+      state: window.history.state,
+      url: window.location.pathname + window.location.search + window.location.hash
+    };
     document.querySelectorAll(".navigation-error").forEach((notice) => notice.remove());
   } catch (error) {
     activeSpace = previousSpace;
@@ -2804,7 +2822,7 @@ window.addEventListener("popstate", () => {
     try { render(); } catch (restoreError) {
       console.error("KITN history navigation rollback render failed:", restoreError);
     }
-    window.history.replaceState(previousHistoryState, "", previousUrl);
+    window.history.replaceState(previousNavigation.state, "", previousNavigation.url);
     const notice = document.createElement("p");
     notice.className = "navigation-error";
     notice.setAttribute("role", "alert");
@@ -2921,6 +2939,10 @@ document.addEventListener("click", (event) => {
   }
 
   window.history.pushState({ kitnSpace: activeSpace }, "", jumpTarget?.path || SPACE_PATHS[activeSpace] || "/");
+  lastSuccessfulNavigation = {
+    state: window.history.state,
+    url: window.location.pathname + window.location.search + window.location.hash
+  };
   window.scrollTo({ top: 0, behavior: "smooth" });
 });
 render();

@@ -1715,13 +1715,11 @@ const SPACE_VISUALS = {
     url: "https://www.pexels.com/photo/breathtaking-landscape-of-the-atlas-mountains-morocco-37401852/"
   },
   veille: {
-    src: "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/Moroccan_Parliament_Building.jpg/1280px-Moroccan_Parliament_Building.jpg",
-    altFr: "Façade du Parlement marocain à Rabat",
-    altAr: "واجهة البرلمان المغربي بالرباط",
-    credit: "Fernando Pascullo · Wikimedia Commons",
-    url: "https://commons.wikimedia.org/wiki/File:Moroccan_Parliament_Building.jpg",
-    licenseLabel: "CC BY-SA 4.0",
-    licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/"
+    src: "https://images.pexels.com/photos/35839272/pexels-photo-35839272/free-photo-of-hassan-tower-in-rabat-morocco-with-architectural-details.jpeg?auto=compress&cs=tinysrgb&w=1200",
+    altFr: "La tour Hassan à Rabat, monument historique de la capitale",
+    altAr: "صومعة حسان بالرباط، معلمة تاريخية في العاصمة",
+    credit: "Hassan Bouamoud · Pexels",
+    url: "https://www.pexels.com/photo/hassan-tower-in-rabat-morocco-with-architectural-details-35839272/"
   },
   science: {
     src: "https://images.pexels.com/photos/6550123/pexels-photo-6550123.jpeg?auto=compress&cs=tinysrgb&w=1200",
@@ -1742,7 +1740,9 @@ const SPACE_VISUALS = {
     altFr: "Le Parlement marocain, symbole des institutions publiques",
     altAr: "البرلمان المغربي، أحد رموز المؤسسات العمومية",
     credit: "Fernando Pascullo · Wikimedia Commons · CC BY-SA 4.0",
-    url: "https://commons.wikimedia.org/wiki/File:Moroccan_Parliament_Building.jpg"
+    url: "https://commons.wikimedia.org/wiki/File:Moroccan_Parliament_Building.jpg",
+    licenseLabel: "CC BY-SA 4.0",
+    licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/"
   }
 };
 
@@ -1872,14 +1872,14 @@ function render() {
         <div class="hero-art">
           <figure class="hero-photo">
             <img
-              src="https://images.pexels.com/photos/35839272/pexels-photo-35839272/free-photo-of-hassan-tower-in-rabat-morocco-with-architectural-details.jpeg?auto=compress&cs=tinysrgb&w=1500"
-              alt="${lang === "ar" ? "صومعة حسان في الرباط بين الأعمدة التاريخية" : "La tour Hassan à Rabat, encadrée par les colonnes historiques"}"
+              src="https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/Bab_Bou_Jeloud_4.jpg/1280px-Bab_Bou_Jeloud_4.jpg"
+              alt="${lang === "ar" ? "باب بوجلود، أحد أشهر أبواب المدينة العتيقة بفاس" : "Bab Boujloud, porte emblématique de la médina de Fès"}"
               fetchpriority="high"
               decoding="async"
             />
             <figcaption>
-              <span>${lang === "ar" ? "الرباط · صومعة حسان" : "Rabat · Tour Hassan"}</span>
-              <a href="https://www.pexels.com/photo/hassan-tower-in-rabat-morocco-with-architectural-details-35839272/" target="_blank" rel="noopener noreferrer">Hassan Bouamoud · Pexels</a>
+              <span>${lang === "ar" ? "فاس · باب بوجلود" : "Fès · Bab Boujloud"}</span>
+              <a href="https://commons.wikimedia.org/wiki/File:Bab_Bou_Jeloud_4.jpg" target="_blank" rel="noopener noreferrer">Marokistorique · Wikimedia Commons · CC0</a>
             </figcaption>
           </figure>
           <div class="floating-chip">${c.chip}</div>

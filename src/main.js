@@ -34,7 +34,7 @@ const SPACES = {
     { id: "veille", label: "Actualité & veille" },
     { id: "science", label: "Études & recherche" },
     { id: "chiffres", label: "Maroc en chiffres" },
-    { id: "academy", label: "KITN Academy" },
+    { id: "academy", label: "Concours & opportunités" },
     { id: "bibliotheque", label: "Bibliothèque" }
   ],
   ar: [
@@ -42,7 +42,7 @@ const SPACES = {
     { id: "veille", label: "الأخبار والرصد" },
     { id: "science", label: "الدراسات والبحث" },
     { id: "chiffres", label: "المغرب بالأرقام" },
-    { id: "academy", label: "أكاديمية KITN" },
+    { id: "academy", label: "مباريات وفرص التوظيف" },
     { id: "bibliotheque", label: "المكتبة الوثائقية" }
   ]
 };
@@ -53,14 +53,14 @@ const SPACE_DESCRIPTIONS = {
     veille: "Suivre les actualités et les institutions, repérer les évolutions importantes et contrôler la fraîcheur des sources.",
     science: "Retrouver des publications, consulter leurs résumés et DOI, puis explorer les travaux par thème et discipline.",
     bibliotheque: "Consulter rapports, études et documents de référence avec des repères sur leur date, leur source et leur qualité.",
-    academy: "Suivre des parcours de préparation, étudier des leçons structurées et s'entraîner avec des QCM expliqués."
+    academy: "Repérer les concours de recrutement officiels qui correspondent à votre profil, avec leurs conditions, échéances et liens directs."
   },
   ar: {
     chiffres: "استكشاف المؤشرات الوطنية وتتبع تطورها ومقارنة الجهات انطلاقاً من بيانات موثقة.",
     veille: "متابعة الأخبار والمؤسسات ورصد التحولات المهمة والتحقق من حداثة المصادر.",
     science: "البحث عن المنشورات العلمية وقراءة ملخصاتها ومعرفات DOI واستكشاف الدراسات حسب الموضوع والتخصص.",
     bibliotheque: "الاطلاع على التقارير والدراسات والوثائق المرجعية مع معلومات عن التاريخ والمصدر والجودة.",
-    academy: "اتباع مسارات للتحضير ودراسة دروس منظمة والتدرب عبر أسئلة متعددة الخيارات مع شروحات."
+    academy: "اكتشاف مباريات التوظيف الرسمية المتوافقة مع ملفك، مع الشروط والآجال والروابط المباشرة."
   }
 };
 const THEMES = {
@@ -381,9 +381,9 @@ const COPY = {
     activePoleBanner: "Filtre actif sur le pôle :",
     allPoles: "Tous les pôles",
     allPolesSelect: "Tous les pôles (6)",
-    academyEyebrow: "KITN Academy & Concours",
-    academyTitle: "Apprendre avec méthode, pas dans la précipitation.",
-    academyText: "Conditions, échéances, anciens sujets, méthodologie, fiches de révision et QCM pour préparer les concours.",
+    academyEyebrow: "VEILLE PERSONNALISÉE · EMPLOI PUBLIC",
+    academyTitle: "Les concours qui correspondent à ton profil.",
+    academyText: "KITN repère les avis officiels de recrutement et les classe selon les diplômes, spécialités et conditions réellement publiés. Une correspondance n’est jamais une garantie juridique d’éligibilité.",
     academyLevelLabel: "Profil / Niveau",
     academyDomainLabel: "Domaine",
     academyDeadlineLabel: "Échéance / Repère",
@@ -741,6 +741,8 @@ let regionalIndicatorCode = "HCP_EMO_REGIONAL_STRICT_UNEMPLOYMENT";
 let regionalResidenceScope = "all";
 let statisticsCategory = "all";
 let statisticsSearch = "";
+let competitionFilter = "all";
+let competitionSearch = "";
 let statisticsRange = "all";
 let statisticsView = "national";
 let statisticsPage = 1;
@@ -1278,6 +1280,59 @@ function renderRegionalStatisticsDashboard() {
     <p class="regional-methodology-note">${escapeHtml(methodologyText)}</p>
     <div class="stat-card-foot"><span>${escapeHtml(isAr ? model.sourceNameAr : model.sourceName)} · ${model.rows.length} ${isAr ? (model.rows.some((row) => row.geographyCode === "MAR") ? "جهة ومجموع وطني" : "جهة") : "lignes géographiques"}</span>${sourceUrl ? `<a href="${escapeHtml(sourceUrl)}" target="_blank" rel="noopener noreferrer">${isAr ? "المصدر الأصلي" : "Document HCP original"}${model.sourcePage ? (isAr ? " · الصفحة " : " · p. ") + model.sourcePage : ""} ↗</a>` : ""}</div>
   </section>`;
+}
+
+
+function renderCompetitionNotices(copy) {
+  const isAr = lang === "ar";
+  const labels = isAr
+    ? { all: "الكل", strong: "توافق قوي", review: "يحتاج إلى التحقق", open: "مباريات مفتوحة", empty: "لا توجد حالياً إعلانات مطابقة تم التحقق منها.", source: "الإعلان الرسمي", diploma: "الشهادة المطلوبة", specialty: "التخصص", conditions: "شروط إضافية", deadline: "آخر أجل", exam: "تاريخ المباراة", posts: "عدد المناصب", grade: "الإطار والدرجة", strongTag: "توافق قوي", reviewTag: "يحتاج إلى التحقق", notCertified: "التوافق مؤشر أولي وليس تأكيداً قانونياً للأهلية.", detected: "تم رصدها من المصدر الرسمي" }
+    : { all: "Toutes", strong: "Correspondance forte", review: "À vérifier", open: "Candidatures ouvertes", empty: "Aucune annonce ciblée et vérifiée pour le moment.", source: "Avis officiel", diploma: "Diplôme demandé", specialty: "Spécialité", conditions: "Conditions supplémentaires", deadline: "Date limite", exam: "Date du concours", posts: "Nombre de postes", grade: "Grade / cadre", strongTag: "Correspondance forte", reviewTag: "À vérifier", notCertified: "Cette correspondance est un premier tri, pas une certification juridique d’éligibilité.", detected: "Détecté depuis la source officielle" };
+  const notices = indexItems.filter((item) =>
+    item.source_id === "emploi_public_maroc" && item.concours && item.concours.matching
+    && item.concours.matching.status !== "hors_profil" && !isFutureDate(item)
+  );
+  const normalizedQuery = normalizeSearchText(competitionSearch);
+  const filtered = notices.filter((item) => {
+    const match = item.concours.matching;
+    if (competitionFilter === "strong" && match.status !== "correspondance_forte") return false;
+    if (competitionFilter === "review" && match.status !== "a_verifier") return false;
+    if (competitionFilter === "open" && !item.concours.deadline) return false;
+    const c = item.concours;
+    const haystack = normalizeSearchText([item.titre_original, c.administration, c.grade, c.diploma, c.specialty, c.conditions, ...(item.mots_cles || [])].join(" "));
+    return !normalizedQuery || haystack.includes(normalizedQuery);
+  });
+  const cards = filtered.map((item) => {
+    const c = item.concours;
+    const match = c.matching;
+    const detailUrl = isSafeHttpUrl(c.detail_url) ? c.detail_url : (isSafeHttpUrl(item.url_publication) ? item.url_publication : "");
+    const pdfUrl = isSafeHttpUrl(c.document_url) ? c.document_url : (isSafeHttpUrl(item.pdf_direct) ? item.pdf_direct : "");
+    const field = (label, value) => value ? '<div class="competition-field"><dt>' + escapeHtml(label) + '</dt><dd>' + escapeHtml(String(value)) + '</dd></div>' : "";
+    const categoryLabels = { administrateur_echelle_11: "Administrateur · Échelle 11", irat: "IRAT", commissaire_dgsn: "Commissaire · DGSN", administrateur_autre: "Administrateur" };
+    const category = (match.categories || []).map((key) => categoryLabels[key] || key).join(" · ");
+    const conditions = [c.conditions, c.age ? (isAr ? "العمر: " : "Âge : ") + c.age : ""].filter(Boolean).join(" · ");
+    return '<article class="competition-card">'
+      + '<div class="competition-card-top"><span class="competition-status ' + (match.status === "correspondance_forte" ? "is-strong" : "is-review") + '">' + (match.status === "correspondance_forte" ? labels.strongTag : labels.reviewTag) + '</span><span class="competition-category">' + escapeHtml(category) + '</span></div>'
+      + '<h3>' + escapeHtml(item.titre_original || c.grade || "Concours de recrutement") + '</h3>'
+      + '<p class="competition-administration">' + escapeHtml(c.administration || "") + '</p>'
+      + '<dl class="competition-fields">' + field(labels.grade, c.grade) + field(labels.posts, c.posts) + field(labels.diploma, c.diploma) + field(labels.specialty, c.specialty) + field(labels.conditions, conditions) + field(labels.deadline, c.deadline) + field(labels.exam, c.exam_date) + '</dl>'
+      + '<p class="competition-reasons">' + (match.reasons || []).map(escapeHtml).join(" · ") + '</p>'
+      + '<p class="competition-disclaimer">' + labels.notCertified + '</p>'
+      + '<div class="competition-links">' + (detailUrl ? '<a class="btn primary" href="' + escapeHtml(detailUrl) + '" target="_blank" rel="noopener noreferrer">' + labels.source + ' ↗</a>' : "") + (pdfUrl ? '<a class="btn secondary" href="' + escapeHtml(pdfUrl) + '" target="_blank" rel="noopener noreferrer">' + (isAr ? "تحميل الوثيقة الرسمية" : "Document officiel") + ' ↗</a>' : "") + '</div>'
+      + '<p class="competition-source-note">' + labels.detected + ' · ' + escapeHtml(item.date_publication || "") + '</p>'
+      + '</article>';
+  }).join("");
+  return '<section class="section competition-section" id="academy">'
+    + '<div class="section-head"><div><span class="eyebrow">' + copy.academyEyebrow + '</span><h2>' + copy.academyTitle + '</h2></div><p>' + copy.academyText + '</p></div>'
+    + '<div class="competition-toolbar"><label class="competition-search-label" for="competition-search">' + (isAr ? "ابحث عن مباراة أو إدارة أو تخصص" : "Rechercher un concours, une administration ou une spécialité") + '</label>'
+    + '<input id="competition-search" type="search" data-competition-search value="' + escapeHtml(competitionSearch) + '" placeholder="' + (isAr ? "مثال: متصرف، تدبير، تسويق..." : "Ex. administrateur, gestion, marketing...") + '">'
+    + '<div class="competition-filters" role="group" aria-label="' + (isAr ? "تصفية المباريات" : "Filtrer les concours") + '">'
+    + '<button type="button" data-competition-filter="all" class="' + (competitionFilter === "all" ? "is-active" : "") + '">' + labels.all + '</button>'
+    + '<button type="button" data-competition-filter="strong" class="' + (competitionFilter === "strong" ? "is-active" : "") + '">' + labels.strong + '</button>'
+    + '<button type="button" data-competition-filter="review" class="' + (competitionFilter === "review" ? "is-active" : "") + '">' + labels.review + '</button>'
+    + '<button type="button" data-competition-filter="open" class="' + (competitionFilter === "open" ? "is-active" : "") + '">' + labels.open + '</button></div></div>'
+    + '<p class="competition-count">' + filtered.length + ' / ' + notices.length + ' ' + (isAr ? "إعلان مطابق" : "annonce(s) ciblée(s)") + '</p>'
+    + '<div class="competition-list">' + (cards || '<div class="competition-empty">' + labels.empty + '</div>') + '</div></section>';
 }
 
 function renderGlobalSearchOverview() {
@@ -2083,129 +2138,7 @@ function render() {
         </div>
       </section>
     ` : ""}
-    ${activeSpace === "academy" ? `
-      <section class="section" id="academy">
-        <div class="section-head">
-          <div>
-            <span class="eyebrow">${c.academyEyebrow}</span>
-            <h2>${c.academyTitle}</h2>
-          </div>
-          <p>${c.academyText}</p>
-        </div>
-
-        <section class="academy-progress-overview" aria-label="${lang === "ar" ? "ملخص التقدم" : "Résumé de progression"}">
-          <div class="academy-progress-heading">
-            <div>
-              <span class="mini-label">${lang === "ar" ? "تقدمك" : "TA PROGRESSION"}</span>
-              <h3>${lang === "ar" ? "مسارك التعليمي" : "Ton parcours d’apprentissage"}</h3>
-            </div>
-            <strong class="academy-progress-total">${academyProgressSummary.percent}%</strong>
-          </div>
-          <div class="academy-progress-track" role="progressbar" aria-label="${lang === "ar" ? "التقدم الإجمالي" : "Progression globale"}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${academyProgressSummary.percent}">
-            <span style="width: ${academyProgressSummary.percent}%"></span>
-          </div>
-          <p class="academy-progress-meta">${academyProgressSummary.answered} / ${academyProgressSummary.total} ${lang === "ar" ? "إجابات" : "réponses"} · ${academyProgressSummary.correct} ${lang === "ar" ? "صحيحة" : "correctes"} · ${academyProgressSummary.completedTracks} / ${academyProgressSummary.tracks.length} ${lang === "ar" ? "مسارات مكتملة" : "parcours terminés"}</p>
-          <div class="academy-progress-actions">
-            <button type="button" class="tab-btn" data-academy-export>${lang === "ar" ? "تصدير التقدم" : "Exporter ma progression"}</button>
-            <label class="tab-btn academy-import-label">${lang === "ar" ? "استيراد نسخة" : "Importer une sauvegarde"}
-              <input type="file" accept="application/json,.json" data-academy-import>
-            </label>
-          </div>
-          ${academyProgressNotice ? `<p class="academy-progress-notice" role="status">${escapeHtml(academyProgressNotice)}</p>` : ""}
-
-          <div class="academy-progress-list">
-            ${academyProgressSummary.tracks.map((track, trackIndex) => `
-              <button type="button" class="academy-progress-item ${track.completed ? "is-complete" : ""}" data-academy-progress-idx="${trackIndex}">
-                <span class="academy-progress-item-heading"><strong>${escapeHtml(track.label)}</strong><span>${track.answered}/${track.total}</span></span>
-                <span class="academy-progress-track academy-progress-track-small"><span style="width: ${track.percent}%"></span></span>
-                <span class="academy-progress-item-status">${track.completed ? (lang === "ar" ? "مكتمل" : "Terminé") : (track.answered ? (lang === "ar" ? "قيد التقدم" : "En cours") : (lang === "ar" ? "لم يبدأ" : "À commencer"))}</span>
-              </button>
-            `).join("")}
-          </div>
-        </section>
-
-        <div class="academy-tabs">
-          ${tracks.map((tr, idx) => `
-            <button type="button" class="tab-btn ${idx === selectedAcademyIndex ? "is-active" : ""}" data-academy-idx="${idx}">${escapeHtml(tr.label)}</button>
-          `).join("")}
-        </div>
-
-        <div class="academy-card">
-          <div>
-            <span class="mini-label">${escapeHtml(c.academySheetLabel)}</span>
-            <h3>${escapeHtml(activeTrack.title)}</h3>
-            <p>${escapeHtml(activeTrack.sheet)}</p>
-            ${activeTrack.level ? `<p><strong>${escapeHtml(c.academyLevelLabel)} :</strong> ${escapeHtml(activeTrack.level)}</p>` : ""}
-            ${activeTrack.domain ? `<p><strong>${escapeHtml(c.academyDomainLabel)} :</strong> ${escapeHtml(activeTrack.domain)}</p>` : ""}
-            ${activeTrack.deadline ? `<p><strong>${escapeHtml(c.academyDeadlineLabel)} :</strong> ${escapeHtml(activeTrack.deadline)}</p>` : ""}
-            ${activeTrack.methodology ? `<p><strong>${escapeHtml(c.academyMethodLabel)} :</strong> ${escapeHtml(activeTrack.methodology)}</p>` : ""}
-            ${Array.isArray(activeTrack.past_topics) && activeTrack.past_topics.length ? `<p>${escapeHtml(activeTrack.past_topics.join(" · "))}</p>` : ""}
-            ${Array.isArray(activeTrack.learning_objectives) && activeTrack.learning_objectives.length ? `<div class="academy-learning-block"><h4>${escapeHtml(c.academyObjectivesLabel)}</h4><ul>${activeTrack.learning_objectives.map((objective) => `<li>${escapeHtml(objective)}</li>`).join("")}</ul></div>` : ""}
-            ${Array.isArray(activeTrack.study_plan) && activeTrack.study_plan.length ? `<div class="academy-learning-block"><h4>${escapeHtml(c.academyPlanLabel)}</h4><ol>${activeTrack.study_plan.map((step) => `<li>${escapeHtml(step)}</li>`).join("")}</ol></div>` : ""}
-            ${Array.isArray(activeTrack.lessons) && activeTrack.lessons.length ? `
-              <section class="academy-course-section" aria-label="${escapeHtml(c.academyLessonsLabel)}">
-                <h3>${escapeHtml(c.academyLessonsLabel)}</h3>
-                ${activeTrack.lessons.map((lesson, lessonIndex) => `
-                  <article class="academy-lesson">
-                    <span class="mini-label">${lang === "ar" ? "الوحدة" : "Module"} ${lessonIndex + 1}</span>
-                    <h4>${escapeHtml(lesson.title)}</h4>
-                    <p class="academy-lesson-summary">${escapeHtml(lesson.summary)}</p>
-                    <div class="academy-lesson-part">
-                      <h5>${escapeHtml(c.academyConceptsLabel)}</h5>
-                      <dl>${lesson.concepts.map(([term, definition]) => `<div><dt>${escapeHtml(term)}</dt><dd>${escapeHtml(definition)}</dd></div>`).join("")}</dl>
-                    </div>
-                    <div class="academy-lesson-part">
-                      <h5>${escapeHtml(c.academyExampleLabel)}</h5>
-                      <p>${escapeHtml(lesson.example)}</p>
-                    </div>
-                    <div class="academy-lesson-part">
-                      <h5>${escapeHtml(c.academyEssayLabel)}</h5>
-                      <p>${escapeHtml(lesson.essay)}</p>
-                    </div>
-                    <div class="academy-lesson-part">
-                      <h5>${escapeHtml(c.academyExerciseLabel)}</h5>
-                      <p>${escapeHtml(lesson.exercise)}</p>
-                    </div>
-                    <details class="academy-guidance">
-                      <summary>${escapeHtml(c.academyGuidanceLabel)}</summary>
-                      <p>${escapeHtml(lesson.guidance)}</p>
-                    </details>
-                  </article>
-                `).join("")}
-              </section>
-            ` : ""}
-          </div>
-          <div>
-            <span class="mini-label">${escapeHtml(c.academyQuizLabel)}</span>
-            <div class="quiz-question-nav" aria-label="${lang === "ar" ? "اختيار السؤال" : "Choisir une question"}">
-              ${quizQuestions.map((question, qIdx) => `
-                <button type="button" class="quiz-step ${qIdx === selectedQuizQuestionIndex ? "is-active" : ""} ${Object.prototype.hasOwnProperty.call(quizAnswers, `${activeTrack.id}:${qIdx}`) ? "is-answered" : ""}" data-quiz-question="${qIdx}" aria-current="${qIdx === selectedQuizQuestionIndex ? "step" : "false"}" aria-label="${lang === "ar" ? "السؤال" : "Question"} ${qIdx + 1}">${qIdx + 1}</button>
-              `).join("")}
-            </div>
-            <p class="quiz-progress">${lang === "ar" ? "السؤال" : "Question"} ${Math.min(selectedQuizQuestionIndex + 1, quizQuestions.length)} / ${quizQuestions.length} · ${lang === "ar" ? "الإجابات" : "Réponses"} ${quizAnsweredCount} / ${quizQuestions.length} · ${lang === "ar" ? "الصحيحة" : "Bonnes réponses"} ${quizCorrectCount}</p>
-            ${quizAnsweredCount ? `<button type="button" class="tab-btn quiz-reset" data-quiz-reset>${lang === "ar" ? "إعادة ضبط هذا المسار" : "Réinitialiser ce parcours"}</button>` : ""}
-            <p class="quiz-question">${escapeHtml(activeQuizQuestion.question)}</p>
-            <div class="quiz-options">
-              ${activeQuizQuestion.options.map((opt, oIdx) => `
-                <button type="button" class="quiz-opt ${selectedQuizOption === oIdx ? "is-selected" : ""}" data-quiz-opt="${oIdx}" aria-pressed="${selectedQuizOption === oIdx}">${escapeHtml(opt)}</button>
-              `).join("")}
-            </div>
-            ${selectedQuizOption !== null ? `
-              <div class="quiz-feedback ${isCorrect ? "is-ok" : "is-ko"}">
-                <p>${escapeHtml(activeQuizQuestion.correction)}</p>
-                ${Array.isArray(activeQuizQuestion.option_explanations) && activeQuizQuestion.option_explanations.length ? `
-                  <div class="quiz-explanations">
-                    <strong>${escapeHtml(c.academyExplanationLabel)}</strong>
-                    <ul>${activeQuizQuestion.option_explanations.map((explanation, optionIndex) => `<li class="${optionIndex === activeQuizQuestion.answer ? "is-correct" : "is-distractor"}"><span>${optionIndex === activeQuizQuestion.answer ? "✓" : "•"}</span> ${escapeHtml(explanation)}</li>`).join("")}</ul>
-                  </div>
-                ` : ""}
-              </div>
-            ` : ""}
-          </div>
-        </div>
-      </section>
-    ` : ""}
-
+    ${activeSpace === "academy" ? renderCompetitionNotices(c) : ""}
     ${false ? `
       <section class="section" id="method">
         <div class="section-head">
@@ -2546,6 +2479,23 @@ function render() {
       selectedQuizQuestionIndex = 0;
       render();
       document.getElementById("academy")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  });
+
+  document.querySelectorAll("[data-competition-filter]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      competitionFilter = btn.getAttribute("data-competition-filter") || "all";
+      render();
+    });
+  });
+  document.querySelectorAll("[data-competition-search]").forEach((input) => {
+    input.addEventListener("input", () => {
+      competitionSearch = input.value || "";
+      const cursor = input.selectionStart;
+      render();
+      const next = document.querySelector("[data-competition-search]");
+      next?.focus();
+      if (cursor !== null) next?.setSelectionRange(cursor, cursor);
     });
   });
 

@@ -148,7 +148,7 @@ Travaux enregistrés sur `audit/kitn-quality-review-2026-11` :
 - DGSN : l'employeur doit explicitement être la DGSN ; la seule mention « commissaire principal » ne suffit pas.
 - Administrateur : exclusion des variantes du premier grade afin d'éviter de les confondre avec le deuxième grade / Échelle 11.
 - Collecteur Emploi Public : liens de détail limités au domaine officiel en HTTPS ; extraction du grade bornée avant les champs diplôme, spécialité, conditions et dates ; libellés officiels avec ou sans deux-points acceptés ; liens PDF directs conservés.
-- Tests de régression : 17 tests dans `tests/test_competition_matching.py` et 10 tests dans `tests/test_emploi_public_competitions.py`, soit 27 cas ciblés présents dans les fichiers. Ils ne sont pas déclarés exécutés.
+- Tests de régression : 17 tests Python dans `tests/test_competition_matching.py` et 10 dans `tests/test_emploi_public_competitions.py`, plus 6 tests Node dans `tests/competition.test.js`, soit 33 cas ciblés présents dans les fichiers. Ils ne sont pas déclarés exécutés.
 - Interface Vite et Astro : filtres et libellés arabes, recherche sur les catégories arabes, explications de correspondance et liens PDF localisés, conservation des métadonnées de concours lors de l'enrichissement Astro, affichage de l'âge séparé des conditions et de la date de contrôle propre à la source. Les anciens avis non qualifiés ne sont plus injectés dans la grille documentaire générique ni dans les sélections de la page d'accueil.
 - Dates limites : validation stricte des dates calendaires impossibles, exclusion des dates de publication futures/anormales et calcul des échéances selon le fuseau `Africa/Casablanca` dans Astro et Vite. Une date de concours ou une date limite ne peut plus être réutilisée comme date officielle de publication si le champ dédié est absent. Les spécialités proches mais non confirmées (ex. sciences économiques) restent à vérifier plutôt que d'être publiées comme correspondance forte.
 - Workflow : suppression de la copie et de l'ajout automatique de l'ancien catalogue pédagogique public. Les données historiques privées du dépôt ne sont pas supprimées par cette modification.
@@ -170,3 +170,11 @@ Travaux enregistrés sur `audit/kitn-quality-review-2026-11` :
 - Correction du rafraîchissement : si les champs officiels restent identiques mais que le résultat de qualification est recalculé différemment, le changement est désormais marqué pour persistance dans l'index. Un test de non-régression couvre ce cas.
 
 Ces changements sont enregistrés sur la branche d'audit. Les tests ne sont pas déclarés exécutés tant qu'un runner ne les a pas réellement lancés.
+
+
+## 13. Correction du calcul des échéances dans Vite (29 novembre)
+
+L'audit du parseur de dates côté Vite a révélé des antislashs doublés dans deux expressions régulières. Le moteur cherchait donc littéralement `\\d` au lieu de reconnaître les chiffres, ce qui faisait classer les échéances comme inconnues. Le calcul a été extrait dans `src/competition.js`, utilise des expressions régulières corrigées, valide le calendrier et calcule la journée courante dans `Africa/Casablanca`.
+
+Six tests Node déterministes couvrent les dates ISO, le format `JJ/MM/AAAA`, les échéances ouvertes/expirées, les dates impossibles et le passage de minuit UTC au Maroc. La fonction est importée dans l'interface Vite ; aucun comportement de production n'a été déployé.
+

@@ -871,7 +871,14 @@ def run() -> dict:
                     # Statistical series are valid data outputs even when they are
                     # intentionally not indexed as documentary notices.
                     status = "warning" if statistics_warnings else "ok"
-                    stage = "collecte_statistique_partielle" if statistics_warnings else "series_statistiques_collectees"
+                    if statistics_warnings:
+                        stage = (
+                            "collecte_statistique_partielle"
+                            if statistics_count > 0
+                            else "collecte_statistique_sans_serie"
+                        )
+                    else:
+                        stage = "series_statistiques_collectees"
                     error_msg = "; ".join(statistics_warnings[:3]) if statistics_warnings else None
                 else:
                     status = "warning"

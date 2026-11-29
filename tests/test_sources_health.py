@@ -379,6 +379,27 @@ class TestSourceHealthCoverage(unittest.TestCase):
         with self.assertRaises(TypeError):
             compare_source_health([], {"sources": []}, now="2026-11-28T12:00:00Z")
 
+    def test_coverage_gate_accepts_error_and_warning_statuses_when_all_sources_are_reported(self):
+        now = datetime(2026, 11, 29, 12, 0, tzinfo=timezone.utc)
+        result = compare_source_health(
+            [{"id": "rss_source"}, {"id": "pdf_source"}, {"id": "healthy_source"}],
+            {
+                "updated_at": "2026-11-29T11:30:00Z",
+                "active_sources": 3,
+                "total_fetched": 1,
+                "total_accepted": 1,
+                "sources": [
+                    {"source_id": "rss_source", "status": "error", "fetched": 0, "accepted": 0},
+                    {"source_id": "pdf_source", "status": "warning", "fetched": 1, "accepted": 0},
+                    {"source_id": "healthy_source", "status": "ok", "fetched": 0, "accepted": 1},
+                ],
+            },
+            now=now,
+        )
+        self.assertTrue(result["coverage_complete"])
+        self.assertEqual(result["missing_source_ids"], [])
+        self.assertEqual(result["freshness_status"], "fresh")
+
 
 if __name__ == "__main__":
     unittest.main()

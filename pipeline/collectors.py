@@ -1349,10 +1349,10 @@ def collect_emploi_public(source: dict) -> list[dict]:
             re.I,
         )
         posts_m = re.search(r"Nombre de postes\s*:\s*(\d+)", body, re.I)
-        code_m = re.search(r"\bCode du concours\s*:\s*(.+?)(?=\s*(?:\bAdministration organisatrice\b|\bTéléchargement\b|\bDescription\b|$))", body, re.I)
+        code_m = re.search(r"\bCode du concours\s*:\s*(.+?)(?=\s*(?:\bAdministration organisatrice\b|\bNombre de postes\b|\bType de recrutement\b|\bType de dépôt\b|\bSite de dépôt\b|\bAge\b|\bÂge\b|\bDélai\b|\bDate du concours\b|\bDate de publication\b|\bTéléchargement\b|\bDescription\b|$))", body, re.I)
         deadline_m = re.search(r"Délai de dépôt des candidatures\s*:?\s*(.+?)(?=\s*(?:Date du concours|Date de publication|Téléchargement|Description))", body, re.I)
         exam_m = re.search(r"Date du concours\s*:?\s*(.+?)(?=\s*(?:Date de publication|Téléchargement|Description))", body, re.I)
-        published_m = re.search(r"Date de publication\s*:?\s*(.+?)(?=\s*(?:Téléchargement|Description))", body, re.I)
+        published_m = re.search(r"Date de publication\s*:?\s*(.+?)(?=\s*(?:Téléchargement|Description)|$)", body, re.I)
         diploma_m = re.search(r"\b(?:Diplôme(?:s)?(?:\s+(?:requis|demandé(?:s)?)?)?|Niveau d['’]études)\s*:?\s*(.+?)(?=\s*(?:\bSpécialité\b|\bSpécialités\b|\bOption\b|\bConditions\b|\bProfil\b|\bAge\b|\bÂge\b|\bDélai\b|\bDate du concours\b|\bDate de publication\b|\bTéléchargement\b|\bDescription\b))", body, re.I)
         specialty_m = re.search(r"\b(?:Spécialité(?:s)?|Option(?:s)?|Filière(?:s)?)\s*:?\s*(.+?)(?=\s*(?:\bNombre de postes\b|\bType de recrutement\b|\bType de dépôt\b|\bSite de dépôt\b|\bCode du concours\b|\bAdministration organisatrice\b|\bConditions\b|\bProfil\b|\bAge\b|\bÂge\b|\bDélai\b|\bDate du concours\b|\bDate de publication\b|\bTéléchargement\b|\bDescription\b))", body, re.I)
         conditions_m = re.search(r"\b(?:Conditions de participation|Conditions(?: d['’]accès)?|Profil recherché)\s*:?\s*(.+?)(?=\s*(?:\bNombre de postes\b|\bType de recrutement\b|\bType de dépôt\b|\bCode du concours\b|\bAge\b|\bÂge\b|\bDélai de dépôt\b|\bDate du concours\b|\bDate de publication\b|\bTéléchargement\b|\bDescription\b))", body, re.I)

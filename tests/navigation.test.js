@@ -483,6 +483,13 @@ test("navigation failures expose the exact render phase for diagnosis", () => {
   assert.match(source, /notice\.dataset\.errorMessage/);
 });
 
+test("navigation failures expose actionable error name, message and render stage", () => {
+  assert.equal((source.match(/notice\.dataset\.diagnostic = diagnostic/g) || []).length, 2);
+  assert.match(source, /Diagnostic : " \+ diagnostic/);
+  assert.match(source, /data-error-name|notice\.dataset\.errorName/);
+  assert.match(source, /notice\.dataset\.renderStage/);
+});
+
 test("asynchronous data loaders surface rerender exceptions instead of leaking rejected promises", () => {
   assert.match(source, /function renderSafelyAfterAsync\(context\)/);
   assert.match(source, /notice\.dataset\.asyncRenderContext/);

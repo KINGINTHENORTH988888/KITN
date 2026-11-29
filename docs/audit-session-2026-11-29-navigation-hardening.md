@@ -86,3 +86,17 @@ Aucun merge, rebase, modification de `main`, déploiement de production, suppres
 - Cloudflare Pages preview réussi : https://f5eb2697.kitn.pages.dev.
 - Le build Worker Cloudflare était encore en cours au dernier contrôle ; il reste à confirmer séparément.
 - La navigation réelle par clic n'a pas été testée dans un navigateur : le fournisseur d'automatisation a refusé de démarrer faute de solde. Aucun paiement ou rechargement n'a été effectué.
+
+
+## Diagnostic visible des échecs de navigation — 29 novembre 2026
+
+- Commit de correction : `32b04b5de7c825ce6072bd8721bb98fa91cfd54c`.
+- Les deux points de capture de navigation (clic sur les espaces et historique précédent/suivant) affichent maintenant, en plus du message utilisateur, un diagnostic concis : nom de l'exception, message et étape exacte du rendu.
+- Le diagnostic est aussi exposé dans `data-diagnostic`, et les attributs `data-error-name`, `data-error-message`, `data-render-stage` restent disponibles pour inspection.
+- Commit de tests : `7e840b984bdabfc10a66aa1d466c4e45886f0686`.
+- Validation GitHub Actions du commit `7e840b9` : **188 tests frontend réussis, 0 échec ; 323 tests Python réussis**.
+- Run Tests : https://github.com/KINGINTHENORTH988888/KITN/actions/runs/46291413675.
+- Le workflow `KITN Veille Automatisée` déclenché par le commit précédent `32b04b5` était encore en cours au moment de cette note. La validation finale de ce workflow et le build Cloudflare associé restent à confirmer.
+- La comparaison en lecture seule du registre et du snapshot confirme exactement 22 sources activées, 20 diagnostics, aucune ligne surnuméraire et deux identifiants absents : `alalam_ar` et `hcp_social_indicators_2026`. Snapshot horodaté `2026-11-28T16:19:02Z`. Aucun diagnostic artificiel ajouté.
+- Aucun test de clic interactif réel n'a été exécuté ; le bug visuel/navigation demeure non confirmé comme résolu. La nouvelle instrumentation doit permettre de remonter son exception exacte dès qu'un utilisateur reproduit le problème sur cette prévisualisation.
+- PR #22 reste ouverte et non fusionnée ; aucun déploiement production, aucune modification de `main`.

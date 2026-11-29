@@ -2790,7 +2790,8 @@ activeArticleId = getArticleIdFromLocation();
 window.addEventListener("popstate", () => {
   const previousSpace = activeSpace;
   const previousArticleId = activeArticleId;
-  const previousPath = SPACE_PATHS[previousSpace] || "/";
+  const previousHistoryState = window.history.state;
+  const previousUrl = window.location.pathname + window.location.search + window.location.hash;
   activeSpace = getSpaceFromLocation();
   activeArticleId = getArticleIdFromLocation();
   try {
@@ -2803,7 +2804,7 @@ window.addEventListener("popstate", () => {
     try { render(); } catch (restoreError) {
       console.error("KITN history navigation rollback render failed:", restoreError);
     }
-    window.history.replaceState({ kitnSpace: previousSpace }, "", previousPath);
+    window.history.replaceState(previousHistoryState, "", previousUrl);
     const notice = document.createElement("p");
     notice.className = "navigation-error";
     notice.setAttribute("role", "alert");

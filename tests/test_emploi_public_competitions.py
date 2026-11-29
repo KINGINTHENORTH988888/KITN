@@ -1,0 +1,72 @@
+"""Regression tests for official Emploi Public competition extraction and qualification."""
+import unittest
+from unittest.mock import patch
+
+from pipeline.collectors import collect_emploi_public
+from pipeline.processors import process_raw_item
+
+
+DETAIL_URL = "https://www.emploi-public.ma/fr/concours/details/1234567890abcdef1234567890abcdef"
+
+
+class TestEmploiPublicCompetitionExtraction(unittest.TestCase):
+    def test_extracts_official_requirements_and_preserves_detail_link(self):
+        listing = f'<html><body><a href="{DETAIL_URL}">Avis de concours de recrutement de Ministère X</a></body></html>'
+        detail = """
+        <html><body>
+        Administration qui recrute Ministère de l'Économie et des Finances
+        Grade : Administrateur 2ème grade - échelle 11
+        Nombre de postes : 12
+        Diplôme requis : Master ou diplôme reconnu équivalent
+        Spécialité : Gestion, marketing, management ou économie
+        Conditions de participation : Nationalité marocaine
+        Âge maximum : 45 ans
+        Délai de dépôt des candidatures 15/12/2026
+        Date du concours 20/12/2026
+        Date de publication 01/11/2026
+        Téléchargement
+        </body></html>
+        """
+        with patch("pipeline.collectors._fetch_text", side_effect=[listing, detail]):
+            items = collect_emploi_public({
+                "id": "emploi_public_maroc",
+                "url": "https://www.emploi-public.ma/fr/concours-liste?page=1",
+                "max_items": 5,
+            })
+
+        self.assertEqual(len(items), 1)
+        item = items[0]
+        self.assertEqual(item["url"], DETAIL_URL)
+        self.assertEqual(item["concours"]["administration"], "Ministère de l'Économie et des Finances")
+        self.assertIn("Master", item["concours"]["diploma"])
+        self.assertIn("Gestion", item["concours"]["specialty"])
+        self.assertIn("45 ans", item["concours"]["age"])
+        self.assertEqual(item["concours"]["posts"], 12)
+
+    def test_processed_notice_gets_profile_match_without_claiming_eligibility(self):
+        raw = {
+            "title": "Administrateur 2ème grade - échelle 11",
+            "abstract": "Concours de recrutement de la fonction publique au Maroc. Administration : Ministère X. Grade : Administrateur 2ème grade.",
+            "url": DETAIL_URL,
+            "default_doc_type": "concours",
+            "espace": "academy",
+            "concours": {
+                "administration": "Ministère X",
+                "grade": "Administrateur 2ème grade - échelle 11",
+                "diploma": "Master",
+                "specialty": "Gestion et marketing",
+                "detail_url": DETAIL_URL,
+            },
+        }
+        processed = process_raw_item(raw, {
+            "id": "emploi_public_maroc",
+            "name": "Emploi Public — Concours Maroc",
+            "target_space": "academy",
+        }, now_iso="2026-11-29T12:00:00Z")
+        self.assertIsNotNone(processed)
+        self.assertEqual(processed["concours"]["matching"]["status"], "correspondance_forte")
+        self.assertFalse(processed["concours"]["matching"]["eligibility_certified"])
+
+
+if __name__ == "__main__":
+    unittest.main()

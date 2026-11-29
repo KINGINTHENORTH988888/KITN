@@ -157,7 +157,7 @@ Les chemins touchés par ces actualisations sont `data/index/search-index.json`,
 
 ### Réintégration réalisée sur la branche d'audit uniquement
 
-Les deux fichiers d'index de la branche ont été remplacés par le blob exact de `main` (SHA Git `ff25b83cf36b78a2a4a8a4f10acd2704b210c93df3c9` n'est pas le blob utilisé ; le blob réel est `ff25b83cf36b78a2d3055ebee5b06e52e04c0d97`). Les deux chemins sont désormais strictement identiques à ce blob :
+Les deux fichiers d'index de la branche ont été remplacés par le blob exact de `main` (SHA Git du blob utilisé : `ff25b83cf36b78a2d3055ebee5b06e52e04c0d97`). Les deux chemins sont désormais strictement identiques à ce blob :
 
 - `data/index/search-index.json` ;
 - `public/data/index/search-index.json`.

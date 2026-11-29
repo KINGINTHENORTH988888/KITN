@@ -623,3 +623,32 @@ Validation sur le commit `e7ccedc6eaee432f681329c2160863ff7331d383` :
 Les exécutions intermédiaires qui avaient échoué sur ce nouveau test sont conservées dans l'historique CI ; elles ont permis d'identifier le problème de chemin et ne sont pas présentées comme des validations vertes. La dernière exécution du workflow Tests sur le commit ci-dessus est verte.
 
 Run Tests : https://github.com/KINGINTHENORTH988888/KITN/actions/runs/46319134868
+
+
+## 30. OpenAlex — diagnostic 429 et limites de l'audit isolé — 29 novembre 2026
+
+### Mise à jour de la documentation officielle
+La documentation OpenAlex consultée le 29 novembre 2026 distingue explicitement plusieurs causes HTTP 429 :
+- `daily_budget` : budget journalier épuisé, réinitialisé à minuit UTC ;
+- `requests_per_second` : rythme de requêtes trop élevé ;
+- `broad_boolean_query`, `wide_or_filter` et `semantic_search` : limites spécifiques à certaines requêtes ;
+- `first_dollar` : cadence d'activation/dépense initiale d'un nouveau compte ;
+- certains 429 plus rares peuvent ne pas inclure de champ `reason`.
+
+La réponse peut aussi fournir `Retry-After`, `perSecondLimit`, `dailyRemainingUsd` et les en-têtes `X-RateLimit-Remaining` / `X-RateLimit-Reset`. L'endpoint documenté `/rate-limit` permet de consulter le budget d'une clé sans consommer de crédits.
+
+Références officielles :
+- https://help.openalex.org/api/authentication/
+- https://help.openalex.org/api/errors/
+
+### Ce que l'on peut conclure pour KITN
+- Les six sources OpenAlex configurées utilisent des requêtes de recherche simples et sont espacées par le collecteur avec un intervalle minimal de 3 secondes entre les appels au domaine `api.openalex.org`.
+- Cette cadence est très inférieure à la limite documentée de 10 requêtes/seconde sans clé. Elle rend donc peu probable une simple saturation du plafond général par seconde due à la cadence séquentielle propre au collecteur, sans exclure un trafic partagé sur la même adresse IP, une limite spécifique ou une autre cause.
+- Sans clé, KITN limite volontairement la collecte OpenAlex à la première page ; la pagination curseur au-delà de cette première page nécessite une clé activée.
+- Le workflow de prévisualisation des 22 sources est volontairement sans secrets, conformément au test de sécurité `workflow-coverage.test.js`. Il mesure donc le chemin sans clé et ne doit pas être présenté comme un test de la capacité de production avec `OPENALEX_API_KEY`.
+- Le snapshot historique conserve uniquement les statuts HTTP 429, sans corps JSON ni en-têtes de réponse. La cause exacte des six erreurs passées ne peut donc pas être reconstruite rétroactivement.
+
+### Renforcement effectué
+Un test supplémentaire dans `tests/test_openalex_pagination.py` vérifie qu'un 429 contenant un motif imbriqué et les en-têtes de quota produit un diagnostic exploitable : motif, délai `Retry-After`, quota restant, temps avant réinitialisation et indication de configuration de clé, sans exposer la valeur de la clé.
+
+Aucune clé API n'a été lue, affichée ou ajoutée au dépôt. Le workflow de prévisualisation reste sans secrets, avec permissions `contents: read`, et sans écriture des snapshots publiés.

@@ -1854,3 +1854,39 @@ Au contrôle de la tête `6a7b24beaed42ca7673ce3286edfee7095b66095` :
 - La recette visuelle interactive du navigateur (chargement effectif des photos, mobile et RTL) n'a pas été faite ; l'automatisation navigateur n'a pas pu démarrer et aucun achat/crédit n'a été effectué.
 
 **Progression globale : 55 % — inchangée.** La branche reste en revue. Aucun merge, rebase, déploiement de production, collecte générale ni dépense.
+
+## Refonte de l'expérience publique et correction de navigation — 29 novembre 2026
+
+### Travail livré sur la branche d'audit
+- Hero d'accueil transformé en visuel pleine largeur autour de Bab Boujloud à Fès, avec photographie dominante, dégradés de contraste, titrage éditorial et CTA.
+- Cinq cartes d'espaces enrichies de photographies : chiffres (Atlas), veille (Tour Hassan), recherche, bibliothèque et Academy (Parlement).
+- Deux vidéos officielles Visit Morocco intégrées en chargement différé via YouTube Privacy Enhanced Mode : Jardin Majorelle et lever du soleil dans l'Atlas.
+- Nouvelle direction visuelle ivoire / vert profond / cuivre, cartes plus immersives, hiérarchie typographique plus affirmée, responsive mobile et états de focus clavier.
+- Navigation mobile corrigée : le clic sur le libellé principal navigue directement vers la catégorie ; un bouton distinct contrôle l'ouverture du sous-menu. Cela évite que le premier clic soit absorbé par l'ouverture du menu.
+
+### Validation technique
+- Commit de référence : `c1ae808588e817ea36c6a1184a7abe234ac5745f`.
+- Run complet [46285115810](https://github.com/KINGINTHENORTH988888/KITN/actions/runs/46285115810) : **323 tests Python réussis**, **177 tests frontend réussis**, build Vite réussi, build Astro réussi (6 pages), 0 vulnérabilité connue dans les audits npm racine et Astro.
+- Déploiement Cloudflare Pages de la branche : [preview](https://audit-kitn-quality-review-20.kitn.pages.dev/) — succès confirmé sur le commit `c1ae808`.
+- La collecte générale a été ignorée volontairement. Le validateur continue d'afficher les avertissements réels : 20 diagnostics pour 22 sources activées, `alalam_ar` et `hcp_social_indicators_2026` manquants, snapshot santé périmé.
+- La recette visuelle interactive n'est pas certifiée : le navigateur d'automatisation n'a pas pu démarrer dans cette session. Il reste à contrôler le rendu réel des images, le lecteur vidéo, les viewports mobiles et le RTL arabe.
+
+### État Git et mise en production
+PR #22 reste ouverte, en brouillon et non fusionnée. La branche est divergente de `main` : 1 345 commits en avance et 2 en retard ; `mergeable=false`. Aucun merge, rebase, changement de `main` ou déploiement de production n'a été effectué. Le lien ci-dessus est une prévisualisation de branche, pas le site public final.
+
+### Progression globale réévaluée
+**56 %** (estimation de projet, pas un taux de tests). Le sous-ensemble « refonte visuelle d'accueil + navigation mobile » est implémenté et validé par CI ; il n'est pas encore clos côté recette visuelle et production.
+
+### Phases encore nécessaires pour terminer KITN
+A. **Git / intégration** — revue des 115 fichiers, analyse des 2 commits automatiques manquants, stratégie de réconciliation sans écrasement.
+B. **Sources** — collecte réelle des 22 sources, diagnostics frais, résolution contrôlée OpenAlex 429 / MONIA 403 et des deux diagnostics manquants.
+C. **Contrat de données** — provenance, versions de schéma, fraîcheur par série, valeurs manquantes, révisions, doublons et parité des miroirs.
+D. **Maroc en chiffres** — audit sémantique des 853 indicateurs nationaux et 342 séries régionales : définitions, unités, périodes, comparabilité, graphiques et exports.
+E. **Expérience publique** — recette navigateur de l'accueil et des six espaces, médias, navigation, recherche FR/AR, filtres, favoris, liens, mobile et RTL ; optimisation/hébergement des images.
+F. **Academy** — couverture et exactitude DGSN, IRAT, Administrateur, cours, QCM, explications, progression et accessibilité.
+G. **Qualité transversale** — sécurité XSS/import/liens/stockage, accessibilité clavier/lecteur d'écran, console, réseau et performance.
+H. **Contributions / administration** — rôles, modération, journalisation et authentification avant toute fonction sensible.
+I. **Production** — clarifier Vite vs prototype Astro, vérifier domaine, preview, SHA servi, sauvegarde et rollback ; fusion/déploiement seulement après autorisation.
+J. **Exploitation durable** — alertes, quotas, sauvegarde/restauration, monitoring et maintenance.
+
+Aucune opération protégée n'a été effectuée : pas de fusion, rebase, collecte générale, déploiement de production ou dépense.

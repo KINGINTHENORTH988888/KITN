@@ -88,6 +88,17 @@ class TestCompetitionMatching(unittest.TestCase):
         self.assertEqual(result["status"], "hors_profil")
         self.assertNotIn("commissaire_dgsn", result["categories"])
 
+    def test_first_grade_administrator_is_not_misclassified_as_scale_11(self):
+        result = classify_competition_notice({
+            "title": "Concours administrateur 1er grade - échelle 12",
+            "grade": "Administrateur 1er grade - échelle 12",
+            "administration": "Ministère X",
+            "diploma": "Master",
+            "specialty": "Gestion",
+        })
+        self.assertEqual(result["status"], "hors_profil")
+        self.assertNotIn("administrateur_echelle_11", result["categories"])
+
     def test_generic_administrator_without_grade_or_scale_is_not_priority_match(self):
         result = classify_competition_notice({
             "title": "Concours administrateur",

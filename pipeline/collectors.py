@@ -1290,10 +1290,19 @@ def _emploi_date(text: str) -> str | None:
     value = clean_text(text)
     m = re.search(r"\b(\d{1,2})\s+(janvier|février|fevrier|mars|avril|mai|juin|juillet|août|aout|septembre|octobre|novembre|décembre|decembre)\s+(20\d{2})\b", value, re.I)
     if m:
-        return f"{m.group(3)}-{_FR_MONTHS[m.group(2).lower()]}-{int(m.group(1)):02d}"
+        try:
+            parsed = date(int(m.group(3)), _FR_MONTHS[m.group(2).lower()], int(m.group(1)))
+        except ValueError:
+            return None
+        return parsed.isoformat()
     m = re.search(r"\b(\d{2})/(\d{2})/(20\d{2})\b", value)
-    return f"{m.group(3)}-{m.group(2)}-{m.group(1)}" if m else None
-
+    if not m:
+        return None
+    try:
+        parsed = date(int(m.group(3)), int(m.group(2)), int(m.group(1)))
+    except ValueError:
+        return None
+    return parsed.isoformat()
 
 def collect_emploi_public(source: dict) -> list[dict]:
     """Read official competition listings, then enrich from each official detail page."""

@@ -245,10 +245,13 @@ La source `emploi_public_maroc` surveille désormais la liste arabe officielle e
 
 Sur le commit `b590d5c`, le workflow `Recruitment migration and frontend regression tests` a terminé avec succès :
 - 21 tests de qualification de profil, dont les cas français et arabes ;
-- 15 tests de collecte et de persistance, dont extraction arabe, mois arabes, PDF officiel et déduplication FR/AR ;
+- 16 tests de collecte et de persistance, dont extraction arabe, mois arabes, PDF officiel, déduplication FR/AR et contrôle de la configuration des trois listes officielles ;
 - 173 tests frontend Node : tous réussis ;
 - build Vite réussi ;
 - build Astro réussi ;
 - compilation Python réussie.
 
-Le build Cloudflare Pages de ce même commit a également réussi et a publié une prévisualisation de branche. Il s'agit toujours d'un preview, pas de la production. Aucune collecte générale ni écriture de données publiques n'a été lancée pendant cette session.
+Le build Cloudflare Pages du commit précédent `b590d5c` a également réussi et a publié une prévisualisation de branche. Le commit `5e74385` a ensuite validé 37 tests Python ciblés et 173 tests Node, avec les deux builds frontend réussis. Il s'agit toujours d'un preview, pas de la production. Aucune collecte générale ni écriture de données publiques n'a été lancée pendant cette session.
+
+
+La configuration source est également couverte par un test dédié : l'URL arabe officielle est décodée puis vérifiée, et les deux listes françaises sont exigées. Le workflow cible donc les changements de `data/sources.json` pour éviter qu'une modification de la surveillance bilingue échappe aux contrôles.

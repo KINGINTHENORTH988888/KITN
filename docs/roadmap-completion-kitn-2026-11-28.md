@@ -1658,3 +1658,11 @@ La progression globale reste à **54 %** : le correctif est enregistré, mais le
 10. **J — Exploitation durable :** alertes, quotas gratuits, sauvegardes, restauration, surveillance et procédure de maintenance.
 
 **Garde-fous inchangés :** aucun merge, rebase, changement de `main`, déploiement de production ou dépense sans accord explicite.
+
+## Enrichissement visuel — 29 novembre 2026
+
+Accueil et espaces enrichis par des photographies contextuelles sobres : Tour Hassan, montagnes de l'Atlas, Parlement marocain, lecture/recherche et salle de bibliothèque. Les photos des espaces sont intégrées dans les en-têtes existants, avec textes alternatifs FR/AR, crédits visibles, lien vers la source et adaptation responsive. La photo d'accueil est prioritaire au chargement ; les photos secondaires sont différées.
+
+Sources et licences détaillées : `docs/visual-enrichment-2026-11-29.md`. La photo du Parlement est sous CC BY-SA 4.0 ; les images Pexels sont référencées avec leurs pages d'origine et les crédits des photographes.
+
+**À valider avant de comptabiliser la finition visuelle :** build Vite, tests frontend, rendu desktop/mobile, RTL arabe, chargement et comportement en cas d'indisponibilité des hébergeurs. Les images restent actuellement chargées depuis Pexels/Wikimedia et ne sont pas auto-hébergées.

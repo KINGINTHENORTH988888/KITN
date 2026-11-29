@@ -117,3 +117,22 @@ La branche `main` a reçu un commit automatique de collecte `0dbf9abfc6ee44b81ad
 - Les statuts source restent 12 `ok`, 7 `error`, 1 `warning`.
 
 Cette collecte automatique est un changement indépendant sur `main`, pas un résultat du correctif de cette branche. La branche d'audit est maintenant en avance de 1 065 commits et en retard de 1 commit par rapport à `main`. Aucun rebase ou merge n'a été effectué ; le retard est laissé visible pour une réconciliation ultérieure autorisée.
+
+
+## 10. Renforcement des tests BAM — 29 novembre
+
+Le fichier `tests/test_bam_ckan_reference_directory.py` comporte maintenant cinq tests :
+- en-têtes du répertoire officiel ;
+- tableau chronologique non classé comme répertoire ;
+- signature partielle refusée ;
+- normalisation de la casse et des espaces ;
+- limite de recherche : ligne 40 incluse, ligne 41 exclue.
+
+Commit des deux tests supplémentaires : `eee296aca9570180a6944bbb4aa33f521bc5d578`.
+
+État CI vérifié après ce commit :
+- aucun nouveau workflow ne cible le SHA de tête `eee296a` ;
+- les derniers runs visibles sur la branche portent sur les anciens commits de merge PR `85377cd` et `80519b3`, même si leur métadonnée PR référence maintenant la tête mise à jour ;
+- leurs résultats verts ne valident donc pas les deux nouveaux tests ni le correctif BAM dans son état actuel.
+
+La tentative de déclenchement automatique par commit n'a pas produit de nouveau run. Il faut un lancement manuel autorisé ou un nouveau déclencheur GitHub Actions pour obtenir une preuve CI sur la tête actuelle. Ne pas déclarer le correctif validé avant ce résultat.

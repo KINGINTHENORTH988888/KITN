@@ -118,3 +118,21 @@ Les logs de la tête `c88401d` confirment à nouveau :
 Cette nouvelle validation confirme que le rapport de continuité ne casse pas les contrôles existants. Elle ne constitue toujours pas une collecte complète : `collect-and-update` est resté ignoré, et le rapport de santé consolidé doit être régénéré par un vrai run de pipeline.
 
 État PR après ce commit : toujours ouverte, brouillon, non fusionnée ; 100 fichiers modifiés et 1 060 commits au dernier état observé.
+
+
+## 10. Reprise technique — validation des sources (29 novembre)
+
+Deux contrôles supplémentaires ont été ajoutés au code, sans exécuter de collecte ni contacter les fournisseurs :
+
+- `tests/test_enabled_source_dispatch.py` : vérifie que les 22 sources activées utilisent les 13 types de collecteurs attendus et que chaque source est routée vers sa fonction dédiée. Les appels réseau sont simulés.
+- `pipeline/run_pipeline.py` : ajout de `_select_active_sources()`, appelé avant le début de la collecte. Le pipeline échoue explicitement si une source activée possède un `enabled` non booléen, un identifiant absent/vide ou un identifiant activé dupliqué. Les sources explicitement désactivées restent ignorées ; l'absence du champ `enabled` conserve le comportement historique (activée par défaut).
+- `tests/test_source_config_validation.py` : six cas couvrent la configuration actuelle (22 sources), les types invalides, les identifiants absents/dupliqués, les sources désactivées et la valeur par défaut historique.
+
+Commits :
+- `34574d8bc9323c0c2fb13e738aa4a6bc103123e7` — test de dispatch des sources.
+- `9968a765abf9c43b79f7bde9b0df1db4a401f4c8` — validation fail-fast de la configuration des sources.
+- `8756f422ba7a54dbadc8b2e46c913c7932624316` — tests de validation de configuration.
+
+**Statut de preuve :** les fichiers sont enregistrés sur la branche d'audit. Aucun run CI associé au HEAD le plus récent n'est visible à cette vérification ; les tests ajoutés ne sont donc pas déclarés réussis. Les trois workflows précédemment verts concernent le SHA `85377cd`, pas les commits ci-dessus. La collecte complète n'a pas été lancée et aucun rapport de santé n'a été régénéré.
+
+**Progression globale : 54 % (inchangée)** tant que les nouveaux tests ne sont pas exécutés et que les chantiers fonctionnels ne sont pas validés.

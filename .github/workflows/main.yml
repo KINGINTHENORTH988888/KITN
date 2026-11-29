@@ -77,7 +77,7 @@ jobs:
         run: PYTHONPATH=. python -m unittest discover -s tests -v
 
       - name: Check configured source health coverage
-        run: PYTHONPATH=. python scripts/validate_sources_health.py --strict
+        run: PYTHONPATH=. python scripts/validate_sources_health.py
 
       - name: Validate current HCP regional PDF (read-only)
         run: PYTHONPATH=. python scripts/validate_hcp_emo_regional_live.py
@@ -166,6 +166,10 @@ jobs:
           npm --prefix web audit --json > /tmp/kitn-web-npm-audit.json || true
           node -e 'const a=require("/tmp/kitn-web-npm-audit.json"); if (a.error) { console.log("ASTRO NPM AUDIT ERROR:", JSON.stringify(a.error)); process.exitCode=1; } else { const v=a.metadata?.vulnerabilities||{}; console.log("ASTRO NPM AUDIT SUMMARY:", JSON.stringify(v)); for (const [name,item] of Object.entries(a.vulnerabilities||{})) console.log("ASTRO NPM AUDIT:", name, "| severity:", item.severity, "| direct:", item.isDirect, "| range:", item.range, "| fix:", JSON.stringify(item.fixAvailable), "| via:", (item.via||[]).map(x => typeof x === "string" ? x : x.name).join(", ")); if ((v.total||0)>0) process.exitCode=1; }'
           npm --prefix web run build
+
+      - name: Enforce complete and fresh source health report (final gate)
+        if: always() && !cancelled()
+        run: PYTHONPATH=. python scripts/validate_sources_health.py --strict
 
   collect-and-update:
     timeout-minutes: 20

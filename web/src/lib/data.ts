@@ -31,6 +31,7 @@ export interface CompetitionMetadata {
 export interface PublicationItem {
   id: string;
   titre_original: string;
+  collecte_le?: string;
   auteurs: string[];
   date_publication: string | null;
   langue_originale: string;

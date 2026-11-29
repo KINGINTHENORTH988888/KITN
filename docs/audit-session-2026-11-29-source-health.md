@@ -506,3 +506,37 @@ CI du commit `53cc088` :
 - build Vite réussi.
 
 Le contrôle intégré du commit est encore en cours au moment de cette note. Les validations déjà terminées n'ont signalé aucune étape en échec ; la collecte avec écriture reste ignorée.
+
+
+## 26. Vérification du PDF HCP 2026 et couverture du snapshot source-health — 29 novembre 2026
+
+### Vérification documentaire indépendante du collecteur
+Le lien officiel configuré pour `hcp_social_indicators_2026` répond actuellement avec la publication HCP « Les indicateurs sociaux du Maroc — édition 2026 », un PDF de 296 pages :
+`https://www.hcp.ma/file/248623/`.
+
+La consultation du document confirme la présence des huit tableaux explicitement ciblés par le parseur :
+- Tableau 1.1 — population selon le milieu ;
+- Tableau 1.4 — taux d'urbanisation ;
+- Tableau 1.20 — fécondité et ISF ;
+- Tableau 2.20 — chômage national ;
+- Tableau 3.23 — scolarisation nette au primaire ;
+- Tableau 3.38 — scolarisation brute au secondaire qualifiant ;
+- Tableau 4.35 — mortalité infanto-juvénile ;
+- Tableau 6.23 — indice de Gini.
+
+Les lignes nationales attendues sont présentes dans le document, notamment chômage national 13,3 % en 2024, scolarisation nette au primaire 99,1 % en 2024/25, scolarisation brute au secondaire qualifiant 73,0 % en 2024/25, mortalité infanto-juvénile 22,2 ‰ en 2018 et indice de Gini national 0,405 en 2022. Cette vérification confirme les libellés et les valeurs visibles dans le PDF ; elle ne remplace pas l'exécution du téléchargeur Python et de l'extraction PyPDF2 dans le runner GitHub.
+
+### Écart de couverture du snapshot versionné
+Comparaison statique effectuée entre `data/sources.json` et `data/sources-health.json` sur la tête de branche contrôlée :
+- 22 sources activées dans la configuration ;
+- 20 lignes dans le rapport de santé ;
+- deux identifiants absents du snapshot : `alalam_ar` et `hcp_social_indicators_2026` ;
+- aucun identifiant inattendu dans les 20 lignes ;
+- rapport horodaté `2026-11-28T16:19:02Z`.
+
+L'absence de ces deux lignes est une lacune de couverture du snapshot ancien, pas une preuve de panne ou de succès des collecteurs. Le workflow manuel `audit-source-health-preview.yml` doit produire un rapport temporaire complet de 22 lignes et son artefact avant qu'un statut réel soit attribué à ces sources.
+
+### Contrôle complémentaire
+Un test de configuration a été ajouté à `tests/test_hcp_social.py` pour verrouiller l'identifiant, le type, l'activation, l'URL PDF officielle, le référent et le classement documentaire de la source HCP. Commit : `dc66530265b665a6eee9a21700a44a10e03078ae`. L'exécution CI de ce nouveau test est à attendre sur le commit correspondant ; elle n'est pas présumée dans cette note.
+
+Aucune donnée de santé n'a été fabriquée, aucun snapshot n'a été remplacé, et aucune collecte ou publication n'a été lancée depuis cette vérification documentaire.

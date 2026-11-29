@@ -1776,3 +1776,38 @@ Détails : `docs/audit-source-health-lineage-2026-11-29.md`.
 10. **J — Exploitation durable :** alertes, quotas gratuits, sauvegardes/restauration, monitoring et procédure de maintenance.
 
 **Garde-fous inchangés :** aucun merge, rebase, modification de `main`, déploiement de production, dépense ou collecte générale déclenchée sans autorisation explicite.
+
+## Mise à niveau des workflows GitHub Actions — 29 novembre 2026
+
+### Défaut de maintenance identifié
+Les logs de CI signalaient que `actions/checkout@v4`, `actions/setup-python@v5` et `actions/setup-node@v4` exécutaient encore des runtimes Node 20, forcés vers Node 24 par le runner. Ce n'était pas un échec de build, mais un avertissement de maintenance et de compatibilité future.
+
+### Mise à niveau effectuée
+Les cinq workflows du dépôt ont été mis à jour :
+- `actions/checkout@v7.0.1`
+- `actions/setup-python@v7.1.0`
+- `actions/setup-node@v7.1.0`
+- `actions/upload-artifact@v7.0.2`
+
+Les métadonnées officielles des quatre actions confirment un runtime `node24`. Les entrées existantes (versions Node 20/22 pour les builds de projet, cache npm et rétention des artefacts) ont été conservées.
+
+Commit : `c54905879efd52c8c6ab2244b65ec74dc1dad4f4`.
+
+### Validation sur le commit de mise à niveau
+- [Tests Python — run 46283076768](https://github.com/KINGINTHENORTH988888/KITN/actions/runs/46283076768) : succès, 322 tests.
+- [Validation complète KITN — run 46283077215](https://github.com/KINGINTHENORTH988888/KITN/actions/runs/46283077215) : succès ; 174 tests frontend, build Vite, build Astro (6 pages), validateurs read-only et parité des données.
+- [Smoke test bilingue Emploi Public — run 46283076748](https://github.com/KINGINTHENORTH988888/KITN/actions/runs/46283076748) : succès.
+- [Régression recrutement/PDF — run 46283076776](https://github.com/KINGINTHENORTH988888/KITN/actions/runs/46283076776) : succès.
+- Aucun avertissement de dépréciation Node 20 dans les logs de ces workflows.
+
+Le workflow d'artefacts HCP live n'a pas été déclenché pendant cette reprise ; la mise à niveau de `upload-artifact@v7.0.2` est donc enregistrée mais son exécution dans ce workflow dédié reste à confirmer lors d'une validation HCP autorisée.
+
+### État GitHub actualisé
+- Tête : `c54905879efd52c8c6ab2244b65ec74dc1dad4f4`.
+- PR #22 ouverte, brouillon, non fusionnée ; 115 fichiers modifiés.
+- Comparaison `main...audit/kitn-quality-review-2026-11` : divergente, 1 327 commits en avance et 1 en retard ; `mergeable=false`.
+- Le rapport de santé reste incomplet : 22 sources activées, 20 lignes, deux diagnostics absents (`alalam_ar`, `hcp_social_indicators_2026`). Le workflow PR conserve un avertissement explicite. Aucun rapport n'a été fabriqué.
+- Aucun merge, rebase, déploiement production ni collecte complète.
+
+### Progression
+**55 % — inchangée.** Les workflows sont modernisés et validés, mais les phases majeures de données, de sources, de recette réelle, de réconciliation Git et de production restent ouvertes.

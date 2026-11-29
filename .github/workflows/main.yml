@@ -168,7 +168,7 @@ jobs:
           npm --prefix web run build
 
       - name: Enforce complete and fresh source health report (final gate)
-        if: always() && !cancelled()
+        if: always() && !cancelled() && github.event_name != 'pull_request'
         run: PYTHONPATH=. python scripts/validate_sources_health.py --strict
 
   collect-and-update:

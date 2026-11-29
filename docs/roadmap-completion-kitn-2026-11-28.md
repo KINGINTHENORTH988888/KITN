@@ -1707,3 +1707,72 @@ Sources et licences détaillées : `docs/visual-enrichment-2026-11-29.md`. Bab B
 10. **J — Exploitation durable :** alertes, quotas gratuits, sauvegardes, restauration, surveillance et procédure de maintenance.
 
 **Garde-fous inchangés :** aucun merge, rebase, changement de main, déploiement de production ou dépense sans accord explicite.
+
+## Reprise maximale — revue des constats, correction HCP et état GitHub (29 novembre 2026)
+
+### Correction technique additionnelle
+Un défaut discret a été repéré dans les diagnostics du lecteur PDF HCP : le motif de normalisation des espaces était sur-échappé (`r"\\s+"`) et ne réduisait donc pas réellement les retours à la ligne. Le message de diagnostic pouvait rester difficile à lire lorsqu'une page PDF contenait plusieurs lignes.
+
+Correction :
+- motif corrigé en `r"\s+"` ;
+- test de non-régression ajouté avec un faux lecteur PDF contenant plusieurs lignes ;
+- le test vérifie que les retours à la ligne sont normalisés dans le diagnostic, sans modifier les données extraites.
+
+La première exécution a échoué parce que le fixture de test contenait le texte littéral « \\n » au lieu de véritables retours à la ligne, puis parce que l'assertion attendait un libellé de diagnostic utilisé uniquement dans la branche d'extraction partielle. Le fixture et l'assertion ont été corrigés en fonction du comportement réel. Le dernier run Python confirme **322 tests réussis, zéro échec**.
+
+Commits :
+- `9ea12756a4b428100ad9e637222b4ac8f4c13525` — correction de la normalisation du diagnostic et correction de la documentation photo.
+- `e7f66beb89ad34ec8f66ee7a87d9f68a81a4d480` — premier test ajouté, échec de fixture/attente conservé dans l'historique.
+- `ddf1939d059729d2169470d501c755854472d1dd` — fixture de retours à la ligne corrigé, assertion encore trop stricte.
+- `5406f1c21fc3245809a86b9e5170a1c5d261cac0` — assertion alignée ; test et suite Python réussis.
+
+Run final de tests Python : [46282834162](https://github.com/KINGINTHENORTH988888/KITN/actions/runs/46282834162).
+
+### Revue des constats de qualité précédents
+- L'extraction HCP régionale exige maintenant l'ensemble exact des 234 combinaisons attendues ; un lot partiel de 200 séries ne peut plus être annoncé complet.
+- Les valeurs jeunes/femmes sont associées selon l'ordre des catégories effectivement détectées dans le texte ; un test inverse l'ordre et un test négatif refuse les taux « respectivement » sans contexte de population.
+- Les métadonnées de collecte des séries régionales sont prises parmi les séries qui en possèdent, au lieu de dépendre uniquement de la première série sélectionnée.
+- Ces corrections et leurs tests existaient déjà dans la branche au moment de cette reprise ; elles ont été relues pour éviter de les dupliquer.
+
+### Rapport de santé des sources : état réel
+- Registre : 64 sources, dont 22 activées.
+- Snapshot consolidé : 20 lignes, datées du 28 novembre 2026 à 16:19:02 UTC.
+- Deux sources sans ligne : `alalam_ar` et `hcp_social_indicators_2026`.
+- Le workflow PR a bien exécuté leurs validateurs read-only dédiés. Le contrôle de couverture affiche un avertissement et laisse passer le job non strict ; il ne prétend pas que le snapshot est complet.
+- Le pipeline parcourt chaque source activée et ajoute une ligne même si le collecteur renvoie zéro résultat ou lève une exception. Une collecte complète doit donc produire 22 lignes réelles.
+- Aucun faux statut ni horodatage n'a été ajouté. Aucune collecte complète n'a été lancée.
+
+Détails : `docs/audit-source-health-lineage-2026-11-29.md`.
+
+### Photographies et identité locale
+- L'accueil est bien configuré avec Bab Boujloud à Fès.
+- Tour Hassan est placée dans Actualité & veille.
+- Atlas dans Maroc en chiffres ; scènes de lecture dans Études & recherche et Bibliothèque ; Parlement dans Academy.
+- La documentation visuelle a été corrigée pour refléter ces placements, les crédits et licences.
+- Build et tests automatisés sont verts sur les commits contrôlés ; la recette navigateur interactive reste à faire. Le navigateur automatisé n'a pas pu démarrer faute de solde disponible pour ce service externe. Aucun crédit n'a été acheté ou ajouté. Les URLs d'images et le rendu réel mobile/RTL restent à vérifier.
+
+### État GitHub au dernier contrôle
+- Tête de branche : `5406f1c21fc3245809a86b9e5170a1c5d261cac0`.
+- PR #22 : ouverte, brouillon, non fusionnée ; `mergeable=false`.
+- 115 fichiers modifiés ; comparaison avec `main` : divergente, 1 324 commits en avance et 1 en retard.
+- La validation complète `KITN Veille Automatisée` a réussi sur le commit de code/documentation `9ea1275` (tests Python, couverture de santé avec avertissement explicite, validateurs read-only HCP/Al Alam, données nationales/régionales, index documentaire, build Vite et vérification des assets Astro).
+- La suite Python complète la plus récente a réussi sur `5406f1c` : 322 tests.
+- Le dernier workflow complet sur `9ea1275` a validé 174 tests frontend, 0 échec, 853 indicateurs nationaux / 80 186 observations, 342 séries régionales / 930 observations, 269 notices et la parité des miroirs.
+- Aucun merge, rebase, changement de `main`, déploiement production ou collecte complète.
+
+### Progression globale
+**55 % — inchangée.** Les derniers travaux corrigent un défaut de diagnostic, améliorent la documentation et apportent une validation Python plus complète. Ils ne ferment pas encore les phases majeures de collecte réelle, de revue sémantique des données, de recette navigateur, de réconciliation Git et de mise en production.
+
+### Toutes les phases encore ouvertes
+1. **A — Branche/diff/CI :** revue exhaustive des 115 fichiers, comprendre et résoudre la divergence de 1 324 commits avec `main` après revue ; conserver la CI verte sur chaque tête.
+2. **B — Sources :** exécution réelle et autorisée des 22 sources ; produire 22 diagnostics frais ; traiter OpenAlex 429, MONIA 403, HCP emploi et autres sources en anomalie sans contourner les accès.
+3. **C — Contrat de données :** versionner le schéma, garantir provenance et fraîcheur par série, traiter valeurs manquantes/révisions/doublons et maintenir la parité des copies publiques.
+4. **D — Maroc en chiffres :** audit sémantique des 853 indicateurs et 342 séries régionales : définition, unité, période, cohérence, comparabilité, rupture méthodologique, graphiques et exports.
+5. **E — Six espaces publics :** recette de l'accueil, Veille, Études & recherche, Bibliothèque, fiches, recommandations, recherche FR/AR, favoris, navigation directe ; contrôle des images, crédits, chargement et repli.
+6. **F — Academy :** vérifier la couverture et l'exactitude DGSN/IRAT/Administrateur, les leçons, QCM, explications, progression locale, import/export et accessibilité.
+7. **G — Qualité transversale :** navigateur desktop/mobile, RTL, clavier/lecteur d'écran, sécurité XSS/import/liens/stockage local, erreurs console/réseau, performances et résilience.
+8. **H — Contributions/admin :** décider du besoin réel ; sécuriser rôles, modération, journalisation et accès interne avant toute fonction administrative sensible.
+9. **I — Cloudflare/production :** distinguer définitivement Vite racine et prototype Astro ; valider le SHA servi en preview, comparer la production, préparer sauvegarde et rollback. Merge et production uniquement après accord explicite.
+10. **J — Exploitation durable :** alertes, quotas gratuits, sauvegardes/restauration, monitoring et procédure de maintenance.
+
+**Garde-fous inchangés :** aucun merge, rebase, modification de `main`, déploiement de production, dépense ou collecte générale déclenchée sans autorisation explicite.

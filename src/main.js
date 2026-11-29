@@ -1,5 +1,5 @@
 import "./style.css";
-import { filterStatisticsHistory, getLocalizedStatisticField, getStatisticsCategory, getStatisticsCategoryNavigationState, isFiniteStatisticValue, normalizeStatisticFormatting, countValidStatisticObservations, getCoreStatistics } from "./statistics.js";
+import { filterStatisticsHistory, getLocalizedStatisticField, getStatisticsCategory, getStatisticsCategoryNavigationState, isFiniteStatisticValue, normalizeStatisticFormatting, countValidStatisticObservations, getCoreStatistics, getStatisticComparisonLabel } from "./statistics.js";
 import { buildRegionalStatisticsModel, filterRegionalStatisticOptions } from "./regional-statistics.js";
 import { safeExternalUrl } from "./url-safety.js";
 import { matchesSearchQuery, normalizeSearchText, getSearchResultWindow } from "./search.js";
@@ -900,9 +900,7 @@ function renderStatisticsDashboard() {
     const unit = isAr ? getLocalizedStatisticField(indicator, "unit", "ar") : indicator.unit_fr;
     const deltaPrecision = Number.isInteger(indicator.precision) ? indicator.precision : 1;
     const formattedDelta = delta === null ? "" : new Intl.NumberFormat(isAr ? "ar-MA" : "fr-MA", {maximumFractionDigits:deltaPrecision}).format(delta);
-    const comparisonLabel = isAr
-      ? (indicator.comparison_label_ar || (indicator.change_mode === "absolute" ? "مقارنة بالفترة السابقة" : "مقارنة بالسنة السابقة"))
-      : (indicator.comparison_label_fr || (indicator.change_mode === "absolute" ? "par rapport à la période précédente" : "par rapport à l'année précédente"));
+    const comparisonLabel = getStatisticComparisonLabel(indicator, isAr ? "ar" : "fr");
     const changeUnit = indicator.change_mode === "absolute" ? (indicator.change_unit || "") : "%";
     const changeText = delta === null ? (isAr ? "لا توجد مقارنة سابقة" : "Pas de comparaison précédente")
       : `${delta > 0 ? "+" : ""}${formattedDelta}${changeUnit ? ` ${changeUnit}` : ""} ${comparisonLabel}`;

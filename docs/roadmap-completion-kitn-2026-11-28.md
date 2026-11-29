@@ -2336,3 +2336,35 @@ La comparaison montre que les deux commits présents sur `main` et absents de la
 
 Workflow intégré : [KITN Veille Automatisée — run 46307231635](https://github.com/KINGINTHENORTH988888/KITN/actions/runs/46307231635).  
 Workflow tests : [Tests — run 46307231672](https://github.com/KINGINTHENORTH988888/KITN/actions/runs/46307231672).
+
+
+## Sécurité des liens externes et couverture CI — 29 novembre 2026
+
+### Liens externes des pages Astro
+
+- Correction de la génération des liens dans `web/src/pages/veille.astro`, `web/src/pages/favoris.astro` et `web/src/pages/fiche.astro`.
+- Les URL de publication et les URL PDF sont désormais analysées avant d'être injectées dans les attributs `href` : seuls les protocoles HTTP(S), les hôtes non vides et les URL sans identifiants intégrés sont acceptés.
+- Les filtres « PDF » et « vérifié ou PDF » de la page Veille ne comptent plus une URL PDF simplement parce que le champ est renseigné ; l'URL doit passer la même validation.
+- Ajout de trois tests de non-régression dans `tests/astro-external-links.test.js`.
+
+### Fiabilité des workflows GitHub Actions
+
+- Le workflow intégré se déclenche désormais aussi sur les modifications `tests/**` et `web/**` de la branche d'audit ; cela garantit que les changements Astro déclenchent bien le build Astro/Worker, et pas seulement les tests Vite.
+- Un lancement manuel sur une branche autre que `main` exécute la validation en lecture seule.
+- Le job `collect-and-update` n'est autorisé sur `workflow_dispatch` que lorsque la branche ciblée est `main`. Les exécutions programmées et les pushes sur `main` conservent leur comportement. Les pushes de la branche d'audit ne déclenchent jamais ce job d'écriture.
+- Les tests de couverture CI vérifient maintenant ces conditions, ainsi que l'absence de déclenchement récursif par les snapshots générés.
+
+### Vérifications sur la tête `fda61be224be8ba98a9dfc646ec34a8460c932e7`
+
+- Workflow Tests : succès — **324 tests Python**, **204 tests frontend**, **0 échec**, build Vite réussi.
+- Workflow KITN Veille Automatisée : succès — validation HCP régionale, HCP social 2026, RSS Al Alam, snapshots statistiques nationaux et régionaux, index documentaire, build Vite et build Astro/Worker (**6 pages**).
+- Audit npm racine : **0 vulnérabilité**.
+- Audit npm Astro : **0 vulnérabilité**.
+- Le job `collect-and-update` a été ignoré sur la branche d'audit, conformément à la règle de sécurité ; aucun snapshot de production n'a été modifié.
+- Runs : [Tests — 46308768376](https://github.com/KINGINTHENORTH988888/KITN/actions/runs/46308768376) · [KITN Veille Automatisée — 46308768397](https://github.com/KINGINTHENORTH988888/KITN/actions/runs/46308768397).
+
+### État restant
+
+- Le rapport de santé embarqué n'a pas été régénéré : la réserve des **20 diagnostics sur 22 sources activées** demeure.
+- La collecte complète, la réconciliation prudente des deux commits de données manquants sur `main`, et la revue UX finale restent ouvertes.
+- PR #22 toujours en brouillon et non fusionnée ; aucune modification de `main`, aucune fusion, aucun déploiement.

@@ -2041,3 +2041,15 @@ Le tourisme ne sera pas une vidéo répétée dans les rubriques existantes. Il 
 - La vérification visuelle interactive reste non confirmée : l'outil de navigateur automatisé n'a pas démarré. Aucun coût ou rechargement de crédit n'a été engagé.
 - La prévisualisation Cloudflare doit être confirmée sur ce dernier commit avant de demander une validation visuelle utilisateur.
 - Aucun merge, aucune modification de `main`, aucun déploiement de production.
+
+
+### Confirmation finale des contrôles — 29 novembre 2026
+
+- Commit contrôlé : `dc503e85eddd74a43da2dbfcb70d990028d869e3`.
+- Tests frontend : succès.
+- Tests Python : succès.
+- Build Vite : succès.
+- Validation PR automatisée : succès, y compris contrôles HCP, flux RSS Al Alam, instantanés statistiques nationaux et régionaux, index scientifique, build racine Vite et vérification des assets Astro Worker.
+- Cloudflare Pages preview : succès. URL de commit : https://de5d8fbc.kitn.pages.dev ; URL de branche : https://audit-kitn-quality-review-20.kitn.pages.dev.
+- L'automatisation de navigateur interactive n'a pas pu démarrer dans l'environnement courant ; le test réel des clics et l'observation de l'exception runtime restent non confirmés. Aucun achat ou rechargement n'a été effectué.
+- Le build Pages est une prévisualisation de branche ; aucune fusion ni publication de production n'a été lancée.

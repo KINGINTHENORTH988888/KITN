@@ -144,3 +144,20 @@ export function buildRegionalStatisticsModel(payload, indicatorCode = "", reside
     methodologyBreak: selectedSeries.some((item) => Boolean(item.methodology_break)),
   };
 }
+
+
+// A compact regional view: the headline labour-market indicators plus
+// monetary poverty. Specialist indicators remain available on demand.
+export const CORE_REGIONAL_STATISTIC_CODES = Object.freeze([
+  "HCP_EMO_REGIONAL_STRICT_UNEMPLOYMENT",
+  "HCP_EMO_REGIONAL_EMPLOYMENT_RATE",
+  "HCP_EMO_REGIONAL_LABOUR_FORCE_PARTICIPATION",
+  "HCP_SOCIAL_REGIONAL_MONETARY_POVERTY",
+]);
+
+export function filterRegionalStatisticOptions(options, mode = "core") {
+  if (!Array.isArray(options)) return [];
+  if (mode !== "core") return options;
+  const core = options.filter((item) => CORE_REGIONAL_STATISTIC_CODES.includes(item?.code));
+  return core;
+}

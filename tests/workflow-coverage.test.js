@@ -107,6 +107,12 @@ test("audit source-health preview is manual, isolated, read-only and artifact-on
   assert.match(preview, /if: github\.ref == 'refs\/heads\/audit\/kitn-quality-review-2026-11'/);
   assert.match(preview, /permissions:\s+contents: read/);
   assert.match(preview, /git rev-parse HEAD/);
+  assert.match(preview, /rm -f data\/sources-health\.json public\/data\/sources-health\.json/);
+  assert.ok(
+    preview.indexOf("rm -f data/sources-health.json") <
+      preview.indexOf("python -m pipeline.run_pipeline"),
+    "checked-out health snapshots must be removed before the isolated collection",
+  );
   assert.match(preview, /python -m pipeline\.run_pipeline/);
   assert.match(preview, /scripts\/validate_sources_health\.py --strict/);
   assert.match(preview, /MAX_AGE_HOURS: \$\{\{ inputs\.max_age_hours \}\}/);

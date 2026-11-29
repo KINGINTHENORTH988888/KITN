@@ -11,9 +11,10 @@ import configuredSources from "../data/sources.json";
 import { getLibraryQualitySummary } from "./library-quality.js";
 import { findRelatedKnowledgeItems } from "./knowledge-connections.js";
 import { getSpaceNavigationTarget, getThemePoleFilterState } from "./navigation.js";
-import { getFavoriteStorageKey, hasFavorite, removeFavorite } from "./favorites.js";
+import { getFavoriteStorageKey, hasFavorite, normalizeFavoriteEntries, removeFavorite } from "./favorites.js";
 
 const FAVORITES_KEY = "kitn_favorites_v1";
+const LEGACY_FAVORITES_KEY = "kitn_favorites";
 const MANUAL_ITEMS_KEY = "kitn_manual_items_v1";
 const ACADEMY_PROGRESS_KEY = "kitn_academy_progress_v1";
 
@@ -712,7 +713,12 @@ let favoritesOnly = false;
 let resultsPage = 1;
 let lastResultsFilterKey = "";
 const RESULTS_PAGE_SIZE = 24;
-let favorites = loadJsonStorage(FAVORITES_KEY, []);
+let favorites = normalizeFavoriteEntries(
+  loadJsonStorage(FAVORITES_KEY, []),
+  loadJsonStorage(LEGACY_FAVORITES_KEY, [])
+);
+if (favorites.length) saveJsonStorage(FAVORITES_KEY, favorites);
+try { localStorage.removeItem(LEGACY_FAVORITES_KEY); } catch { /* Keep the canonical in-memory list when storage is unavailable. */ }
 let manualItems = loadJsonStorage(MANUAL_ITEMS_KEY, []);
 let statusOverrides = {};
 let activeModalItem = null;

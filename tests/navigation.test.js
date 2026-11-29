@@ -560,9 +560,9 @@ test("browser back and forward navigation rolls back safely when a route cannot 
   const handler = source.slice(start, end);
   assert.match(handler, /try\s*\{[\s\S]*render\(\)/);
   assert.match(handler, /catch\s*\(error\)/);
-  assert.match(handler, /const previousHistoryState = window\.history\.state/);
-  assert.match(handler, /const previousUrl = window\.location\.pathname \+ window\.location\.search \+ window\.location\.hash/);
-  assert.match(handler, /window\.history\.replaceState\(previousHistoryState, "", previousUrl\)/);
+  assert.match(handler, /const previousNavigation = lastSuccessfulNavigation/);
+  assert.match(handler, /window\.history\.replaceState\(previousNavigation\.state, "", previousNavigation\.url\)/);
+  assert.doesNotMatch(handler, /const previousHistoryState = window\.history\.state/);
   assert.doesNotMatch(handler, /const previousPath = SPACE_PATHS\[previousSpace\]/);
   assert.match(handler, /data-render-stage|dataset\.renderStage/);
 });

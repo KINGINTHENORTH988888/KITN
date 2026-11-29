@@ -1393,3 +1393,54 @@ Les builds réussis ne valent pas recette manuelle complète de l'interface ni d
 12. Préparer la revue finale de PR #22 ; attendre une autorisation explicite avant toute fusion ou publication en production.
 
 **Règles inchangées :** rester gratuit ; ne pas ajouter de service payant ; ne pas fusionner PR #22 ; ne pas déployer en production sans autorisation explicite.
+
+
+---
+
+## Reprise vérifiée — 29 novembre 2026, renforcement strict de la santé des sources
+
+### État GitHub et règles
+- Tête de code vérifiée avant ce point documentaire : `6c05bc6d50e4cec443d247920faacd5f6381759c`.
+- PR #22 toujours ouverte en brouillon ; branche `audit/kitn-quality-review-2026-11`.
+- Comparaison constatée : **1 036 commits en avance, 0 en retard** sur `main` au moment de la vérification.
+- Aucun merge, aucune publication en production.
+- Les workflows PR n'exécutent pas le job `collect-and-update` (il est ignoré), afin de ne pas écrire les données depuis une validation de PR.
+
+### Nouveau contrôle strict
+- `scripts/validate_sources_health.py` accepte désormais `--strict` et `--max-age-hours`.
+- En mode strict, le contrôle échoue si une source activée manque au rapport ou si le rapport est plus ancien que le seuil.
+- Le mode normal conserve le diagnostic sous forme d'avertissements pour les usages locaux.
+- Le workflow principal appelle maintenant le validateur avec `--strict`.
+- Tests d'intégration ajoutés : couverture incomplète refusée, rapport périmé refusé, rapport complet et récent accepté.
+- Le test de synchronisation exacte entre `data/sources-health.json` et `public/data/sources-health.json` est également présent.
+
+### Preuves CI sur le commit `6c05bc6`
+- Tests Python : **252 tests réussis**.
+- Workflow principal : échec intentionnel au contrôle strict, et non échec des tests unitaires.
+- Diagnostic exact du runner : 22 sources activées, 20 lignes dans le rapport, rapport âgé de 11,48 heures (donc récent), mais deux identifiants manquants : `alalam_ar` et `hcp_social_indicators_2026`.
+- Le contrôle échoue maintenant explicitement au lieu de laisser passer cette couverture incomplète comme un simple avertissement.
+- Le workflow HCP EMO Live Validation était encore en cours lors de la dernière consultation ; ne pas annoncer son succès pour ce SHA sans vérifier son résultat final.
+
+### Interprétation et action requise
+- Ce résultat rouge est une **barrière qualité attendue** : il prouve que le contrôle détecte et bloque l'écart réel.
+- Ne pas ajouter artificiellement les deux lignes manquantes ni réécrire l'horodatage global : cela ferait passer un rapport non intégralement collecté pour un rapport complet.
+- La correction durable exige une exécution autorisée du pipeline complet sur les 22 sources activées, avec génération réelle du rapport et synchronisation des deux miroirs.
+- En PR, la collecte reste désactivée pour préserver le caractère strictement en lecture seule. Une exécution planifiée ou manuelle autorisée du workflow de collecte devra actualiser les données ; ensuite relancer la validation.
+- Les validateurs live Al Alam et HCP social fournissent des preuves indépendantes, mais ne remplacent pas le rapport consolidé produit par le pipeline complet.
+
+### Progression
+- Progression globale conservée à **54 %**. Aucun point ajouté : le renforcement de la barrière a amélioré la détection, mais le rapport consolidé reste incomplet et la CI principale est donc bloquée jusqu'à actualisation réelle.
+- Ne pas considérer le rouge comme une régression du code : il révèle une dette de données déjà présente.
+
+### Priorités actualisées
+1. Exécuter de façon autorisée le pipeline complet sur les 22 sources activées et produire un rapport santé réellement récent.
+2. Vérifier les 22 lignes, les compteurs agrégés et la synchronisation exacte des fichiers interne/public.
+3. Relancer la CI stricte et confirmer que le contrôle santé, puis les étapes HCP/Al Alam, les validations des snapshots et les builds passent.
+4. Terminer l'analyse OpenAlex 429 avec une clé gratuite autorisée et pagination vérifiée.
+5. Garder MONIA en statut bloqué tant que le 403 officiel n'est pas levé par un accès autorisé.
+6. Diagnostiquer le collecteur HCP marché du travail séparément.
+7. Continuer les audits des 853 indicateurs nationaux, 342 séries régionales et 269 notices documentaires.
+8. Poursuivre la recette fonctionnelle des six espaces, Academy, mobile, RTL, accessibilité, administration, sécurité, performance et Cloudflare.
+9. Revue finale de PR #22 uniquement après preuves ; aucune fusion ni publication sans autorisation explicite.
+
+**Règles inchangées :** 100 % gratuit, pas de service payant, aucune fusion, aucun déploiement en production sans accord explicite.

@@ -43,6 +43,10 @@ export const DOC_TYPE_LABELS: Record<string, { fr: string; ar: string }> = {
   statistique: {
     fr: 'Donnée & Statistique',
     ar: 'معطيات وإحصائيات'
+  },
+  concours: {
+    fr: 'Concours de recrutement',
+    ar: 'مباراة توظيف'
   }
 };
 
@@ -58,7 +62,7 @@ export const UI_TEXT = {
     heroBadge: 'OBSERVATOIRE ANALYTIQUE • MAROC',
     heroTitle: 'Comprendre le Maroc. Structurer la décision.',
     heroDesc:
-      'Plateforme bilingue zéro-coût dédiée au suivi documentaire, à l’analyse stratégique et à la préparation académique et institutionnelle sur le Maroc.',
+      'Plateforme bilingue zéro-coût dédiée au suivi documentaire, à l’analyse stratégique, aux indicateurs du Maroc et à la veille personnalisée des concours de recrutement publics.',
     ctaWatch: 'Accéder à la veille',
     ctaAcademy: 'Voir les concours adaptés',
     statTotal: 'Publications indexées',
@@ -149,7 +153,7 @@ export const UI_TEXT = {
     heroBadge: 'منصة تحليلية • المغرب',
     heroTitle: 'فهم المغرب. هيكلة القرار.',
     heroDesc:
-      'منصة ثنائية اللغة مجانية بالكامل مخصصة للرصد الوثائقي والتحليل الاستراتيجي والتحضير الأكاديمي والمؤسساتي حول المغرب.',
+      'منصة ثنائية اللغة مجانية بالكامل مخصصة للرصد الوثائقي والتحليل الاستراتيجي ومؤشرات المغرب والرصد المخصص لمباريات التوظيف العمومي.',
     ctaWatch: 'الولوج إلى الرصد',
     ctaAcademy: 'اكتشف المباريات المناسبة',
     statTotal: 'المنشورات المفهرسة',

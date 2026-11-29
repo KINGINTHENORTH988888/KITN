@@ -1120,7 +1120,7 @@ def collect_hcp_labour_statistics(source: dict) -> list[dict]:
                 "published_date": published or f"{period[0]}",
                 "url": page_url, "doi": None, "espace": "chiffres",
                 "pole": "societe_developpement_humain", "default_doc_type": "statistique",
-                "statistics_series": series, "source_lang_hint": "fr",
+            "source_lang_hint": "ar" if "/ar/" in detail_url else "fr", "default_doc_type": "concours", "espace": "academy",
                 "statistics_collection_warnings": statistics_warnings,
             })
         if items and regional_statistics:
@@ -1280,19 +1280,26 @@ class _PageMetadataExtractor(HTMLParser):
 
 
 _FR_MONTHS = {
-    "janvier":"01", "février":"02", "fevrier":"02", "mars":"03", "avril":"04",
-    "mai":"05", "juin":"06", "juillet":"07", "août":"08", "aout":"08",
-    "septembre":"09", "octobre":"10", "novembre":"11", "décembre":"12", "decembre":"12",
+    "janvier": "01", "février": "02", "fevrier": "02", "mars": "03", "avril": "04",
+    "mai": "05", "juin": "06", "juillet": "07", "août": "08", "aout": "08",
+    "septembre": "09", "août": "08", "aout": "08", "octobre": "10", "octobre": "10",
+    "novembre": "11", "décembre": "12", "decembre": "12",
+    "يناير": "01", "فبراير": "02", "مارس": "03", "أبريل": "04", "ابريل": "04",
+    "ماي": "05", "يونيو": "06", "يوليوز": "07", "يوليو": "07", "غشت": "08",
+    "أغسطس": "08", "اغسطس": "08", "شتنبر": "09", "سبتمبر": "09",
+    "أكتوبر": "10", "اكتوبر": "10", "نونبر": "11", "نوفمبر": "11",
+    "دجنبر": "12", "ديسمبر": "12",
 }
 
 
 def _emploi_date(text: str) -> str | None:
     value = clean_text(text)
-    m = re.search(r"\b(\d{1,2})\s+(janvier|février|fevrier|mars|avril|mai|juin|juillet|août|aout|septembre|octobre|novembre|décembre|decembre)\s+(20\d{2})\b", value, re.I)
+    month_names = "|".join(re.escape(name) for name in sorted(_FR_MONTHS, key=len, reverse=True))
+    m = re.search(rf"\b(\d{1,2})\s+({month_names})\s+(20\d{2})\b", value, re.I)
     if m:
         try:
             parsed = date(int(m.group(3)), int(_FR_MONTHS[m.group(2).lower()]), int(m.group(1)))
-        except ValueError:
+        except (ValueError, KeyError):
             return None
         return parsed.isoformat()
     m = re.search(r"\b(\d{2})/(\d{2})/(20\d{2})\b", value)
@@ -1320,7 +1327,7 @@ def collect_emploi_public(source: dict) -> list[dict]:
                 or not parsed_url
                 or (parsed_url.hostname or "").lower() not in {"emploi-public.ma", "www.emploi-public.ma"}
                 or parsed_url.scheme != "https"
-                or not re.search(r"/fr/concours/details/[0-9a-f-]{20,}", parsed_url.path, re.I)
+                or not re.search(r"/(?:fr/concours/details/[0-9a-f-]{20,}|ar/تفاصيل/المباريات/[0-9a-f-]{20,})", unquote(parsed_url.path), re.I)
                 or url in seen
             ):
                 continue
@@ -1342,21 +1349,21 @@ def collect_emploi_public(source: dict) -> list[dict]:
         except Exception:
             continue
         body = clean_text(" ".join(parser.text_parts))
-        admin_m = re.search(r"Administration qui recrute\s*:?\s*(.+?)(?=\s*(?:Grade\s*:|Nombre de postes|Type de recrutement|Type de dépôt|Code du concours|Délai de dépôt|Date du concours|Date de publication|Téléchargement|Description))", body, re.I)
-        grade_m = re.search(
+        admin_m = re.search(r"(?:Administration qui recrute|الإدارة المنظمة)\s*:?\s*(.+?)(?=\s*(?:Grade\s*:|الدرجة\s*:|Nombre de postes|عدد المناصب|Type de recrutement|نوع التوظيف|Type de dépôt|نوع الإيداع|Code du concours|رمز المباراة|Délai de dépôt|آخر أجل|Date du concours|تاريخ إجراء المباراة|Date de publication|تاريخ النشر|Téléchargement|تحميل الملفات|Description|معلومات عن المباراة))", body, re.I)
+        grade_m = re.search(r"(?:Grade|الدرجة)\s*:?\s*(.+?)(?=\s*(?:Nombre de postes|عدد المناصب|Diplôme|Niveau d['’]études|الشهادة المطلوبة|المستوى الدراسي|Spécialité|Option|Filière|تخصص|التخصص|Conditions|Profil|شروط المشاركة|السن|Age|Âge|Délai|آخر أجل|Date du concours|تاريخ إجراء المباراة|Date de publication|تاريخ النشر|Type de recrutement|نوع التوظيف|Type de dépôt|نوع الإيداع|Code du concours|رمز المباراة|Administration organisatrice|الإدارة المنظمة))", body, re.I)
             r"Grade\s*:\s*(.+?)(?=\s*(?:Nombre de postes|Diplôme|Niveau d['’]études|Spécialité|Option|Filière|Conditions|Profil|Age|Âge|Délai|Date du concours|Date de publication|Type de recrutement|Type de dépôt|Code du concours|Administration organisatrice))",
             body,
             re.I,
         )
-        posts_m = re.search(r"Nombre de postes\s*:\s*(\d+)", body, re.I)
-        code_m = re.search(r"\bCode du concours\s*:\s*(.+?)(?=\s*(?:\bAdministration organisatrice\b|\bNombre de postes\b|\bType de recrutement\b|\bType de dépôt\b|\bSite de dépôt\b|\bAge\b|\bÂge\b|\bDélai\b|\bDate du concours\b|\bDate de publication\b|\bTéléchargement\b|\bDescription\b|$))", body, re.I)
-        deadline_m = re.search(r"Délai de dépôt des candidatures\s*:?\s*(.+?)(?=\s*(?:Date du concours|Date de publication|Téléchargement|Description))", body, re.I)
-        exam_m = re.search(r"Date du concours\s*:?\s*(.+?)(?=\s*(?:Date de publication|Téléchargement|Description))", body, re.I)
-        published_m = re.search(r"Date de publication\s*:?\s*(.+?)(?=\s*(?:Téléchargement|Description)|$)", body, re.I)
-        diploma_m = re.search(r"\b(?:Diplôme(?:s)?(?:\s+(?:requis|demandé(?:s)?)?)?|Niveau d['’]études)\s*:?\s*(.+?)(?=\s*(?:\bSpécialité\b|\bSpécialités\b|\bOption\b|\bConditions\b|\bProfil\b|\bAge\b|\bÂge\b|\bDélai\b|\bDate du concours\b|\bDate de publication\b|\bTéléchargement\b|\bDescription\b))", body, re.I)
-        specialty_m = re.search(r"\b(?:Spécialité(?:s)?|Option(?:s)?|Filière(?:s)?)\s*:?\s*(.+?)(?=\s*(?:\bNombre de postes\b|\bType de recrutement\b|\bType de dépôt\b|\bSite de dépôt\b|\bCode du concours\b|\bAdministration organisatrice\b|\bConditions\b|\bProfil\b|\bAge\b|\bÂge\b|\bDélai\b|\bDate du concours\b|\bDate de publication\b|\bTéléchargement\b|\bDescription\b))", body, re.I)
-        conditions_m = re.search(r"\b(?:Conditions de participation|Conditions(?: d['’]accès)?|Profil recherché)\s*:?\s*(.+?)(?=\s*(?:\bNombre de postes\b|\bType de recrutement\b|\bType de dépôt\b|\bCode du concours\b|\bAge\b|\bÂge\b|\bDélai de dépôt\b|\bDate du concours\b|\bDate de publication\b|\bTéléchargement\b|\bDescription\b))", body, re.I)
-        age_m = re.search(r"\b(?:Age|Âge)\s*(?:maximum)?\s*:?\s*(.{1,100}?)(?=\s*(?:\bDélai\b|\bDate du concours\b|\bDate de publication\b|\bTéléchargement\b|\bDescription\b))", body, re.I)
+        posts_m = re.search(r"(?:Nombre de postes|عدد المناصب)\s*:\s*(\d+)", body, re.I)
+        code_m = re.search(r"(?:\bCode du concours\b|رمز المباراة)\s*:?\s*(.+?)(?=\s*(?:\bAdministration organisatrice\b|الإدارة المنظمة|\bNombre de postes\b|عدد المناصب|\bType de recrutement\b|نوع التوظيف|\bType de dépôt\b|نوع الإيداع|\bSite de dépôt\b|موقع الإيداع|\bAge\b|Âge|السن|\bDélai\b|آخر أجل|\bDate du concours\b|تاريخ إجراء المباراة|\bDate de publication\b|تاريخ النشر|\bTéléchargement\b|تحميل الملفات|\bDescription\b|$))", body, re.I)
+        deadline_m = re.search(r"(?:Délai de dépôt des candidatures|آخر أجل لإيداع(?: ملفات)? الترشيحات?)\s*:?\s*(.+?)(?=\s*(?:Date du concours|تاريخ إجراء المباراة|Date de publication|تاريخ النشر|Téléchargement|تحميل الملفات|Description|$))", body, re.I)
+        exam_m = re.search(r"(?:Date du concours|تاريخ إجراء المباراة)\s*:?\s*(.+?)(?=\s*(?:Date de publication|تاريخ النشر|Téléchargement|تحميل الملفات|Description|$))", body, re.I)
+        published_m = re.search(r"(?:Date de publication|تاريخ النشر)\s*:?\s*(.+?)(?=\s*(?:Téléchargement|تحميل الملفات|Description|$))", body, re.I)
+        diploma_m = re.search(r"(?:\bDiplôme(?:s)?(?:\s+(?:requis|demandé(?:s)?)?)?\b|Niveau d['’]études|الشهادة المطلوبة|المستوى الدراسي)\s*:?\s*(.+?)(?=\s*(?:\bSpécialité\b|\bSpécialités\b|\bOption\b|\bConditions\b|\bProfil\b|تخصص|التخصص|شروط المشاركة|الشروط المطلوبة|\bAge\b|Âge|السن|\bDélai\b|آخر أجل|\bDate du concours\b|تاريخ إجراء المباراة|\bDate de publication\b|تاريخ النشر|Téléchargement|تحميل الملفات|Description|$))", body, re.I)
+        specialty_m = re.search(r"(?:\bSpécialité(?:s)?\b|\bOption(?:s)?\b|\bFilière(?:s)?\b|تخصص|التخصص)\s*:?\s*(.+?)(?=\s*(?:\bNombre de postes\b|عدد المناصب|\bType de recrutement\b|نوع التوظيف|\bType de dépôt\b|نوع الإيداع|\bSite de dépôt\b|موقع الإيداع|\bCode du concours\b|رمز المباراة|\bAdministration organisatrice\b|الإدارة المنظمة|\bConditions\b|\bProfil\b|شروط المشاركة|الشروط المطلوبة|\bAge\b|Âge|السن|\bDélai\b|آخر أجل|\bDate du concours\b|تاريخ إجراء المباراة|\bDate de publication\b|تاريخ النشر|Téléchargement|تحميل الملفات|Description|$))", body, re.I)
+        conditions_m = re.search(r"(?:\bConditions de participation\b|\bConditions(?: d['’]accès)?\b|\bProfil recherché\b|شروط المشاركة|الشروط المطلوبة|شروط الترشيح)\s*:?\s*(.+?)(?=\s*(?:\bNombre de postes\b|عدد المناصب|\bType de recrutement\b|نوع التوظيف|\bType de dépôt\b|نوع الإيداع|\bCode du concours\b|رمز المباراة|\bAge\b|Âge|السن|\bDélai de dépôt\b|آخر أجل|\bDate du concours\b|تاريخ إجراء المباراة|\bDate de publication\b|تاريخ النشر|Téléchargement|تحميل الملفات|Description|$))", body, re.I)
+        age_m = re.search(r"(?:\bAge\b|\bÂge\b|السن|العمر)\s*(?:maximum)?\s*:?\s*(.{1,100}?)(?=\s*(?:\bDélai\b|آخر أجل|\bDate du concours\b|تاريخ إجراء المباراة|\bDate de publication\b|تاريخ النشر|Téléchargement|تحميل الملفات|Description|$))", body, re.I)
         administration = clean_text(admin_m.group(1)) if admin_m else ""
         grade = clean_text(grade_m.group(1)) if grade_m else ""
         # Only official detail pages with administration and grade are indexed.
@@ -1379,7 +1386,7 @@ def collect_emploi_public(source: dict) -> list[dict]:
                 parsed_candidate
                 and parsed_candidate.scheme == "https"
                 and (parsed_candidate.hostname or "").lower() in {"emploi-public.ma", "www.emploi-public.ma"}
-                and ("arrêté" in label.casefold() or parsed_candidate.path.lower().endswith(".pdf"))
+                and ("arrêté" in label.casefold() or "قرار فتح المباراة" in label or parsed_candidate.path.lower().endswith(".pdf"))
             ):
                 pdf_candidates.append(candidate)
         pdf_url = pdf_candidates[0] if pdf_candidates else None

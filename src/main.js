@@ -1311,7 +1311,7 @@ function renderCompetitionNotices(copy) {
     const match = item.concours.matching;
     if (competitionFilter === "strong" && match.status !== "correspondance_forte") return false;
     if (competitionFilter === "review" && match.status !== "a_verifier") return false;
-    if (competitionFilter === "open" && getCompetitionDeadlineStatus(item.concours.deadline) !== "open") return false;
+    if (competitionFilter === "open" && getCompetitionDeadlineStatus(item.concours.deadline_date || item.concours.deadline) !== "open") return false;
     if (competitionFilter.startsWith("category:") && !(match.categories || []).includes(competitionFilter.slice(9))) return false;
     const c = item.concours;
     const haystack = normalizeSearchText([item.titre_original, c.administration, c.grade, c.diploma, c.specialty, c.conditions, ...(item.mots_cles || [])].join(" "));
@@ -1326,7 +1326,7 @@ function renderCompetitionNotices(copy) {
     const categoryLabels = { administrateur_echelle_11: "Administrateur · Échelle 11", irat: "IRAT", commissaire_dgsn: "Commissaire · DGSN", administrateur_autre: "Administrateur" };
     const category = (match.categories || []).map((key) => categoryLabels[key] || key).join(" · ");
     const conditions = [c.conditions, c.age ? (isAr ? "العمر: " : "Âge : ") + c.age : ""].filter(Boolean).join(" · ");
-    const deadlineStatus = getCompetitionDeadlineStatus(c.deadline);
+    const deadlineStatus = getCompetitionDeadlineStatus(c.deadline_date || c.deadline);
     const deadlineLabel = deadlineStatus === "open" ? (isAr ? "الترشيح مفتوح" : "Candidature ouverte") : deadlineStatus === "expired" ? (isAr ? "انتهى الأجل" : "Délai expiré") : (isAr ? "الأجل غير مؤكد" : "Échéance à vérifier");
     return '<article class="competition-card">'
       + '<div class="competition-card-top"><span class="competition-status ' + (match.status === "correspondance_forte" ? "is-strong" : "is-review") + '">' + (match.status === "correspondance_forte" ? labels.strongTag : labels.reviewTag) + '</span><span class="competition-category">' + escapeHtml(category) + '</span><span class="competition-deadline ' + deadlineStatus + '">' + deadlineLabel + '</span></div>'

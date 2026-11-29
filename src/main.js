@@ -1012,10 +1012,10 @@ function renderRegionalStatisticsDashboard() {
   const scopeButtons = model.availableScopes.map((scope) =>
     `<button type="button" class="stats-filter-btn ${scope === model.activeScope ? "is-active" : ""}" data-regional-scope="${scope}" aria-pressed="${scope === model.activeScope}">${scopeLabels[scope] || scope}</button>`
   ).join("");
-  const latestPeriodIndex = model.periods.length - 1;
+  const latestPeriodIndex = model.latestPeriodIndex;
   const latestRanking = model.rows
     .filter((row) => row.geographyCode !== "MAR")
-    .map((row) => ({ ...row, latestPoint: row.points[latestPeriodIndex] }))
+    .map((row) => ({ ...row, latestPoint: latestPeriodIndex >= 0 ? row.points[latestPeriodIndex] : null }))
     .filter((row) => row.latestPoint && isFiniteStatisticValue(row.latestPoint.value))
     .sort((a, b) => Number(b.latestPoint.value) - Number(a.latestPoint.value));
   const rankingMax = Math.max(0, ...latestRanking.map((row) => Number(row.latestPoint.value)));

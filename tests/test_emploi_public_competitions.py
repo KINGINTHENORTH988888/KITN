@@ -102,6 +102,43 @@ class TestEmploiPublicCompetitionExtraction(unittest.TestCase):
         self.assertIsNone(items[0]["published_date"])
         self.assertEqual(items[0]["concours"]["deadline_date"], "2026-12-15")
 
+    def test_realistic_employment_portal_layout_stops_specialty_before_post_count_and_captures_spaced_code(self):
+        listing = f'<html><body><a href="{DETAIL_URL}">Avis de concours de recrutement de Administrateur 2ème grade - Echelle 11 Ministère X</a></body></html>'
+        detail = """
+        <html><body>
+        Administration qui recrute Ministère X
+        Délai de dépôt des candidatures 15 Décembre 2026 - 16:30
+        Date du concours 31 Janvier 2027
+        Date de publication 24 Novembre 2026
+        Téléchargement
+        <a href="/media/arrete.pdf">Arrêté d'ouverture du concours</a>
+        Description
+        Grade : Administrateur 2ème grade - echelle 11
+        Spécialité : Gestion administrative et financière / Finance / Marketing stratégique / Communication
+        Nombre de postes : 38
+        Type de recrutement : Recrutement régulier
+        Type de dépôt : dépôt en ligne
+        Site de dépôt : https://concoours.agriculture.gov.ma/
+        Code du concours : C 44904/26
+        Administration organisatrice Ministère X
+        </body></html>
+        """
+        with patch("pipeline.collectors._fetch_text", side_effect=[listing, detail]):
+            items = collect_emploi_public({
+                "id": "emploi_public_maroc",
+                "url": "https://www.emploi-public.ma/fr/concours-liste?page=1",
+                "max_items": 5,
+            })
+        self.assertEqual(len(items), 1)
+        item = items[0]
+        self.assertEqual(item["concours"]["specialty"], "Gestion administrative et financière / Finance / Marketing stratégique / Communication")
+        self.assertEqual(item["concours"]["posts"], 38)
+        self.assertEqual(item["concours"]["code"], "C 44904/26")
+        self.assertEqual(item["concours"]["deadline_date"], "2026-12-15")
+        self.assertEqual(item["concours"]["exam_date"], "31 Janvier 2027")
+        self.assertEqual(item["concours"]["published_date_iso"], "2026-11-24")
+        self.assertEqual(item["pdf_url"], "https://www.emploi-public.ma/media/arrete.pdf")
+
     def test_invalid_publication_date_is_not_shown_as_an_official_date(self):
         listing = f'<html><body><a href="{DETAIL_URL}">Avis de concours</a></body></html>'
         detail = """

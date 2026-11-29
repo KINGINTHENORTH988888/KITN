@@ -27,6 +27,7 @@ class TestEmploiPublicCompetitionExtraction(unittest.TestCase):
         Date du concours 20/12/2026
         Date de publication 01/11/2026
         Téléchargement
+        <a href="/media/avis.pdf">Arrêté du concours</a>
         </body></html>
         """
         with patch("pipeline.collectors._fetch_text", side_effect=[listing, detail]):
@@ -48,6 +49,8 @@ class TestEmploiPublicCompetitionExtraction(unittest.TestCase):
         self.assertEqual(item["concours"]["age"], "45 ans")
         self.assertEqual(item["concours"]["posts"], 12)
         self.assertEqual(item["concours"]["code"], "ABC123")
+        self.assertEqual(item["concours"]["document_url"], "https://www.emploi-public.ma/media/avis.pdf")
+        self.assertTrue(item["texte_integral_disponible"])
         self.assertEqual(item["concours"]["deadline_date"], "2026-12-15")
         self.assertEqual(item["concours"]["published_date"], "01/11/2026")
         self.assertEqual(item["published_date"], "2026-11-01")

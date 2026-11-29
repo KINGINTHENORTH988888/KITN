@@ -6,11 +6,12 @@ import argparse
 import json
 import math
 import re
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
+FUTURE_TIMESTAMP_TOLERANCE = timedelta(minutes=5)
 SOURCES_FILE = ROOT / "data" / "sources.json"
 HEALTH_FILE = ROOT / "data" / "sources-health.json"
 
@@ -173,10 +174,10 @@ def compare_source_health(
             if checked_offset is None or abs(checked_offset.total_seconds()) > 14 * 60 * 60:
                 invalid_health_row_timestamps.append(f"{index}.invalid_offset")
                 continue
-            row_age_hours = (checked_now - parsed_checked_at).total_seconds() / 3600
-            if row_age_hours < 0:
+            row_age_seconds = (checked_now - parsed_checked_at).total_seconds()
+            if row_age_seconds < -FUTURE_TIMESTAMP_TOLERANCE.total_seconds():
                 invalid_health_row_timestamps.append(f"{index}.future")
-            elif row_age_hours > max_age_hours:
+            elif max(0.0, row_age_seconds / 3600) > max_age_hours:
                 stale_health_row_timestamps.append(f"{index}.stale")
         except ValueError:
             invalid_health_row_timestamps.append(f"{index}.invalid")
@@ -205,9 +206,11 @@ def compare_source_health(
                 if utc_offset is None or abs(utc_offset.total_seconds()) > 14 * 60 * 60:
                     freshness_status = "invalid_timestamp"
                 else:
-                    report_age_hours = (checked_now - parsed_updated_at).total_seconds() / 3600
+                    report_age_seconds = (checked_now - parsed_updated_at).total_seconds()
+                    report_age_hours = max(0.0, report_age_seconds / 3600)
                     freshness_status = (
-                        "invalid_future_timestamp" if report_age_hours < 0
+                        "invalid_future_timestamp"
+                        if report_age_seconds < -FUTURE_TIMESTAMP_TOLERANCE.total_seconds()
                         else "stale" if report_age_hours > max_age_hours
                         else "fresh"
                     )

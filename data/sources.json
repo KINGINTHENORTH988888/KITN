@@ -1204,7 +1204,13 @@
         "kind": "monia",
         "url": "https://www.bkam.ma/Marches/Principaux-indicateurs/Marche-monetaire/Indice-monia-moroccan-overnight-index-average",
         "block_id": "4734c7b73113d8d72895a19090974066",
-        "page_offsets": [0, 10, 20, 30, 40]
+        "page_offsets": [
+          0,
+          10,
+          20,
+          30,
+          40
+        ]
       }
     ]
   },
@@ -1218,10 +1224,11 @@
     "enabled": true,
     "lang_hint": "fr",
     "default_doc_type": "statistique",
-    "max_pages": 2,
+    "max_pages": 3,
     "listing_urls": [
-      "https://m.hcp.ma/Actualite-marche-du-travail_r424.html",
-      "https://www.hcp.ma/Actualite-marche-du-travail_r424.html"
+      "https://www.hcp.ma/Marche-du-travail_r423.html",
+      "https://www.hcp.ma/Actualite-marche-du-travail_r424.html",
+      "https://www.hcp.ma/Publications-Marche-du-travail_r425.html"
     ]
   },
   {

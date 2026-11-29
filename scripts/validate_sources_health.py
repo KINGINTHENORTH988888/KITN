@@ -289,7 +289,7 @@ def main() -> int:
         or result["invalid_health_row_timestamps"]
         or result["aggregate_count_mismatches"]
     ):
-        print("SOURCE HEALTH ERROR: identifiants dupliqués/absents, sources inattendues ou compteur incohérent.")
+        print("SOURCE HEALTH ERROR: couverture, compteurs ou diagnostics individuels invalides.")
         return 1
     if result["missing_source_ids"]:
         print("SOURCE HEALTH WARNING: rapport incomplet pour les sources activées :", ", ".join(result["missing_source_ids"]))

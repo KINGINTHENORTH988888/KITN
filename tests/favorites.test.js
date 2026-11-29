@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { getFavoriteStorageKey, hasFavorite, removeFavorite } from "../src/favorites.js";
+import { getFavoriteStorageKey, hasFavorite, normalizeFavoriteEntries, removeFavorite } from "../src/favorites.js";
 
 const mainSource = await readFile(new URL("../src/main.js", import.meta.url), "utf8");
 const favoritesPage = await readFile(new URL("../web/src/pages/favoris.astro", import.meta.url), "utf8");
@@ -27,6 +27,8 @@ test("favorite removal clears canonical and legacy forms without touching other 
     ["id:other"]
   );
   assert.deepEqual(removeFavorite(null, "abc-123"), []);
+  assert.deepEqual(removeFavorite(["ABC-123", "id:abc-123", "id:other"], "abc-123"), ["id:other"]);
+  assert.deepEqual(normalizeFavoriteEntries(["ABC-123", "id:abc-123"], ["id:other", "id:OTHER"]), ["id:abc-123", "id:other"]);
 });
 
 test("main interface stores favorites using the canonical shared id key", () => {
@@ -38,13 +40,16 @@ test("main interface stores favorites using the canonical shared id key", () => 
 });
 
 test("Astro favorites page recognizes canonical keys and removes legacy keys", () => {
+  assert.match(favoritesPage, /kitn_favorites_v1/);
   assert.match(favoritesPage, /function getFavoriteKey\(id\)/);
   assert.match(favoritesPage, /hasFavorite\(favIds, item\.id\)/);
   assert.match(favoritesPage, /removeFavorite\(getFavs\(\), id\)/);
 });
 
 test("Astro fiche page displays and toggles canonical favorites with legacy compatibility", () => {
+  assert.match(fichePage, /kitn_favorites_v1/);
   assert.match(fichePage, /hasFavorite\(getFavs\(\), item\.id\)/);
   assert.match(fichePage, /if \(key\) favs\.add\(key\)/);
-  assert.match(fichePage, /favs\.delete\(legacyId\)/);
+  assert.match(fichePage, /function removeFavorite\(favorites, id\)/);
+  assert.match(fichePage, /favorites\.delete\(entry\)/);
 });

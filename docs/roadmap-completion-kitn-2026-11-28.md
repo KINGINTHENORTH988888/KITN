@@ -2413,3 +2413,14 @@ Workflow tests : [Tests — run 46307231672](https://github.com/KINGINTHENORTH98
 - Les identifiants historiques `openalex_maroc` (5 notices) et `hal_maroc` (14 notices) ne figurent plus dans `sources.json`, mais leurs notices conservent leur `source_nom`. Il s'agit de traces historiques dans l'index ; ne pas les réécrire en masse sans table de migration et vérification de provenance.
 - Répartition des 269 notices : `hal_science_morocco` 38, `crossref_maroc` 28, `hcp_maroc` 24, `emploi_public_maroc` 21, `cour_des_comptes_maroc` 20, cinq sources OpenAlex thématiques actives entre 12 et 16 notices chacune, puis les autres sources. Quatre sources activées sans notice documentaire dans cet index sont `alalam_ar`, `hcp_labour_statistics`, `hcp_social_indicators_2026` et `mef_tand_statistics` ; certaines alimentent des flux ou jeux statistiques séparés et cette absence ne prouve pas une panne.
 - Aucune donnée de publication n'a été modifiée pendant cet audit : les 24 dates et les identifiants historiques sont maintenus pour examen humain.
+
+
+### Validation exacte de la tête `919bc4b` — 29 novembre 2026, 21:09 UTC
+- Les deux workflows déclenchés par push sur le SHA exact `919bc4bd4c71855bf7b8ce40a99e73ff6ef791d3` sont terminés avec succès :
+  - [Tests — run 46310547101](https://github.com/KINGINTHENORTH988888/KITN/actions/runs/46310547101) : **324 tests Python réussis**, **206 tests frontend réussis, 0 échec**, build Vite réussi.
+  - [KITN Veille Automatisée — run 46310547106](https://github.com/KINGINTHENORTH988888/KITN/actions/runs/46310547106) : validation de PR réussie, contrôles HCP EMO/social, Al Alam RSS, statistiques nationales/régionales, index documentaire, builds Vite et Astro (6 pages) réussis.
+- Les audits npm racine et Astro de ce run rapportent chacun **0 vulnérabilité**.
+- Le job `collect-and-update` a été **ignoré**, conformément à la protection de la branche d'audit : aucun snapshot ni donnée publiée n'a été réécrit par cette validation.
+- Nuance importante : les validations non strictes affichent toujours le rapport de santé incomplet et ancien (20 diagnostics pour 22 sources activées ; deux diagnostics manquants : `alalam_ar` et `hcp_social_indicators_2026`, et les 20 diagnostics présents sont périmés). Le contrôle strict de publication continue de rejeter cet état. La réussite CI valide les tests et les contrôles configurés ; elle ne signifie pas que toutes les sources sont actuellement fraîches ou accessibles.
+- La récupération via l'API GitHub des runs par SHA confirme ces deux workflows `push`. L'outil de synthèse des runs limité aux événements pull-request ne les affichait pas ; les liens ci-dessus et les jobs sont les preuves directes.
+- État Git inchangé au moment du contrôle : PR #22 ouverte, en brouillon, non fusionnée ; comparaison avec `main` : 1 483 commits en avance, 2 en retard, 119 fichiers modifiés. Aucun merge, rebase, déploiement de production ou collecte de données n'a été lancé.

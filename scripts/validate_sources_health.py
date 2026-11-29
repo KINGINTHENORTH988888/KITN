@@ -2,6 +2,7 @@
 """Read-only consistency check for configured sources and their health report."""
 from __future__ import annotations
 
+import argparse
 import json
 import math
 import re
@@ -220,12 +221,25 @@ def compare_source_health(
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser(description="Valide la couverture et la fraîcheur du rapport de santé des sources.")
+    parser.add_argument(
+        "--strict",
+        action="store_true",
+        help="Échoue si une source activée manque au rapport ou si le rapport n'est pas récent.",
+    )
+    parser.add_argument(
+        "--max-age-hours",
+        type=float,
+        default=24,
+        help="Âge maximal autorisé du rapport en heures (défaut : 24).",
+    )
+    args = parser.parse_args()
     sources = json.loads(SOURCES_FILE.read_text(encoding="utf-8"))
     report = json.loads(HEALTH_FILE.read_text(encoding="utf-8"))
     if not isinstance(sources, list) or not isinstance(report, dict):
         raise RuntimeError("Format invalide : sources.json doit être une liste et sources-health.json un objet.")
 
-    result = compare_source_health(sources, report)
+    result = compare_source_health(sources, report, max_age_hours=args.max_age_hours)
     print("SOURCE HEALTH COVERAGE:", json.dumps(result, ensure_ascii=False, sort_keys=True))
     if (
         result["duplicate_active_ids"]
@@ -258,6 +272,9 @@ def main() -> int:
     if not result["missing_source_ids"] and result["freshness_status"] == "fresh":
         print("SOURCE HEALTH OK: couverture complète et rapport récent.")
     print("Ce contrôle est statique : une collecte réelle reste nécessaire pour actualiser le rapport.")
+    if args.strict and (result["missing_source_ids"] or result["freshness_status"] != "fresh"):
+        print("SOURCE HEALTH ERROR: le mode strict exige une couverture complète et un rapport récent.")
+        return 1
     return 0
 
 

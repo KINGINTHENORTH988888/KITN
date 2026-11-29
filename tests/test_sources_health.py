@@ -511,5 +511,27 @@ class TestSourceHealthCoverage(unittest.TestCase):
                 self.assertEqual(validate_sources_health.main(), 1)
 
 
+    def test_rejects_unhashable_health_status_values_without_crashing(self):
+        now = datetime(2026, 11, 29, 12, 0, tzinfo=timezone.utc)
+        for invalid_status in ([], {}, ["ok"], {"status": "ok"}):
+            with self.subTest(status=invalid_status):
+                result = compare_source_health(
+                    [{"id": "a"}],
+                    {
+                        "updated_at": "2026-11-29T11:00:00Z",
+                        "active_sources": 1,
+                        "sources": [{
+                            "source_id": "a",
+                            "status": invalid_status,
+                            "checked_at": "2026-11-29T11:00:00Z",
+                        }],
+                    },
+                    now=now,
+                )
+                self.assertEqual(result["invalid_health_row_statuses"], ["0"])
+                self.assertFalse(result["diagnostics_complete"])
+                self.assertFalse(result["coverage_complete"])
+
+
 if __name__ == "__main__":
     unittest.main()

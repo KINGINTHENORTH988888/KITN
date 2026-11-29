@@ -96,6 +96,29 @@ class TestBamCkanReferenceDirectory(unittest.TestCase):
         self.assertEqual(result, [])
         fetch_bytes.assert_called_once()
 
+    @patch("pipeline.collectors._fetch_bytes")
+    @patch("pipeline.collectors._fetch_text")
+    def test_real_download_failure_is_not_hidden_by_reference_directory_handling(
+        self, fetch_text, fetch_bytes
+    ):
+        fetch_text.return_value = json.dumps({
+            "success": True,
+            "result": {
+                "results": [{
+                    "title": "Jeu BAM",
+                    "resources": [{
+                        "format": "XLSX",
+                        "state": "active",
+                        "url": "https://example.test/broken.xlsx",
+                    }],
+                }]
+            },
+        })
+        fetch_bytes.side_effect = OSError("download failed")
+
+        with self.assertRaisesRegex(RuntimeError, "download failed"):
+            collect_bank_al_maghrib_ckan({"max_datasets": 1})
+
     def test_requires_the_full_reference_header_signature(self):
         rows = [
             ["REGION", "BANQUE", "LOCALITE"],

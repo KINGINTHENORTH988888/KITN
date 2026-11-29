@@ -67,6 +67,17 @@ class TestCompetitionMatching(unittest.TestCase):
         self.assertEqual(result["status"], "a_verifier")
         self.assertIn("irat", result["categories"])
 
+    def test_dgsn_employer_alone_does_not_make_an_unrelated_job_a_commissioner_notice(self):
+        result = classify_competition_notice({
+            "title": "Concours de recrutement d'un technicien",
+            "grade": "Technicien",
+            "administration": "Direction Générale de la Sûreté Nationale",
+            "diploma": "Master",
+            "specialty": "Gestion",
+        })
+        self.assertEqual(result["status"], "hors_profil")
+        self.assertNotIn("commissaire_dgsn", result["categories"])
+
     def test_generic_administrator_without_grade_or_scale_is_not_priority_match(self):
         result = classify_competition_notice({
             "title": "Concours administrateur",

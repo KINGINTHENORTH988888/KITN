@@ -1,0 +1,97 @@
+# KITN — Reprise d'audit et état vérifié
+Date : 29 novembre 2026 (UTC)
+Branche : `audit/kitn-quality-review-2026-11`
+PR : #22 — ouverte, en brouillon, non fusionnée
+Tête contrôlée : `e6de2b982a6fbce1dff29423597714549b1a6660`
+
+## 1. Garde-fous
+- Aucun merge, rebase, changement de `main` ou déploiement de production effectué.
+- La collecte avec écriture n'a pas été déclenchée pendant cette reprise.
+- Le job `collect-and-update` du workflow principal est resté `skipped` sur l'événement PR, conformément à sa condition.
+- Aucun secret ni quota n'a été consulté ou modifié.
+- Les solutions restent gratuites ; aucune dépense ni souscription n'a été effectuée.
+
+## 2. État GitHub vérifié
+- PR #22 : `open`, `draft=true`, `merged=false`, base `main`.
+- 99 fichiers modifiés et 1 059 commits dans la PR au dernier état observé.
+- Comparaison GitHub : branche d'audit en avance de 1 059 commits et en retard de 0 sur `main`.
+- Tête exacte : `e6de2b982a6fbce1dff29423597714549b1a6660`.
+- Trois workflows associés à cette tête sont terminés avec succès :
+  - Tests — job `python-tests`.
+  - HCP EMO Live Validation — job `validate-hcp-regional-pdf`.
+  - KITN Veille Automatisée — job `validate-pull-request` réussi ; `collect-and-update` ignoré sur PR.
+- Logs Tests : 259 tests Python réussis.
+- Logs du workflow principal : 173 tests frontend réussis, build Vite réussi, build Astro réussi (6 pages), audit npm racine et audit npm Astro : 0 vulnérabilité connue chacun.
+- Avertissements non bloquants observés : dépréciation de `punycode`, de `url.parse()` et avertissement des actions GitHub ciblant Node 20.
+
+## 3. Contrôle des données sur la tête de branche
+Les validations read-only du workflow principal confirment :
+- 853 indicateurs nationaux dans `data/statistics.json`, tableau réel de 853 entrées, 0 sans pôle.
+- Répartition par pôle : 842 économie/finances publiques ; 11 société/développement humain.
+- Répartition par source : 828 Bank Al-Maghrib CKAN, 9 MEF DSBB, 8 HCP social 2026, 6 Banque mondiale, 2 Bank Al-Maghrib.
+- 269 notices dans l'index documentaire ; 245 visibles après exclusion des dates futures ; 24 dates futures à vérifier.
+- 342 séries régionales dans `data/regional-statistics.json`, snapshot généré le 27 novembre à 20:01:29 UTC.
+- Les validateurs nationaux, régionaux et d'index, ainsi que les contrôles de synchronisation des miroirs, sont passés sur la tête PR.
+- Les deux audits npm ont chacun rapporté zéro vulnérabilité connue.
+- Le build Vite et le build Astro ont réussi.
+
+Limites :
+- Le connecteur GitHub n'a pas pu lire intégralement le grand fichier `data/statistics.json` dans cette session ; les nombres ci-dessus proviennent des logs CI et du validateur, pas d'une inspection manuelle exhaustive de chaque indicateur.
+- La validation structurelle ne remplace pas la vérification sémantique de chaque série auprès de sa source officielle.
+- Le rapport de santé de branche est un snapshot ancien et incomplet ; les validations read-only ne le régénèrent pas.
+
+## 4. Sources activées : blocage consolidé confirmé
+État de `data/sources.json` et `public/data/sources-health.json` :
+- 64 sources configurées, 22 activées.
+- Le rapport de santé publié sur la branche est daté du `2026-11-28T16:19:02Z`, et contient 20 lignes.
+- Il manque exactement `alalam_ar` et `hcp_social_indicators_2026`.
+- Agrégats de ce snapshot : 1 139 récupérés, 121 acceptés.
+- 5 requêtes OpenAlex du rapport (et l'entrée policy) ont échoué en HTTP 429 ; MONIA en HTTP 403 ; HCP travail affiche zéro document exploitable ; MEF a 9 séries statistiques mais 0 document accepté ; BAM CKAN rapporte 1 021 récupérés / 36 documents acceptés dans ce snapshot. Ces compteurs documentaires ne doivent pas être confondus avec les séries statistiques validées dans les previews.
+
+Preuves séparées du même workflow PR :
+- Al Alam : flux RSS accessible, 20 entrées, 11 correspondances pertinentes.
+- HCP Social 2026 : 8 indicateurs nationaux extraits, valeurs attendues confirmées, aucun avertissement.
+- Ces validations sont read-only et ne produisent pas de lignes dans le rapport consolidé ; les deux identifiants restent donc absents du snapshot.
+- La collecte de toutes les sources n'a pas été exécutée : ne pas déclarer les 22 sources actualisées.
+
+## 5. Prévisualisation HCP/BAM live
+Le workflow HCP EMO Live Validation a réussi :
+- BAM CKAN : 1 048 séries candidates, 1 048 valides, 0 rejetée, 42 jeux de données ; une alerte concerne un fichier de répertoire d'implantations, non une série chronologique.
+- MONIA : HTTP 403 du serveur officiel, explicitement conservé comme bloqué ; aucun contournement.
+- HCP EMO : 8 éléments nationaux et 234 séries régionales ; aucune alerte d'extraction.
+- HCP social 2026 : 8 indicateurs nationaux et 108 séries régionales.
+- Ensemble régional combiné de prévisualisation : 342 séries.
+- Frontend et build avec le jeu régional de prévisualisation : réussis.
+- Les données de preview sont des artefacts de revue ; elles n'ont pas été publiées en production.
+
+## 6. Analyse technique ciblée
+- Le pipeline construit une ligne de santé pour chaque source activée parcourue ; les deux sources absentes du snapshot ne sont donc pas « ignorées » par une branche de dispatch. Le rapport est antérieur à l'ajout/à l'exécution de ces sources et doit être régénéré par le pipeline complet.
+- Le dispatch explicite existe pour `rss_atom` (Al Alam) et `hcp_social_indicators_pdf` (HCP Social).
+- Le validateur strict de santé compare les identifiants activés au rapport, vérifie les compteurs, statuts, timestamps et agrégats. Il ne fabrique aucune ligne.
+- Le workflow sépare les validations PR en lecture seule de la collecte avec écriture. Sur PR, le job de collecte est volontairement ignoré.
+- Ne pas modifier artificiellement l'horodatage ou ajouter de lignes de santé synthétiques pour faire passer le contrôle.
+
+## 7. Actions restantes — ordre recommandé
+1. Exécuter une collecte complète autorisée sur la branche de revue via le workflow manuel, uniquement après vérification visuelle du nom du workflow et de la branche sélectionnée. Le lancement par navigateur n'a pas été possible pendant cette session car le crédit du navigateur tiers était négatif ; aucun run de collecte n'a démarré.
+2. Après une vraie collecte, vérifier 22 lignes, fraîcheur, agrégats et égalité exacte entre `data/sources-health.json` et `public/data/sources-health.json`.
+3. Analyser les 22 diagnostics individuels et distinguer sources OK, warning et error.
+4. OpenAlex : vérifier le secret gratuit `OPENALEX_API_KEY` côté propriétaire du dépôt, quota et pagination multi-pages ; ne jamais contourner les 429. Aucun secret n'a été lu ni changé pendant cet audit.
+5. MONIA : obtenir un accès officiel autorisé ou une alternative officielle ; conserver le statut bloqué tant que le 403 persiste.
+6. HCP marché du travail : valider en live la configuration à trois pages officielles.
+7. BAM CKAN : échantillonner les classeurs et les séries candidates (définitions, unités, fréquence, périodes, provenance, doublons sémantiques et ressources non temporelles).
+8. HCP EMO et HCP social : vérifier les indicateurs et séries par comparaison aux PDF/tableaux officiels, méthode et notes de comparabilité.
+9. Banque mondiale et MEF : vérifier la collecte, les séries, les estimations modélisées et les notices documentaires.
+10. Contrat de données : provenance, définitions, dates, unités, fraîcheur par série, valeurs manquantes, changements méthodologiques, migrations et synchronisation data/public.
+11. Maroc en chiffres : réconcilier les 853 indicateurs, tester graphiques, périodes, filtres, comparaisons régionales et exports.
+12. Six espaces : recette fonctionnelle, URLs directes, rechargement, recherche FR/AR, pagination, favoris, bibliothèque et recommandations.
+13. Academy : exactitude et couverture matière par matière DGSN/IRAT/Administrateur, QCM, explications, progression, import/export, sauvegarde et accessibilité.
+14. UX et sécurité : navigateur desktop/mobile 360/390/768 px, RTL, clavier, lecteurs d'écran, focus, liens externes, XSS, imports JSON, stockage local, confidentialité et performance.
+15. Administration/contributions : définir le périmètre et ne pas exposer de fonctions sensibles sans authentification, rôles et modération.
+16. Cloudflare : confirmer le projet, la branche et la sortie Vite/Astro ; comparer preview et production, smoke tests, sauvegarde et rollback.
+17. Revue complète du diff de PR #22, snapshots volumineux et stratégie de synchronisation ; fusion uniquement après autorisation explicite.
+18. Exploitation durable : surveillance, alertes, quotas gratuits, snapshots, sauvegarde/restauration et documentation.
+
+## 8. Progression
+Estimation globale conservée à **54 %**. Aucun point ajouté pour la vérification des workflows, les validations déjà comptabilisées ou la documentation de cette reprise. Les données consolidées, les collecteurs bloqués/à confirmer, l'audit sémantique et la recette produit restent des chantiers majeurs.
+
+**Règles permanentes :** gratuit, préserver le travail, pas de merge, pas de rebase et pas de production sans autorisation explicite.

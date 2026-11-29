@@ -578,10 +578,10 @@ test("brand, back-to-portal and homepage jump cards share the guarded navigation
 
 test("space navigation is delegated and renders before committing the URL", () => {
   const handler = source.slice(source.indexOf('document.addEventListener("click", (event) => {'), source.indexOf('render();\ninitSourceHealth();'));
-  assert.match(handler, /event\.target\?\.closest\?\.\("\[data-space-id\]"\)/);
+  assert.match(handler, /event\.target\?\.closest\?\.\("\[data-space-id\], \[data-jump-space\]"\)/);
   assert.match(handler, /event\.preventDefault\(\)/);
   assert.match(handler, /event\.metaKey \|\| event\.ctrlKey \|\| event\.shiftKey \|\| event\.altKey/);
-  assert.match(handler, /activeSpace = btn\.getAttribute\("data-space-id"\)/);
+  assert.match(handler, /activeSpace = jumpTarget\?\.space \|\| btn\.getAttribute\("data-space-id"\)/);
   assert.match(handler, /render\(\)[\s\S]*window\.history\.pushState/);
   assert.match(handler, /console\.error\("KITN navigation render failed:"/);
   assert.doesNotMatch(handler, /event\.button !== 0/);

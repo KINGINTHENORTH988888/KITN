@@ -109,6 +109,9 @@ test("audit source-health preview is manual, isolated, read-only and artifact-on
   assert.match(preview, /git rev-parse HEAD/);
   assert.match(preview, /python -m pipeline\.run_pipeline/);
   assert.match(preview, /scripts\/validate_sources_health\.py --strict/);
+  assert.match(preview, /MAX_AGE_HOURS: \$\{\{ inputs\.max_age_hours \}\}/);
+  assert.match(preview, /--max-age-hours "\$MAX_AGE_HOURS"/);
+  assert.doesNotMatch(preview, /--max-age-hours "\$\{\{ inputs\.max_age_hours/);
   assert.match(preview, /actions\/upload-artifact@v4/);
   assert.match(preview, /retention-days: 3/);
   assert.doesNotMatch(preview, /contents: write|secrets\./);

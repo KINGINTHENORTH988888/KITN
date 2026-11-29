@@ -2452,3 +2452,16 @@ Workflow tests : [Tests — run 46307231672](https://github.com/KINGINTHENORTH98
   - Audits npm : **0 vulnérabilité**.
   - Validation intégrée : réussie ; le job de collecte a été ignoré comme prévu.
 - Ce correctif explique une cause plausible de l'absence des blocs concours dans le snapshot. Il ne prouve pas encore que les 21 notices seront réintégrées : cela nécessite une exécution contrôlée du collecteur contre les pages officielles et la vérification de chaque PDF. Aucun snapshot publié n'a été réécrit.
+
+
+### Validation live bilingue Emploi Public et diagnostic des PDF — 29 novembre 2026
+- Le smoke test strictement read-only a exécuté le collecteur sur le portail officiel sans écrire dans les données du dépôt.
+- Résultat live confirmé sur le commit `454be9b` : **21 annonces brutes extraites, 21 annonces traitées**, dont **12 en arabe et 9 en français**. La collecte bilingue et l'extraction des champs de concours fonctionnent sur cet échantillon.
+- Classement prudent : **19 hors profil, 2 à vérifier**, aucune correspondance forte certifiée. Les deux dossiers à vérifier sont les annonces d'administrateur 2e grade, échelle 11 :
+  - Agriculture, code `C 44904/26`, 38 postes, échéance officielle 15 décembre 2026 à 16:30 ; spécialités incluant marketing stratégique. PDF officiel associé : `https://www.emploi-public.ma/ar/%D8%AA%D8%AD%D9%85%D9%8A%D9%84/%D8%A7%D9%84%D9%85%D8%A8%D8%A7%D8%B1%D9%8A%D8%A7%D8%AA/arrete/a1c6e668-6fb2-470a-818c-6d6b8d5f574d`.
+  - Santé, code `C 44901/26`, 100 postes, échéance 31 décembre 2026 ; le champ officiel de spécialité est générique « متصرفين ». PDF officiel associé : `https://www.emploi-public.ma/ar/%D8%AA%D8%AD%D9%85%D9%8A%D9%84/%D8%A7%D9%84%D9%85%D8%A8%D8%A7%D8%B1%D9%8A%D8%A7%D8%AA/arrete/452b86be-aaab-4f8d-aa06-cf054908b8ca`.
+- Diagnostic PDF : sur 21 notices, 16 n'ont pas nécessité l'extraction de diplôme ; 5 PDF ciblés ont renvoyé **zéro caractère extractible** avec pypdf. Le code distingue désormais `no_text_extracted` (PDF image/scanné ou sans couche texte exploitable) de `no_degree_evidence` (texte extractible mais aucune mention explicite de diplôme). Cela évite de présenter un PDF scanné comme une preuve d'absence de diplôme.
+- Un test couvre maintenant les deux cas distincts : PDF image sans texte et PDF lisible sans mention Master/Licence.
+- Le workflow smoke affiche désormais les URL PDF officielles et le compteur des statuts d'extraction, pour faciliter une éventuelle étape OCR contrôlée.
+- Runs read-only : `46312863635` (nouveau résumé des statuts PDF) et `46312844030` (validation de la classification) terminés avec succès. Tests Python/frontend et régression concours/PDF du commit suivant également réussis.
+- Limite maintenue : aucune OCR n'est ajoutée et aucun diplôme n'est déduit des intitulés de spécialité. Les deux concours restent « à vérifier » tant que les conditions de diplôme des arrêtés ne sont pas lisibles et vérifiées.

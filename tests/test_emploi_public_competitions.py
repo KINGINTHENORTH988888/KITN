@@ -294,18 +294,46 @@ class TestEmploiPublicCompetitionExtraction(unittest.TestCase):
         self.assertTrue(any("/fr/concours-liste?page=1" in url for url in source["listing_urls"]))
         self.assertTrue(any("/fr/concours-liste?page=2" in url for url in source["listing_urls"]))
 
-    def test_priority_diploma_extraction_recognizes_irat_and_dgsn_word_boundaries(self):
+    def test_priority_diploma_extraction_targets_only_requested_competition_categories(self):
         self.assertTrue(_is_priority_competition_for_diploma_extraction(
             "Cadre supérieur", "Concours d'accès à l'IRAT"
         ))
         self.assertTrue(_is_priority_competition_for_diploma_extraction(
-            "Cadre supérieur", "Concours de recrutement DGSN"
+            "Commissaire de police", "Concours de recrutement DGSN"
         ))
         self.assertTrue(_is_priority_competition_for_diploma_extraction(
-            "متصرف من الدرجة الثانية", "مباراة توظيف"
+            "Administrateur 2ème grade - échelle 11", "Concours de recrutement"
+        ))
+        self.assertTrue(_is_priority_competition_for_diploma_extraction(
+            "متصرف من الدرجة الثانية - السلم 11", "مباراة توظيف"
+        ))
+        self.assertFalse(_is_priority_competition_for_diploma_extraction(
+            "Administrateur 3ème grade - échelle 10", "Concours de recrutement"
+        ))
+        self.assertFalse(_is_priority_competition_for_diploma_extraction(
+            "Administrateur 2ème grade - échelle 10", "Concours de recrutement"
+        ))
+        self.assertFalse(_is_priority_competition_for_diploma_extraction(
+            "Commissaire Judiciaire 2ème grade - échelle 11",
+            "Concours de recrutement",
+            "Ministère de la Justice",
         ))
         self.assertFalse(_is_priority_competition_for_diploma_extraction(
             "Technicien de 4ème grade", "Concours de recrutement"
+        ))
+
+    def test_commissaire_pdf_target_requires_dgsn_context(self):
+        self.assertTrue(_is_priority_competition_for_diploma_extraction(
+            "Commissaire principal", "Concours de recrutement",
+            "Direction générale de la sûreté nationale",
+        ))
+        self.assertTrue(_is_priority_competition_for_diploma_extraction(
+            "عميد شرطة", "مباراة توظيف",
+            "المديرية العامة للأمن الوطني",
+        ))
+        self.assertFalse(_is_priority_competition_for_diploma_extraction(
+            "Commissaire Judiciaire", "Concours de recrutement",
+            "Ministère de la Justice",
         ))
 
     def test_irat_notice_attempts_official_pdf_diploma_extraction(self):

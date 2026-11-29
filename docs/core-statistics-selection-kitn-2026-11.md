@@ -39,7 +39,7 @@ Le tableau de bord « Maroc en chiffres » présente d'abord un petit ensemble d
 
 ## Périmètre HCP régional
 
-Le fichier régional distinct contient 342 séries. Elles sont destinées à une lecture territoriale et ne sont pas mélangées aux 13 KPI nationaux. Les séries EMO 2026 portent une rupture méthodologique par rapport à l'ancienne enquête ENE ; les raccordements historiques ne doivent pas être supposés.
+Le fichier régional distinct contient 342 séries réparties entre 13 familles d'indicateurs. La vue régionale met par défaut en avant quatre repères : chômage strict, taux d'emploi, participation à la main-d'œuvre et pauvreté monétaire. Le bouton « Tout le catalogue » conserve l'accès aux autres familles (sous-emploi, fécondité, pauvreté multidimensionnelle, vulnérabilité, etc.). Ces séries territoriales ne sont pas mélangées aux 13 KPI nationaux. Les séries EMO 2026 portent une rupture méthodologique par rapport à l'ancienne enquête ENE ; les raccordements historiques ne doivent pas être supposés.
 
 ## Tests
 

@@ -100,3 +100,16 @@ Aucun merge, rebase, modification de `main`, déploiement de production, suppres
 - La comparaison en lecture seule du registre et du snapshot confirme exactement 22 sources activées, 20 diagnostics, aucune ligne surnuméraire et deux identifiants absents : `alalam_ar` et `hcp_social_indicators_2026`. Snapshot horodaté `2026-11-28T16:19:02Z`. Aucun diagnostic artificiel ajouté.
 - Aucun test de clic interactif réel n'a été exécuté ; le bug visuel/navigation demeure non confirmé comme résolu. La nouvelle instrumentation doit permettre de remonter son exception exacte dès qu'un utilisateur reproduit le problème sur cette prévisualisation.
 - PR #22 reste ouverte et non fusionnée ; aucun déploiement production, aucune modification de `main`.
+
+
+## Recette après affichage des diagnostics et responsive — 29 novembre 2026
+
+- Commit de style : `b7859fe26bf0fcbed920244af3d32dd282c99151` — les diagnostics longs restent lisibles sur mobile (retour à la ligne forcé, largeur bornée).
+- Commit de test : `e924cbbc745bec5b2e47797351390c5b1110e354` — test responsive dédié.
+- Résultat du workflow Tests sur `e924cbb` : **189 tests frontend réussis, 0 échec ; 323 tests Python réussis**.
+- Cloudflare Pages : succès, preview du commit https://35561b75.kitn.pages.dev.
+- Cloudflare Workers Builds : succès sur le commit `e924cbb`.
+- Workflow `KITN Veille Automatisée` du commit précédent `b7859fe` : validation PR réussie ; les contrôles HCP régional, HCP social 2026, RSS Al Alam arabe, snapshots national/régional, index scientifique, distribution statistique, build Vite et build Astro sont passés. Le job de collecte/mise à jour est resté volontairement ignoré (aucune collecte générale lancée).
+- PR #22 : toujours ouverte, brouillon, non fusionnée ; tête confirmée `e924cbbc745bec5b2e47797351390c5b1110e354`, 116 fichiers modifiés.
+- Aucune fusion, aucun changement de `main`, aucun déploiement de production, aucune suppression de données.
+- **Limite restante :** la navigation n'a toujours pas été testée par de vrais clics dans un navigateur automatisé. La preview contient maintenant le diagnostic visible ; si l'erreur se reproduit, le texte après « Diagnostic » donne l'exception et l'étape exacte à corriger.

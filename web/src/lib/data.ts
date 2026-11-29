@@ -34,6 +34,8 @@ export interface PublicationItem {
   collecte_le?: string;
   auteurs: string[];
   date_publication: string | null;
+  date_anomalie?: boolean;
+  date_statut?: string;
   langue_originale: string;
   source_id: string;
   source_nom: string;

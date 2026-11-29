@@ -10,11 +10,13 @@ import unicodedata
 
 
 PROFILE = {
-    "degrees": ("master", "licence"),
+    "degrees": ("master", "licence", "ماستر", "الماستر", "الإجازة", "اجازة"),
     "specialities": (
         "gestion", "marketing", "management", "commerce",
         "sciences de gestion", "administration des entreprises",
         "administration d entreprise", "gestion des entreprises",
+        "التسيير", "التدبير", "التسويق", "التجارة", "علوم التسيير",
+        "علوم التدبير", "إدارة المقاولات", "تسيير المقاولات",
     ),
 }
 REVIEW_SPECIALITIES = ("economie", "sciences economiques", "gestion publique")
@@ -22,29 +24,35 @@ REVIEW_SPECIALITIES = ("economie", "sciences economiques", "gestion publique")
 ADMIN_GRADE_TOKENS = (
     "administrateur 2e grade", "administrateur deuxième grade",
     "administrateur de 2eme grade", "administrateur 2ème grade",
+    "متصرف من الدرجة الثانية", "متصرف الدرجة الثانية",
+    "متصرف من الدرجة 2", "متصرف الدرجة 2",
 )
 ADMIN_FIRST_GRADE_TOKENS = (
     "administrateur 1er grade", "administrateur 1ere grade",
     "administrateur de 1er grade", "administrateur du 1er grade",
     "administrateur premier grade", "administrateur de premier grade",
     "administrateur du premier grade",
+    "متصرف من الدرجة الأولى", "متصرف الدرجة الأولى",
+    "متصرف من الدرجة الاولى", "متصرف الدرجة الاولى",
 )
-SCALE_11_TOKENS = ("echelle 11", "échelle 11")
+SCALE_11_TOKENS = ("echelle 11", "échelle 11", "السلم 11", "سلم 11")
 
-IRAT_TOKENS = ("institut royal de l'administration territoriale", "irat")
-DGSN_TOKENS = ("direction generale de la surete nationale", "dgsn")
-GENERIC_ADMIN_TOKENS = ("administrateur", "administration", "cadre administratif")
+IRAT_TOKENS = ("institut royal de l'administration territoriale", "irat", "المعهد الملكي للإدارة الترابية", "المعهد الملكي للادارة الترابية")
+DGSN_TOKENS = ("direction generale de la surete nationale", "dgsn", "المديرية العامة للأمن الوطني", "المديرية العامة للامن الوطني")
+GENERIC_ADMIN_TOKENS = ("administrateur", "administration", "cadre administratif", "متصرف", "إدارة")
 
 
 def _norm(value: object) -> str:
     text = unicodedata.normalize("NFKD", str(value or "").casefold())
     text = "".join(ch for ch in text if not unicodedata.combining(ch))
-    text = re.sub(r"[^a-z0-9]+", " ", text)
+    text = text.translate(str.maketrans({"أ": "ا", "إ": "ا", "آ": "ا", "ٱ": "ا", "ى": "ي"}))
+    text = text.replace("ـ", "")
+    text = re.sub(r"[^a-z0-9\u0600-\u06FF]+", " ", text)
     return re.sub(r"\s+", " ", text).strip()
 
 
 def _contains(text: str, tokens: tuple[str, ...]) -> list[str]:
-    return [token for token in tokens if _norm(token) and re.search(r"(?<![a-z0-9])" + re.escape(_norm(token)) + r"(?![a-z0-9])", text)]
+    return [token for token in tokens if _norm(token) and re.search(r"(?<![a-z0-9\u0600-\u06FF])" + re.escape(_norm(token)) + r"(?![a-z0-9\u0600-\u06FF])", text)]
 
 
 def classify_competition_notice(notice: dict) -> dict:
@@ -72,7 +80,7 @@ def classify_competition_notice(notice: dict) -> dict:
         categories.append("administrateur_echelle_11")
     if _contains(combined, tuple(_norm(x) for x in IRAT_TOKENS)):
         categories.append("irat")
-    has_commissaire = "commissaire" in combined
+    has_commissaire = "commissaire" in combined or bool(_contains(combined, ("عميد شرطة", "محافظ شرطة")))
     has_dgsn = bool(_contains(combined, tuple(_norm(x) for x in DGSN_TOKENS)))
     if has_commissaire and has_dgsn:
         categories.append("commissaire_dgsn")

@@ -205,8 +205,8 @@ class HcpEmoRegionalParserTests(unittest.TestCase):
 
     def test_pdf_page_diagnostics_collapse_whitespace(self):
         page_text = (
-            "Taux de participation à la main-d’œuvre (%)\\n"
-            "Indicateur régional\\n"
+            "Taux de participation à la main-d’œuvre (%)\n"
+            "Indicateur régional\n"
             "Valeurs trimestrielles"
         )
 
@@ -230,7 +230,7 @@ class HcpEmoRegionalParserTests(unittest.TestCase):
         self.assertEqual(series, [])
         self.assertEqual(len(warnings), 1)
         self.assertIn("Pages reconnues :", warnings[0])
-        self.assertNotIn("\\n", warnings[0])
+        self.assertNotIn("\n", warnings[0])
         self.assertIn("Taux de participation à la main-d’œuvre (%) Indicateur régional", warnings[0])
 
 

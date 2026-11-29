@@ -2046,11 +2046,20 @@ def collect_world_bank_api(source: dict) -> list[dict]:
             history.append({"year": year, "value": value})
         history.sort(key=lambda point: point["year"])
         if invalid_numeric_rows:
-            warnings.append(
-                f"{code} : {invalid_numeric_rows} observation(s) non numérique(s) ou non finie(s) ignorée(s)."
-            )
+            if not history:
+                warnings.append(
+                    f"{code} : aucune observation numérique disponible pour le Maroc sur la période demandée "
+                    f"({invalid_numeric_rows} observation(s) non numérique(s) ou non finie(s) ignorée(s))."
+                )
+            else:
+                warnings.append(
+                    f"{code} : {invalid_numeric_rows} observation(s) non numérique(s) ou non finie(s) ignorée(s)."
+                )
         if not history:
-            warnings.append(f"{code} : aucune observation numérique disponible pour le Maroc sur la période demandée.")
+            if not invalid_numeric_rows:
+                warnings.append(
+                    f"{code} : aucune observation numérique disponible pour le Maroc sur la période demandée."
+                )
             continue
 
         latest = history[-1]

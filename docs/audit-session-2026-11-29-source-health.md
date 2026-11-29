@@ -393,3 +393,31 @@ Runs :
 - Validation intégrée : https://github.com/KINGINTHENORTH988888/KITN/actions/runs/46315635226
 
 **État final de cette session :** le code et les garde-fous du workflow de prévisualisation sont validés par CI. Les 22 diagnostics réels ne sont pas encore générés ; les erreurs OpenAlex 429 et MONIA 403 restent ouvertes. PR #22 demeure en brouillon et non fusionnée.
+
+## 22. Revue ciblée des incidents OpenAlex 429 et BAM MONIA 403
+
+### OpenAlex — ce que l'on peut conclure
+Le code actuel :
+- espace les requêtes OpenAlex d'au moins 3 secondes ;
+- utilise un coupe-circuit partagé après une limitation ;
+- lit le corps d'erreur et distingue `daily_budget`, `not_enough_credits`, les limitations temporaires et les réponses 403 ;
+- respecte `Retry-After` (secondes ou date HTTP) avec un plafond de 120 secondes ;
+- arrête la pagination au plafond de chaque source et ne dépasse pas 100 résultats par page ;
+- envoie la clé éventuelle via `Authorization: Bearer`, sans la placer dans l'URL.
+
+La documentation officielle OpenAlex, consultée le 29 novembre 2026, confirme trois causes principales de 429 : dépassement du budget quotidien, débit par seconde, ou rythme de consommation du premier dollar pour un nouveau compte. Une clé gratuite donne un budget quotidien dix fois supérieur au mode sans clé ; `/rate-limit` permet de lire le budget et le temps de réinitialisation. Le code KITN attend déjà 3 secondes entre requêtes, mais le snapshot historique ne contient ni le corps JSON 429 ni les en-têtes de quota. **La cause exacte du 429 historique reste donc indéterminée.** Il ne faut pas affirmer que la clé manque ou que le budget est épuisé sans preuve.
+
+Référence officielle : https://help.openalex.org/api/authentication/
+
+Prochaine vérification utile, sans exposer la clé : dans une exécution autorisée, confirmer seulement si `OPENALEX_API_KEY` est configurée (booléen, jamais sa valeur), puis relever `reason`, `Retry-After`, `X-RateLimit-Remaining` et `X-RateLimit-Reset` si OpenAlex renvoie un 429. Si une clé est présente, vérifier son activation et son budget avec l'endpoint officiel `/rate-limit`. Ne pas multiplier les comptes ou les clés pour contourner les limites.
+
+### Bank Al-Maghrib — MONIA 403
+La source `bank_al_maghrib_monia` échoue en HTTP 403 sur la page publique configurée. Le collecteur utilise déjà une requête HTTP standard avec un User-Agent et un Referer ; il ne tente pas de contourner le refus. Le test `test_monia_page_failure_is_reported` confirme que le 403 remonte comme incident explicite.
+
+Une source BAM CKAN distincte (`bank_al_maghrib_ckan`) est activée et avait un statut `ok` dans le snapshot historique, mais ses avertissements concernent des classeurs de patrimoine OPCI et un répertoire d'implantation bancaire ; ce succès ne prouve pas que MONIA est présent dans le catalogue. Aucun jeu CKAN MONIA vérifié n'a été identifié dans cette revue.
+
+Les documents officiels BAM retrouvés confirment la définition de MONIA et la responsabilité de publication quotidienne de Bank Al-Maghrib, mais ne remplacent pas une série de valeurs observées. Références :
+- Méthodologie officielle MONIA : https://www.bkam.ma/content/download/685023/7858447/Termes_reference_MONIA_17122019.pdf
+- Fiche métadonnées FMI (source déclarée : BAM) : https://dsbb.imf.org/sdds/dqaf-base/country/MAR/category/INR00
+
+**Décision :** conserver le 403 comme indisponibilité réelle du collecteur ; demander un accès autorisé ou trouver un flux public institutionnel alternatif explicitement documenté. Ne pas scraper via un proxy, usurper un navigateur, contourner une protection, ni remplacer les observations BAM par des chiffres de presse ou des valeurs inventées.

@@ -2150,3 +2150,17 @@ Contrôle statique des instantanés de données de la branche (sans appel aux fo
 - Les instantanés de statistiques et de statistiques régionales sont datés du 27 novembre 2026 à 20:01:29 UTC ; l'index documentaire est daté du 28 novembre 2026 à 16:19:02 UTC. La cohérence structurelle ne remplace pas une vérification de fraîcheur des sources.
 
 **Conclusion :** aucun défaut d'intégrité structurelle majeur n'a été confirmé dans ces trois instantanés. Les points de travail prioritaires sont la fraîcheur réelle, l'équilibre éditorial des 853 indicateurs, la transparence des 24 séries régionales indisponibles, les 3 notices manuelles sans URL et la vérification des 24 dates documentaires signalées.
+
+
+## Contrôle PR et cohérence Git — 29 novembre 2026
+
+- PR #22 est toujours ouverte et en brouillon ; aucun merge n'a été effectué.
+- La tête PR observée est `768adb791f9936c2c8d54fbc329298b75db494f2` et la base `main` observée est `f655503020fe841f7dc91ee4d77f81c5fb80b56f`.
+- GitHub renvoie `mergeable=false` pour la PR. Ce résultat doit être traité comme un blocage de fusion à investiguer ; ne pas supposer que la PR est fusionnable et ne pas lancer de rebase automatique sans identifier les chemins conflictuels.
+- La comparaison de branches indique 1 414 commits en avance, 2 en retard et 116 fichiers modifiés. La PR indique environ 283 097 ajouts et 226 934 suppressions : le diff est très volumineux et doit être revu par catégories, en particulier les données générées et les miroirs.
+- Aucun status check ni workflow n'est attaché aux commits documentaires `3dd7959` et `768adb7` ; les contrôles automatisés de ces têtes restent non confirmés.
+- L'audit statique des instantanés confirme 853/853 indicateurs nationaux, 342/342 séries régionales et 269/269 notices documentaires, sans identifiants dupliqués ni incohérence structurelle détectée dans ces ensembles.
+- Les 24 séries régionales entièrement nulles sont explicitement marquées `not_available` par HCP et doivent rester des indisponibilités explicites, jamais être converties en zéro. Les 24 notices à dates futures/anormales restent en quarantaine de validation. Trois notices manuelles sans URL doivent recevoir une référence documentaire réelle ou une explication de provenance, sans URL inventée.
+- La répartition nationale est très concentrée : 828 des 853 indicateurs du snapshot proviennent de BAM CKAN. Ce constat appelle une revue de diversité, de lisibilité et de hiérarchisation de l'interface ; il ne prouve pas à lui seul une anomalie des données.
+
+**Suite de stabilisation :** examiner les chemins conflictuels probables liés aux snapshots générés, établir une stratégie de synchronisation cohérente de `main` et de la branche, réduire le diff si possible, puis relancer les workflows sur le SHA exact avant de demander une revue de fusion. Aucun rebase, merge ou déploiement n'a été lancé pendant ce contrôle.

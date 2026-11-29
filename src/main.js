@@ -1164,7 +1164,7 @@ function renderGlobalSearchOverview() {
   ];
   const visible = indexItems.filter((item) => !isFutureDate(item));
   const cards = spaces.map((space) => {
-    const count = visible.filter((item) => matchesSpace(item,space.id)).length;
+    const count = visible.filter((item) => matchesSpace(item,space.id) && (space.id !== "academy" || (item.source_id === "emploi_public_maroc" && item.concours?.matching?.status === "correspondance_forte"))).length;
     return '<button type="button" class="global-search-space" data-space-id="' + space.id + '"><strong>' + count.toLocaleString(isAr ? "ar-MA" : "fr-MA") + '</strong><span>' + escapeHtml(space.label) + '</span></button>';
   }).join("");
   return '<section class="global-search-overview"><div class="global-search-copy"><span class="mini-label">' + (isAr ? "بحث موحد" : "EXPLORATION TRANSVERSALE") + '</span><h3>' + (isAr ? "ابحث عبر جميع مجالات KITN" : "Une recherche à travers tout KITN") + '</h3><p>' + (isAr ? "ابحث في العناوين والملخصات والمؤلفين والمؤسسات والكلمات المفتاحية والمراجع. يمكنك تضييق النتائج حسب المجال." : "Interrogez les titres, résumés, auteurs, institutions, mots-clés et références, puis affinez par espace.") + '</p></div><div class="global-search-spaces">' + cards + '</div><p class="global-search-note">' + (isAr ? "الأعداد تخص المواد المفهرسة والمتاحة حالياً، قبل تطبيق كلمات البحث." : "Volumes des notices actuellement indexées et non exclues, avant application de votre recherche.") + '</p></section>';
@@ -1515,6 +1515,21 @@ function renderResults() {
   const countBadge = document.getElementById("index-count");
   const poleBanner = document.getElementById("active-pole-banner");
   if (!container || !countBadge) return;
+
+  if (activeSpace === "academy") {
+    const strongNotices = indexItems.filter((item) =>
+      item.source_id === "emploi_public_maroc"
+      && item.concours?.matching?.status === "correspondance_forte"
+      && !isFutureDate(item)
+    );
+    countBadge.textContent = strongNotices.length.toLocaleString(lang === "ar" ? "ar-MA" : "fr-MA");
+    if (poleBanner) {
+      poleBanner.style.display = "none";
+      poleBanner.innerHTML = "";
+    }
+    container.innerHTML = "";
+    return;
+  }
 
   if (activeSpace === "chiffres") {
     if (statisticsView === "regional") {
@@ -1960,7 +1975,7 @@ function render() {
     ` : ""}
 
     ${isDedicatedSpace ? `
-    <section class="section" id="research">
+    <section class="section ${activeSpace === "academy" ? "competition-only" : ""}" id="research">
       <div class="section-head">
         <div>
           <span class="eyebrow">${escapeHtml(isDedicatedSpace ? activeSpaceObj.label : c.researchEyebrow)}</span>

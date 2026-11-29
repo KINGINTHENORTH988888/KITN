@@ -79,6 +79,17 @@ class TestCompetitionMatching(unittest.TestCase):
         })
         self.assertEqual(result["status"], "a_verifier")
 
+    def test_economics_speciality_requires_manual_equivalence_review(self):
+        result = classify_competition_notice({
+            "title": "Concours administrateur 2ème grade - échelle 11",
+            "grade": "Administrateur 2ème grade - échelle 11",
+            "administration": "Ministère X",
+            "diploma": "Master",
+            "specialty": "Sciences économiques",
+        })
+        self.assertEqual(result["status"], "a_verifier")
+        self.assertIn("Spécialité proche à confirmer", " ".join(result["reasons"]))
+
     def test_unrelated_specialty_is_out_of_profile(self):
         result = classify_competition_notice({
             "title": "Concours administrateur 2ème grade échelle 11",

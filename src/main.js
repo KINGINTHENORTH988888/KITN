@@ -2001,29 +2001,6 @@ function render() {
         </div>
       </section>
     ` : ""}
-      <section class="section home-video-section" aria-labelledby="home-video-title">
-        <div class="section-head">
-          <div>
-            <span class="eyebrow">${lang === "ar" ? "المغرب في صور" : "LE MAROC EN IMAGES"}</span>
-            <h2 id="home-video-title">${lang === "ar" ? "بلد يُكتشف بالحركة" : "Un pays qui se découvre en mouvement"}</h2>
-          </div>
-          <p>${lang === "ar" ? "لقطات مختارة من جمال المغرب وتنوعه." : "Deux regards en vidéo pour découvrir les paysages et les lieux qui font le Maroc."}</p>
-        </div>
-        <div class="home-video-grid">
-          <article class="home-video-card">
-            <div class="home-video-frame">
-              <iframe src="https://www.youtube-nocookie.com/embed/gEyDa7-VyRY?rel=0" title="The Perfect Day at the Majorelle Garden in Marrakech — Visit Morocco" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
-            </div>
-            <div class="home-video-caption"><span>${lang === "ar" ? "مراكش · حدائق ماجوريل" : "Marrakech · Jardin Majorelle"}</span><strong>The Perfect Day at the Majorelle Garden</strong><small>Vidéo : Visit Morocco</small></div>
-          </article>
-          <article class="home-video-card">
-            <div class="home-video-frame">
-              <iframe src="https://www.youtube-nocookie.com/embed/r3rGNezvyOA?rel=0" title="Epic Sunrise in the Atlas Mountains — Visit Morocco" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
-            </div>
-            <div class="home-video-caption"><span>${lang === "ar" ? "جبال الأطلس" : "Montagnes de l’Atlas"}</span><strong>Epic Sunrise in the Atlas Mountains</strong><small>Vidéo : Visit Morocco</small></div>
-          </article>
-        </div>
-      </section>
     ${activeSpace === "academy" ? renderCompetitionNotices(c) : ""}
     ${false ? `
       <section class="section" id="method">
@@ -2331,33 +2308,6 @@ function render() {
     });
   });
 
-  document.querySelectorAll("[data-space-id]").forEach((btn) => {
-    btn.addEventListener("click", (event) => {
-      // Keep ordinary category clicks inside the SPA; preserve native modified-click
-      // behavior so Ctrl/Cmd-click can still open a dedicated space in another tab.
-      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      event.preventDefault();
-      activeSpace = btn.getAttribute("data-space-id") || "all";
-      activeArticleId = null;
-      if (btn.hasAttribute("data-stat-view-shortcut")) statisticsView = "regional";
-      if (btn.hasAttribute("data-stat-category-shortcut")) {
-        const nextCategory = btn.getAttribute("data-stat-category-shortcut");
-        const navigationState = getStatisticsCategoryNavigationState(statisticsCategory, nextCategory, statisticsPage);
-        statisticsCategory = navigationState.category;
-        statisticsPage = navigationState.page;
-      }
-      if (btn.hasAttribute("data-pole-shortcut")) {
-        selectedSinglePoleFilter = btn.getAttribute("data-pole-shortcut");
-        selectedPolesFilter = null;
-        activePoleLabel = "";
-      }
-      window.history.pushState({ kitnSpace: activeSpace }, "", SPACE_PATHS[activeSpace] || "/");
-      mobileMenuOpen = false;
-      mobileOpenSubmenu = "";
-      render();
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    });
-  });
   document.querySelectorAll("[data-open-home-item]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const key = btn.getAttribute("data-open-home-item");
@@ -2740,6 +2690,53 @@ window.addEventListener("popstate", () => {
   activeSpace = getSpaceFromLocation();
   activeArticleId = getArticleIdFromLocation();
   render();
+});
+
+// Delegate navigation from the stable document root. The app shell is rebuilt on
+// every render, so navigation must not depend on listeners attached to old nodes.
+document.addEventListener("click", (event) => {
+  const btn = event.target?.closest?.("[data-space-id]");
+  if (!btn) return;
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+
+  const previousSpace = activeSpace;
+  activeSpace = btn.getAttribute("data-space-id") || "all";
+  activeArticleId = null;
+  if (btn.hasAttribute("data-stat-view-shortcut")) statisticsView = "regional";
+  if (btn.hasAttribute("data-stat-category-shortcut")) {
+    const nextCategory = btn.getAttribute("data-stat-category-shortcut");
+    const navigationState = getStatisticsCategoryNavigationState(statisticsCategory, nextCategory, statisticsPage);
+    statisticsCategory = navigationState.category;
+    statisticsPage = navigationState.page;
+  }
+  if (btn.hasAttribute("data-pole-shortcut")) {
+    selectedSinglePoleFilter = btn.getAttribute("data-pole-shortcut");
+    selectedPolesFilter = null;
+    activePoleLabel = "";
+  }
+  mobileMenuOpen = false;
+  mobileOpenSubmenu = "";
+
+  // Render first; only publish the new URL after the destination has rendered.
+  // This prevents a failed render from leaving the browser at a misleading route.
+  try {
+    render();
+  } catch (error) {
+    activeSpace = previousSpace;
+    console.error("KITN navigation render failed:", error);
+    const notice = document.createElement("p");
+    notice.className = "navigation-error";
+    notice.setAttribute("role", "alert");
+    notice.textContent = lang === "ar"
+      ? "تعذر عرض هذا الفضاء. يرجى المحاولة مجدداً."
+      : "Impossible d'afficher cet espace. Réessayez dans un instant.";
+    document.getElementById("app")?.prepend(notice);
+    return;
+  }
+
+  window.history.pushState({ kitnSpace: activeSpace }, "", SPACE_PATHS[activeSpace] || "/");
+  window.scrollTo({ top: 0, behavior: "smooth" });
 });
 render();
 initSourceHealth();

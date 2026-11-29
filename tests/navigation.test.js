@@ -226,7 +226,7 @@ test("mobile navigation stays in the header document flow", () => {
 });
 
 test("search normalization ignores accents and combining diacritics", () => {
-  assert.match(source, /import \{ matchesSearchQuery, normalizeSearchText \} from "\.\/search\.js"/);
+  assert.match(source, /import \{ matchesSearchQuery, normalizeSearchText(?:, getSearchResultWindow)? \} from "\.\/search\.js"/);
   assert.match(searchSource, /export function normalizeSearchText\(value\)/);
   assert.match(searchSource, /\.normalize\("NFD"\)/);
   assert.match(source, /matchesSearchQuery\(searchable, q\)/);
@@ -294,7 +294,7 @@ test("homepage space cards explain the purpose of all five spaces in French and 
 });
 
 test("all document search fields use accent-insensitive normalized matching", () => {
-  assert.match(source, /import \{ matchesSearchQuery, normalizeSearchText \} from "\.\/search\.js";/);
+  assert.match(source, /import \{ matchesSearchQuery, normalizeSearchText(?:, getSearchResultWindow)? \} from "\.\/search\.js"/);
   assert.match(source, /return matchesSearchQuery\(searchable, q\);/);
   assert.match(source, /matchesSearchQuery\(authorsForFilter, authorQuery\)/);
   assert.match(source, /matchesSearchQuery\(disciplineText, disciplineQuery\)/);
@@ -369,7 +369,7 @@ test("document detail modal lets readers follow a related item into its full pag
   assert.match(modal, /activeArticleId = key/);
   assert.match(modal, /aria-labelledby="notice-modal-title"/);
   assert.match(modal, /document\.getElementById\("close-modal"\)\?\.focus\(\)/);
-  assert.match(modal, /event\.key !== "Escape"/);
+  assert.match(modal, /event\.key === "Escape"/);
   assert.match(modal, /event\.key !== "Tab"/);
   assert.match(modal, /event\.shiftKey && \(document\.activeElement === first/);
   assert.match(modal, /document\.activeElement === last/);

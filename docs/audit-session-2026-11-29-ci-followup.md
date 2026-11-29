@@ -240,3 +240,46 @@ Les workflows visibles sur la branche restent associés à l'ancien SHA `85377cd
 - Vérifier les runs déclenchés sur la tête exacte après ces changements et examiner leurs jobs/logs.
 - Ne pas confondre l'ajout du déclencheur avec un résultat CI réussi.
 - Aucun workflow de collecte n'a été lancé, aucune donnée publiée n'a été régénérée, aucun merge/rebase/déploiement de production n'a été effectué.
+
+
+## 17. Corrections des échecs CI et validation verte — 29 novembre 2026
+
+### Défauts révélés par les premiers runs
+Les déclencheurs ajoutés ont permis d'exécuter les workflows sur la branche. Les premiers commits intermédiaires ont révélé :
+- Huit erreurs dans les tests HCP EMO : les objets renvoyés par collect_hcp_labour_statistics ne contenaient plus la clé statistics_series. La revue du dictionnaire a aussi révélé deux clés parasites qui redirigeaient incorrectement les fiches statistiques vers academy (default_doc_type=concours, espace=academy).
+- Un échec de classification d'une annonce arabe « متصرف — السلم ١١ » : la branche reconnaissait le chiffre arabe mais ne reconnaissait pas le rôle administratif arabe dans le cas sans mention du grade complet.
+
+### Correctifs appliqués
+- pipeline/collectors.py : réinsertion de statistics_series: series, suppression des clés parasites et maintien de l'espace chiffres avec le type documentaire statistique.
+- pipeline/competition_matching.py : reconnaissance explicite des libellés متصرف / المتصرف lorsqu'un échelon 11 explicite est présent ; les conflits d'échelons et les annonces de première grade restent exclus.
+- Aucun résultat HCP, aucune valeur statistique et aucune donnée publiée n'ont été inventés ou modifiés par ces corrections.
+
+Commits :
+- aa3b346a704006bf8e71817af38e456415e792d2 — correctif de structure des séries HCP EMO.
+- 4ed2abf87641d8696b15211f82cbd660cd7b7824 — reconnaissance du rôle administratif arabe pour l'échelon 11.
+
+### CI confirmée sur la tête exacte 4ed2abf
+Les workflows GitHub Actions associés au SHA 4ed2abf87641d8696b15211f82cbd660cd7b7824 sont terminés avec succès :
+
+| Workflow | Run | Résultat |
+|---|---:|---|
+| Tests Python | [46281725086](https://github.com/KINGINTHENORTH988888/KITN/actions/runs/46281725086) | success |
+| KITN Veille Automatisée — validation PR | [46281725118](https://github.com/KINGINTHENORTH988888/KITN/actions/runs/46281725118) | success |
+| Régression frontend recrutement/PDF | [46281725114](https://github.com/KINGINTHENORTH988888/KITN/actions/runs/46281725114) | success |
+| Smoke test Emploi Public bilingue | [46281725098](https://github.com/KINGINTHENORTH988888/KITN/actions/runs/46281725098) | success |
+
+Détails confirmés dans les logs :
+- 321 tests Python réussis.
+- 174 tests frontend réussis, 0 échec.
+- Build Vite racine réussi.
+- Build Astro réussi, 6 pages générées.
+- Audit npm racine : 0 vulnérabilité connue ; audit npm Astro : 0 vulnérabilité connue.
+- Données nationales : 853 indicateurs et 80 186 observations ; miroir public identique octet par octet.
+- Données régionales : 342 séries et 930 observations ; miroir public identique octet par octet.
+- Index documentaire : 269 notices ; 24 dates futures explicitement signalées ; miroir public identique.
+- Les validateurs read-only du workflow PR ont terminé. Le job collect-and-update a été ignoré comme prévu pour un événement PR/push sur la branche d'audit : aucune collecte complète ni publication de données n'a été lancée.
+
+Les runs en échec sur les SHA intermédiaires 19cf1dd, 112f8a6 et aa3b346 sont conservés dans l'historique. Ils ne sont pas présentés comme des échecs du SHA corrigé 4ed2abf, qui dispose de quatre workflows réussis.
+
+### Limite de cette validation
+Ces résultats valident les tests, les builds, les validateurs read-only et les miroirs présents dans le commit. Ils ne prouvent pas une collecte complète des 22 sources, ne résolvent pas les limitations externes OpenAlex/MONIA et ne constituent pas une recette navigateur manuelle.

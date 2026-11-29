@@ -767,7 +767,11 @@ function formatStatisticValue(indicator, value) {
 function renderStatisticsDashboard() {
   const allIndicators = Array.isArray(statisticsData?.indicators) ? statisticsData.indicators : [];
   const coreIndicators = getCoreStatistics(allIndicators);
-  const displayedIndicators = statisticsPriorityMode === "core" ? coreIndicators : allIndicators;
+  const normalizedSearch = normalizeSearchText(statisticsSearch);
+  // A search should always cover the full catalogue, even while the default
+  // screen remains curated to the core indicators.
+  const effectivePriorityMode = normalizedSearch ? "all" : statisticsPriorityMode;
+  const displayedIndicators = effectivePriorityMode === "core" ? coreIndicators : allIndicators;
   const isAr = lang === "ar";
   const categoryLabels = {
     economie_finances_publiques: isAr ? "الاقتصاد والمالية العمومية" : "Économie & finances publiques",
@@ -796,10 +800,9 @@ function renderStatisticsDashboard() {
   const empty = isAr ? "ستظهر البيانات الإحصائية بعد عملية الجمع القادمة." : "Les données statistiques seront disponibles après la prochaine collecte.";
   const priorityControls = `
     <div class="stats-filter-group" role="group" aria-label="${isAr ? "مستوى المؤشرات" : "Niveau de détail"}">
-      <button type="button" class="stats-filter-btn ${statisticsPriorityMode === "core" ? "is-active" : ""}" data-stat-priority="core" aria-pressed="${statisticsPriorityMode === "core"}">${isAr ? "المؤشرات الأساسية" : "Indicateurs essentiels"}</button>
-      <button type="button" class="stats-filter-btn ${statisticsPriorityMode === "all" ? "is-active" : ""}" data-stat-priority="all" aria-pressed="${statisticsPriorityMode === "all"}">${isAr ? "كل المؤشرات" : "Tout le catalogue"}</button>
+      <button type="button" class="stats-filter-btn ${effectivePriorityMode === "core" ? "is-active" : ""}" data-stat-priority="core" aria-pressed="${effectivePriorityMode === "core"}">${isAr ? "المؤشرات الأساسية" : "Indicateurs essentiels"}</button>
+      <button type="button" class="stats-filter-btn ${effectivePriorityMode === "all" ? "is-active" : ""}" data-stat-priority="all" aria-pressed="${effectivePriorityMode === "all"}">${isAr ? "كل المؤشرات" : "Tout le catalogue"}</button>
     </div>`;
-  const normalizedSearch = normalizeSearchText(statisticsSearch);
   const filteredIndicators = displayedIndicators.filter((indicator) => {
     const category = getStatisticsCategory(indicator);
     if (statisticsCategory === "unclassified" ? Boolean(category) : statisticsCategory !== "all" && category !== statisticsCategory) return false;

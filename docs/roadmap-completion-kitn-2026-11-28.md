@@ -1661,8 +1661,49 @@ La progression globale reste à **54 %** : le correctif est enregistré, mais le
 
 ## Enrichissement visuel — 29 novembre 2026
 
-Accueil et espaces enrichis par des photographies contextuelles sobres : Tour Hassan, montagnes de l'Atlas, Parlement marocain, lecture/recherche et salle de bibliothèque. Les photos des espaces sont intégrées dans les en-têtes existants, avec textes alternatifs FR/AR, crédits visibles, lien vers la source et adaptation responsive. La photo d'accueil est prioritaire au chargement ; les photos secondaires sont différées.
+Accueil et espaces enrichis par des photographies contextuelles sobres : **Bab Boujloud à Fès** sur l'accueil (identité locale), Tour Hassan déplacée dans Veille, montagnes de l'Atlas dans Maroc en chiffres, Parlement marocain dans Academy, lecture/recherche et salle de bibliothèque. Les photos des espaces sont intégrées dans les en-têtes existants, avec textes alternatifs FR/AR, crédits visibles, liens vers les sources et adaptation responsive. La photo d'accueil est prioritaire au chargement ; les photos secondaires sont différées.
 
-Sources et licences détaillées : `docs/visual-enrichment-2026-11-29.md`. La photo du Parlement est sous CC BY-SA 4.0 ; les images Pexels sont référencées avec leurs pages d'origine et les crédits des photographes.
+Sources et licences détaillées : `docs/visual-enrichment-2026-11-29.md`. Bab Boujloud est référencé sur Wikimedia Commons sous CC0 ; la photo du Parlement est sous CC BY-SA 4.0 ; les images Pexels sont référencées avec leurs pages d'origine et les crédits des photographes.
 
-**À valider avant de comptabiliser la finition visuelle :** build Vite, tests frontend, rendu desktop/mobile, RTL arabe, chargement et comportement en cas d'indisponibilité des hébergeurs. Les images restent actuellement chargées depuis Pexels/Wikimedia et ne sont pas auto-hébergées.
+**À valider avant de comptabiliser la finition visuelle :** recette navigateur desktop/mobile, RTL arabe, chargement et comportement en cas d'indisponibilité des hébergeurs. Les images restent actuellement chargées depuis Pexels/Wikimedia et ne sont pas auto-hébergées.
+
+## Reprise intensive — CI, correctifs réels et état actualisé (29 novembre 2026)
+
+### Défauts corrigés à la suite de l'exécution CI
+- HCP EMO : les objets statistiques avaient perdu la propriété `statistics_series` et comportaient des clés parasites `default_doc_type=concours` / `espace=academy`. Les tests ont exposé huit erreurs. Le collecteur remet désormais chaque série sous `statistics_series`, garde l'espace `chiffres` et le type `statistique`.
+- Correspondance des concours arabes : le cas « متصرف — السلم ١١ » sans libellé complet du grade n'était pas reconnu. Le moteur identifie maintenant le rôle arabe متصرف / المتصرف lorsque l'échelon 11 est explicite, sans relâcher le garde-fou contre les échelons contradictoires.
+- Déclencheurs CI : ajout de la branche d'audit aux événements push de Tests et KITN Veille Automatisée ; les changements de documentation déclenchent aussi la validation. Le job de collecte reste réservé à main, aux lancements manuels et aux horaires planifiés.
+
+### Résultats vérifiés
+- 321 tests Python réussis.
+- 174 tests frontend réussis, zéro échec.
+- Build Vite racine réussi et build Astro réussi (6 pages).
+- Audits npm racine et Astro : zéro vulnérabilité connue dans les dépendances auditées.
+- 853 indicateurs nationaux / 80 186 observations, miroir public identique.
+- 342 séries régionales / 930 observations, miroir public identique.
+- 269 notices documentaires, dont 24 dates futures explicitement signalées ; miroir public identique.
+- Quatre workflows sur le SHA applicatif 4ed2abf terminés avec succès : Tests, KITN Veille Automatisée, régression frontend recrutement/PDF et smoke test Emploi Public bilingue.
+- Le commit documentaire et workflow courant 15d8fe0 a également passé le workflow KITN Veille Automatisée, avec toutes les étapes de validation terminées en succès.
+
+### État Git
+- PR #22 : ouverte, en brouillon, non fusionnée.
+- Tête contrôlée : `15d8fe0e2b4130b311dbbe167e82da9f856c444a`.
+- 115 fichiers modifiés ; branche toujours divergente et en retard d'un commit sur main. Aucun rebase, merge ou changement de main effectué.
+- Aucun déploiement de production ni collecte complète déclenchée. Le job collect-and-update est resté ignoré sur les pushes de la branche d'audit.
+
+### Progression globale réévaluée
+**55 %** — la hausse d'un point correspond à deux défauts fonctionnels corrigés et à la validation effective de 321 tests Python, 174 tests frontend, des builds Vite/Astro et des validateurs de données sur les commits contrôlés. Ce chiffre n'est ni un taux de tests ni une autorisation de fusion.
+
+### Toutes les phases encore ouvertes
+1. **A — Branche/diff/CI :** revue exhaustive des 115 fichiers, réconciliation de la divergence avec main après autorisation, suivi CI sur chaque changement.
+2. **B — Sources :** collecte réelle des 22 sources activées et diagnostics frais ; traiter OpenAlex 429, MONIA 403 et HCP emploi sans contourner les accès officiels.
+3. **C — Contrat de données :** version de schéma, provenance, fraîcheur par série, valeurs manquantes, révisions, doublons et parité data/public.
+4. **D — Maroc en chiffres :** audit sémantique des 853 indicateurs et 342 séries régionales : définitions, unités, périodes, comparabilité, graphiques et exports.
+5. **E — Six espaces publics :** recette de l'accueil, Veille, Études & recherche, Bibliothèque, fiches, recommandations, recherche FR/AR, favoris et navigation directe ; auto-hébergement/optimisation des photos à évaluer.
+6. **F — Academy :** exactitude et couverture DGSN/IRAT/Administrateur, leçons, QCM, explications, progression, import/export et accessibilité.
+7. **G — Qualité transversale :** recette réelle desktop/mobile, RTL, clavier/lecteur d'écran, sécurité XSS/import/liens/stockage local, console, réseau et performances.
+8. **H — Contributions/admin :** décider du besoin puis sécuriser rôles, modération, journalisation et accès interne ; aucune administration sensible sans authentification.
+9. **I — Cloudflare/production :** clarifier Vite vs prototype Astro, vérifier preview et SHA servi, comparer à la production, sauvegarde/rollback ; fusion et production seulement après accord explicite.
+10. **J — Exploitation durable :** alertes, quotas gratuits, sauvegardes, restauration, surveillance et procédure de maintenance.
+
+**Garde-fous inchangés :** aucun merge, rebase, changement de main, déploiement de production ou dépense sans accord explicite.

@@ -426,3 +426,25 @@ test("active theme filter label follows the selected interface language", () => 
   assert.match(handler, /THEMES\[lang\]\.find/);
   assert.match(handler, /activePoleLabel = localizedTheme\.title/);
 });
+
+
+test("homepage space cards use editorial photography for all five destinations", () => {
+  assert.match(source, /class="home-space-image"/);
+  assert.match(source, /SPACE_VISUALS\[sp\.id\]/);
+  assert.match(source, /home-space-image-index/);
+  assert.match(styles, /\.home-space-image img/);
+});
+
+test("homepage embeds two lazy-loaded, privacy-enhanced Morocco videos", () => {
+  assert.match(source, /youtube-nocookie\.com\/embed\/gEyDa7-VyRY/);
+  assert.match(source, /youtube-nocookie\.com\/embed\/r3rGNezvyOA/);
+  assert.equal((source.match(/<iframe src="https:\/\/www\.youtube-nocookie\.com\/embed\//g) || []).length, 2);
+  assert.match(source, /home-video-frame/);
+  assert.match(styles, /\.home-video-grid/);
+});
+
+test("homepage hero is a full-bleed visual feature with responsive overlays", () => {
+  assert.match(styles, /\.hero\s*\{[\s\S]*?min-height:\s*min\(740px/);
+  assert.match(styles, /\.hero-photo::after\s*\{[\s\S]*?linear-gradient/);
+  assert.match(styles, /\.hero-photo img\s*\{[\s\S]*?object-fit:\s*cover/);
+});

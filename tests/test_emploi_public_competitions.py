@@ -167,6 +167,51 @@ class TestEmploiPublicCompetitionExtraction(unittest.TestCase):
         self.assertEqual(_emploi_date("15/12/2026"), "2026-12-15")
         self.assertEqual(_emploi_date("15 décembre 2026"), "2026-12-15")
 
+    def test_arabic_month_names_are_parsed_without_losing_calendar_validation(self):
+        self.assertEqual(_emploi_date("15 دجنبر 2026"), "2026-12-15")
+        self.assertEqual(_emploi_date("24 نونبر 2026"), "2026-11-24")
+        self.assertEqual(_emploi_date("31 فبراير 2026"), None)
+
+    def test_extracts_arabic_official_competition_details_and_pdf(self):
+        detail_url = "https://www.emploi-public.ma/ar/تفاصيل/المباريات/a1c6e668-6fb2-470a-818c-6d6b8d5f574d"
+        listing = f'<html><body><a href="{detail_url}">مباراة لتوظيف متصرف من الدرجة الثانية - سلم 11 وزارة الفلاحة</a></body></html>'
+        detail = """
+        <html><body>
+        الإدارة المنظمة وزارة الفلاحة والصيد البحري والسيادة الغذائية - قطاع الفلاحة
+        آخر أجل لإيداع الترشيحات 15 دجنبر 2026 - 16:30
+        تاريخ إجراء المباراة 31 يناير 2027
+        تاريخ النشر 24 نونبر 2026
+        تحميل الملفات
+        <a href="/ar/تحميل/المباريات/arrete/12345678">قرار فتح المباراة</a>
+        معلومات عن المباراة
+        الدرجة : متصرف من الدرجة الثانية - سُلمْ 11
+        تخصص : التدبير الإداري والمالي / التسويق الاستراتيجي / التواصل
+        عدد المناصب : 38
+        نوع التوظيف : توظيف نظامي
+        رمز المباراة :
+        C 44904/26
+        الإدارة المنظمة وزارة الفلاحة
+        </body></html>
+        """
+        with patch("pipeline.collectors._fetch_text", side_effect=[listing, detail]):
+            items = collect_emploi_public({
+                "id": "emploi_public_maroc",
+                "url": "https://www.emploi-public.ma/ar/قائمة-المباريات",
+                "max_items": 5,
+            })
+        self.assertEqual(len(items), 1)
+        item = items[0]
+        self.assertEqual(item["source_lang_hint"], "ar")
+        self.assertEqual(item["concours"]["administration"], "وزارة الفلاحة والصيد البحري والسيادة الغذائية - قطاع الفلاحة")
+        self.assertIn("متصرف من الدرجة الثانية", item["concours"]["grade"])
+        self.assertIn("التسويق الاستراتيجي", item["concours"]["specialty"])
+        self.assertEqual(item["concours"]["posts"], 38)
+        self.assertEqual(item["concours"]["code"], "C 44904/26")
+        self.assertEqual(item["concours"]["deadline_date"], "2026-12-15")
+        self.assertEqual(item["concours"]["exam_date"], "31 يناير 2027")
+        self.assertEqual(item["concours"]["published_date_iso"], "2026-11-24")
+        self.assertEqual(item["pdf_url"], "https://www.emploi-public.ma/ar/تحميل/المباريات/arrete/12345678")
+
     def test_rejects_external_host_even_when_path_looks_like_official_notice(self):
         external_url = "https://attacker.example/fr/concours/details/1234567890abcdef1234567890abcdef"
         listing = f'<html><body><a href="{external_url}">Avis de concours</a></body></html>'

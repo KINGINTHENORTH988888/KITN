@@ -2,6 +2,7 @@
 import json
 import unittest
 from pathlib import Path
+from urllib.parse import unquote
 from unittest.mock import patch
 
 from pipeline.collectors import _emploi_date, collect_emploi_public
@@ -180,7 +181,7 @@ class TestEmploiPublicCompetitionExtraction(unittest.TestCase):
         source = next(item for item in sources if item.get("id") == "emploi_public_maroc")
         self.assertEqual(source["type"], "emploi_public")
         self.assertGreaterEqual(source["max_items"], 20)
-        self.assertTrue(any("/ar/" in url and "قائمة" in url for url in source["listing_urls"]))
+        self.assertTrue(any("/ar/" in url and "قائمة" in unquote(url) for url in source["listing_urls"]))
         self.assertTrue(any("/fr/concours-liste?page=1" in url for url in source["listing_urls"]))
         self.assertTrue(any("/fr/concours-liste?page=2" in url for url in source["listing_urls"]))
 

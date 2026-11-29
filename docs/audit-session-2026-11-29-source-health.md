@@ -334,3 +334,33 @@ Runs :
 - PR #22 reste ouverte, en brouillon et non fusionnée. À ce contrôle : 119 fichiers modifiés, 1 499 commits en avance et 2 en retard sur `main`, `mergeable=false`.
 
 **Garde-fous maintenus :** aucun merge, rebase, changement de `main`, déploiement de production, collecte avec écriture, modification manuelle de snapshot, secret consulté ou dépense.
+
+
+## 20. Réconciliation exacte de la divergence `main` / audit — 29 novembre 2026
+
+### Les deux commits absents de la branche d'audit
+La comparaison GitHub actuelle donne 1 499 commits en avance et 2 en retard avant la présente mise à jour documentaire. Le merge-base est `f655503020fe841f7dc91ee4d77f81c5fb80b56f`.
+
+Les deux commits de `main` absents de la branche sont :
+- `0dbf9abfc6ee44b81ad4f884cfd976041f5f5d7a` — collecte automatique du 29 novembre à 04:31:59 UTC.
+- `52caf3b97c645af7ec83aac9da60a9b2c25cef12` — collecte automatique du 29 novembre à 16:23:54 UTC.
+
+Inspection de leurs métadonnées GitHub : chacun ne modifie que les snapshots générés `data/index/search-index.json`, `data/sources-health.json`, `data/statistics.json` et leurs miroirs publics (index/statistiques). Aucun code applicatif, workflow, configuration source ou test n'est modifié.
+
+**Correction d'une note historique :** les commits `2a134a8` et `f655503` cités dans des sections antérieures ne sont pas les deux commits actuellement absents ; `f655503` est précisément le merge-base de la comparaison actuelle. Ne pas cherry-pick les anciens snapshots isolément.
+
+### Découverte importante sur les 22 sources
+Comparaison directe des deux fichiers `data/sources.json` :
+- `main` : **20 sources activées**.
+- branche d'audit : **22 sources activées**.
+- sources activées uniquement sur la branche d'audit : `alalam_ar` et `hcp_social_indicators_2026`.
+- aucune source active de `main` n'est absente de la configuration d'audit.
+
+Le rapport `data/sources-health.json` de `main`, daté du `2026-11-29T16:17:56Z`, contient 20 lignes et déclare `active_sources: 20`. Il correspond donc au registre de `main`, pas au registre à 22 sources de la branche d'audit.
+
+**Conséquence :** une collecte automatique lancée sur `main` ne peut pas générer un rapport couvrant les 22 sources de la branche d'audit, puisque les deux sources supplémentaires ne sont pas configurées dans `main`. La divergence des snapshots ne doit pas être résolue en important aveuglément le rapport de `main` dans la branche d'audit.
+
+### Voie sûre à étudier
+Si une nouvelle preuve consolidée de 22 diagnostics devient nécessaire, la voie à étudier est une exécution isolée à partir du code et du registre de la branche d'audit, avec permissions GitHub strictement en lecture seule, sans commit ni push, et conservation des fichiers générés uniquement comme artefact de revue. Cette voie doit être examinée avant toute exécution : elle ferait des requêtes réseau sur les 22 sources et produirait des fichiers temporaires dans le runner, mais ne modifierait ni la branche ni les snapshots suivis par Git.
+
+Aucune collecte n'a été déclenchée dans le cadre de cette analyse. Aucun cherry-pick, rebase, merge, changement de `main` ou déploiement n'a été effectué.

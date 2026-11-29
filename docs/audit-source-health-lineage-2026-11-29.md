@@ -60,3 +60,27 @@ Le workflow PR `validate-pull-request` (run GitHub Actions `46223330246`) a term
 - `Validate Al Alam Arabic RSS feed (read-only)`
 
 Cela apporte une preuve d'exécution indépendante pour les deux sources récemment ajoutées : leurs validateurs dédiés ont réussi dans le workflow PR. Cela ne remplace toujours pas une exécution de `pipeline.run_pipeline` qui produirait les 22 lignes dans le rapport consolidé. Le job `collect-and-update` est ignoré sur une PR par conception, et le contrôle read-only ne modifie pas les snapshots générés.
+
+
+## Renforcement du contrôle strict — diagnostics individuels par source
+
+### Défaut identifié
+Le contrôle précédent validait l'identifiant de chaque ligne, les compteurs agrégés et la fraîcheur globale du rapport. Il ne vérifiait pas que chaque ligne contenait un statut opérationnel reconnu ni un horodatage individuel récent. Un rapport globalement récent aurait donc pu masquer une ligne de diagnostic sans statut ou issue d'une collecte ancienne.
+
+### Correction apportée
+Le validateur vérifie désormais également, pour chaque ligne :
+- un statut exactement égal à `ok`, `warning` ou `error` ;
+- un champ `checked_at` au format ISO 8601 avec fuseau explicite ;
+- l'absence d'horodatage futur ;
+- un âge individuel inférieur ou égal au seuil `--max-age-hours` (24 heures par défaut).
+
+Le mode strict échoue si une ligne ne possède pas un statut valide ou un contrôle individuel récent. Les statuts `warning` et `error` restent acceptés : l'objectif est de garantir un diagnostic récent pour chaque source, pas de masquer les incidents ni d'exiger artificiellement que toutes les sources soient opérationnelles.
+
+### Tests ajoutés
+- Statut absent ou non reconnu.
+- Horodatage individuel absent, mal formé, périmé ou futur.
+- Acceptation d'un diagnostic récent avec statut `warning`.
+- Le test de succès du CLI strict fournit désormais un statut et un horodatage individuels valides.
+
+### Limites de validation
+Les modifications sont poussées sur la branche de revue. Les tests GitHub Actions du commit doivent terminer avant de considérer ce renforcement comme validé. Le rapport actuellement présent dans le dépôt reste ancien (20 lignes pour 22 sources activées) : le nouveau contrôle ne crée aucune donnée et ne remplace pas une collecte complète.

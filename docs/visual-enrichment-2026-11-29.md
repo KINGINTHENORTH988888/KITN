@@ -1,0 +1,50 @@
+# KITN — Enrichissement visuel des espaces
+
+Date : 29 novembre 2026  
+Branche : `audit/kitn-quality-review-2026-11`  
+Périmètre : application Vite racine (`src/main.js`, `src/style.css`)
+
+## Intention de design
+
+Ajouter une photographie contextuelle discrète à l'accueil et aux pages d'espaces pour rendre KITN plus accueillant sans transformer l'interface documentaire en site éditorial surchargé. Les photos sont des repères visuels : elles ne remplacent ni les données, ni les graphiques, ni les sources.
+
+## Intégration réalisée
+
+- Accueil : photo de la Tour Hassan à Rabat dans le bloc hero, avec crédit Pexels.
+- Maroc en chiffres : paysage des montagnes de l'Atlas, pour évoquer la diversité territoriale.
+- Actualité & veille : façade du Parlement marocain.
+- Études & recherche : scène de lecture et de travail documentaire.
+- Bibliothèque : salle de lecture et rayonnages.
+- Concours & opportunités : photographie institutionnelle du Parlement marocain.
+
+Les pages d'espaces affichent la photographie dans l'en-tête existant, sans ajouter une deuxième grande section ni déplacer les outils de recherche.
+
+## Sources et crédits des images
+
+1. Tour Hassan — Hassan Bouamoud, Pexels, licence Pexels Free : https://www.pexels.com/photo/hassan-tower-in-rabat-morocco-with-architectural-details-35839272/
+2. Montagnes de l'Atlas — pierre matile, Pexels, licence Pexels Free : https://www.pexels.com/photo/breathtaking-landscape-of-the-atlas-mountains-morocco-37401852/
+3. Parlement marocain — Fernando Pascullo, Wikimedia Commons, CC BY-SA 4.0 : https://commons.wikimedia.org/wiki/File:Moroccan_Parliament_Building.jpg
+4. Lecture et étude — Tima Miroshnichenko, Pexels, licence Pexels Free : https://www.pexels.com/photo/a-man-reading-a-book-in-the-library-6550123/
+5. Salle de lecture — Titchenko Valeria, Pexels, licence Pexels Free : https://www.pexels.com/photo/reading-room-in-library-17428653/
+
+Pour la photographie Wikimedia, l'interface affiche l'auteur, un lien vers la page du fichier et un lien explicite vers la licence CC BY-SA 4.0. Les images Pexels renvoient vers leurs pages d'origine et affichent le crédit du photographe.
+
+## Qualité d'interface
+
+- Images de contenu avec textes alternatifs français et arabe.
+- Chargement différé pour les photos des espaces ; priorité de chargement pour la photo hero.
+- Recadrage `object-fit: cover`, ratio paysage et coins arrondis cohérents.
+- Légendes et crédits lisibles sur dégradé, sans recouvrir les titres ou les commandes.
+- Mise en page responsive : photo latérale sur grand écran, empilée sous le titre sur mobile.
+- Aucun changement au moteur de recherche, aux filtres, aux données statistiques ou au pipeline.
+
+## Limites et validation restante
+
+- Les images sont chargées depuis Pexels et Wikimedia Commons ; elles ne sont pas encore auto-hébergées dans `public/`. La disponibilité dépend donc de ces hébergeurs et du réseau du visiteur.
+- La compilation Vite et les tests frontend doivent encore être exécutés sur le SHA exact après ces changements. Aucun résultat CI n'est confirmé à la création de ce rapport.
+- Vérifier le rendu réel sur desktop, mobile, RTL arabe et en cas d'échec de chargement d'une image.
+- Évaluer plus tard un auto-hébergement optimisé (WebP/AVIF, tailles responsive) si l'accès et les droits de réutilisation sont confirmés.
+
+## État
+
+Modifications enregistrées sur la branche d'audit uniquement. PR #22 reste ouverte et en brouillon. Aucun merge, déploiement ou changement de production.

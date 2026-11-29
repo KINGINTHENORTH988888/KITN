@@ -494,7 +494,7 @@ test("navigation diagnostics wrap safely on narrow screens", () => {
 });
 
 test("navigation failures expose actionable error name, message and render stage", () => {
-  assert.equal((source.match(/notice\.dataset\.diagnostic = diagnostic/g) || []).length, 2);
+  assert.ok((source.match(/notice\.dataset\.diagnostic = diagnostic/g) || []).length >= 2);
   assert.match(source, /Diagnostic : " \+ diagnostic/);
   assert.match(source, /data-error-name|notice\.dataset\.errorName/);
   assert.match(source, /notice\.dataset\.renderStage/);

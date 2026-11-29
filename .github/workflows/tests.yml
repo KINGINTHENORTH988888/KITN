@@ -14,6 +14,7 @@ on:
   push:
     branches: [main, "audit/kitn-quality-review-2026-11"]
     paths:
+      - "docs/**"
       - "pipeline/**"
       - "scripts/**"
       - "tests/**"

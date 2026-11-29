@@ -583,16 +583,18 @@ test("header section links use immediate SPA navigation without a document reloa
 });
 
 test("article shortcut handlers validate targets and commit URLs only after rendering", () => {
+  const relatedStart = source.indexOf('modal.querySelectorAll("[data-related-item]")');
   const relatedHandler = source.slice(
-    source.indexOf('modal.querySelectorAll("[data-related-item]")'),
-    source.indexOf('document.getElementById("close-modal")')
+    relatedStart,
+    source.indexOf('document.getElementById("close-modal")', relatedStart)
   );
   assert.match(relatedHandler, /indexItems\.some\(\(item\) => getItemKey\(item\) === key\)/);
   assert.ok(relatedHandler.indexOf("render();") < relatedHandler.indexOf("window.history.pushState"));
 
+  const homeStart = source.indexOf('document.querySelectorAll("[data-open-home-item]")');
   const homeHandler = source.slice(
-    source.indexOf('document.querySelectorAll("[data-open-home-item]")'),
-    source.indexOf('document.querySelectorAll("[data-stat-view]")')
+    homeStart,
+    source.indexOf('document.querySelectorAll("[data-stat-view]")', homeStart)
   );
   assert.match(homeHandler, /indexItems\.some\(\(item\) => getItemKey\(item\) === key\)/);
   assert.ok(homeHandler.indexOf("render();") < homeHandler.indexOf("window.history.pushState"));

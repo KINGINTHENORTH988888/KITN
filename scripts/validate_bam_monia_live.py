@@ -58,10 +58,9 @@ def summarize_monia_series(series: list[dict]) -> dict:
 def _output_path_label() -> str | Path:
     """Display repo-relative artifact paths, while supporting isolated temp outputs in tests."""
     try:
-        return OUTPUT_FILE
+        return OUTPUT_FILE.relative_to(ROOT)
     except ValueError:
         return OUTPUT_FILE
-
 
 def main() -> int:
     sources = json.loads(SOURCES_FILE.read_text(encoding="utf-8"))
@@ -87,7 +86,7 @@ def main() -> int:
         OUTPUT_FILE.parent.mkdir(parents=True, exist_ok=True)
         OUTPUT_FILE.write_text(json.dumps(blocked, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         print(f"BAM MONIA BLOCKED: HTTP {exc.code} — refus du serveur officiel, sans tentative de contournement.")
-        print("BAM MONIA PREVIEW WRITTEN:", OUTPUT_FILE.relative_to(ROOT))
+        print("BAM MONIA PREVIEW WRITTEN:", _output_path_label())
         return 0
 
     series = [

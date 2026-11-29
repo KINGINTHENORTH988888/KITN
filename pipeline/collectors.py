@@ -1291,7 +1291,7 @@ def _emploi_date(text: str) -> str | None:
     m = re.search(r"\b(\d{1,2})\s+(janvier|février|fevrier|mars|avril|mai|juin|juillet|août|aout|septembre|octobre|novembre|décembre|decembre)\s+(20\d{2})\b", value, re.I)
     if m:
         try:
-            parsed = date(int(m.group(3)), _FR_MONTHS[m.group(2).lower()], int(m.group(1)))
+            parsed = date(int(m.group(3)), int(_FR_MONTHS[m.group(2).lower()]), int(m.group(1)))
         except ValueError:
             return None
         return parsed.isoformat()

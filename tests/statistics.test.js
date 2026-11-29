@@ -218,3 +218,18 @@ test("core-statistic matching is accent-insensitive and supports Arabic populati
   assert.equal(isCoreStatistic({ label_fr: "Indice des prix à la consommation" }), true);
   assert.equal(isCoreStatistic({ label_ar: "السكان القانونيون" }), true);
 });
+
+test("core KPI selection excludes detailed subgroup series and generic employment breakdowns", () => {
+  const indicators = [
+    { indicator_code: "HCP_EMPLOYMENT_BY_SEX", label_fr: "Emploi selon le sexe" },
+    { indicator_code: "HCP_UNEMPLOYMENT_BY_REGION", label_fr: "Taux de chômage par région" },
+    { indicator_code: "HCP_EMPLOYMENT_SECTOR", label_fr: "Employment by sector" },
+    { indicator_code: "HCP_EMPLOYMENT_TOTAL", label_fr: "Emploi total" },
+    { indicator_code: "BAM_CREDIT_TOTAL", label_fr: "Encours total des crédits bancaires" },
+    { indicator_code: "HCP_ARABIC_REGIONAL", label_ar: "معدل البطالة حسب الجهة" },
+  ];
+  assert.deepEqual(getCoreStatistics(indicators).map((item) => item.indicator_code), [
+    "HCP_EMPLOYMENT_TOTAL",
+    "BAM_CREDIT_TOTAL",
+  ]);
+});

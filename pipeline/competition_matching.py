@@ -70,10 +70,12 @@ def classify_competition_notice(notice: dict) -> dict:
     if not categories and _contains(combined, tuple(_norm(x) for x in GENERIC_ADMIN_TOKENS)):
         categories.append("administrateur_autre")
 
-    degree_present = any(token in full_requirements for token in PROFILE["degrees"] + ("bac 5", "bac 3", "diplome universitaire"))
-    specialty_hits = _contains(full_requirements, tuple(_norm(x) for x in PROFILE["specialities"]))
+    degree_present = bool(_contains(diploma, tuple(_norm(x) for x in PROFILE["degrees"] + ("bac 5", "bac 3", "diplome universitaire"))))
+    # Match the explicit specialty field only: a keyword in generic conditions
+    # must never be mistaken for the candidate's required academic speciality.
+    specialty_hits = _contains(specialty, tuple(_norm(x) for x in PROFILE["specialities"]))
     profile_match = bool(specialty_hits)
-    specialty_missing = not specialty.strip() and not _contains(full_requirements, tuple(_norm(x) for x in PROFILE["specialities"]))
+    specialty_missing = not specialty.strip()
     reasons = []
     if categories:
         reasons.append("Catégorie ciblée : " + ", ".join(categories))
@@ -84,7 +86,7 @@ def classify_competition_notice(notice: dict) -> dict:
     elif profile_match:
         reasons.append("Spécialité compatible détectée : " + ", ".join(specialty_hits))
     else:
-        reasons.append("Aucune spécialité gestion/marketing/management/commerce/administration des entreprises/économie confirmée")
+        reasons.append("Aucune spécialité compatible confirmée dans le champ de spécialité officiel")
 
     priority_categories = {"administrateur_echelle_11", "irat", "commissaire_dgsn"}
     if not priority_categories.intersection(categories):

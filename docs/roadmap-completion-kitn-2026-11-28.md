@@ -2106,3 +2106,21 @@ Contrôle des fichiers de données sur la branche :
 5. Corriger les écarts de données de santé (22 sources activées vs 20 lignes), puis auditer les dates futures et les contenus exclus.
 6. Continuer les phases A à J ci-dessus ; conserver le verrouillage de merge et production.
 
+
+
+## Contrôle complémentaire — 29 novembre 2026
+
+Contrôle distant en lecture seule de la branche et du dépôt effectué le 29 novembre 2026.
+
+- Registre : 64 sources configurées, 22 activées, 42 désactivées.
+- Rapport `data/sources-health.json` : horodatage `2026-11-28T16:19:02Z`, 20 lignes et `active_sources=20`.
+- Écart confirmé entre registre et rapport : `alalam_ar` et `hcp_social_indicators_2026` sont activées mais absentes du rapport. Leur état doit rester « non vérifié » ; leur absence ne prouve ni une panne ni un succès.
+- Aucun identifiant de source en double n'a été détecté dans le registre ou le rapport. Aucun identifiant inattendu n'a été détecté dans le rapport.
+- `scripts/validate_sources_health.py` compare déjà le rapport au registre, détecte les sources manquantes et fait échouer le mode `--strict` si la couverture est incomplète ou si le rapport est périmé. Le pipeline écrit une ligne de santé pour chaque source activée après traitement, y compris en cas d'exception de collecte.
+- Les fichiers générés présents sur la branche ne sont donc pas une preuve de couverture actuelle : une nouvelle collecte complète et un rapport récent restent nécessaires.
+- Comparaison GitHub `main...audit/kitn-quality-review-2026-11` : branche en avance de 1 412 commits et en retard de 2 ; comparaison retournant 116 fichiers modifiés. Ces nombres remplacent les chiffres historiques de 714 commits / 81 fichiers cités dans les notes précédentes.
+- Les deux commits manquants de `main` examinés (`2a134a8` et `f655503`) sont des snapshots automatiques de données touchant chacun cinq fichiers générés : index documentaire, rapport de santé, statistiques et miroirs publics. Ne pas les importer isolément.
+- Les revues et fils de discussion de la PR #22 sont vides au moment de ce contrôle.
+- Le commit `52caf3b` observé dans le dépôt est un commit de collecte automatique du 29 novembre à 16:23 UTC, limité aux cinq fichiers de données générées ; aucun workflow PR ni status check n'y est associé. Il ne valide donc pas la tête de la branche d'audit.
+
+**Actions immédiates :** obtenir le SHA exact de la tête de la branche, exécuter les contrôles sur ce SHA, lancer une collecte cohérente sur la branche isolée, vérifier les 22 lignes de santé et les 22 diagnostics, puis analyser les éventuels rejets avant toute publication de preview. Ne pas toucher à `main` ni à la production.

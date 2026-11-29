@@ -2369,3 +2369,36 @@ textarea {
 .related-knowledge-card strong {
   line-height: 1.45;
 }
+
+
+/* Targeted public recruitment opportunities */
+.competition-section { max-width: 1120px; margin-inline: auto; }
+.competition-toolbar { display: grid; gap: .75rem; padding: 1.1rem; border: 1px solid var(--line); border-radius: 1rem; background: var(--surface-alt); }
+.competition-search-label { font-size: .88rem; font-weight: 650; }
+.competition-toolbar input { width: 100%; min-height: 2.9rem; padding: .7rem .9rem; border: 1px solid var(--line); border-radius: .65rem; background: var(--surface); }
+.competition-filters { display: flex; flex-wrap: wrap; gap: .5rem; }
+.competition-filters button { padding: .48rem .8rem; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); cursor: pointer; }
+.competition-filters button.is-active { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
+.competition-count { margin: 1rem 0 .65rem; color: var(--muted); font-size: .88rem; }
+.competition-list { display: grid; gap: 1rem; }
+.competition-card { padding: 1.2rem; border: 1px solid var(--line); border-radius: 1rem; background: var(--surface); box-shadow: 0 5px 20px rgba(20, 35, 45, .045); }
+.competition-card-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; }
+.competition-status { display: inline-flex; align-items: center; padding: .32rem .65rem; border-radius: 999px; font-size: .78rem; font-weight: 700; }
+.competition-status.is-strong { background: var(--ok-bg); color: var(--ok-text); }
+.competition-status.is-review { background: var(--warn-bg); color: var(--warn-text); }
+.competition-category, .competition-source-note { color: var(--muted); font-size: .82rem; }
+.competition-card h3 { margin: .85rem 0 .25rem; font-size: 1.15rem; line-height: 1.35; }
+.competition-administration { margin: 0 0 .9rem; color: var(--muted); }
+.competition-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem 1rem; margin: 0; padding: .9rem; border-radius: .75rem; background: var(--surface-alt); }
+.competition-field dt { margin-bottom: .15rem; color: var(--muted); font-size: .77rem; }
+.competition-field dd { margin: 0; font-size: .9rem; font-weight: 550; overflow-wrap: anywhere; }
+.competition-reasons { margin: .85rem 0 .3rem; font-size: .87rem; }
+.competition-disclaimer { color: var(--muted); font-size: .8rem; }
+.competition-links { display: flex; flex-wrap: wrap; gap: .55rem; margin-top: .9rem; }
+.competition-source-note { margin: .75rem 0 0; }
+.competition-empty { padding: 2rem 1rem; border: 1px dashed var(--line); border-radius: 1rem; color: var(--muted); text-align: center; }
+@media (max-width: 640px) {
+  .competition-fields { grid-template-columns: minmax(0, 1fr); }
+  .competition-card { padding: .9rem; }
+  .competition-card-top { align-items: flex-start; flex-direction: column; }
+}

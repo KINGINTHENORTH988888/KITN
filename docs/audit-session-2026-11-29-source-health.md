@@ -180,3 +180,5 @@ Six tests Node déterministes couvrent les dates ISO, le format `JJ/MM/AAAA`, le
 
 
 - Date officielle de publication invalide : la valeur brute est conservée pour audit, mais elle n'est plus affichée comme date fiable ni normalisée dans l'index. Un test couvre explicitement ce cas.
+
+- Le calcul d'échéance Astro a également été aligné sur `Africa/Casablanca`, avec validation des dates calendaires avant comparaison. Les deux interfaces n'utilisent donc plus le fuseau système du serveur pour décider si une candidature est ouverte.

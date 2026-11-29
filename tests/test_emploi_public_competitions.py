@@ -102,6 +102,28 @@ class TestEmploiPublicCompetitionExtraction(unittest.TestCase):
         self.assertIsNone(items[0]["published_date"])
         self.assertEqual(items[0]["concours"]["deadline_date"], "2026-12-15")
 
+    def test_invalid_publication_date_is_not_shown_as_an_official_date(self):
+        listing = f'<html><body><a href="{DETAIL_URL}">Avis de concours</a></body></html>'
+        detail = """
+        <html><body>
+        Administration qui recrute : Ministère X
+        Grade : Administrateur 2ème grade - échelle 11
+        Diplôme requis : Master
+        Spécialité : Gestion
+        Date de publication : 31/02/2026
+        </body></html>
+        """
+        with patch("pipeline.collectors._fetch_text", side_effect=[listing, detail]):
+            items = collect_emploi_public({
+                "id": "emploi_public_maroc",
+                "url": "https://www.emploi-public.ma/fr/concours-liste?page=1",
+                "max_items": 5,
+            })
+        self.assertEqual(len(items), 1)
+        self.assertIsNone(items[0]["published_date"])
+        self.assertEqual(items[0]["concours"]["published_date"], "")
+        self.assertEqual(items[0]["concours"]["published_date_raw"], "31/02/2026")
+
     def test_invalid_calendar_dates_are_not_normalized(self):
         self.assertIsNone(_emploi_date("31/02/2026"))
         self.assertIsNone(_emploi_date("32 mars 2026"))

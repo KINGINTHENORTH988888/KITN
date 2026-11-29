@@ -218,7 +218,7 @@ class TestEmploiPublicCompetitionExtraction(unittest.TestCase):
                 "https://www.emploi-public.ma/ar/تفاصيل/المباريات/example",
             )
         self.assertNotIn("diploma", result)
-        self.assertEqual(result["diploma_extraction_status"], "no_degree_evidence")
+        self.assertEqual(result["diploma_extraction_status"], "no_text_extracted")
         self.assertEqual(result["diploma_pdf_text_chars"], 0)
 
     def test_source_configuration_covers_official_arabic_and_french_lists(self):

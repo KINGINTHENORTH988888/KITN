@@ -191,59 +191,30 @@ export function getStatisticsCategoryNavigationState(currentCategory, nextCatego
   return { category, page };
 }
 
-// Curated first-line indicators for the public dashboard. The complete source
-// catalogue remains available; this selector only identifies the small set
-// that should be featured before users explore specialist series.
-const CORE_STATISTIC_PATTERNS = [
-  /\b(population|habitants|demograph)\b/i,
-  /السكان/i,
-  /\b(pib|produit interieur brut|gdp|gross domestic product)\b/i,
-  /\b(croissance economique|croissance du pib|gdp growth)\b/i,
-  /\b(chomage|taux de chomage|unemployment)\b/i,
-  /\b(taux d.?emploi|emploi total|employment rate|total employment)\b/i,
-  /\b(taux d.?activite|activite de la population|labor force participation)\b/i,
-  /\b(inflation|indice des prix a la consommation|ipc|consumer price)\b/i,
-  /\b(taux directeur|key policy rate|policy rate)\b/i,
-  /\b(masse monetaire|monnaie m3|\bm3\b|money supply)\b/i,
-  /\b(credit bancaire|credits bancaires|encours (total )?des credits|bank credit)\b/i,
-  /\b(depots bancaires|depots aupres des banques|bank deposits)\b/i,
-  /\b(reserves de change|avoirs officiels de reserve|foreign exchange reserves)\b/i,
-  /\b(taux de change|cours du dirham|exchange rate)\b/i,
-  /\b(balance courante|compte courant|balance des paiements|current account)\b/i,
-  /\b(exportations|importations|commerce exterieur|foreign trade)\b/i,
-  /\b(deficit budgetaire|solde budgetaire|dette publique|public debt|budget balance)\b/i,
-  /\b(pauvrete|poverty|vulnerabilite)\b/i,
-  /\b(indice de gini|coefficient de gini|gini index)\b/i,
-  /\b(taux de scolarisation|scolarisation au primaire|school enrollment)\b/i,
-  /\b(esperance de vie|life expectancy)\b/i,
-  /\b(recettes touristiques|revenus du tourisme|tourism receipts)\b/i,
-];
-
-function normalizeCoreStatisticText(value) {
-  return String(value || "")
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[’']/g, " ")
-    .replace(/[_-]+/g, " ")
-    .replace(/\s+/g, " ")
-    .trim()
-    .toLocaleLowerCase("fr");
-}
+// A deliberately small allowlist of national headline indicators.
+// IDs were checked against the 853-indicator snapshot (2026-11-27).
+// Do not replace this with broad keyword matching: BAM's detailed tables
+// contain many component rows whose labels include "credit", "deposits" or "reserves".
+const CORE_STATISTIC_CODES = new Set([
+  "NY.GDP.MKTP.CD", // GDP, current prices
+  "NY.GDP.MKTP.KD.ZG", // Real GDP growth
+  "FP.CPI.TOTL.ZG", // Inflation
+  "HCP_SOCIAL_POPULATION", // Official census population
+  "HCP_SOCIAL_UNEMPLOYMENT", // National unemployment
+  "HCP_SOCIAL_GINI", // Household expenditure inequality
+  "MEF_ORDINARY_REVENUES", // Ordinary Treasury revenue
+  "MEF_TOTAL_CENTRAL_GOV_DEBT", // Central government debt
+  "MEF_EXPORTS_FOB", // Goods exports
+  "MEF_IMPORTS_CIF", // Goods imports
+  "BAM_CKAN_AGR_GATS_DE_MONNAIE_M3", // Broad money M3
+  "BAM_CKAN_VENTILATION_DU_CR_DIT_BANCAIRE_PAR_SECTEUR_INSTITUTIONNEL_CR_DIT_BANCAIRE", // Total bank credit
+  "BAM_CKAN_CONTREPARTIES_DE_M3_AVOIRS_OFFICIELS_DE_R_SERVE", // Official reserves
+]);
 
 export function isCoreStatistic(indicator) {
   if (!indicator || typeof indicator !== "object") return false;
-  const text = normalizeCoreStatisticText([
-    indicator.indicator_code,
-    indicator.label_fr,
-    indicator.label_ar,
-  ].filter(Boolean).join(" "));
-  if (!text) return false;
-  // Exclude granular breakdowns from the first-line view. They remain
-  // searchable in the complete catalogue and are not deleted from source data.
-  if (/\b(par region|par branche|par secteur|par categorie|par sexe|par age|par tranche d.?age|par milieu|par province|par prefecture|par niveau|ventilation|detaille|detailles|by region|by sector|by category|by sex|by age|by province|by branch)\b|حسب (الجهة|القطاع|الجنس|الفئة|العمر|الوسط|الإقليم|المستوى)/.test(text)) {
-    return false;
-  }
-  return CORE_STATISTIC_PATTERNS.some((pattern) => pattern.test(text));
+  const code = String(indicator.indicator_code || indicator.id || "").trim();
+  return CORE_STATISTIC_CODES.has(code);
 }
 
 export function getCoreStatistics(indicators) {

@@ -149,7 +149,7 @@ jobs:
         run: |
           npm ci
           npm audit --json > /tmp/kitn-npm-audit.json || true
-          node -e 'const a=require("/tmp/kitn-npm-audit.json"); for (const [name,v] of Object.entries(a.vulnerabilities||{})) console.log("NPM AUDIT:", name, "| severity:", v.severity, "| direct:", v.isDirect, "| fix:", JSON.stringify(v.fixAvailable), "| via:", (v.via||[]).map(x => typeof x === "string" ? x : x.name).join(", "))'
+          node -e 'const a=require("/tmp/kitn-npm-audit.json"); if (a.error) { console.log("NPM AUDIT ERROR:", JSON.stringify(a.error)); process.exitCode=1; } else { const v=a.metadata?.vulnerabilities||{}; console.log("NPM AUDIT SUMMARY:", JSON.stringify(v)); for (const [name,item] of Object.entries(a.vulnerabilities||{})) console.log("NPM AUDIT:", name, "| severity:", item.severity, "| direct:", item.isDirect, "| fix:", JSON.stringify(item.fixAvailable), "| via:", (item.via||[]).map(x => typeof x === "string" ? x : x.name).join(", ")); if ((v.total||0)>0) process.exitCode=1; }'
           node -e 'const fs=require("node:fs"); const crypto=require("node:crypto"); const p="data/regional-statistics.json"; const raw=fs.readFileSync(p); const d=JSON.parse(raw); console.log("REGIONAL SNAPSHOT BEFORE FRONTEND TESTS:", JSON.stringify({cwd:process.cwd(),path:p,declared:d.series_count,actual:d.series?.length,sha256:crypto.createHash("sha256").update(raw).digest("hex")}));'
           npm run test:frontend
           npm run build
@@ -164,7 +164,7 @@ jobs:
           npm --prefix web install --no-package-lock
           npm --prefix web install --package-lock-only --ignore-scripts --no-audit
           npm --prefix web audit --json > /tmp/kitn-web-npm-audit.json || true
-          node -e 'const a=require("/tmp/kitn-web-npm-audit.json"); if (a.error) { console.log("ASTRO NPM AUDIT ERROR:", JSON.stringify(a.error)); process.exitCode=1; } else { console.log("ASTRO NPM AUDIT SUMMARY:", JSON.stringify(a.metadata?.vulnerabilities || {})); for (const [name,v] of Object.entries(a.vulnerabilities||{})) console.log("ASTRO NPM AUDIT:", name, "| severity:", v.severity, "| direct:", v.isDirect, "| range:", v.range, "| fix:", JSON.stringify(v.fixAvailable), "| via:", (v.via||[]).map(x => typeof x === "string" ? x : x.name).join(", ")); }'
+          node -e 'const a=require("/tmp/kitn-web-npm-audit.json"); if (a.error) { console.log("ASTRO NPM AUDIT ERROR:", JSON.stringify(a.error)); process.exitCode=1; } else { const v=a.metadata?.vulnerabilities||{}; console.log("ASTRO NPM AUDIT SUMMARY:", JSON.stringify(v)); for (const [name,item] of Object.entries(a.vulnerabilities||{})) console.log("ASTRO NPM AUDIT:", name, "| severity:", item.severity, "| direct:", item.isDirect, "| range:", item.range, "| fix:", JSON.stringify(item.fixAvailable), "| via:", (item.via||[]).map(x => typeof x === "string" ? x : x.name).join(", ")); if ((v.total||0)>0) process.exitCode=1; }'
           npm --prefix web run build
 
   collect-and-update:

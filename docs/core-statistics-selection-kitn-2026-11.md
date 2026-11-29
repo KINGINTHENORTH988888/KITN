@@ -43,6 +43,6 @@ Le fichier régional distinct contient 342 séries réparties entre 13 familles 
 
 ## Tests
 
-Le test automatisé vérifie que la liste autorisée correspond exactement à 13 entrées présentes dans le snapshot national, avec identifiants uniques, source, dernière valeur numérique et historique non vide. Il vérifie également que des libellés familiers ou des composantes BAM non autorisées ne suffisent pas à promouvoir une série.
+Le test automatisé vérifie que la liste autorisée correspond exactement à 13 entrées présentes dans le snapshot national, avec identifiants uniques, source, dernière valeur numérique et historique non vide. Il vérifie également que des libellés familiers ou des composantes BAM non autorisées ne suffisent pas à promouvoir une série. Les comparaisons de variation utilisent désormais une formulation neutre (« observation précédente ») lorsque la source ne précise pas la périodicité : cela évite de présenter une comparaison 2014–2022 comme une évolution annuelle.
 
 Dernière vérification du snapshot : 29 novembre 2026.

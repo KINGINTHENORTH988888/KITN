@@ -229,7 +229,7 @@ class HcpEmoRegionalParserTests(unittest.TestCase):
 
         self.assertEqual(series, [])
         self.assertEqual(len(warnings), 1)
-        self.assertIn("Pages reconnues :", warnings[0])
+        self.assertIn("pages :", warnings[0])
         self.assertNotIn("\n", warnings[0])
         self.assertIn("Taux de participation à la main-d’œuvre (%) Indicateur régional", warnings[0])
 

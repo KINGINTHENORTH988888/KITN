@@ -449,3 +449,29 @@ test("homepage hero is a full-bleed visual feature with responsive overlays", ()
   assert.match(styles, /\.hero-photo::after\s*\{[\s\S]*?linear-gradient/);
   assert.match(styles, /\.hero-photo img\s*\{[\s\S]*?object-fit:\s*cover/);
 });
+
+
+test("dedicated spaces use immersive image covers with localized titles and credited sources", () => {
+  assert.match(source, /function renderSpaceVisual\(space\)/);
+  assert.match(source, /class="space-cover space-cover--\$\{escapeHtml\(space\)\}"/);
+  assert.match(source, /class="space-cover-image"/);
+  assert.match(source, /class="space-cover-content"/);
+  assert.match(source, /class="space-cover-credit"/);
+  assert.match(source, /SPACE_DESCRIPTIONS\[lang\]\[space\]/);
+  assert.match(source, /id="index-count"/);
+});
+
+test("space navigation responds to a category click without a manual page refresh", () => {
+  const handler = source.match(/document\.querySelectorAll\("\[data-space-id\]"\)[\s\S]*?\n  \}\);/)?.[0] || "";
+  assert.match(handler, /activeSpace = btn\.getAttribute\("data-space-id"\)/);
+  assert.match(handler, /window\.history\.pushState/);
+  assert.match(handler, /render\(\)/);
+  assert.match(handler, /mobileMenuOpen = false/);
+});
+
+test("dedicated space covers adapt to narrow screens and respect reduced motion", () => {
+  assert.match(styles, /\.space-cover\s*\{[\s\S]*?min-height:/);
+  assert.match(styles, /@media\s*\(max-width:\s*820px\)[\s\S]*?\.space-cover/);
+  assert.match(styles, /@media\s*\(max-width:\s*520px\)[\s\S]*?\.space-cover/);
+  assert.match(styles, /prefers-reduced-motion:\s*reduce[\s\S]*?\.space-cover-image/);
+});

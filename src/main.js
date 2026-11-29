@@ -2122,7 +2122,7 @@ function render() {
 
       <div id="active-pole-banner" class="pole-banner" style="display:none;"></div>
 
-      ${activeSpace === "science" ? `
+      ${renderSectionSafely("science-filters", () => activeSpace === "science" ? `
         <div class="science-search-panel">
           <div class="science-metrics">
             <div><strong>${scienceVisibleCount}</strong><span>${lang === "ar" ? "منشور متاح" : "publications visibles"}</span></div>
@@ -2151,7 +2151,7 @@ function render() {
             </label>
           </div>
         </div>
-      ` : ""}
+      ` : "")}
       <div class="filters-bar">
         <input type="search" id="search-input" placeholder="${escapeHtml(activeSpace === "science" ? (lang === "ar" ? "ابحث بعنوان المنشور أو الملخص..." : "Rechercher un titre, un résumé, une revue...") : c.searchPlaceholder)}" value="${escapeHtml(searchQuery)}" />
         <label class="date-range-field">

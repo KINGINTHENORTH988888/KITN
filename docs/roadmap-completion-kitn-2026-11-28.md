@@ -2183,3 +2183,32 @@ Contrôle statique des instantanés de données de la branche (sans appel aux fo
 - Tests ajoutés pour les ancres calendaires invalides en février et les mois hors plage.
 - Commits : `12abbef1f246e5bcf0a885c16d31c8a4b421c18f` (source) et `7cb2b934da163cc89d2f5720d2faee93d322c5a3` (tests).
 - Validation : les fichiers ont été enregistrés sur la branche. L'exécution locale et GitHub Actions n'ont pas pu être confirmées pendant cette session ; ne pas considérer les tests comme verts avant leur exécution.
+
+
+## Reprise CI et fraîcheur des sources — 29 novembre 2026, 18:36 UTC
+
+### État Git vérifié
+- Tête observée avant correctif : `9d7403f6be6eac8db59a1513c3fc578cff51fb15`; dernier correctif de test enregistré ensuite : `b0bea86795008ed062594ad85ffb4320a820a687`.
+- PR #22 toujours ouverte et en brouillon. La comparaison `main...PR` indique 1 421 commits en avance et 0 en retard ; la tête `main` est `f655503020fe841f7dc91ee4d77f81c5fb80b56f`. GitHub indique toutefois `mergeable=false` / `mergeable_state=dirty` : ce signal reste un blocage distinct du simple compte ahead/behind.
+- Aucun merge, rebase, modification de `main` ni déploiement de production effectué.
+
+### Résultats CI de la tête 9d7403f
+- Workflow Tests : Python réussi ; frontend échoué avec 191 tests réussis et 1 échec sur 192.
+- Échec exact : le test « navigation failures expose actionable error name, message and render stage » attendait exactement deux affectations de diagnostic ; le code en contient trois après ajout d'un troisième chemin de gestion d'erreur de navigation.
+- Workflow KITN Veille Automatisée : les tests Python, le contrôle de couverture non strict, les validations live HCP régional / HCP social 2026 / RSS Al Alam, les validateurs statistiques nationaux/régionaux et l'index documentaire ont réussi. L'étape « Verify root Vite build » s'est arrêtée sur le même test frontend en échec ; le build Vite n'a donc pas été exécuté. Le job `collect-and-update` a été ignoré sur cet événement push de branche d'audit.
+- `npm audit` a rapporté zéro vulnérabilité connue dans cette exécution.
+
+### Correctif enregistré
+- Le test de diagnostic navigation a été rendu moins fragile : il vérifie désormais au moins deux chemins de diagnostic au lieu d'exiger exactement deux occurrences.
+- Fichier : `tests/navigation.test.js`.
+- Commit : `b0bea86795008ed062594ad85ffb4320a820a687`.
+- Le fichier a été relu sur GitHub après écriture. À l'heure de cette note, aucun nouveau workflow ni status check n'était encore associé à ce SHA ; la correction est enregistrée mais sa validation CI reste en attente.
+
+### Fraîcheur effective du rapport des sources
+- Lecture directe de `data/sources.json` et `data/sources-health.json` sur la branche : 64 sources configurées, 22 activées, 20 lignes de santé.
+- Les sources activées sans ligne de santé restent `alalam_ar` et `hcp_social_indicators_2026`.
+- Le rapport embarqué porte `updated_at=2026-11-28T16:19:02Z`, donc il n'est pas un rapport de collecte frais au 29 novembre 18:36 UTC.
+- Les validations live des deux endpoints ont réussi dans le workflow, mais elles ne créent pas à elles seules les lignes manquantes du snapshot de santé. Ne pas présenter ces deux sources comme intégrées au dernier rapport de collecte tant qu'une collecte complète n'a pas généré et publié le rapport correspondant.
+- La collecte n'a pas été lancée sur la branche d'audit ; aucun résultat de collecte fraîche n'est revendiqué.
+
+**Prochaines actions :** confirmer l'exécution CI du commit `b0bea867` ; si le workflow ne se déclenche pas, relancer un workflow de tests sur la tête exacte ; ensuite obtenir une collecte contrôlée sur l'environnement prévu, vérifier les 22 diagnostics individuels et la date du rapport, puis traiter séparément le blocage de fusion de la PR. La production reste inchangée.

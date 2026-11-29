@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 
 import {
   filterStatisticsHistory,
@@ -193,46 +194,6 @@ test("statistics category navigation normalizes invalid pages and empty categori
 });
 
 
-test("curated first-line statistics keep essential national indicators and omit granular breakdowns", () => {
-  const indicators = [
-    { indicator_code: "HCP_SOCIAL_POPULATION", label_fr: "Population légale" },
-    { indicator_code: "HCP_SOCIAL_UNEMPLOYMENT", label_fr: "Taux de chômage — national" },
-    { indicator_code: "BAM_POLICY_RATE", label_fr: "Taux directeur" },
-    { indicator_code: "HCP_GDP_GROWTH", label_fr: "Croissance du PIB réel" },
-    { indicator_code: "BAM_CREDIT_BY_SECTOR", label_fr: "Crédits bancaires par secteur" },
-    { indicator_code: "BAM_CREDIT_TOTAL", label_fr: "Encours total des crédits bancaires" },
-    { indicator_code: "OTHER", label_fr: "Indicateur technique sans priorité" },
-  ];
-  assert.deepEqual(getCoreStatistics(indicators).map((item) => item.indicator_code), [
-    "HCP_SOCIAL_POPULATION",
-    "HCP_SOCIAL_UNEMPLOYMENT",
-    "BAM_POLICY_RATE",
-    "HCP_GDP_GROWTH",
-    "BAM_CREDIT_TOTAL",
-  ]);
-  assert.equal(isCoreStatistic(null), false);
-  assert.deepEqual(getCoreStatistics(null), []);
-});
-
-test("core-statistic matching is accent-insensitive and supports Arabic population labels", () => {
-  assert.equal(isCoreStatistic({ label_fr: "Indice des prix à la consommation" }), true);
-  assert.equal(isCoreStatistic({ label_ar: "السكان القانونيون" }), true);
-});
-
-test("core KPI selection excludes detailed subgroup series and generic employment breakdowns", () => {
-  const indicators = [
-    { indicator_code: "HCP_EMPLOYMENT_BY_SEX", label_fr: "Emploi selon le sexe" },
-    { indicator_code: "HCP_UNEMPLOYMENT_BY_REGION", label_fr: "Taux de chômage par région" },
-    { indicator_code: "HCP_EMPLOYMENT_SECTOR", label_fr: "Employment by sector" },
-    { indicator_code: "HCP_EMPLOYMENT_TOTAL", label_fr: "Emploi total" },
-    { indicator_code: "BAM_CREDIT_TOTAL", label_fr: "Encours total des crédits bancaires" },
-    { indicator_code: "HCP_ARABIC_REGIONAL", label_ar: "معدل البطالة حسب الجهة" },
-  ];
-  assert.deepEqual(getCoreStatistics(indicators).map((item) => item.indicator_code), [
-    "HCP_EMPLOYMENT_TOTAL",
-    "BAM_CREDIT_TOTAL",
-  ]);
-});
 test("core statistics use a verified allowlist and exclude BAM component rows", () => {
   const indicators = [
     { indicator_code: "NY.GDP.MKTP.CD", label_fr: "PIB nominal" },
@@ -260,4 +221,22 @@ test("core statistics use a verified allowlist and exclude BAM component rows", 
   assert.equal(isCoreStatistic({ id: "MEF_TOTAL_CENTRAL_GOV_DEBT" }), true);
   assert.equal(isCoreStatistic(null), false);
   assert.deepEqual(getCoreStatistics(null), []);
+});
+
+test("the verified core allowlist resolves to 13 real indicators in the national snapshot", () => {
+  const snapshot = JSON.parse(readFileSync(new URL("../data/statistics.json", import.meta.url), "utf8"));
+  const core = getCoreStatistics(snapshot.indicators);
+  assert.equal(core.length, 13);
+  assert.equal(new Set(core.map((item) => item.indicator_code)).size, 13);
+  for (const indicator of core) {
+    assert.ok(indicator.source_name, `missing source for ${indicator.indicator_code}`);
+    assert.ok(indicator.latest && Number.isFinite(Number(indicator.latest.value)), `missing numeric latest value for ${indicator.indicator_code}`);
+    assert.ok(Array.isArray(indicator.history) && indicator.history.length > 0, `missing history for ${indicator.indicator_code}`);
+  }
+});
+
+test("matching a familiar label alone cannot promote an unreviewed series", () => {
+  assert.equal(isCoreStatistic({ label_fr: "Taux directeur" }), false);
+  assert.equal(isCoreStatistic({ label_fr: "Population totale" }), false);
+  assert.equal(isCoreStatistic({ indicator_code: "BAM_CKAN_CONTREPARTIES_DE_M3_CR_ANCES_DE_BAM", label_fr: "Créances de BAM" }), false);
 });

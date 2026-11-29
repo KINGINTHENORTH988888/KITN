@@ -108,7 +108,7 @@ jobs:
           }
           Path("artifacts").mkdir(exist_ok=True)
           Path("artifacts/emploi-public-live-preview.json").write_text(
-              json.dumps(report, ensure_ascii=False, indent=2) + "\\n",
+              json.dumps(report, ensure_ascii=False, indent=2) + "\n",
               encoding="utf-8",
           )
           print("LIVE EMPLOI PUBLIC SMOKE:", json.dumps({

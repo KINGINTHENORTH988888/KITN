@@ -51,8 +51,10 @@ jobs:
         run: PYTHONPATH=. python -m pipeline.run_pipeline
 
       - name: Enforce complete and fresh source diagnostics
+        env:
+          MAX_AGE_HOURS: ${{ inputs.max_age_hours }}
         run: |
-          PYTHONPATH=. python scripts/validate_sources_health.py --strict --max-age-hours "${{ inputs.max_age_hours }}"
+          PYTHONPATH=. python scripts/validate_sources_health.py --strict --max-age-hours "$MAX_AGE_HOURS"
           cmp --silent data/sources-health.json public/data/sources-health.json
           python - <<'PY'
           import json

@@ -482,3 +482,27 @@ Commit du test complémentaire : `c83c2374dd1053e911421c77239f7948176d5cd2`.
 Le CI du commit `b166afc` a réussi. Le CI du commit `c83c237` est en cours de vérification au moment de cette mise à jour documentaire ; les résultats ne sont pas présumés avant la fin des jobs.
 
 Cette correction améliore la robustesse de navigation mais ne remplace pas un parcours navigateur E2E sur les liens réels, les boutons de retour/avance et les différents formats d'écran.
+
+## 25. Restauration exacte de l'historique lors d'un échec popstate
+
+Le contrôle du bouton Retour/Avance a révélé un cas limite : en cas d'échec de rendu pendant `popstate`, l'ancien rollback restaurait l'espace précédent mais reconstruisait une URL générique. Si l'entrée précédente était une publication `/publication/<clé>`, cette restauration perdait le chemin de la publication et pouvait également perdre ses paramètres ou son fragment.
+
+Correction dans `src/main.js` :
+- capture de `window.history.state` avant de traiter le nouvel emplacement ;
+- capture de l'URL précédente complète : `pathname + search + hash` ;
+- en cas d'échec de rendu, restauration de l'état et de l'URL exacts avec `replaceState` ;
+- conservation du rollback d'état applicatif et du message d'erreur accessible.
+
+Un test frontend vérifie explicitement la capture et la restauration de l'état historique, du chemin, des paramètres et du fragment.
+
+Commits :
+- `b3d9f78330768c113ca1f082dbec8b059f4cbfc9` — correction ;
+- `53cc088cb2f8da163249d5fb1dc319db048c9401` — test.
+
+CI du commit `53cc088` :
+- 331 tests Python réussis ;
+- 209 tests frontend réussis ;
+- 0 vulnérabilité npm ;
+- build Vite réussi.
+
+Le contrôle intégré du commit est encore en cours au moment de cette note. Les validations déjà terminées n'ont signalé aucune étape en échec ; la collecte avec écriture reste ignorée.

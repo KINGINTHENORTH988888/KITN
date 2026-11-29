@@ -276,7 +276,11 @@ class TestSourceHealthCoverage(unittest.TestCase):
                     "active_sources": 1,
                     "total_fetched": 0,
                     "total_accepted": 0,
-                    "sources": [{"source_id": "a", "fetched": 0, "accepted": 0}],
+                    "sources": [{
+                        "source_id": "a", "status": "ok",
+                        "checked_at": "2020-01-01T00:00:00Z",
+                        "fetched": 0, "accepted": 0,
+                    }],
                 }),
                 encoding="utf-8",
             )
@@ -284,6 +288,33 @@ class TestSourceHealthCoverage(unittest.TestCase):
                  patch.object(validate_sources_health, "HEALTH_FILE", health_path), \
                  patch.object(sys, "argv", ["validate_sources_health.py", "--strict"]):
                 self.assertEqual(validate_sources_health.main(), 1)
+
+    def test_non_strict_cli_warns_but_accepts_stale_report(self):
+        from scripts import validate_sources_health
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            sources_path = root / "sources.json"
+            health_path = root / "sources-health.json"
+            sources_path.write_text(json.dumps([{"id": "a"}]), encoding="utf-8")
+            health_path.write_text(
+                json.dumps({
+                    "updated_at": "2020-01-01T00:00:00Z",
+                    "active_sources": 1,
+                    "total_fetched": 0,
+                    "total_accepted": 0,
+                    "sources": [{
+                        "source_id": "a", "status": "ok",
+                        "checked_at": "2020-01-01T00:00:00Z",
+                        "fetched": 0, "accepted": 0,
+                    }],
+                }),
+                encoding="utf-8",
+            )
+            with patch.object(validate_sources_health, "SOURCES_FILE", sources_path), \
+                 patch.object(validate_sources_health, "HEALTH_FILE", health_path), \
+                 patch.object(sys, "argv", ["validate_sources_health.py"]):
+                self.assertEqual(validate_sources_health.main(), 0)
 
     def test_strict_cli_accepts_complete_fresh_report(self):
         from scripts import validate_sources_health
@@ -417,22 +448,22 @@ class TestSourceHealthCoverage(unittest.TestCase):
         self.assertEqual(unknown["invalid_health_row_statuses"], ["0"])
         self.assertFalse(missing["diagnostics_complete"])
 
-    def test_rejects_missing_invalid_stale_or_future_row_check_timestamp(self):
+    def test_distinguishes_stale_from_invalid_row_check_timestamps(self):
         now = datetime(2026, 11, 29, 12, 0, tzinfo=timezone.utc)
         cases = [
-            ("", "0.missing_or_invalid"),
-            ("2026-11-28T10:00:00Z", "0.stale"),
-            ("2026-11-29T13:00:00Z", "0.future"),
-            ("2026-13-29T11:00:00Z", "0.invalid"),
+            ("", "invalid_health_row_timestamps", "0.missing_or_invalid"),
+            ("2026-11-28T10:00:00Z", "stale_health_row_timestamps", "0.stale"),
+            ("2026-11-29T13:00:00Z", "invalid_health_row_timestamps", "0.future"),
+            ("2026-13-29T11:00:00Z", "invalid_health_row_timestamps", "0.invalid"),
         ]
-        for checked_at, expected in cases:
+        for checked_at, expected_field, expected in cases:
             with self.subTest(checked_at=checked_at):
                 result = compare_source_health(
                     [{"id": "a"}],
                     {"sources": [{"source_id": "a", "status": "ok", "checked_at": checked_at}]},
                     now=now,
                 )
-                self.assertEqual(result["invalid_health_row_timestamps"], [expected])
+                self.assertEqual(result[expected_field], [expected])
                 self.assertFalse(result["diagnostics_complete"])
 
     def test_accepts_complete_recent_per_source_diagnostics(self):
@@ -445,6 +476,7 @@ class TestSourceHealthCoverage(unittest.TestCase):
         self.assertTrue(result["diagnostics_complete"])
         self.assertEqual(result["invalid_health_row_statuses"], [])
         self.assertEqual(result["invalid_health_row_timestamps"], [])
+        self.assertEqual(result["stale_health_row_timestamps"], [])
 
     def test_strict_cli_fails_when_per_source_diagnostic_is_missing(self):
         from scripts import validate_sources_health

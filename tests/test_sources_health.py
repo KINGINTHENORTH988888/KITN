@@ -313,8 +313,12 @@ class TestSourceHealthCoverage(unittest.TestCase):
             )
             with patch.object(validate_sources_health, "SOURCES_FILE", sources_path), \
                  patch.object(validate_sources_health, "HEALTH_FILE", health_path), \
-                 patch.object(sys, "argv", ["validate_sources_health.py"]):
+                 patch.object(sys, "argv", ["validate_sources_health.py"]), \
+                 patch("builtins.print") as mocked_print:
                 self.assertEqual(validate_sources_health.main(), 0)
+            printed = " ".join(str(arg) for call in mocked_print.call_args_list for arg in call.args)
+            self.assertIn("SOURCE HEALTH WARNING", printed)
+            self.assertNotIn("SOURCE HEALTH OK", printed)
 
     def test_strict_cli_accepts_complete_fresh_report(self):
         from scripts import validate_sources_health

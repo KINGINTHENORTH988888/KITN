@@ -2704,6 +2704,28 @@ def _append_bam_ckan_series(
     })
 
 
+def _bam_ckan_is_reference_directory(rows: list[list[str]]) -> bool:
+    """Identify a bank-branch directory workbook, which is not a time series."""
+    expected_headers = {
+        "region",
+        "prefecture / province",
+        "localite",
+        "banque",
+        "code guichet",
+        "nom guichet",
+        "adresse guichet",
+    }
+    for row in rows[:40]:
+        headers = {
+            re.sub(r"\\s+", " ", clean_text(cell)).strip().casefold()
+            for cell in row
+            if clean_text(cell)
+        }
+        if expected_headers.issubset(headers):
+            return True
+    return False
+
+
 def collect_bank_al_maghrib_ckan(source: dict) -> list[dict]:
     """Discover BAM open datasets in CKAN, download the latest XLSX per dataset and extract series."""
     api_base = str(source.get("api_base") or "https://data.gov.ma/data/api/3/action").rstrip("/")
@@ -2739,6 +2761,11 @@ def collect_bank_al_maghrib_ckan(source: dict) -> list[dict]:
                     _bam_ckan_series_from_rows(sheet_rows, dataset, resource, sheet_name=sheet_name)
                 )
             if not extracted:
+                # BAM also publishes reference directories (for example, bank
+                # branches and addresses). They are useful reference material,
+                # but not time series; do not report them as failed extraction.
+                if _bam_ckan_is_reference_directory(rows):
+                    return [], None
                 title = clean_text(dataset.get("title") or dataset.get("name") or "Jeu BAM")
                 preview = " || ".join(" | ".join(clean_text(cell) for cell in row[:8] if clean_text(cell)) for row in rows[:12] if row)
                 preview = preview[:500]

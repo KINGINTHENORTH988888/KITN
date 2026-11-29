@@ -10,6 +10,15 @@ from scripts.validate_sources_health import compare_source_health
 
 
 class TestSourceHealthCoverage(unittest.TestCase):
+    def test_strict_health_gate_runs_only_when_collection_can_refresh_data(self):
+        root = Path(__file__).resolve().parents[1]
+        workflow = (root / ".github" / "workflows" / "main.yml").read_text(encoding="utf-8")
+        gate_name = "Enforce complete and fresh source health report (final gate)"
+        gate_start = workflow.index(gate_name)
+        gate_block = workflow[gate_start:workflow.index("\n\n", gate_start)]
+        self.assertIn("github.event_name != 'pull_request'", gate_block)
+        self.assertIn("python scripts/validate_sources_health.py --strict", gate_block)
+
     def test_detects_enabled_sources_missing_from_stale_report(self):
         result = compare_source_health(
             [{"id": "a", "enabled": True}, {"id": "b", "enabled": True}, {"id": "off", "enabled": False}],

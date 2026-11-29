@@ -23,7 +23,7 @@ ADMIN_GRADE_TOKENS = (
 )
 ADMIN_FIRST_GRADE_TOKENS = (
     "administrateur 1er grade", "administrateur premier grade",
-    "administrateur de 1er grade", "administrateur 1er grade",
+    "administrateur de 1er grade",
 )
 SCALE_11_TOKENS = ("echelle 11", "échelle 11")
 

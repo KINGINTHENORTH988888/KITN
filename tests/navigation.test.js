@@ -460,6 +460,20 @@ test("dedicated spaces use immersive image covers with localized titles and cred
   assert.match(source, /id="index-count"/);
 });
 
+test("dedicated space renderers are isolated so a component failure cannot blank navigation", () => {
+  assert.match(source, /function renderSectionSafely\(sectionName, renderer\)/);
+  assert.match(source, /KITN section render failed \[\$\{sectionName\}\]/);
+  for (const fragment of [
+    'renderSectionSafely("cover"',
+    'renderSectionSafely("statistics"',
+    'renderSectionSafely("library"',
+    'renderSectionSafely("watch"',
+    'renderSectionSafely("academy"'
+  ]) assert.ok(source.includes(fragment), fragment);
+  assert.match(source, /KITN results render failed:/);
+  assert.match(source, /KITN modal render failed:/);
+});
+
 test("header section links use immediate SPA navigation without a document reload", () => {
   for (const [id, path] of [
     ["all", "/"],

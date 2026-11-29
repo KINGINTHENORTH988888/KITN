@@ -10,6 +10,8 @@ import {
   getStatisticsCategoryNavigationState,
   getLocalizedStatisticField,
   parseStatisticsPeriod,
+  getCoreStatistics,
+  isCoreStatistic,
 } from "../src/statistics.js";
 
 test("category filtering uses the stable pole before a descriptive category label", () => {

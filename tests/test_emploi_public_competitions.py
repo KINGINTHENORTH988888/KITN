@@ -367,6 +367,33 @@ class TestEmploiPublicCompetitionExtraction(unittest.TestCase):
         self.assertEqual(items[0]["concours"]["diploma_source"], "pdf_officiel")
         self.assertEqual(items[0]["concours"]["diploma_extraction_status"], "extracted")
 
+    def test_judicial_commissaire_notice_does_not_trigger_dgsn_pdf_extraction(self):
+        detail_url = "https://www.emploi-public.ma/fr/concours/details/cccccccc-dddd-eeee-ffff-aaaaaaaaaaaa"
+        listing = f'<html><body><a href="{detail_url}">Commissaire Judiciaire 2ème grade - echelle 11</a></body></html>'
+        detail = """
+        <html><body>
+        Administration organisatrice : Ministère de la Justice
+        Grade : Commissaire Judiciaire 2ème grade - échelle 11
+        Spécialité : Droit
+        <a href="/media/arrete.pdf">Arrêté d'ouverture du concours</a>
+        </body></html>
+        """
+        with (
+            patch("pipeline.collectors._fetch_text", side_effect=[listing, detail]),
+            patch("pipeline.collectors._fetch_pdf_bytes") as fetch_pdf,
+        ):
+            items = collect_emploi_public({
+                "id": "emploi_public_maroc",
+                "url": "https://www.emploi-public.ma/fr/concours-liste?page=1",
+                "max_items": 5,
+            })
+        self.assertEqual(len(items), 1)
+        fetch_pdf.assert_not_called()
+        self.assertEqual(
+            items[0]["concours"]["diploma_extraction_status"],
+            "not_attempted_non_priority",
+        )
+
     def test_diploma_extraction_status_distinguishes_official_page_from_missing_pdf(self):
         detail_url = "https://www.emploi-public.ma/fr/concours/details/bbbbbbbb-cccc-dddd-eeee-ffffffffffff"
         listing = f'<html><body><a href="{detail_url}">Avis de concours administrateur</a></body></html>'

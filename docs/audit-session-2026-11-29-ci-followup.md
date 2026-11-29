@@ -178,3 +178,16 @@ Commits :
 - `896bfc1a462def49a0f59d30727fc79d5c4625e8` et `0213fc6fe42ab25557d25f0c6a528480a0aceaeb` — tests de régression.
 
 La suite complète et la CI doivent encore être exécutées sur le SHA de tête avant validation. Le snapshot santé existant reste inchangé ; aucun diagnostic synthétique ni horodatage artificiel n'a été publié.
+
+
+## 13. État final de cette reprise — tête `2faa5c6`
+
+Contrôle GitHub après les correctifs HCP :
+- PR #22 toujours ouverte, en brouillon et non fusionnée ; 102 fichiers modifiés.
+- Branche : 1 079 commits en avance et 1 commit en retard sur `main`.
+- Aucun workflow récent ne cible la tête `2faa5c62e6b67f482b4ce975de0daad5cb5a9ac2` ; les derniers résultats verts disponibles restent associés à `85377cd` et à des têtes antérieures.
+- Le statut de commit est `pending` avec zéro contrôle associé : ne pas annoncer la CI comme verte sur cette tête.
+- `data/sources-health.json` demeure le snapshot du 28 novembre 16:19 UTC : 20 lignes pour 22 sources activées. Les absences de `alalam_ar` et `hcp_social_indicators_2026` sont une question de fraîcheur/couverture du snapshot, pas une preuve que leurs validateurs read-only ont échoué.
+- Le snapshot comporte 6 erreurs OpenAlex HTTP 429, une erreur MONIA HTTP 403 et un avertissement HCP EMO sans contenu. Ces diagnostics ne sont pas des états live du 29 novembre.
+
+Aucune collecte complète n'a été lancée, aucune donnée générée n'a été remplacée, aucun rebase/merge/déploiement n'a été effectué. La validation de la nouvelle couverture HCP et du correctif BAM reste conditionnée à une exécution CI sur la tête exacte, puis à un lancement autorisé du workflow manuel `KITN Veille Automatisée` pour régénérer les 22 diagnostics.

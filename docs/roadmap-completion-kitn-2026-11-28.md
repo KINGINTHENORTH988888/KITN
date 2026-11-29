@@ -2164,3 +2164,12 @@ Contrôle statique des instantanés de données de la branche (sans appel aux fo
 - La répartition nationale est très concentrée : 828 des 853 indicateurs du snapshot proviennent de BAM CKAN. Ce constat appelle une revue de diversité, de lisibilité et de hiérarchisation de l'interface ; il ne prouve pas à lui seul une anomalie des données.
 
 **Suite de stabilisation :** examiner les chemins conflictuels probables liés aux snapshots générés, établir une stratégie de synchronisation cohérente de `main` et de la branche, réduire le diff si possible, puis relancer les workflows sur le SHA exact avant de demander une revue de fusion. Aucun rebase, merge ou déploiement n'a été lancé pendant ce contrôle.
+
+
+## Correction du moteur de périodes statistiques — 29 novembre 2026
+
+- Défaut confirmé par lecture croisée : `pipeline/run_pipeline.py` reconnaît les périodes semestrielles `YYYY-S1` / `YYYY-S2` dans le tri chronologique, tandis que `src/statistics.js` ne les interprétait pas dans `parseStatisticsPeriod`. Les filtres temporels et le tri frontend pouvaient donc traiter ces périodes comme des libellés non datés.
+- Correction enregistrée dans `src/statistics.js` : prise en charge de `YYYY-S1`, `YYYY-S2`, `S1/YYYY` et `S2-YYYY` (janvier et juillet comme débuts de semestre).
+- Tests de non-régression ajoutés dans `tests/statistics.test.js` pour les deux semestres et les formes alternatives.
+- Commit source : `184022607e12d71737f2da06441372016121f0c2` ; commit tests / tête PR : `d3e437161526b238938f2907ad39447c693f2af1`.
+- Les deux fichiers ont été relus sur la branche et le commit `d3e4371` est la tête de PR #22 au contrôle. Aucun status check ni résultat de workflow n'était encore visible pour ce SHA ; les tests restent donc à exécuter/confirmer dans GitHub Actions avant de considérer la correction validée.

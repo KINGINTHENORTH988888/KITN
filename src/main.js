@@ -10,7 +10,7 @@ import { getEffectiveSourceStatus, getSourceHealthFreshness, reconcileSourceHeal
 import configuredSources from "../data/sources.json";
 import { getLibraryQualitySummary } from "./library-quality.js";
 import { findRelatedKnowledgeItems } from "./knowledge-connections.js";
-import { getSpaceNavigationTarget, getThemePoleFilterState } from "./navigation.js";
+import { buildStatisticsNavigationUrl, getSpaceNavigationTarget, getStatisticsNavigationState, getThemePoleFilterState } from "./navigation.js";
 import { getFavoriteStorageKey, hasFavorite, normalizeFavoriteEntries, removeFavorite } from "./favorites.js";
 
 const FAVORITES_KEY = "kitn_favorites_v1";
@@ -2795,6 +2795,10 @@ function getSpaceFromLocation() {
 }
 activeSpace = getSpaceFromLocation();
 activeArticleId = getArticleIdFromLocation();
+const initialStatisticsNavigation = getStatisticsNavigationState(window.location.search);
+statisticsCategory = initialStatisticsNavigation.category;
+statisticsView = initialStatisticsNavigation.view;
+if (statisticsCategory !== "all") statisticsPriorityMode = "all";
 // popstate fires after the browser has already activated the destination entry.
 // Keep our own last successfully rendered entry so a failed render can roll back
 // to the page the user actually saw, not the already-activated destination.
@@ -2805,9 +2809,22 @@ let lastSuccessfulNavigation = {
 window.addEventListener("popstate", () => {
   const previousSpace = activeSpace;
   const previousArticleId = activeArticleId;
+  const previousStatisticsState = {
+    statisticsView,
+    statisticsCategory,
+    statisticsPriorityMode,
+    statisticsSearch,
+    statisticsPage
+  };
   const previousNavigation = lastSuccessfulNavigation;
   activeSpace = getSpaceFromLocation();
   activeArticleId = getArticleIdFromLocation();
+  const nextStatisticsNavigation = getStatisticsNavigationState(window.location.search);
+  statisticsCategory = nextStatisticsNavigation.category;
+  statisticsView = nextStatisticsNavigation.view;
+  statisticsPriorityMode = statisticsCategory === "all" ? "core" : "all";
+  statisticsSearch = "";
+  statisticsPage = 1;
   try {
     render();
     lastSuccessfulNavigation = {
@@ -2818,6 +2835,11 @@ window.addEventListener("popstate", () => {
   } catch (error) {
     activeSpace = previousSpace;
     activeArticleId = previousArticleId;
+    statisticsView = previousStatisticsState.statisticsView;
+    statisticsCategory = previousStatisticsState.statisticsCategory;
+    statisticsPriorityMode = previousStatisticsState.statisticsPriorityMode;
+    statisticsSearch = previousStatisticsState.statisticsSearch;
+    statisticsPage = previousStatisticsState.statisticsPage;
     console.error("KITN history navigation render failed:", error);
     try { render(); } catch (restoreError) {
       console.error("KITN history navigation rollback render failed:", restoreError);
@@ -2860,6 +2882,8 @@ document.addEventListener("click", (event) => {
     activeArticleId,
     statisticsView,
     statisticsCategory,
+    statisticsPriorityMode,
+    statisticsSearch,
     statisticsPage,
     selectedSinglePoleFilter,
     selectedPolesFilter,
@@ -2884,12 +2908,26 @@ document.addEventListener("click", (event) => {
     statisticsPage = 1;
     statisticsSearch = statSearchCode;
   }
-  if (btn.hasAttribute("data-stat-view-shortcut")) statisticsView = "regional";
-  if (btn.hasAttribute("data-stat-category-shortcut")) {
-    const nextCategory = btn.getAttribute("data-stat-category-shortcut");
-    const navigationState = getStatisticsCategoryNavigationState(statisticsCategory, nextCategory, statisticsPage);
-    statisticsCategory = navigationState.category;
-    statisticsPage = navigationState.page;
+  if (activeSpace === "chiffres") {
+    if (btn.hasAttribute("data-stat-view-shortcut")) {
+      statisticsView = "regional";
+      statisticsCategory = "all";
+      statisticsPage = 1;
+    } else if (btn.hasAttribute("data-stat-category-shortcut")) {
+      const nextCategory = btn.getAttribute("data-stat-category-shortcut");
+      const navigationState = getStatisticsCategoryNavigationState(statisticsCategory, nextCategory, statisticsPage);
+      statisticsView = "national";
+      statisticsCategory = navigationState.category;
+      statisticsPriorityMode = "all";
+      statisticsSearch = "";
+      statisticsPage = navigationState.page;
+    } else if (!btn.hasAttribute("data-stat-search-code")) {
+      statisticsView = "national";
+      statisticsCategory = "all";
+      statisticsPriorityMode = "core";
+      statisticsSearch = "";
+      statisticsPage = 1;
+    }
   }
   if (btn.hasAttribute("data-pole-shortcut")) {
     selectedSinglePoleFilter = btn.getAttribute("data-pole-shortcut");
@@ -2908,6 +2946,8 @@ document.addEventListener("click", (event) => {
     activeArticleId = previousNavigationState.activeArticleId;
     statisticsView = previousNavigationState.statisticsView;
     statisticsCategory = previousNavigationState.statisticsCategory;
+    statisticsPriorityMode = previousNavigationState.statisticsPriorityMode;
+    statisticsSearch = previousNavigationState.statisticsSearch;
     statisticsPage = previousNavigationState.statisticsPage;
     selectedSinglePoleFilter = previousNavigationState.selectedSinglePoleFilter;
     selectedPolesFilter = previousNavigationState.selectedPolesFilter;
@@ -2938,7 +2978,11 @@ document.addEventListener("click", (event) => {
     return;
   }
 
-  window.history.pushState({ kitnSpace: activeSpace }, "", jumpTarget?.path || SPACE_PATHS[activeSpace] || "/");
+  const navigationPath = jumpTarget?.path || SPACE_PATHS[activeSpace] || "/";
+  const navigationUrl = activeSpace === "chiffres"
+    ? buildStatisticsNavigationUrl(navigationPath, { category: statisticsCategory, view: statisticsView })
+    : navigationPath;
+  window.history.pushState({ kitnSpace: activeSpace }, "", navigationUrl);
   lastSuccessfulNavigation = {
     state: window.history.state,
     url: window.location.pathname + window.location.search + window.location.hash

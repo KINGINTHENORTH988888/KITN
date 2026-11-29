@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getSpaceNavigationTarget, getThemePoleFilterState } from "../src/navigation.js";
+import { buildStatisticsNavigationUrl, getSpaceNavigationTarget, getStatisticsNavigationState, getThemePoleFilterState } from "../src/navigation.js";
 import { readFile } from "node:fs/promises";
 
 const source = await readFile(new URL("../src/main.js", import.meta.url), "utf8");
@@ -384,7 +384,8 @@ test("document detail modal lets readers follow a related item into its full pag
 test("home space shortcuts update the canonical URL through guarded navigation", () => {
   const handler = source.slice(source.indexOf('document.addEventListener("click", (event) => {'), source.indexOf('render();\ninitSourceHealth();'));
   assert.match(handler, /getSpaceNavigationTarget\(btn\.getAttribute\("data-jump-space"\), SPACE_PATHS\)/);
-  assert.match(handler, /window\.history\.pushState\(\{ kitnSpace: activeSpace \}, "", jumpTarget\?\.path \|\| SPACE_PATHS\[activeSpace\]/);
+  assert.match(handler, /buildStatisticsNavigationUrl\(navigationPath, \{ category: statisticsCategory, view: statisticsView \}\)/);
+  assert.match(handler, /window\.history\.pushState\(\{ kitnSpace: activeSpace \}, "", navigationUrl\)/);
   assert.match(handler, /activeArticleId = null/);
   assert.match(handler, /catch \(error\)/);
 });
@@ -673,4 +674,32 @@ test("successful article and space navigation refresh the rollback snapshot", ()
   assert.equal((source.match(/lastSuccessfulNavigation = \{/g) || []).length, 5);
   assert.match(source, /window\.history\.pushState\(\{ kitnArticle: key \}[^\n]*\n\s*lastSuccessfulNavigation = \{/);
   assert.match(source, /window\.history\.pushState\(\{ kitnSpace: activeSpace \}[^\n]*\n\s*lastSuccessfulNavigation = \{/);
+});
+
+test("statistics navigation restores only valid category and view values from the URL", () => {
+  assert.deepEqual(
+    getStatisticsNavigationState("?category=economie_finances_publiques&view=regional"),
+    { category: "economie_finances_publiques", view: "regional" }
+  );
+  assert.deepEqual(
+    getStatisticsNavigationState("?category=unexpected&view=other"),
+    { category: "all", view: "national" }
+  );
+});
+
+test("statistics category and view shortcuts remain addressable after refresh", () => {
+  assert.equal(
+    buildStatisticsNavigationUrl("/maroc-en-chiffres", {
+      category: "societe_developpement_humain",
+      view: "national",
+    }),
+    "/maroc-en-chiffres?category=societe_developpement_humain"
+  );
+  assert.equal(
+    buildStatisticsNavigationUrl("/maroc-en-chiffres", {
+      category: "all",
+      view: "regional",
+    }),
+    "/maroc-en-chiffres?view=regional"
+  );
 });

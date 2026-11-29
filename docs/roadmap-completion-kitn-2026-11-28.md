@@ -1321,3 +1321,74 @@ Priorité inchangée : obtenir une exécution CI sur une tête actuelle, puis po
 - Dernier Preview Pages validé : https://66466c7f.kitn.pages.dev/ . Le build Cloudflare Workers est réussi ; ce contrôle ne constitue pas une autorisation de fusion ou de publication en production.
 - La collecte automatique `collect-and-update` reste volontairement ignorée sur les PR : les validations live produisent un artefact de contrôle qualité, sans écrire dans les données publiées.
 - Pour la suite, repartir du HEAD de la branche `audit/kitn-quality-review-2026-11` et de ce document. Ne pas refaire l'audit de divergence Git, les corrections de favoris, l'isolation du test de pipeline ou les validations vertes ci-dessus.
+
+
+---
+
+## Reprise vérifiée — 29 novembre 2026, session complémentaire
+
+**Ce bloc remplace les anciens chiffres d'état de branche/CI et constitue le point de reprise prioritaire.** Les validations décrites ci-dessous concernent la tête exacte 5de30c58dcc0169edbf4c47dc1a7ab6fea50e936.
+
+### Branche et PR
+- HEAD : 5de30c58dcc0169edbf4c47dc1a7ab6fea50e936.
+- PR #22 : ouverte, toujours en brouillon, mergeable=true, mergeable_state=clean.
+- Comparaison avec main : **1 028 commits en avance, 0 en retard**.
+- Aucun merge, aucune modification de main, aucune publication sur le domaine de production.
+- Les validations PR restent en lecture seule ; le job collect-and-update est ignoré.
+
+### Correctifs et validations ajoutés
+- Nouveau validateur live Al Alam : scripts/validate_alalam_rss_live.py. Il vérifie l'URL HTTPS officielle, la structure RSS/Atom et la pertinence des titres arabes, sans écrire dans les données publiées.
+- Trois tests unitaires ajoutés pour le parseur de contrôle Al Alam : flux RSS, namespace Atom et flux vide.
+- Résultat live Al Alam sur la tête actuelle : **20 entrées**, **11 pertinentes**, **9 filtrées**. La source est réellement joignable et fournit du contenu correspondant aux mots-clés configurés.
+- CI : ajout de l'étape Al Alam au workflow principal.
+- Audit npm Astro rendu exploitable grâce à la création d'un lockfile temporaire dans le runner ; aucun lockfile temporaire n'est commité.
+- Mise à niveau du prototype Astro de ^4.16.0 vers ^7.4.13. Le build Astro utilise désormais Node **22.23.5** ; le build Vite racine reste sous Node 20.
+- Audit npm après mise à niveau Astro : **0 vulnérabilité** sur les 196 paquets installés. Le build statique Astro a généré les six pages : accueil, veille, bibliothèque, favoris, fiche et Academy.
+- Audit npm racine : **0 vulnérabilité**.
+
+### CI sur la tête exacte 5de30c5
+Les trois workflows associés à ce SHA sont terminés avec succès :
+- Tests : **248 tests Python réussis**.
+- KITN Veille Automatisée : couverture de santé, validations HCP, validateur Al Alam, miroirs de données, **173 tests frontend réussis**, build Vite et build Astro 7 réussis.
+- HCP EMO Live Validation : validation live et génération de l'artefact de prévisualisation réussies.
+
+Les builds réussis ne valent pas recette manuelle complète de l'interface ni déploiement en production.
+
+### Résultats live HCP / BAM sur la tête actuelle
+- BAM CKAN : **1 048 séries candidates, 1 048 valides, 0 rejet**, réparties sur 42 jeux. Un avertissement reste ouvert pour le classeur « Détail implantation bancaire », qui est un tableau d'implantation et non une série temporelle ; il ne doit pas être forcé en indicateur statistique.
+- MONIA : toujours **HTTP 403** du serveur officiel. Le workflow conserve le diagnostic et ne tente aucun contournement.
+- HCP EMO : **234 séries régionales**, 6 indicateurs, 13 géographies, périodes T1/2026 à T3/2026, aucun avertissement d'extraction.
+- HCP social 2026 : **8 indicateurs nationaux** et **108 séries régionales** ; les huit valeurs nationales attendues sont conformes. Le jeu régional total de prévisualisation reste à **342 séries**.
+- Le snapshot national utilisé par le workflow contient **853 indicateurs** après la validation HCP.
+
+### Écarts de données qui restent ouverts
+- Le registre contient toujours **64 sources**, dont **22 activées** ; le rapport de santé publié dans la branche reste un ancien instantané de 20 lignes. Les deux sources absentes de cet instantané (alalam_ar et hcp_social_indicators_2026) ont maintenant une preuve live indépendante, mais le rapport global doit être régénéré de manière cohérente.
+- Les six requêtes OpenAlex restent à traiter après les HTTP 429 précédemment observés. Le coupe-circuit évite les répétitions, mais ne remplace pas une collecte réussie avec quota autorisé.
+- MONIA reste bloqué en 403 jusqu'à obtention d'un accès officiel.
+- HCP marché du travail : l'ancien rapport de santé signale toujours zéro document exploitable ; la validation des PDF régionaux ne clôt pas ce collecteur distinct.
+- MEF : neuf séries statistiques identifiées, mais zéro notice documentaire acceptée dans l'ancien rapport ; garder ces compteurs séparés.
+- BAM CKAN : examiner l'avertissement du classeur d'implantation bancaire et documenter son exclusion du catalogue temporel.
+- Bibliothèque : 269 notices dans l'index de référence ; vérifier les métadonnées et les 24 dates futures précédemment signalées avant affichage.
+- Données nationales : contrôler la provenance et la définition des 853 indicateurs ; données régionales : contrôler les 342 séries et leurs sources PDF.
+- Les tests live ne remplacent pas la recette interactive de toutes les vues, notamment navigation, recherche, filtres, favoris, Academy, mobile, RTL et accessibilité.
+
+### Avancement global réestimé
+- Progression prudente : **54 %**. Il s'agit d'une estimation du périmètre total du projet, pas d'un taux de tests réussis.
+- La progression reflète la résolution durable de la divergence Git, la validation exacte de la CI, la confirmation live Al Alam et la réduction à zéro des vulnérabilités npm des deux applications.
+- Ne pas ajouter de progression pour un simple commit documentaire ou un build déjà comptabilisé.
+
+### Priorités de reprise — ne pas refaire les travaux clôturés
+1. Régénérer un rapport de santé complet et récent pour les 22 sources activées ; inclure Al Alam et HCP social 2026.
+2. Résoudre OpenAlex 429 avec une configuration de quota/clé autorisée et une collecte multi-pages vérifiée.
+3. Demander un accès officiel à BAM pour MONIA ; conserver le statut bloqué en attendant.
+4. Diagnostiquer séparément le collecteur HCP marché du travail.
+5. Classer explicitement le classeur BAM d'implantation bancaire comme ressource non temporelle, sans le transformer artificiellement en série.
+6. Vérifier provenance, définition, unité, période et métadonnées des 853 indicateurs nationaux, 342 séries régionales et 269 notices documentaires.
+7. Terminer la recette fonctionnelle des six espaces, desktop/mobile, français/arabe RTL, accessibilité et navigation directe.
+8. Compléter l'audit des parcours Academy DGSN, IRAT et Administrateur, exercices, corrections et sauvegarde locale.
+9. Finaliser sécurité, permissions, contributions, performance et dépendances ; garder Astro 7.4.13 / Node 22 en place et contrôler les futures alertes npm.
+10. Revoir les routes, la cible Cloudflare Pages/Workers et le rendu réel en preview ; ne pas modifier la production à l'aveugle.
+11. Effectuer les tests d'acceptation utilisateur, documenter l'exploitation et la surveillance.
+12. Préparer la revue finale de PR #22 ; attendre une autorisation explicite avant toute fusion ou publication en production.
+
+**Règles inchangées :** rester gratuit ; ne pas ajouter de service payant ; ne pas fusionner PR #22 ; ne pas déployer en production sans autorisation explicite.

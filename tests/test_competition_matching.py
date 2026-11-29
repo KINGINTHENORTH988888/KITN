@@ -221,6 +221,28 @@ class TestCompetitionMatching(unittest.TestCase):
         self.assertEqual(result["status"], "correspondance_forte")
         self.assertIn("commissaire_dgsn", result["categories"])
 
+    def test_third_grade_scale_10_administrator_is_not_echelle_11(self):
+        result = classify_competition_notice({
+            "title": "Administrateur 3ème grade - échelle 10",
+            "grade": "Administrateur 3ème grade - échelle 10",
+            "administration": "Ministère de la Santé",
+            "diploma": "Master",
+            "specialty": "Gestion",
+        })
+        self.assertEqual(result["status"], "hors_profil")
+        self.assertNotIn("administrateur_echelle_11", result["categories"])
+
+    def test_commissaire_judiciaire_is_not_a_dgsn_commissaire(self):
+        result = classify_competition_notice({
+            "title": "Commissaire Judiciaire 2ème grade - échelle 11",
+            "grade": "Commissaire Judiciaire 2ème grade - échelle 11",
+            "administration": "Ministère de la Justice",
+            "diploma": "Master",
+            "specialty": "Sciences juridiques",
+        })
+        self.assertEqual(result["status"], "hors_profil")
+        self.assertNotIn("commissaire_dgsn", result["categories"])
+
     def test_generic_administrator_without_grade_or_scale_is_not_priority_match(self):
         result = classify_competition_notice({
             "title": "Concours administrateur",

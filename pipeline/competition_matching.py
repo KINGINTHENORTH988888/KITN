@@ -63,7 +63,7 @@ def classify_competition_notice(notice: dict) -> dict:
     if not categories and _contains(combined, tuple(_norm(x) for x in GENERIC_ADMIN_TOKENS)):
         categories.append("administrateur_autre")
 
-    degree_present = any(token in full_requirements for token in ("master", "licence", "bac 5", "bac 3", "diplome universitaire"))
+    degree_present = any(token in full_requirements for token in PROFILE["degrees"] + ("bac 5", "bac 3", "diplome universitaire"))
     specialty_hits = _contains(full_requirements, tuple(_norm(x) for x in PROFILE["specialities"]))
     profile_match = bool(specialty_hits)
     specialty_missing = not specialty.strip() and not _contains(full_requirements, tuple(_norm(x) for x in PROFILE["specialities"]))

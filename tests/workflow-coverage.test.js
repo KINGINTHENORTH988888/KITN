@@ -97,3 +97,20 @@ test("HCP regional validator writes preview files only when explicitly requested
   assert.match(workflow, /python scripts\/validate_hcp_emo_regional_live\.py\n/);
   assert.match(liveWorkflow, /python scripts\/validate_hcp_emo_regional_live\.py --write/);
 });
+
+test("audit source-health preview is manual, isolated, read-only and artifact-only", () => {
+  const preview = readFileSync(
+    new URL("../.github/workflows/audit-source-health-preview.yml", import.meta.url),
+    "utf8",
+  );
+  assert.match(preview, /  workflow_dispatch:/);
+  assert.match(preview, /if: github\.ref == 'refs\/heads\/audit\/kitn-quality-review-2026-11'/);
+  assert.match(preview, /permissions:\n  contents: read/);
+  assert.match(preview, /python -m pipeline\.run_pipeline/);
+  assert.match(preview, /scripts\/validate_sources_health\.py --strict/);
+  assert.match(preview, /actions\/upload-artifact@v4/);
+  assert.match(preview, /retention-days: 3/);
+  assert.doesNotMatch(preview, /contents: write|secrets\./);
+  assert.doesNotMatch(preview, /^\s*git (?:add|commit|push)\b/m);
+  assert.doesNotMatch(preview, /^\s*(?:push|pull_request|schedule):/m);
+});

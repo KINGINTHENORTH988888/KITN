@@ -56,12 +56,14 @@ class TestPipelineProcessors(unittest.TestCase):
                 "REGIONAL_STATISTICS_FILE": root / "data" / "regional-statistics.json",
                 "PUBLIC_REGIONAL_STATISTICS_FILE": root / "public" / "data" / "regional-statistics.json",
             }
-            with patch.multiple(pipeline_runner, **paths), \\
-                 patch("pipeline.run_pipeline.collect_from_source", return_value=[{
-                     "statistics_collection_warnings": ["HCP EMO : aucune publication reconnue."],
-                     "source_lang_hint": "fr",
-                 }]), \\
-                 patch.dict("os.environ", {"KITN_DOI_ENRICHMENT_LIMIT": "0"}):
+            with (
+                patch.multiple(pipeline_runner, **paths),
+                patch("pipeline.run_pipeline.collect_from_source", return_value=[{
+                    "statistics_collection_warnings": ["HCP EMO : aucune publication reconnue."],
+                    "source_lang_hint": "fr",
+                }]),
+                patch.dict("os.environ", {"KITN_DOI_ENRICHMENT_LIMIT": "0"}),
+            ):
                 result = run()
 
             health = json.loads(paths["SOURCES_HEALTH_FILE"].read_text(encoding="utf-8"))

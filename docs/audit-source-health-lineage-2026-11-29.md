@@ -1,0 +1,51 @@
+# KITN — Clarification du rapport de santé des sources
+
+**Date : 29 novembre 2026**  
+**Branche :** `audit/kitn-quality-review-2026-11`  
+**PR :** #22 — brouillon, non fusionnée
+
+## Constat confirmé
+
+Le registre de cette branche contient 64 sources, dont 22 activées. Le snapshot `data/sources-health.json` contient 20 lignes et porte l'horodatage `2026-11-28T16:19:02Z`. Les deux identifiants sans ligne sont :
+
+- `alalam_ar` — collecteur `rss_atom`.
+- `hcp_social_indicators_2026` — collecteur `hcp_social_indicators_pdf`.
+
+L'inventaire des sources déjà présent dans cette branche précise que ces deux entrées sont des ajouts à la configuration de la branche d'audit. Le snapshot de santé hérité couvre les 20 sources activées dans l'ancien registre de référence ; leur absence ne démontre donc pas un échec de collecte. Il faut les inclure dans une nouvelle exécution sur la branche d'audit.
+
+Les copies `data/sources-health.json` et `public/data/sources-health.json` ont été comparées : elles sont identiques à ce contrôle. Le défaut constaté est l'ancienneté et l'incomplétude du snapshot par rapport au registre actuel, pas une divergence entre les deux copies.
+
+## Comportement du pipeline vérifié dans le code
+
+1. `pipeline.run_pipeline.run()` parcourt chaque entrée de `active_sources`.
+2. Pour chaque entrée, il appelle `collect_from_source(src)`.
+3. Même si le collecteur renvoie une liste vide ou lève une exception, le pipeline ajoute une ligne de santé avec l'identifiant de la source et son statut (`warning` ou `error`).
+4. Le rapport est écrit avec `active_sources = len(active_sources)` et les lignes de `health_records`, puis synchronisé vers `public/data/sources-health.json`.
+
+En conséquence, une collecte complète doit produire 22 lignes pour 22 sources activées, même si certaines sources sont en erreur ou en avertissement. Une ligne présente ne signifie pas que la source fonctionne ; elle signifie que son exécution a été observée et diagnostiquée.
+
+## Portée du contrôle strict
+
+Le script `scripts/validate_sources_health.py --strict` vérifie la couverture exacte, les identifiants uniques, la cohérence des compteurs et la fraîcheur du rapport (24 heures par défaut). Il ne transforme pas un statut individuel `error` ou `warning` en échec de couverture.
+
+Cette séparation est volontaire :
+- **couverture** : les 22 sources activées ont-elles toutes une ligne récente ?
+- **santé opérationnelle** : quelles sources ont `ok`, `warning` ou `error`, et pourquoi ?
+
+Les anomalies OpenAlex HTTP 429 et MONIA HTTP 403 doivent rester visibles comme incidents opérationnels. Le contrôle strict ne les masque pas et ne les contourne pas.
+
+## Renforcement ajouté
+
+Un test de régression a été ajouté à `tests/test_sources_health.py` : un rapport récent, complet et cohérent contenant simultanément les statuts `error`, `warning` et `ok` doit être reconnu comme une couverture complète. Ce test protège la distinction entre présence d'un diagnostic et succès du collecteur.
+
+## Validation et limites
+
+- Le test a été ajouté sur la branche d'audit ; son exécution par GitHub Actions reste à confirmer après le commit.
+- Aucun workflow de collecte complet n'a été déclenché pendant cet audit.
+- Le contrôle strict n'a donc pas encore été exécuté sur un rapport nouvellement généré avec les 22 sources.
+- Aucun statut n'a été inventé, aucun timestamp n'a été avancé artificiellement.
+- Aucun merge de PR #22 ni déploiement de production n'a été effectué.
+
+## Prochaine action opérationnelle
+
+Déclencher une exécution autorisée de `KITN Veille Automatisée` sur cette branche, puis vérifier les 22 identifiants, les statuts individuels, les compteurs, l'horodatage et l'identité des deux fichiers de santé. Le gate strict doit passer avant le commit des données générées.

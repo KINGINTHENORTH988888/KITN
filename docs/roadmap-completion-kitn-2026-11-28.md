@@ -2237,3 +2237,12 @@ Contrôle statique des instantanés de données de la branche (sans appel aux fo
 - Les validateurs live réussis démontrent que les endpoints HCP social et Al Alam étaient joignables pendant ce run ; ils ne remplacent pas une collecte pipeline complète et ne complètent pas rétroactivement le fichier `sources-health.json`.
 
 **Conclusion :** le code et les deux builds sont validés sur `e557154`, mais l'état de fraîcheur des données embarquées n'est pas validé. La prochaine étape data doit être une exécution contrôlée du job de collecte dans un contexte autorisé, puis la vérification du gate `--strict` et des 22 diagnostics. Ne pas contourner ce gate, ne pas éditer artificiellement les timestamps et ne pas annoncer une collecte réussie avant vérification du snapshot produit.
+
+## Correctif complémentaire — validateur de santé des sources (29 novembre 2026)
+
+- L'audit du validateur a révélé qu'une valeur JSON malformée de type tableau ou objet dans le champ `status` pouvait provoquer une `TypeError` Python pendant l'appartenance à un ensemble, au lieu d'être signalée comme diagnostic invalide.
+- Le contrôle vérifie désormais d'abord que `status` est une chaîne, puis qu'il appartient à `ok`, `warning` ou `error`.
+- Test de non-régression ajouté pour les valeurs `[]`, `{}`, `["ok"]` et `{"status":"ok"}`. Le test vérifie l'absence de crash et le rejet du diagnostic.
+- Commits : `3d3878f11a123ebcd40a5fafcb879f1613cf4fcb` (correctif) et `386ef43fc39635e2196a3944e55c5a6b778a2ceb` (test).
+- Les deux fichiers ont été relus sur la branche après écriture. La CI doit encore confirmer le commit de test ; aucun résultat vert n'est revendiqué à ce stade.
+- Aucun changement de `main`, aucun rebase, aucun merge et aucun déploiement de production.

@@ -10,6 +10,13 @@ on:
       - "pipeline/run_pipeline.py"
       - "tests/test_competition_matching.py"
       - "tests/test_emploi_public_competitions.py"
+      - "tests/navigation.test.js"
+      - "tests/published-data.test.js"
+      - "tests/*.test.js"
+      - "src/**"
+      - "web/**"
+      - "package.json"
+      - "package-lock.json"
       - "requirements.txt"
       - ".github/workflows/competition-regression.yml"
   push:

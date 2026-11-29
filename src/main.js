@@ -1532,12 +1532,12 @@ function renderModal() {
   modal.querySelectorAll("[data-related-item]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const key = btn.getAttribute("data-related-item");
-      if (!key) return;
+      if (!key || !indexItems.some((item) => getItemKey(item) === key)) return;
       activeModalItem = null;
       activeArticleId = key;
       activeSpace = "all";
-      window.history.pushState({ kitnArticle: key }, "", "/publication/" + encodeURIComponent(key));
       render();
+      window.history.pushState({ kitnArticle: key }, "", "/publication/" + encodeURIComponent(key));
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
   });
@@ -2375,10 +2375,11 @@ function render() {
   document.querySelectorAll("[data-open-home-item]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const key = btn.getAttribute("data-open-home-item");
+      if (!key || !indexItems.some((item) => getItemKey(item) === key)) return;
       activeArticleId = key;
       activeSpace = "all";
-      window.history.pushState({ kitnArticle: key }, "", "/publication/" + encodeURIComponent(key));
       render();
+      window.history.pushState({ kitnArticle: key }, "", "/publication/" + encodeURIComponent(key));
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
   });

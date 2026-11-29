@@ -60,6 +60,13 @@ test("statistical periods support annual, monthly, quarterly and daily formats",
   assert.equal(parseStatisticsPeriod("2026-11-27")?.toISOString(), "2026-11-27T00:00:00.000Z");
 });
 
+test("statistical periods support first and second semesters in both pipeline formats", () => {
+  assert.equal(parseStatisticsPeriod("2025-S1")?.toISOString(), "2025-01-01T00:00:00.000Z");
+  assert.equal(parseStatisticsPeriod("2025-S2")?.toISOString(), "2025-07-01T00:00:00.000Z");
+  assert.equal(parseStatisticsPeriod("S1/2025")?.toISOString(), "2025-01-01T00:00:00.000Z");
+  assert.equal(parseStatisticsPeriod("S2-2025")?.toISOString(), "2025-07-01T00:00:00.000Z");
+});
+
 test("today and yesterday labels are anchored to the generated statistics date", () => {
   assert.equal(parseStatisticsPeriod("Aujourd'hui", "2026-11-27T04:00:00Z")?.toISOString(), "2026-11-27T00:00:00.000Z");
   assert.equal(parseStatisticsPeriod("Veille", "2026-11-27T04:00:00Z")?.toISOString(), "2026-11-26T00:00:00.000Z");

@@ -2761,3 +2761,15 @@ body { background: var(--bg); }
 @media (prefers-reduced-motion: reduce) {
   .home-space-card, .home-space-image img, .space-heading-photo img { transition: none !important; }
 }
+
+
+/* Keyboard focus remains visible on the refreshed visual controls. */
+.nav-link:focus-visible,
+.nav-submenu-toggle:focus-visible,
+.home-space-card:focus-visible,
+.hero .btn:focus-visible,
+.hero .text-link:focus-visible {
+  outline: 3px solid #d8a35e;
+  outline-offset: 3px;
+}
+.home-video-card:focus-within { outline: 2px solid rgba(185,130,67,.45); outline-offset: 3px; }

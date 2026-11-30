@@ -1529,7 +1529,33 @@
       "texte_integral_disponible": true,
       "resume": "Concours de recrutement de la fonction publique au Maroc. Administration organisatrice: Ministère de l'Agriculture, de la Pêche maritime et de la Souveraineté alimentaire - Département de l'Agriculture. Grade: Administrateur 2ème grade - echelle 11 Spécialité: - - Gestion administrative et financière / Gestion financière et comptable / Finance / Comptabilité; - - Ressources humaines - - Marketing stratégique - - Communication - - Droit international / Relations internationales - - Ingénierie des données / Big Data / Sciences des données et systèmes décisionnels. Nombre de postes: 38. Délai de dépôt: 15 Décembre 2026 - 16:30. Date du concours: 31 Janvier 2027. Code du concours: C.",
       "analyse_strategique": "",
-      "origine": "automatique"
+      "origine": "automatique",
+      "concours": {
+        "administration": "Ministère de l’Agriculture, de la Pêche maritime et de la Souveraineté alimentaire - Département de l’Agriculture",
+        "grade": "Administrateur 2ème grade - échelle 11",
+        "specialty": "Gestion administrative et financière ; Gestion financière et comptable ; Finance ; Comptabilité ; Ressources humaines ; Marketing stratégique ; Communication ; Droit international / Relations internationales ; Ingénierie des données / Big Data / Sciences des données et systèmes décisionnels.",
+        "posts": 38,
+        "deadline": "15 décembre 2026 à 16:30",
+        "deadline_date": "2026-12-15",
+        "exam_date": "31 janvier 2027",
+        "published_date": "24 novembre 2026",
+        "code": "C 44904/26",
+        "conditions": "Les conditions détaillées de diplôme et les pièces exigées doivent être vérifiées dans l’arrêté PDF officiel avant toute candidature.",
+        "detail_url": "https://www.emploi-public.ma/fr/concours/details/a1c6e668-6fb2-470a-818c-6d6b8d5f574d",
+        "document_url": "https://www.emploi-public.ma/fr/concours/download/arrete/a1c6e668-6fb2-470a-818c-6d6b8d5f574d",
+        "matching": {
+          "status": "a_verifier",
+          "categories": [
+            "administrateur_echelle_11"
+          ],
+          "reasons": [
+            "La spécialité « Marketing stratégique » est explicitement mentionnée dans l'avis officiel et correspond au domaine du Master MSMCE.",
+            "La condition exacte de diplôme et les équivalences doivent être confirmées dans l'arrêté PDF avant de conclure à l'éligibilité."
+          ],
+          "profile": "Master MSMCE + Licence en Gestion",
+          "eligibility_certified": false
+        }
+      }
     },
     {
       "id": "kitn_c3006c402cb01284",
@@ -1625,7 +1651,6 @@
         "document_url": "https://www.emploi-public.ma/fr/concours/download/arrete/452b86be-aaab-4f8d-aa06-cf054908b8ca",
         "matching": {
           "status": "a_verifier",
-          "score": 20,
           "categories": [],
           "reasons": [
             "L'arrêté confirme un concours d'administrateur de 2ème grade, mais la spécialité exacte du diplôme doit être confrontée aux conditions officielles.",

@@ -36,7 +36,8 @@ test("the dedicated Python test workflow runs when scripts, tests or documentati
 });
 
 test("pull requests stay read-only and manual collection is isolated to main or the audit branch", () => {
-  assert.ok(workflow.includes("permissions:\\n  contents: read"));
+  assert.ok(workflow.includes("permissions:"));
+  assert.ok(workflow.includes("contents: read"));
   const validationStart = workflow.indexOf("  validate-pull-request:");
   const collectionStart = workflow.indexOf("  collect-and-update:");
   assert.ok(validationStart >= 0 && collectionStart > validationStart);

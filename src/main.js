@@ -1131,19 +1131,19 @@ function renderRegionalStatisticsDashboard() {
 function renderCompetitionNotices(copy) {
   const isAr = lang === "ar";
   const labels = isAr
-    ? { all: "الكل", strong: "توافق قوي", review: "يحتاج إلى التحقق", open: "مباريات مفتوحة", empty: "لا توجد حالياً إعلانات ذات توافق قوي. الإعلانات الغامضة تبقى قيد التحقق.", browse: "تصفح جميع إعلانات التوظيف الرسمية على بوابة التشغيل العمومي", source: "الإعلان الرسمي", diploma: "الشهادة المطلوبة", specialty: "التخصص", conditions: "شروط إضافية", age: "السن الأقصى", deadline: "آخر أجل", exam: "تاريخ المباراة", posts: "عدد المناصب", code: "رمز المباراة", grade: "الإطار والدرجة", strongTag: "توافق قوي", reviewTag: "يحتاج إلى التحقق", notCertified: "التوافق القوي مؤشر أولي وليس تأكيداً قانونياً للأهلية.", unclassified: "بيانات الشهادة والتخصص غير متاحة لتصنيف هذا الإعلان.", detected: "تاريخ الرصد" , published: "تاريخ نشر الإعلان" }
-    : { all: "Toutes", strong: "Correspondance forte", review: "À vérifier", open: "Candidatures ouvertes", empty: "Aucune annonce à correspondance forte pour le moment. Les avis ambigus restent en vérification.", browse: "Consulter tous les avis officiels sur Emploi Public", source: "Avis officiel", diploma: "Diplôme demandé", specialty: "Spécialité", conditions: "Conditions supplémentaires", age: "Âge maximum", deadline: "Date limite", exam: "Date du concours", posts: "Nombre de postes", code: "Code du concours", grade: "Grade / cadre", strongTag: "Correspondance forte", reviewTag: "À vérifier", notCertified: "Une correspondance forte constitue un premier tri, pas une certification juridique d’éligibilité.", unclassified: "Les données de diplôme et de spécialité ne sont pas disponibles pour qualifier cet avis.", detected: "Détecté le", published: "Publication officielle" };
+    ? { all: "الكل", strong: "توافق قوي", review: "يحتاج إلى التحقق", open: "مباريات مفتوحة", empty: "لا توجد حالياً إعلانات ذات توافق قوي. الإعلانات الغامضة تبقى قيد التحقق.", browse: "تصفح جميع إعلانات التوظيف الرسمية على بوابة التشغيل العمومي", source: "الإعلان الرسمي", diploma: "الشهادة المطلوبة", specialty: "التخصص", conditions: "شروط إضافية", age: "السن الأقصى", deadline: "آخر أجل", exam: "تاريخ المباراة", posts: "عدد المناصب", code: "رمز المباراة", grade: "الإطار والدرجة", strongTag: "توافق قوي", reviewTag: "يحتاج إلى التحقق", notCertified: "التوافق القوي مؤشر أولي وليس تأكيداً قانونياً للأهلية.", unclassified: "المعلومات الرسمية المتاحة غير كافية لتحديد مدى المطابقة بشكل موثوق؛ يلزم التحقق اليدوي.", detected: "تاريخ الرصد" , published: "تاريخ نشر الإعلان" }
+    : { all: "Toutes", strong: "Correspondance forte", review: "À vérifier", open: "Candidatures ouvertes", empty: "Aucune annonce à correspondance forte pour le moment. Les avis ambigus restent en vérification.", browse: "Consulter tous les avis officiels sur Emploi Public", source: "Avis officiel", diploma: "Diplôme demandé", specialty: "Spécialité", conditions: "Conditions supplémentaires", age: "Âge maximum", deadline: "Date limite", exam: "Date du concours", posts: "Nombre de postes", code: "Code du concours", grade: "Grade / cadre", strongTag: "Correspondance forte", reviewTag: "À vérifier", notCertified: "Une correspondance forte constitue un premier tri, pas une certification juridique d’éligibilité.", unclassified: "Les informations officielles disponibles ne suffisent pas à établir une correspondance fiable ; une vérification manuelle est nécessaire.", detected: "Détecté le", published: "Publication officielle" };
   const publicationState = getCompetitionPublicationState(indexItems);
   const officialCount = publicationState.officialNotices.filter((item) => !isFutureDate(item)).length;
   const notices = getCompetitionDisplayNotices(indexItems).filter((item) => !isFutureDate(item));
-  const unclassifiedCount = publicationState.unclassifiedNotices.filter((item) => !isFutureDate(item)).length;
-  const dataWarning = unclassifiedCount
+  const reviewCount = publicationState.reviewNotices.filter((item) => !isFutureDate(item)).length;
+  const dataWarning = reviewCount
     ? '<div class="competition-data-warning" role="status"><strong>'
-      + (isAr ? "بيانات التأهيل غير مكتملة" : "Qualification indisponible")
+      + (isAr ? "بعض الإعلانات تتطلب التحقق" : "Certaines annonces nécessitent une vérification")
       + '</strong><p>'
       + (isAr
-        ? `${unclassifiedCount} إعلاناً رسمياً لا يتضمن حالياً بيانات الشهادة والتخصص ونتيجة المطابقة. لم يتم تصنيفها كمطابقة قوية لتجنب إعطاء أهلية غير مؤكدة.`
-        : `${unclassifiedCount} avis officiels sont indexés sans les données détaillées de diplôme, spécialité et résultat de correspondance. Ils ne sont pas présentés comme éligibles afin d’éviter une fausse confirmation.`)
+        ? `${reviewCount} إعلاناً رسمياً تتطلب التحقق اليدوي أو لا تتوفر على معلومات تأهيل كافية. لم يتم تقديم أي منها على أنها مؤهلة دون أدلة كافية.`
+        : `${reviewCount} avis officiels nécessitent une vérification manuelle ou ne disposent pas d’informations de qualification suffisantes. Aucun n’est présenté comme éligible sans éléments suffisants.`)
       + '</p></div>'
     : "";
   const officialSource = configuredSources.find((source) => source.id === "emploi_public_maroc");

@@ -2806,6 +2806,12 @@ function getSpaceFromLocation() {
   const pathname = currentPath.length > 1 && currentPath.endsWith("/")
     ? currentPath.slice(0, -1)
     : currentPath;
+  // Older bookmarks and shared links used /academy. Normalize them to the
+  // canonical recruitment route before resolving the active public space.
+  if (pathname === "/academy") {
+    window.history.replaceState(window.history.state, "", SPACE_PATHS.academy);
+    return "academy";
+  }
   const match = Object.entries(SPACE_PATHS).find(([, path]) => path === pathname);
   if (match) return match[0];
   const legacyHash = window.location.hash.startsWith("#/")

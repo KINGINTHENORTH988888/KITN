@@ -203,6 +203,10 @@ test("monitoring space exposes thematic entry points without public collection d
   assert.match(source, /SPORTS_ONLY_TERMS/);
   assert.match(source, /PUBLIC_SECURITY_TERMS/);
   assert.match(source, /getMoroccoRelationLabel\(item\)/);
+  assert.match(source, /result-read-more/);
+  assert.match(source, /Afficher la suite/);
+  assert.match(source, /result-keywords/);
+  assert.match(source, /Publication originale/);
   assert.match(styles, /\.relation-label/);
   assert.match(styles, /\.watch-topic-grid/);
 });

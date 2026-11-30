@@ -2480,3 +2480,15 @@ Workflow tests : [Tests — run 46307231672](https://github.com/KINGINTHENORTH98
 - La collecte complète n'a pas été déclenchée sur la branche d'audit : le job `collect-and-update` est resté ignoré, conformément à la barrière de sécurité du workflow. La prochaine actualisation complète du rapport doit passer par une collecte autorisée sur la branche principale, après résolution/acceptation des limites OpenAlex 429 et BAM MONIA 403.
 - Conclusion : Al Alam et HCP social ont une preuve de fonctionnement live récente, mais le rapport consolidé demeure périmé et incomplet. Ces deux états sont désormais distingués dans l'audit ; aucune donnée publiée n'a été fabriquée ou modifiée.
 - Références : commit audité `d5d08371225793fb93aef02e8671a91b8368785e` ; workflow intégré [46313043643](https://github.com/KINGINTHENORTH988888/KITN/actions/runs/46313043643) ; tests [46313043663](https://github.com/KINGINTHENORTH988888/KITN/actions/runs/46313043663).
+
+
+## SEO technique — 30 novembre 2026
+
+- [x] Ajouter `web/public/robots.txt` au frontend réellement ciblé par `wrangler.jsonc` (`web/dist`). Le fichier autorise l'exploration publique et déclare le sitemap canonique `https://kitn.pages.dev/sitemap.xml`.
+- [x] Ajouter `web/public/sitemap.xml` avec uniquement les routes statiques confirmées du prototype Astro : accueil, veille, bibliothèque, Academy, favoris et concours/opportunités.
+- [x] Exclure la fiche documentaire dynamique (`/fiche`) du sitemap générique, car elle ne représente pas une page éditoriale stable sans identifiant de ressource.
+- [x] Réaliser les ajouts sur `audit/kitn-quality-review-2026-11`, sans toucher à `main` ni à la production.
+- [ ] Vérifier le build Astro et l'accessibilité HTTP réelle de `/robots.txt` et `/sitemap.xml` sur la preview Cloudflare.
+- [ ] Confirmer la cohérence des URL avec les routes finales après validation de la configuration de déploiement Cloudflare.
+
+**Dernier ajout SEO :** robots.txt et sitemap.xml créés sur la branche d'audit le 30/11/2026. Aucun résultat CI ou contrôle HTTP de preview n'est encore confirmé pour ce changement.

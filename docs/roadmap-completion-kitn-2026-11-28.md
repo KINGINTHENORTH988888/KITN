@@ -113,7 +113,7 @@ Ce document est un état de travail daté, pas une preuve d'état courant. Pour 
 
 ### G — UX, accessibilité, sécurité et performance
 - [ ] Parcours navigateur complet desktop et largeurs 360/390/768 px.
-- [ ] Test FR et AR RTL sur menus, tableaux, graphiques, QCM, modales et pagination.
+- [ ] Test FR et AR RTL sur menus, tableaux, graphiques, filtres de concours, modales et pagination.
 - [ ] Clavier, focus visible, focus trap/restauration, Escape, labels, ARIA et contrastes.
 - [ ] Liens externes, protocoles, nouvelles fenêtres et données importées.
 - [ ] XSS/injection HTML, import JSON, taille de fichier, stockage local et erreurs.
@@ -139,7 +139,7 @@ Ce document est un état de travail daté, pas une preuve d'état courant. Pour 
 - [ ] Confirmer que le projet cible bien Vite racine et non le prototype Astro.
 - [ ] Déployer sur preview seulement et vérifier le SHA servi.
 - [ ] Comparer routes, JSON, compteurs et ressources entre preview et production.
-- [ ] Smoke test : accueil, six espaces, publication, statistiques, recherche, Academy, Veille et endpoints JSON.
+- [ ] Smoke test : accueil, six espaces, publication, statistiques, recherche, Concours & opportunités, Veille et endpoints JSON.
 - [ ] Préparer sauvegarde et rollback.
 - [ ] Réconcilier avec `main` après revue du commit divergent et du diff.
 - [ ] Fusionner uniquement après autorisation explicite ; publier en production uniquement après autorisation explicite.
@@ -161,7 +161,7 @@ Ce document est un état de travail daté, pas une preuve d'état courant. Pour 
 1. A — branche, diff et CI.
 2. B + C — sources, qualité et traçabilité.
 3. D — statistiques.
-4. E + F — espaces publics et Academy.
+4. E + F — espaces publics et Concours & opportunités.
 5. G — audit navigateur, sécurité, accessibilité et performance.
 6. H — contributions/admin si le besoin est confirmé.
 7. I — preview puis production, après accord.
@@ -871,7 +871,7 @@ Lecture statique du snapshot de la branche d'audit (aucun appel aux fournisseurs
 2. Reprendre la couverture des 22 sources activées : actualiser le rapport de santé et traiter les deux sources absentes.
 3. Résoudre les incidents fournisseurs sans contournement : OpenAlex 429 (secret gratuit activé/quota), BAM MONIA 403 (accès autorisé ou alternative officielle), HCP zéro document exploitable.
 4. Vérifier les données statistiques nationales/régionales et les 1 048 séries candidates BAM CKAN par provenance, granularité, unités et périodes.
-5. Compléter l'audit documentaire de l'index, les espaces publics et Academy, puis tests navigateur/mobile/RTL/accessibilité.
+5. Compléter l'audit documentaire de l'index, les espaces publics et Concours & opportunités, puis tests navigateur/mobile/RTL/accessibilité.
 6. Audit sécurité/performance et validation Cloudflare préproduction ; fusion/déploiement seulement après autorisation explicite.
 
 ### Commits de cette séquence
@@ -909,7 +909,7 @@ Lecture statique du snapshot de la branche d'audit (aucun appel aux fournisseurs
 2. Actualiser le rapport de santé des sources et traiter les sources activées absentes du snapshot.
 3. Vérifier les collecteurs et leur provenance/fraîcheur réelle (OpenAlex, HCP, BAM MONIA/CKAN, MEF, World Bank, etc.).
 4. Vérifier la qualité métier des séries nationales/régionales et des jeux BAM, puis la bibliothèque/index documentaire.
-5. Finaliser les espaces publics, Academy, navigation, mobile, RTL arabe, accessibilité et sécurité.
+5. Finaliser les espaces publics, Concours & opportunités, navigation, mobile, RTL arabe, accessibilité et sécurité.
 6. Audit de performance, configuration Cloudflare, sauvegardes, préproduction ; fusion et déploiement seulement avec autorisation explicite.
 
 

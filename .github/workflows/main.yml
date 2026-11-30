@@ -56,8 +56,7 @@ jobs:
   validate-pull-request:
     # Le workflow HCP pousse un commit de données marqué ; ne pas relancer
     # toute la validation pour ce seul commit généré.
-    needs: [publish-source-health-snapshot]
-    if: always() && (needs.publish-source-health-snapshot.result == 'success' || needs.publish-source-health-snapshot.result == 'skipped') && ((github.event_name == 'pull_request' && !contains(github.event.pull_request.head.commit.message, '[skip hcp data refresh]')) || github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    if: (github.event_name == 'pull_request' && !contains(github.event.pull_request.head.commit.message, '[skip hcp data refresh]')) || github.event_name == 'push' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout pull request
@@ -65,7 +64,7 @@ jobs:
         with:
           # Validate the exact reviewed head. The branch already contains the
           # current main history; avoid a stale synthetic PR merge snapshot.
-          ref: ${{ needs.publish-source-health-snapshot.result == 'success' && github.ref_name || github.event.pull_request.head.sha || github.sha }}
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
 
       - name: Set up Python
         uses: actions/setup-python@v7.1.0
@@ -342,50 +341,3 @@ jobs:
         run: |
           echo "No git add, commit, push, or deployment command exists in this job."
           git status --short
-
-  # One-time, explicitly approved publication of the latest read-only audit artifact.
-  publish-source-health-snapshot:
-    if: github.event_name == 'push' && github.ref_name == 'audit/kitn-reconciled-main-2026-11-29' && contains(github.event.head_commit.message, '[publish-source-health-snapshot]')
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: write
-      actions: read
-    steps:
-      - name: Checkout exact publication request
-        uses: actions/checkout@v7.0.1
-        with:
-          ref: ${{ github.sha }}
-          persist-credentials: true
-
-      - name: Download the audited 22-source health artifact
-        uses: actions/download-artifact@v4
-        with:
-          name: kitn-fresh-source-health-c07ac840d58380b60b7b042579a2c6a4167918e4
-          path: /tmp/kitn-health
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          repository: ${{ github.repository }}
-          run-id: 46335340729
-
-      - name: Validate and publish only the two approved snapshots
-        env:
-          TARGET_BRANCH: ${{ github.ref_name }}
-        run: |
-          set -euo pipefail
-          test -s /tmp/kitn-health/data/sources-health.json
-          test -s /tmp/kitn-health/public/data/sources-health.json
-          cmp --silent /tmp/kitn-health/data/sources-health.json /tmp/kitn-health/public/data/sources-health.json
-          cp /tmp/kitn-health/data/sources-health.json data/sources-health.json
-          cp /tmp/kitn-health/public/data/sources-health.json public/data/sources-health.json
-          rm -f tests/publish_source_health_once.txt
-          PYTHONPATH=. python scripts/validate_sources_health.py --strict --max-age-hours 24
-          PYTHONPATH=. python -m unittest discover -s tests -p 'test_sources_health.py' -v
-          git add data/sources-health.json public/data/sources-health.json tests/publish_source_health_once.txt
-          if git diff --cached --quiet; then
-            echo "The approved source-health snapshots are already current."
-          else
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git commit -m "data: publish verified 22-source health snapshot [skip ci]"
-            git push origin "HEAD:refs/heads/${TARGET_BRANCH}"
-          fi

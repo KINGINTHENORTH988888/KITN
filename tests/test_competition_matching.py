@@ -298,10 +298,6 @@ class TestCompetitionMatching(unittest.TestCase):
         self.assertEqual(result["status"], "hors_profil")
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
     def test_missing_official_grade_or_administration_is_review_not_out_of_profile(self):
         for missing in ("grade", "administration"):
             notice = {
@@ -315,3 +311,7 @@ if __name__ == "__main__":
             result = classify_competition_notice(notice)
             self.assertEqual(result["status"], "a_verifier")
             self.assertFalse(result["eligibility_certified"])
+
+
+if __name__ == "__main__":
+    unittest.main()

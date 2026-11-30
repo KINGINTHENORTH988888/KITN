@@ -83,6 +83,7 @@ test("les avis officiels incomplets restent visibles, détaillés et clairement 
   await expect(first.locator(".competition-administration")).not.toBeEmpty();
   await expect(first.locator(".competition-fields")).toContainText("Nombre de postes");
   await expect(first.locator(".competition-fields")).toContainText("Date limite");
+  await expect(first.locator(".competition-fields")).toContainText("Non extrait — consulter l'avis officiel");
   await expect(first.locator('a[href*="emploi-public.ma"]')).toHaveCount(2);
   await expect(page.locator(".competition-source-health")).toHaveCount(0);
 

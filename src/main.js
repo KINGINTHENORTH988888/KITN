@@ -2305,8 +2305,37 @@ function render() {
 
     </main>
 
-    <footer class="footer">
-      <span>${escapeHtml(c.footerCopy)}</span>
+    <footer class="footer footer--expanded">
+      <div class="footer-main">
+        <div class="footer-brand">
+          <a class="brand" href="/" data-space-id="all"><span class="brand-mark">K</span><span>KITN</span></a>
+          <p>${lang === "ar" ? "منصة مستقلة تجمع الأخبار والبيانات والدراسات والموارد لفهم القضايا المعاصرة." : "Une plateforme indépendante qui rassemble actualité, données, études et ressources pour mieux comprendre les enjeux contemporains."}</p>
+          <span class="footer-independent">${lang === "ar" ? "مشروع مستقل" : "Projet indépendant"}</span>
+        </div>
+        <div class="footer-column">
+          <h3>${lang === "ar" ? "استكشف KITN" : "Explorer KITN"}</h3>
+          <button type="button" data-space-id="veille">${lang === "ar" ? "الأخبار والرصد" : "Actualité & veille"}</button>
+          <button type="button" data-space-id="science">${lang === "ar" ? "الدراسات والبحث" : "Études & recherche"}</button>
+          <button type="button" data-space-id="chiffres">${lang === "ar" ? "المغرب بالأرقام" : "Maroc en chiffres"}</button>
+          <button type="button" data-space-id="bibliotheque">${lang === "ar" ? "المكتبة" : "Bibliothèque"}</button>
+          <button type="button" data-space-id="academy">${lang === "ar" ? "المباريات والفرص" : "Concours & opportunités"}</button>
+        </div>
+        <div class="footer-column">
+          <h3>${lang === "ar" ? "حول المنصة" : "À propos"}</h3>
+          <a href="#portal-hub">${lang === "ar" ? "رسالة KITN" : "Notre mission"}</a>
+          <a href="#methodology">${lang === "ar" ? "المنهجية والمصادر" : "Sources & méthodologie"}</a>
+          <a href="https://github.com/KINGINTHENORTH988888/KITN/issues/new" target="_blank" rel="noopener noreferrer">${lang === "ar" ? "اقتراح أو الإبلاغ عن خطأ" : "Suggestion / signaler une erreur"}</a>
+        </div>
+        <div class="footer-column footer-column--note">
+          <h3>${lang === "ar" ? "مبادئنا" : "Nos principes"}</h3>
+          <p>${lang === "ar" ? "التحقق من المصادر، توضيح السياق، احترام حقوق النشر، وعدم اختلاق البيانات." : "Vérifier les sources, expliquer le contexte, respecter les droits de publication et ne jamais inventer de données."}</p>
+          <p>${lang === "ar" ? "KITN غير تابعة لأي إدارة أو مؤسسة عمومية." : "KITN n’est affiliée à aucune administration ni institution publique."}</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>${escapeHtml(c.footerCopy)}</span>
+        <span>${lang === "ar" ? "المحتوى لأغراض المعلومات والتوثيق." : "Contenus proposés à des fins d’information et de documentation."}</span>
+      </div>
     </footer>
   `;
   document.body.classList.toggle("is-article-view", Boolean(activeArticleItem));

@@ -2495,3 +2495,13 @@ Workflow tests : [Tests — run 46307231672](https://github.com/KINGINTHENORTH98
 - [ ] Enrichir les 24 avis depuis leurs pages/PDF officiels, champ par champ, en gardant les valeurs absentes en « À vérifier » ; vérifier les dates limites et les postes avant d'afficher une candidature comme ouverte.
 
 Commit correctif : edf16f4 — fix(concours): display incomplete official notices for manual review.
+
+
+### Enrichissement vérifié d'un avis officiel — 30 novembre 2026
+- Source primaire consultée : page Emploi Public de l'avis « Administrateur 2ème grade – échelle 11 », Ministère de la Santé et de la Protection sociale, code C 44901/26 : https://www.emploi-public.ma/fr/concours/details/452b86be-aaab-4f8d-aa06-cf054908b8ca.
+- La page officielle indique : publication le 24 novembre 2026, 100 postes, dépôt avant le 31 décembre 2026 à 16:30, concours le 17 janvier 2027, grade Administrateur 2ème grade – échelle 11, spécialité « administrateur ».
+- L'arrêté PDF officiel (3 pages) précise la ventilation des 100 postes : Sciences administratives et financières (50), Droit du contentieux (20), Audit et contrôle de gestion (15), Logistique (7), Communication (8). Il exige un diplôme de niveau Master / Master spécialisé ou équivalent selon la formulation de l'arrêté.
+- Enrichissement ajouté dans `data/index/search-index.json` pour l'identifiant `kitn_60847e783da0d52c` : administration, grade, diplôme, spécialités et volumes, échéance, date du concours, code, liens officiels et provenance PDF.
+- Garde-fou profil : statut conservé à `a_verifier`, `eligibility_certified: false`. Le Master MSMCE n'est pas assimilé automatiquement à une spécialité de l'arrêté ; la correspondance doit être vérifiée humainement à partir du diplôme exact et du texte intégral.
+- Test de non-régression ajouté : vérifie les faits publiés, le lien PDF officiel et l'absence de certification d'éligibilité.
+- Limite : l'index conserve son horodatage de génération d'origine (29 novembre) ; cet enrichissement manuel ciblé ne constitue pas une collecte générale ni une actualisation de l'ensemble des 24 avis.

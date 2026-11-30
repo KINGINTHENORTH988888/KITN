@@ -59,10 +59,11 @@ const updatedFormatted = indexData.updated_at
 
     <div class="poles-grid">
       {polesEntries.map(([key, labels]) => {
-        const count = publicItems.filter((i) => i.pole === key).length;
+        const countFr = publicItems.filter((i) => i.pole === key && i.langue_originale === 'fr').length;
+        const countAr = publicItems.filter((i) => i.pole === key && i.langue_originale === 'ar').length;
         return (
           <a href={`/veille?pole=${encodeURIComponent(key)}`} class="card pole-card">
-            <span class="pole-count">{count}</span>
+            <span class="pole-count" data-fr={countFr} data-ar={countAr}>{countFr}</span>
             <h3 data-fr={labels.fr} data-ar={labels.ar}>{labels.fr}</h3>
           </a>
         );

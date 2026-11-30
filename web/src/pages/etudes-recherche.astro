@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { loadSearchIndex, isPubliclyVisibleItem } from '../lib/data';
-import { getPoleLabel, POLE_LABELS, UI_TEXT } from '../lib/i18n';
+import { UI_TEXT } from '../lib/i18n';
 
 const indexData = loadSearchIndex();
 const items = indexData.items

@@ -204,6 +204,7 @@ def audit_statistics_semantics(dataset: Any, *, max_candidates: int = 100) -> di
         },
         "outlier_review": {
             "series_with_candidates": len(outlier_candidates),
+            "candidate_observation_count": sum(row["candidate_count"] for row in outlier_candidates),
             "series": outlier_candidates[:max_candidates],
             "truncated": len(outlier_candidates) > max_candidates,
             "note": "3-IQR flags are review candidates only; no observation is removed or corrected.",

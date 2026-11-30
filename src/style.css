@@ -3080,3 +3080,5 @@ html, body { width: 100%; min-width: 0; overflow-x: clip; }
 .stats-methodology-details,.regional-methodology-details { margin:.7rem 0 0; padding:.65rem .85rem; border:1px solid var(--border,#e3e7e2); border-radius:.75rem; background:var(--surface-soft,#f8faf7); }
 .stats-methodology-details summary,.regional-methodology-details summary { color:#53665a; font-size:.8rem; font-weight:650; cursor:pointer; }
 .stats-source-note,.regional-legend,.regional-methodology-note { margin:.65rem 0 .1rem; color:var(--text-muted,#59645d); font-size:.78rem; line-height:1.7; }
+
+.footer-brand .brand{gap:.55rem}.footer-brand-name{letter-spacing:.04em}

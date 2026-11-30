@@ -249,7 +249,7 @@ test("global statistic shortcuts use the guarded delegated navigation path", () 
   assert.match(source, /render\(\)[\s\S]*window\.history\.pushState/);
   assert.doesNotMatch(source, /querySelectorAll\("\[data-global-stat\]"\)/);
   const delegatedHandler = source.slice(source.indexOf('document.addEventListener("click", (event) => {'), source.indexOf('render();\\ninitSourceHealth();'));
-  assert.doesNotMatch(delegatedHandler, /window\\.history\\.pushState\\(\\{ kitnSpace: "chiffres" \\}/);
+  assert.doesNotMatch(delegatedHandler, /window\.history\.pushState\(\{ kitnSpace: "chiffres" \}/);
 });
 
 test("mobile navigation exposes its controlled region and restores keyboard focus", () => {

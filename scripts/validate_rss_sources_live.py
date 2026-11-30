@@ -49,7 +49,7 @@ def main() -> int:
     sources = json.loads(path.read_text(encoding="utf-8"))
     feeds = [
         source for source in sources
-        if source.get("enabled") is True
+        if (source.get("enabled") is True or source.get("validation_candidate") is True)
         and source.get("target_space") == "veille"
         and source.get("type") == "rss_atom"
     ]
@@ -57,7 +57,7 @@ def main() -> int:
         print("Aucun flux RSS de veille activé.")
         return 0
 
-    print(f"Validation de {len(feeds)} flux RSS/Atom activés.")
+    print(f"Validation de {len(feeds)} flux RSS/Atom activés ou candidats.")
     failures = []
     with concurrent.futures.ThreadPoolExecutor(max_workers=6) as executor:
         results = list(executor.map(validate_source, feeds))

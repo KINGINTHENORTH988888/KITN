@@ -8,7 +8,7 @@ const styles = await readFile(new URL("../src/style.css", import.meta.url), "utf
 const htmlShell = await readFile(new URL("../index.html", import.meta.url), "utf8");
 const searchSource = await readFile(new URL("../src/search.js", import.meta.url), "utf8");
 const knowledgeSource = await readFile(new URL("../src/knowledge-connections.js", import.meta.url), "utf8");
-const astroCompetitionSource = await readFile(new URL("../web/src/pages/academy.astro", import.meta.url), "utf8");
+const astroCompetitionSource = await readFile(new URL("../web/src/pages/concours-opportunites.astro", import.meta.url), "utf8");
 const spacesMatch = source.match(/const SPACES = \{([\s\S]*?)\n\};/);
 
 
@@ -81,7 +81,7 @@ test("dedicated spaces have clean URLs and browser history navigation", () => {
   assert.ok(source.includes('chiffres: "/maroc-en-chiffres"'));
   assert.ok(source.includes('science: "/etudes-recherche"'));
   assert.ok(source.includes('bibliotheque: "/bibliotheque"'));
-  assert.ok(source.includes('academy: "/academy"'));
+  assert.ok(source.includes('academy: "/concours-opportunites"'));
   assert.match(source, /window\.history\.pushState/);
   assert.match(source, /window\.addEventListener\("popstate"/);
   assert.match(source, /function getSpaceFromLocation\(\)/);

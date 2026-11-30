@@ -256,3 +256,87 @@ jobs:
           else
             echo "Aucun changement détecté à pousser."
           fi
+
+  audit-source-health-preview:
+    # Exécuter la collecte complète uniquement dans le runner éphémère de cette PR.
+    # Aucun snapshot ne peut être poussé : permissions contents: read et aucun git commit/push.
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'audit/kitn-reconciled-main-2026-11-29'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout exact reviewed head
+        uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+
+      - name: Verify isolated review revision
+        run: |
+          test "$GITHUB_HEAD_REF" = "audit/kitn-reconciled-main-2026-11-29"
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha }}"
+          echo "Read-only runner; generated files remain temporary."
+
+      - name: Set up Python
+        uses: actions/setup-python@v7.1.0
+        with:
+          python-version: "3.11"
+
+      - name: Install repository Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+
+      - name: Remove checked-out health snapshots from runner workspace
+        run: |
+          rm -f data/sources-health.json public/data/sources-health.json
+          test ! -e data/sources-health.json
+          test ! -e public/data/sources-health.json
+
+      - name: Run isolated 22-source pipeline
+        env:
+          KITN_DOI_ENRICHMENT_LIMIT: "0"
+        run: PYTHONPATH=. python -m pipeline.run_pipeline
+
+      - name: Enforce complete and fresh diagnostics
+        run: |
+          PYTHONPATH=. python scripts/validate_sources_health.py --strict --max-age-hours 24
+          cmp --silent data/sources-health.json public/data/sources-health.json
+          python - <<'PY'
+          import json
+          from collections import Counter
+          from pathlib import Path
+
+          configured = json.loads(Path("data/sources.json").read_text(encoding="utf-8"))
+          report = json.loads(Path("data/sources-health.json").read_text(encoding="utf-8"))
+          active = [item for item in configured if item.get("enabled", True) is not False]
+          rows = report.get("sources", [])
+          counts = Counter(row.get("status") for row in rows)
+          print("FRESH SOURCE DIAGNOSTICS:", json.dumps({
+              "active_sources": len(active),
+              "diagnostic_rows": len(rows),
+              "updated_at": report.get("updated_at"),
+              "status_counts": dict(counts),
+              "total_fetched": report.get("total_fetched"),
+              "total_accepted": report.get("total_accepted"),
+          }, ensure_ascii=False, sort_keys=True))
+          if len(active) != len(rows):
+              raise SystemExit("Fresh diagnostics do not cover every active source.")
+          PY
+
+      - name: Upload fresh health report for review only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kitn-fresh-source-health-${{ github.event.pull_request.head.sha }}
+          path: |
+            data/sources-health.json
+            public/data/sources-health.json
+          if-no-files-found: warn
+          retention-days: 3
+
+      - name: Confirm no repository write or deployment
+        if: always()
+        run: |
+          echo "No git add, commit, push, or deployment command exists in this job."
+          git status --short

@@ -63,7 +63,6 @@ def classify_competition_notice(notice: dict) -> dict:
     specialty = _norm(notice.get("specialty"))
     conditions = _norm(notice.get("conditions"))
     combined = " ".join((title, grade, administration))
-    full_requirements = " ".join((diploma, specialty, conditions))
 
     categories = []
     has_admin_second_grade = bool(_contains(combined, tuple(_norm(x) for x in ADMIN_GRADE_TOKENS)))

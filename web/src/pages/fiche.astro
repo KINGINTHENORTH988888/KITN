@@ -119,7 +119,7 @@ const indexData = loadSearchIndex();
       const params = new URLSearchParams(window.location.search);
       const id = params.get('id');
 
-      const item = id ? allItems.find((x) => x.id === id) : undefined;
+      const item = id ? allItems.find((x) => x.id === id && x.langue_originale === lang) : undefined;
       if (!item) {
         container.innerHTML = `<p class="muted">${escapeHtml(t.noResults)}</p>`;
         return;

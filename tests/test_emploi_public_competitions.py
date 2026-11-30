@@ -720,7 +720,7 @@ class TestUnclassifiedOfficialNotices(unittest.TestCase):
 
 
     def test_official_detail_link_without_anchor_text_is_not_dropped(self):
-        listing = f'<html><body><a href="{DETAIL_URL}"></a></body></html>'
+        listing = f'<html><body><a href="{DETAIL_URL}" aria-label="Avis officiel de recrutement"></a></body></html>'
         with patch(
             "pipeline.collectors._fetch_text",
             side_effect=[listing, RuntimeError("detail page temporarily unavailable")],

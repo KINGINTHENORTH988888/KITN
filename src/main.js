@@ -2417,9 +2417,15 @@ function render() {
         </div>
         <div class="footer-column">
           <h3>${lang === "ar" ? "حول المنصة" : "À propos"}</h3>
-          <a href="#portal-hub">${lang === "ar" ? "رسالة KITN" : "Notre mission"}</a>
-          <a href="#portal-hub">${lang === "ar" ? "رسالة KITN ومنهجيتها" : "Mission & principes éditoriaux"}</a>
-          <a href="https://github.com/KINGINTHENORTH988888/KITN/issues/new" target="_blank" rel="noopener noreferrer">${lang === "ar" ? "اقتراح أو الإبلاغ عن خطأ" : "Suggestion / signaler une erreur"}</a>
+          <a href="/pages/informations.html#mission">${lang === "ar" ? "رسالتنا" : "Notre mission"}</a>
+          <a href="/pages/informations.html#methodologie">${lang === "ar" ? "المصادر والمنهجية" : "Sources & méthodologie"}</a>
+          <a href="/pages/informations.html#conditions">${lang === "ar" ? "شروط الاستخدام" : "Conditions d’utilisation"}</a>
+          <a href="/pages/informations.html#mentions">${lang === "ar" ? "البيانات القانونية" : "Mentions légales"}</a>
+        </div>
+        <div class="footer-column">
+          <h3>${lang === "ar" ? "الخصوصية والتواصل" : "Confidentialité & contact"}</h3>
+          <a href="/pages/informations.html#confidentialite">${lang === "ar" ? "الخصوصية" : "Confidentialité"}</a>
+          <a href="/pages/informations.html#contact">${lang === "ar" ? "اقتراح أو الإبلاغ عن خطأ" : "Suggestion / signaler une erreur"}</a>
         </div>
         <div class="footer-column footer-column--note">
           <h3>${lang === "ar" ? "مبادئنا" : "Nos principes"}</h3>

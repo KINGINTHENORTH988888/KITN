@@ -30,6 +30,16 @@ test("recruitment space presents official competitions instead of lessons or qui
   assert.doesNotMatch(source, /activeTrack\.lessons|activeQuizQuestion|data-academy-export|ACADEMY_PROGRESS_KEY/);
 });
 
+test("recruitment empty state links to the official Emploi Public listing without inventing notices", () => {
+  assert.match(source, /browse: "Consulter tous les avis officiels sur Emploi Public"/);
+  assert.match(source, /browse: "تصفح جميع إعلانات التوظيف الرسمية على بوابة التشغيل العمومي"/);
+  assert.match(source, /configuredSources\.find\(\(source\) => source\.id === "emploi_public_maroc"\)/);
+  assert.match(source, /isSafeHttpUrl\(officialSource\?\.url\)/);
+  assert.match(source, /class="competition-empty"><p>' \+ labels\.empty/);
+  assert.match(source, /target="_blank" rel="noopener noreferrer">' \+ labels\.browse/);
+  assert.match(source, /item\.concours\.matching\.status === "correspondance_forte"/);
+});
+
 test("PDF diploma extraction uncertainty is visible in both recruitment interfaces", () => {
   assert.match(source, /diploma_extraction_status === "no_degree_evidence"/);
   assert.match(source, /competition-pdf-review-note/);

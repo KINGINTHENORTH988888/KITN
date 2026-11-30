@@ -8,7 +8,7 @@ export function isFuturePublication(item, referenceDate) {
   if (item?.date_anomalie === true || item?.date_statut === "date_future_a_verifier") return true;
 
   const raw = String(item?.date_publication ?? "").trim();
-  const match = raw.match(/^(\\d{4})(?:-(\\d{2})(?:-(\\d{2}))?)?/);
+  const match = raw.match(/^(\d{4})(?:-(\d{2})(?:-(\d{2}))?)?/);
   if (!match) return false;
 
   const [, yearText, monthText, dayText] = match;
@@ -25,7 +25,7 @@ export function isFuturePublication(item, referenceDate) {
     parsed.getUTCDate() !== day
   ) return false;
 
-  const today = typeof referenceDate === "string" && /^\\d{4}-\\d{2}-\\d{2}$/.test(referenceDate)
+  const today = typeof referenceDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(referenceDate)
     ? referenceDate
     : new Intl.DateTimeFormat("en-CA", {
         timeZone: "Africa/Casablanca",

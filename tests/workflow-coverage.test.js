@@ -112,6 +112,7 @@ test("full source-health audit runs only on the review PR in a read-only tempora
   for (const expected of [
     "github.event_name == 'pull_request'",
     "github.event.pull_request.head.ref == 'audit/kitn-reconciled-main-2026-11-29'",
+    "github.event.pull_request.head.repo.full_name == github.repository",
     "permissions:",
     "contents: read",
     "github.event.pull_request.head.sha",
@@ -130,7 +131,14 @@ test("full source-health audit runs only on the review PR in a read-only tempora
     "the isolated pipeline must not reuse stale health snapshots",
   );
   assert.ok(!previewJob.includes("contents: write"));
-  assert.ok(!previewJob.includes("secrets."));
+  assert.ok(
+    previewJob.includes("OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}"),
+    "the trusted read-only audit may receive the optional OpenAlex key",
+  );
+  assert.ok(
+    !previewJob.split("\\n").some((line) => /echo.*OPENALEX_API_KEY/.test(line)),
+    "the audit must never print the OpenAlex key",
+  );
   assert.ok(
     !previewJob.split("\\n").some((line) => /^\\s*git (?:add|commit|push)\\b/.test(line)),
     "the isolated audit must never write generated data back to Git",

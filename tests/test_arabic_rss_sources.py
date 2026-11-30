@@ -88,5 +88,55 @@ class TestArabicPressSources(unittest.TestCase):
         self.assertIn("تدخل أمني", items[0]["abstract"])
 
 
+    def test_hespress_ar_uses_official_rss_and_keeps_public_affairs_filters(self):
+        config_path = Path(__file__).resolve().parents[1] / "data" / "sources.json"
+        sources = json.loads(config_path.read_text(encoding="utf-8"))
+        source = next(item for item in sources if item.get("id") == "hespress_ar")
+
+        self.assertTrue(source["enabled"])
+        self.assertEqual(source["type"], "rss_atom")
+        self.assertEqual(source["url"], "https://www.hespress.com/feed")
+        self.assertEqual(source["domain"], "www.hespress.com")
+        self.assertEqual(source["target_space"], "veille")
+        self.assertEqual(source["lang_hint"], "ar")
+        self.assertEqual(source["default_doc_type"], "article_presse")
+        self.assertIn("الشرطة", source["include_title_tokens"])
+        self.assertIn("الميزانية", source["include_title_tokens"])
+        self.assertIn("كرة القدم", source["exclude_title_tokens"])
+
+        feed = """<?xml version="1.0" encoding="UTF-8"?>
+        <rss version="2.0"><channel>
+          <item>
+            <title>الشرطة تعلن إجراءات جديدة لتعزيز الأمن في المدن</title>
+            <link>https://www.hespress.com/security-example.html</link>
+            <description>إجراءات مرتبطة بالأمن والسلامة العامة.</description>
+            <pubDate>Mon, 30 Nov 2026 02:20:00 +0000</pubDate>
+          </item>
+          <item>
+            <title>مباراة كرة القدم تنتهي بفوز الفريق المحلي</title>
+            <link>https://www.hespress.com/sport-example.html</link>
+            <description>تفاصيل اللقاء الرياضي.</description>
+            <pubDate>Mon, 30 Nov 2026 02:10:00 +0000</pubDate>
+          </item>
+          <item>
+            <title>مقال ثقافي حول السينما المغربية</title>
+            <link>https://www.hespress.com/culture-example.html</link>
+            <description>قراءة في الإنتاج السينمائي.</description>
+            <pubDate>Mon, 30 Nov 2026 02:00:00 +0000</pubDate>
+          </item>
+        </channel></rss>"""
+
+        with patch("pipeline.collectors._fetch_text", return_value=feed):
+            items = collect_rss_atom(source)
+
+        self.assertEqual(len(items), 1)
+        self.assertEqual(items[0]["title"], "الشرطة تعلن إجراءات جديدة لتعزيز الأمن في المدن")
+        self.assertEqual(items[0]["url"], "https://www.hespress.com/security-example.html")
+        self.assertEqual(items[0]["source_lang_hint"], "ar")
+        self.assertEqual(items[0]["espace"], "veille")
+        self.assertEqual(items[0]["default_doc_type"], "article_presse")
+        self.assertEqual(items[0]["published_date"], "2026-11-30")
+
+
 if __name__ == "__main__":
     unittest.main()

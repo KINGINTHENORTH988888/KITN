@@ -15,7 +15,7 @@ const indicators = [...new Map(regionalSeries.map((item) => [item.indicator_code
   methodology_note_ar: item.methodology_note_ar || ''
 }])).values()];
 const regionsCount = new Set(regionalSeries.map((item) => item.geography_code)).size;
-const qualityLabels = {
+const qualityLabels: Record<string, { fr: string; ar: string }> = {
   standard: { fr: 'Standard', ar: 'عادي' },
   medium_significance: { fr: 'Significativité moyenne', ar: 'دلالة إحصائية متوسطة' },
   not_available: { fr: 'Non disponible', ar: 'غير متاح' },

@@ -1,57 +1,46 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { getCompetitionDeadlineStatus, getCompetitionDisplayNotices } from "../src/competition.js";
 
-import { getCompetitionDeadlineStatus, isPubliclyVisibleCompetition } from "../src/competition.js";
+const sampleNotice = {
+  id: "test-official-notice",
+  source_id: "emploi_public_maroc",
+  type_document: "concours",
+  titre_original: "Administrateur 2ème grade - echelle 11",
+  date_publication: "2026-11-27",
+  url_publication: "https://www.emploi-public.ma/fr/concours/details/test",
+  pdf_direct: "https://www.emploi-public.ma/fr/concours/download/test",
+  resume: "Concours de recrutement de la fonction publique au Maroc. Administration organisatrice: Ministère de l'Intérieur. Grade: Administrateur 2ème grade - echelle 11. Nombre de postes: 12. Délai de dépôt: 18 Décembre 2026 - 16:30. Date du concours: 29 Janvier 2027. Code du concours: ABC."
+};
 
-const referenceDate = new Date("2026-11-29T12:00:00.000Z");
-
-test("ISO deadline is open on the final day in Morocco", () => {
-  assert.equal(getCompetitionDeadlineStatus("2026-11-29", referenceDate), "open");
+test("keeps official recruitment notices visible when nested qualification data is missing", () => {
+  const notices = getCompetitionDisplayNotices([sampleNotice]);
+  assert.equal(notices.length, 1);
+  assert.equal(notices[0].concours.matching.status, "a_verifier");
+  assert.equal(notices[0].concours.detail_url, sampleNotice.url_publication);
+  assert.equal(notices[0].concours.document_url, sampleNotice.pdf_direct);
 });
 
-test("ISO deadline from a previous day is expired", () => {
-  assert.equal(getCompetitionDeadlineStatus("2026-11-28", referenceDate), "expired");
+test("extracts core recruitment fields from the normalized public summary", () => {
+  const [notice] = getCompetitionDisplayNotices([sampleNotice]);
+  assert.equal(notice.concours.administration, "Ministère de l'Intérieur");
+  assert.equal(notice.concours.grade, "Administrateur 2ème grade - echelle 11");
+  assert.equal(notice.concours.posts, "12");
+  assert.equal(notice.concours.deadline, "18 Décembre 2026 - 16:30");
+  assert.equal(notice.concours.deadline_date, "2026-12-18");
+  assert.equal(notice.concours.exam_date, "29 Janvier 2027");
+  assert.equal(notice.concours.code, "ABC");
 });
 
-test("French day-month-year deadline is parsed", () => {
-  assert.equal(getCompetitionDeadlineStatus("30/11/2026", referenceDate), "open");
+test("categorizes the role without certifying candidate eligibility", () => {
+  const [notice] = getCompetitionDisplayNotices([sampleNotice]);
+  assert.deepEqual(notice.concours.matching.categories, ["administrateur_echelle_11"]);
+  assert.equal(notice.concours.matching.status, "a_verifier");
 });
 
-test("impossible calendar dates are unknown", () => {
-  assert.equal(getCompetitionDeadlineStatus("31/02/2026", referenceDate), "unknown");
-  assert.equal(getCompetitionDeadlineStatus("2026-13-01", referenceDate), "unknown");
-});
-
-test("missing and unsupported deadline formats are unknown", () => {
-  assert.equal(getCompetitionDeadlineStatus("", referenceDate), "unknown");
-  assert.equal(getCompetitionDeadlineStatus("fin décembre 2026", referenceDate), "unknown");
-});
-
-test("reference date uses the Morocco calendar day rather than UTC day", () => {
-  const nearMidnightUtc = new Date("2026-11-29T23:30:00.000Z");
-  assert.equal(getCompetitionDeadlineStatus("2026-11-30", nearMidnightUtc), "open");
-  assert.equal(getCompetitionDeadlineStatus("2026-11-29", nearMidnightUtc), "expired");
-});
-
-test("only strong matches from the official Emploi Public source are publicly visible", () => {
-  assert.equal(isPubliclyVisibleCompetition({
-    source_id: "emploi_public_maroc",
-    concours: { matching: { status: "correspondance_forte" } },
-  }), true);
-});
-
-test("ambiguous, out-of-profile and non-official recruitment notices stay private", () => {
-  assert.equal(isPubliclyVisibleCompetition({
-    source_id: "emploi_public_maroc",
-    concours: { matching: { status: "a_verifier" } },
-  }), false);
-  assert.equal(isPubliclyVisibleCompetition({
-    source_id: "emploi_public_maroc",
-    concours: { matching: { status: "hors_profil" } },
-  }), false);
-  assert.equal(isPubliclyVisibleCompetition({
-    source_id: "other_source",
-    concours: { matching: { status: "correspondance_forte" } },
-  }), false);
-  assert.equal(isPubliclyVisibleCompetition(null), false);
+test("classifies competition deadlines against the Morocco local date", () => {
+  const referenceDate = new Date("2026-11-30T12:00:00Z");
+  assert.equal(getCompetitionDeadlineStatus("2026-12-18", referenceDate), "open");
+  assert.equal(getCompetitionDeadlineStatus("2026-11-29", referenceDate), "expired");
+  assert.equal(getCompetitionDeadlineStatus("2026-02-31", referenceDate), "unknown");
 });

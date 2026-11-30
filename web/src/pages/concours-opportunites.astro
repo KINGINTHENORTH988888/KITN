@@ -13,11 +13,17 @@ const sourceStatusLabel = employmentSource?.status === 'ok'
     : employmentSource?.status === 'error'
       ? { fr: 'En erreur', ar: 'خطأ في المصدر' }
       : { fr: 'Non vérifiée', ar: 'غير متحقق منها' };
-const competitions = indexData.items.filter((item) =>
+const officialNotices = indexData.items.filter((item) =>
   item.source_id === 'emploi_public_maroc'
-  && item.concours?.matching
-  && item.concours.matching.status === 'correspondance_forte'
+  && item.type_document === 'concours'
   && !hasFuturePublicationDate(item)
+);
+const competitions = officialNotices.filter((item) =>
+  item.concours?.matching
+  && item.concours.matching.status === 'correspondance_forte'
+);
+const unclassifiedNotices = officialNotices.filter((item) =>
+  !item.concours?.matching || typeof item.concours.matching.status !== 'string'
 );
 
 const t = UI_TEXT.fr;
@@ -114,7 +120,13 @@ function categoryLabel(category: string): { fr: string; ar: string } {
       <button type="button" data-filter="category:irat" data-i18n="competitionIrat">{t.competitionIrat}</button>
       <button type="button" data-filter="category:commissaire_dgsn" data-i18n="competitionDgsn">{t.competitionDgsn}</button>
     </div>
-    <p class="competition-count" id="competition-count">{competitions.length} annonce(s)</p>
+    <p class="competition-count" id="competition-count">{competitions.length} / {officialNotices.length} annonce(s) qualifiée(s) / officielle(s)</p>
+    {unclassifiedNotices.length > 0 && (
+      <p class="competition-data-warning" role="status">
+        <strong>Qualification indisponible</strong>
+        {unclassifiedNotices.length} avis officiels sont indexés sans les données détaillées de diplôme, spécialité et résultat de correspondance. Ils restent à vérifier et ne sont pas présentés comme éligibles.
+      </p>
+    )}
     <p class="competition-source-health">
       <span data-fr="Dernière vérification de la source Emploi Public" data-ar="آخر تحقق من مصدر التشغيل العمومي">Dernière vérification de la source Emploi Public</span>
       · {employmentSource?.checked_at || '—'}

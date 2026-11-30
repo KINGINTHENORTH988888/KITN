@@ -36,7 +36,7 @@ const formattedDate = dataset.generated_at ? dataset.generated_at.slice(0, 10) :
     <article class="card summary-card"><strong>{formattedDate}</strong><span data-fr="Dernière génération du jeu" data-ar="تاريخ إعداد البيانات">Dernière génération du jeu</span></article>
   </section>
 
-  {#if indicators.length > 0}
+  {indicators.length > 0 ? (
     <section class="card data-panel">
       <div class="panel-head">
         <div>
@@ -81,12 +81,12 @@ const formattedDate = dataset.generated_at ? dataset.generated_at.slice(0, 10) :
         {indicators.map((indicator) => { const source = regionalSeries.find((item) => item.indicator_code === indicator.code); return source ? <a href={source.source_url} target="_blank" rel="noopener noreferrer" data-indicator={indicator.code} hidden={indicator.code !== firstIndicator} data-fr={source.source_name} data-ar={source.source_name_ar || source.source_name}>{source.source_name} ↗</a> : null; })}
       </div>
     </section>
-  {:else}
+  ) : (
     <section class="card empty-state">
       <h2 data-fr="Données momentanément indisponibles" data-ar="البيانات غير متاحة مؤقتاً">Données momentanément indisponibles</h2>
       <p class="muted" data-fr="Le jeu statistique régional n’a pas pu être chargé. Aucun indicateur n’est inventé ou affiché sans source." data-ar="تعذر تحميل البيانات الإحصائية الجهوية. لن يتم عرض أي مؤشر دون مصدر موثق.">Le jeu statistique régional n’a pas pu être chargé. Aucun indicateur n’est inventé ou affiché sans source.</p>
     </section>
-  {/if}
+  )}
 </BaseLayout>
 
 <script>

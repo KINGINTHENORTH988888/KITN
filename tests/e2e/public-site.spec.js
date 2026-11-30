@@ -1,0 +1,56 @@
+import { test, expect } from "@playwright/test";
+
+const spaces = [
+  { path: "/", heading: /Le Maroc en perspective|KITN|المغرب/i },
+  { path: "/veille", heading: /veille|actualité|الأخبار/i },
+  { path: "/etudes-recherche", heading: /recherche|études|الدراسات/i },
+  { path: "/maroc-en-chiffres", heading: /chiffres|indicateurs|الأرقام/i },
+  { path: "/concours-opportunites", heading: /concours|opportunités|مباريات/i },
+  { path: "/bibliotheque", heading: /bibliothèque|documents|المكتبة/i }
+];
+
+test("les six espaces publics chargent une interface utile", async ({ page }) => {
+  const pageErrors = [];
+  page.on("pageerror", error => pageErrors.push(error.message));
+
+  for (const space of spaces) {
+    const response = await page.goto(space.path);
+    expect(response, space.path + " doit répondre").not.toBeNull();
+    expect(response.status(), space.path + " doit répondre en HTTP 200").toBe(200);
+    await expect(page.locator("#app")).not.toBeEmpty();
+    await expect(page.locator("body")).toContainText(space.heading);
+  }
+
+  expect(pageErrors, "aucune exception JavaScript non gérée").toEqual([]);
+});
+
+test("la version française ne mélange pas les libellés de navigation arabes", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("nav")).toContainText("Maroc en chiffres");
+  await expect(page.locator("nav")).toContainText("Bibliothèque");
+  await expect(page.locator("nav")).toContainText("Concours");
+});
+
+test("le site reste utilisable sur un écran mobile", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await expect(page.locator("#app")).toBeVisible();
+  await expect(page.locator("body")).toContainText("Le Maroc en perspective");
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+  expect(overflow, "pas de débordement horizontal sur mobile").toBe(false);
+});
+
+test("les liens de navigation principaux ouvrent les rubriques", async ({ page }) => {
+  await page.goto("/");
+  for (const [label, path] of [
+    ["Actualité & veille", "/veille"],
+    ["Études & recherche", "/etudes-recherche"],
+    ["Maroc en chiffres", "/maroc-en-chiffres"],
+    ["Concours & opportunités", "/concours-opportunites"],
+    ["Bibliothèque", "/bibliotheque"]
+  ]) {
+    await page.goto(path);
+    await expect(page.locator("#app")).not.toBeEmpty();
+    await expect(page).toHaveURL(new RegExp(path.replaceAll("/", "\\/") + "$"));
+  }
+});

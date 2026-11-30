@@ -41,14 +41,14 @@ test("pull requests stay read-only and manual collection is isolated to main or 
   assert.match(validationJob, /github\\.event_name == 'workflow_dispatch'/);
   const collectionJob = workflow.match(/  collect-and-update:\\n([\\s\\S]*)$/)?.[1] || "";
   assert.ok(collectionJob, "collection job must be present");
-  assert.match(collectionJob, /github\\.event_name == 'schedule'/);
-  assert.match(collectionJob, /github\\.event_name == 'workflow_dispatch'/);
-  assert.match(collectionJob, /github\\.ref == 'refs\\/heads\\/main'/);
-  assert.match(collectionJob, /github\\.ref == 'refs\\/heads\\/audit\\/kitn-quality-review-2026-11'/);
-  assert.match(collectionJob, /github\\.event_name == 'push' && github\\.ref == 'refs\\/heads\\/main'/);
+  assert.ok(collectionJob.includes("github.event_name == 'schedule'"));
+  assert.ok(collectionJob.includes("github.event_name == 'workflow_dispatch'"));
+  assert.ok(collectionJob.includes("github.ref == 'refs/heads/main'"));
+  assert.ok(collectionJob.includes("github.ref == 'refs/heads/audit/kitn-quality-review-2026-11'"));
+  assert.ok(collectionJob.includes("github.event_name == 'push' && github.ref == 'refs/heads/main'"));
   assert.doesNotMatch(collectionJob, /pull_request/);
-  assert.match(collectionJob, /ref: \\$\\{\\{ github\\.ref_name \\}\\}/);
-  assert.match(collectionJob, /git push origin "HEAD:\\$branch"/);
+  assert.ok(collectionJob.includes("ref: ${{ github.ref_name }}"));
+  assert.ok(collectionJob.includes('git push origin "HEAD:$branch"'));
 });
 test("audit pushes run integrated checks for frontend and test changes without collecting generated snapshots", () => {
   const pushBlock = workflow.match(/  push:\n([\s\S]*?)\n\n# Les vérifications/)?.[1] || "";

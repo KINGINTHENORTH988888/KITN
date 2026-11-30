@@ -42,6 +42,7 @@ test("recruitment empty state links to the official Emploi Public listing withou
   assert.match(source, /publicationState\.qualifiedNotices/);
   assert.match(source, /publicationState\.unclassifiedNotices/);
   assert.match(source, /filtered\.length \+ ' \/ ' \+ officialCount/);
+  assert.match(source, /const officialCount = publicationState\.officialNotices\.filter/);
 });
 
 test("PDF diploma extraction uncertainty is visible in both recruitment interfaces", () => {

@@ -9,8 +9,11 @@ INDEX_DIR = DATA_DIR / "index"
 INDEX_FILE = INDEX_DIR / "search-index.json"
 PUBLIC_INDEX_FILE = PUBLIC_DIR / "data" / "index" / "search-index.json"
 SOURCES_HEALTH_FILE = DATA_DIR / "sources-health.json"
+PUBLIC_SOURCES_HEALTH_FILE = PUBLIC_DIR / "data" / "sources-health.json"
 STATISTICS_FILE = DATA_DIR / "statistics.json"
 PUBLIC_STATISTICS_FILE = PUBLIC_DIR / "data" / "statistics.json"
+REGIONAL_STATISTICS_FILE = DATA_DIR / "regional-statistics.json"
+PUBLIC_REGIONAL_STATISTICS_FILE = PUBLIC_DIR / "data" / "regional-statistics.json"
 ACADEMY_FILE = DATA_DIR / "academy" / "academy.json"
 
 SUPPORTED_LANGUAGES = ("fr", "ar", "en")
@@ -55,6 +58,17 @@ MOROCCO_STRONG_SIGNALS = (
     "المغرب",
     "مغربي",
     "مغربية",
+    "الملك محمد السادس",
+    "السميك",
+    "بفاس",
+    "بالرباط",
+    "بطنجة",
+    "بمراكش",
+    "بالدار البيضاء",
+    "بأكادير",
+    "بوجدة",
+    "بالعيون",
+    "بالداخلة",
     "rabat",
     "casablanca",
     "الدار البيضاء",
@@ -92,7 +106,8 @@ POLE_KEYWORDS = {
     "institutions_gouvernance": (
         "gouvernance", "institution", "institutions", "administration", "ministère",
         "parlement", "réforme", "décentralisation", "régionalisation", "service public",
-        "fonction publique", "décret", "loi organique", "الحكامة", "المؤسسات",
+        "fonction publique", "décret", "loi organique", "الحكامة", "المؤسسات", "الداخلية", "الحكومة", "البرلمان", "الانتخابات",
+        "اللوائح الانتخابية", "المجالس الجماعية", "التدبير الترابي",
         "الإدارة", "السياسات العمومية", "اللامركزية", "الجهوية", "المرفق العام",
         "governance",
         "public administration",
@@ -107,6 +122,7 @@ POLE_KEYWORDS = {
         "inflation", "croissance", "pib", "emploi", "chômage", "investissement",
         "commerce extérieur", "dirham", "banque", "dette", "الاقتصاد", "المالية العمومية",
         "الميزانية", "الضرائب", "التضخم", "النمو", "التشغيل", "البطالة", "الاستثمار",
+        "السميك", "القدرة الشرائية", "الأسعار", "الأجور", "الشغل", "المناطق الصناعية",
         "economy",
         "economic growth",
         "public finance",
@@ -152,6 +168,7 @@ POLE_KEYWORDS = {
         "administration territoriale", "prévention", "criminalité", "protection civile",
         "cybersécurité", "territoire", "الأمن", "النظام العام", "الشرطة",
         "الشؤون الداخلية", "الإدارة الترابية", "الوقاية", "الأمن السيبراني",
+        "الأمن الوطني", "الشرطة المغربية", "المديرية العامة للأمن الوطني", "الأمن العمومي",
         "public security",
         "law enforcement",
         "policing",

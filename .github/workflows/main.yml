@@ -8,36 +8,66 @@ on:
   pull_request:
     branches:
       - main
+    # Les changements de données publiées doivent aussi exécuter les tests
+    # de cohérence des miroirs et le build frontend. Les filtres du push restent
+    # volontairement plus ciblés pour éviter de relancer la collecte sur ses propres sorties.
+    paths:
+      - ".github/workflows/**"
+      - "pipeline/**"
+      - "scripts/**"
+      - "tests/**"
+      - "docs/**"
+      - "src/**"
+      - "web/**"
+      - "data/**"
+      - "public/data/**"
+      - "requirements.txt"
+      - "package.json"
+      - "package-lock.json"
   push:
     branches:
       - main
       - "chatgpt/kitn-stabilisation-2026-11"
+      - "audit/kitn-quality-review-2026-11"
+      - "audit/kitn-reconciled-main-2026-11-29"
     paths:
       - ".github/workflows/main.yml"
       - "pipeline/**"
       - "data/sources.json"
       - "package.json"
       - "package-lock.json"
+      - "requirements.txt"
       - "src/**"
+      - "docs/**"
+      - "tests/**"
+      - "web/**"
 
 # Les vérifications de pull request sont strictement en lecture seule.
 permissions:
   contents: read
 
 concurrency:
-  group: kitn-veille-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # Isoler chaque SHA évite qu'une publication de données sur la branche
+  # annule une validation de code encore en cours.
+  group: kitn-veille-${{ github.workflow }}-${{ github.ref }}-${{ github.event.pull_request.head.sha || github.sha }}
+  cancel-in-progress: false
 
 jobs:
   validate-pull-request:
-    if: github.event_name == 'pull_request' || github.event_name == 'push'
+    # Le workflow HCP pousse un commit de données marqué ; ne pas relancer
+    # toute la validation pour ce seul commit généré.
+    if: (github.event_name == 'pull_request' && !contains(github.event.pull_request.head.commit.message, '[skip hcp data refresh]')) || github.event_name == 'push' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout pull request
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7.0.1
+        with:
+          # Validate the exact reviewed head. The branch already contains the
+          # current main history; avoid a stale synthetic PR merge snapshot.
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7.1.0
         with:
           python-version: "3.11"
 
@@ -51,8 +81,71 @@ jobs:
       - name: Run unit tests
         run: PYTHONPATH=. python -m unittest discover -s tests -v
 
+      - name: Check configured source health coverage
+        run: PYTHONPATH=. python scripts/validate_sources_health.py
+
+      - name: Validate current HCP regional PDF (read-only)
+        run: PYTHONPATH=. python scripts/validate_hcp_emo_regional_live.py
+
+      - name: Validate HCP 2026 social indicators PDF (read-only)
+        run: PYTHONPATH=. python scripts/validate_hcp_social_live.py
+
+      - name: Validate Al Alam Arabic RSS feed (read-only)
+        run: PYTHONPATH=. python scripts/validate_alalam_rss_live.py
+
+      - name: Validate national statistics snapshot and public mirror
+        run: PYTHONPATH=. python scripts/validate_statistics_data.py
+
+      - name: Validate regional statistics snapshot and public mirror
+        run: PYTHONPATH=. python scripts/validate_regional_statistics.py
+
+      - name: Validate scientific search index and public mirror
+        run: PYTHONPATH=. python scripts/validate_search_index.py
+
+      - name: Report statistical dataset distribution
+        run: |
+          python - <<'PY'
+          import json
+          from collections import Counter
+          from datetime import date
+          from pathlib import Path
+
+          path = Path("data/statistics.json")
+          if not path.exists():
+              print("STATISTICS DATASET: missing")
+              raise SystemExit(0)
+          data = json.loads(path.read_text(encoding="utf-8"))
+          indicators = data.get("indicators", [])
+          print("STATISTICS TOTAL:", data.get("indicator_count"), "| actual array length:", len(indicators))
+          print("STATISTICS BY POLE:", json.dumps(Counter(x.get("pole") or "(missing)" for x in indicators), ensure_ascii=False, sort_keys=True))
+          print("STATISTICS BY CATEGORY:", json.dumps(Counter(x.get("category") or "(missing)" for x in indicators), ensure_ascii=False, sort_keys=True))
+          print("STATISTICS BY SOURCE:", json.dumps(Counter(x.get("source_name") or "(missing)" for x in indicators), ensure_ascii=False, sort_keys=True))
+          print("STATISTICS WITHOUT POLE:", sum(not x.get("pole") for x in indicators))
+          social = [
+              {"key": x.get("indicator_code") or x.get("id"), "label": x.get("label_fr"), "source": x.get("source_name"), "unit": x.get("unit_fr")}
+              for x in indicators if x.get("pole") == "societe_developpement_humain"
+          ]
+          print("SOCIAL SERIES DETAILS:", json.dumps(social, ensure_ascii=False))
+          index_path = Path("data/index/search-index.json")
+          if index_path.exists():
+              index = json.loads(index_path.read_text(encoding="utf-8"))
+              items = index.get("items", [])
+              today = date.today().isoformat()
+              future = [
+                  x for x in items
+                  if x.get("date_anomalie")
+                  or x.get("date_statut") == "date_future_a_verifier"
+                  or (
+                      len(str(x.get("date_publication") or "")[:10]) == 10
+                      and str(x.get("date_publication") or "")[:10][4:5] == "-"
+                      and str(x.get("date_publication") or "")[:10] > today
+                  )
+              ]
+              print("DOCUMENT INDEX:", index.get("total"), "| visible after future-date exclusion:", len(items) - len(future), "| future-dated to verify:", len(future), "| reference date:", today)
+          PY
+
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7.1.0
         with:
           node-version: "20"
           cache: npm
@@ -60,22 +153,40 @@ jobs:
       - name: Verify root Vite build
         run: |
           npm ci
+          npm audit --json > /tmp/kitn-npm-audit.json || true
+          node -e 'const a=require("/tmp/kitn-npm-audit.json"); if (a.error) { console.log("NPM AUDIT ERROR:", JSON.stringify(a.error)); process.exitCode=1; } else { const v=a.metadata?.vulnerabilities||{}; console.log("NPM AUDIT SUMMARY:", JSON.stringify(v)); for (const [name,item] of Object.entries(a.vulnerabilities||{})) console.log("NPM AUDIT:", name, "| severity:", item.severity, "| direct:", item.isDirect, "| fix:", JSON.stringify(item.fixAvailable), "| via:", (item.via||[]).map(x => typeof x === "string" ? x : x.name).join(", ")); if ((v.total||0)>0) process.exitCode=1; }'
+          node -e 'const fs=require("node:fs"); const crypto=require("node:crypto"); const p="data/regional-statistics.json"; const raw=fs.readFileSync(p); const d=JSON.parse(raw); console.log("REGIONAL SNAPSHOT BEFORE FRONTEND TESTS:", JSON.stringify({cwd:process.cwd(),path:p,declared:d.series_count,actual:d.series?.length,sha256:crypto.createHash("sha256").update(raw).digest("hex")}));'
+          npm run test:frontend
           npm run build
+
+      - name: Set up Node.js 22 for Astro 7
+        uses: actions/setup-node@v7.1.0
+        with:
+          node-version: "22"
+
+      - name: Verify Astro Worker assets (Astro)
+        run: |
+          npm --prefix web install --no-package-lock
+          npm --prefix web install --package-lock-only --ignore-scripts --no-audit
+          npm --prefix web audit --json > /tmp/kitn-web-npm-audit.json || true
+          node -e 'const a=require("/tmp/kitn-web-npm-audit.json"); if (a.error) { console.log("ASTRO NPM AUDIT ERROR:", JSON.stringify(a.error)); process.exitCode=1; } else { const v=a.metadata?.vulnerabilities||{}; console.log("ASTRO NPM AUDIT SUMMARY:", JSON.stringify(v)); for (const [name,item] of Object.entries(a.vulnerabilities||{})) console.log("ASTRO NPM AUDIT:", name, "| severity:", item.severity, "| direct:", item.isDirect, "| range:", item.range, "| fix:", JSON.stringify(item.fixAvailable), "| via:", (item.via||[]).map(x => typeof x === "string" ? x : x.name).join(", ")); if ((v.total||0)>0) process.exitCode=1; }'
+          npm --prefix web run build
 
   collect-and-update:
     timeout-minutes: 20
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+    # Generated snapshots may only be collected/committed on main. Review branches stay read-only.
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') || (github.event_name == 'push' && github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7.0.1
         with:
           ref: ${{ github.ref_name }}
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7.1.0
         with:
           python-version: "3.11"
 
@@ -92,17 +203,27 @@ jobs:
       - name: Run KITN pipeline
         env:
           BKAM_API_KEY: ${{ secrets.BKAM_API_KEY }}
+          OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
         run: PYTHONPATH=. python -m pipeline.run_pipeline
 
-      - name: Sync Academy content to public for Vite production build
-        run: |
-          if [ -f data/academy/academy.json ]; then
-            mkdir -p public/data/academy
-            cp data/academy/academy.json public/data/academy/academy.json
-          fi
+      - name: Enforce complete and fresh source health report (final gate)
+        run: PYTHONPATH=. python scripts/validate_sources_health.py --strict
+
+      - name: Upload generated data snapshots for isolated audit
+        if: github.ref == 'refs/heads/audit/kitn-reconciled-main-2026-11-29'
+        uses: actions/upload-artifact@v4
+        with:
+          name: kitn-generated-data-audit
+          path: |
+            data/statistics.json
+            data/regional-statistics.json
+            data/sources-health.json
+            data/index/search-index.json
+          if-no-files-found: ignore
+          retention-days: 1
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7.1.0
         with:
           node-version: "20"
           cache: npm
@@ -110,13 +231,14 @@ jobs:
       - name: Verify root Vite build
         run: |
           npm ci
+          npm run test:frontend
           npm run build
 
       - name: Commit and push generated data only
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- data/index/search-index.json data/sources-health.json data/statistics.json public/data/index/search-index.json public/data/statistics.json public/data/academy/academy.json
+          git add -- data/index/search-index.json data/sources-health.json data/statistics.json data/regional-statistics.json public/data/index/search-index.json public/data/sources-health.json public/data/statistics.json public/data/regional-statistics.json
           if ! git diff --staged --quiet; then
             git commit -m "chore(data): mise à jour automatique de la veille KITN"
             branch="$GITHUB_REF_NAME"
@@ -134,3 +256,88 @@ jobs:
           else
             echo "Aucun changement détecté à pousser."
           fi
+
+  audit-source-health-preview:
+    # Exécuter la collecte complète uniquement dans le runner éphémère de cette PR.
+    # Aucun snapshot ne peut être poussé : permissions contents: read et aucun git commit/push.
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'audit/kitn-reconciled-main-2026-11-29' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout exact reviewed head
+        uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+
+      - name: Verify isolated review revision
+        run: |
+          test "$GITHUB_HEAD_REF" = "audit/kitn-reconciled-main-2026-11-29"
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha }}"
+          echo "Read-only runner; generated files remain temporary."
+
+      - name: Set up Python
+        uses: actions/setup-python@v7.1.0
+        with:
+          python-version: "3.11"
+
+      - name: Install repository Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+
+      - name: Remove checked-out health snapshots from runner workspace
+        run: |
+          rm -f data/sources-health.json public/data/sources-health.json
+          test ! -e data/sources-health.json
+          test ! -e public/data/sources-health.json
+
+      - name: Run isolated 22-source pipeline
+        env:
+          KITN_DOI_ENRICHMENT_LIMIT: "0"
+          OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
+        run: PYTHONPATH=. python -m pipeline.run_pipeline
+
+      - name: Enforce complete and fresh diagnostics
+        run: |
+          PYTHONPATH=. python scripts/validate_sources_health.py --strict --max-age-hours 24
+          cmp --silent data/sources-health.json public/data/sources-health.json
+          python - <<'PY'
+          import json
+          from collections import Counter
+          from pathlib import Path
+
+          configured = json.loads(Path("data/sources.json").read_text(encoding="utf-8"))
+          report = json.loads(Path("data/sources-health.json").read_text(encoding="utf-8"))
+          active = [item for item in configured if item.get("enabled", True) is not False]
+          rows = report.get("sources", [])
+          counts = Counter(row.get("status") for row in rows)
+          print("FRESH SOURCE DIAGNOSTICS:", json.dumps({
+              "active_sources": len(active),
+              "diagnostic_rows": len(rows),
+              "updated_at": report.get("updated_at"),
+              "status_counts": dict(counts),
+              "total_fetched": report.get("total_fetched"),
+              "total_accepted": report.get("total_accepted"),
+          }, ensure_ascii=False, sort_keys=True))
+          if len(active) != len(rows):
+              raise SystemExit("Fresh diagnostics do not cover every active source.")
+          PY
+
+      - name: Upload fresh health report for review only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kitn-fresh-source-health-${{ github.event.pull_request.head.sha }}
+          path: |
+            data/sources-health.json
+            public/data/sources-health.json
+          if-no-files-found: warn
+          retention-days: 3
+
+      - name: Confirm no repository write or deployment
+        if: always()
+        run: |
+          echo "No git add, commit, push, or deployment command exists in this job."
+          git status --short

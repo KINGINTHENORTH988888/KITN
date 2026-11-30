@@ -1,10 +1,11 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { loadSearchIndex, loadSourcesCount } from '../lib/data';
+import { loadSearchIndex, loadSourcesHealth } from '../lib/data';
 import { POLE_LABELS, UI_TEXT } from '../lib/i18n';
 
 const indexData = loadSearchIndex();
-const sourcesCount = loadSourcesCount();
+const sourceHealth = loadSourcesHealth();
+const sourcesCount = sourceHealth.operationalCount;
 const polesEntries = Object.entries(POLE_LABELS);
 const recentItems = [...indexData.items]
   .sort((a, b) => (b.score_pertinence || 0) - (a.score_pertinence || 0))
@@ -12,7 +13,7 @@ const recentItems = [...indexData.items]
 
 const updatedFormatted = indexData.updated_at
   ? indexData.updated_at.slice(0, 10)
-  : '2026-11-26';
+  : '—';
 ---
 
 <BaseLayout title="Accueil" activeNav="home">
@@ -23,7 +24,7 @@ const updatedFormatted = indexData.updated_at
       <p class="hero-desc" data-i18n="heroDesc">{UI_TEXT.fr.heroDesc}</p>
       <div class="hero-actions">
         <a href="/veille" class="btn-primary" data-i18n="ctaWatch">{UI_TEXT.fr.ctaWatch}</a>
-        <a href="/academy" class="btn-secondary" data-i18n="ctaAcademy">{UI_TEXT.fr.ctaAcademy}</a>
+        <a href="/concours-opportunites" class="btn-secondary" data-i18n="ctaAcademy">{UI_TEXT.fr.ctaAcademy}</a>
       </div>
     </div>
 

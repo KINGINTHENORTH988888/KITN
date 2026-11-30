@@ -1,0 +1,228 @@
+{
+  "updated_at": "2026-11-30T02:42:12Z",
+  "active_sources": 22,
+  "total_fetched": 1407,
+  "total_accepted": 308,
+  "sources": [
+    {
+      "source_id": "openalex_morocco_policy",
+      "source_name": "OpenAlex — Recherche & politiques publiques (Maroc)",
+      "status": "ok",
+      "stage": "collecte_effectuee",
+      "fetched": 50,
+      "accepted": 25,
+      "error": null,
+      "checked_at": "2026-11-30T02:42:12Z"
+    },
+    {
+      "source_id": "emploi_public_maroc",
+      "source_name": "Emploi Public — Concours Maroc",
+      "status": "ok",
+      "stage": "collecte_effectuee",
+      "fetched": 20,
+      "accepted": 20,
+      "error": null,
+      "checked_at": "2026-11-30T02:42:12Z"
+    },
+    {
+      "source_id": "cour_des_comptes_maroc",
+      "source_name": "Cour des comptes — Maroc",
+      "status": "ok",
+      "stage": "collecte_effectuee",
+      "fetched": 20,
+      "accepted": 19,
+      "error": null,
+      "checked_at": "2026-11-30T02:42:12Z"
+    },
+    {
+      "source_id": "hcp_maroc",
+      "source_name": "Haut-Commissariat au Plan (HCP)",
+      "status": "ok",
+      "stage": "collecte_effectuee",
+      "fetched": 15,
+      "accepted": 10,
+      "error": null,
+      "checked_at": "2026-11-30T02:42:12Z"
+    },
+    {
+      "source_id": "cese_maroc",
+      "source_name": "Conseil économique, social et environnemental (CESE)",
+      "status": "ok",
+      "stage": "collecte_effectuee",
+      "fetched": 3,
+      "accepted": 3,
+      "error": null,
+      "checked_at": "2026-11-30T02:42:12Z"
+    },
+    {
+      "source_id": "ires_maroc",
+      "source_name": "Institut Royal des Études Stratégiques (IRES)",
+      "status": "ok",
+      "stage": "collecte_effectuee",
+      "fetched": 6,
+      "accepted": 3,
+      "error": null,
+      "checked_at": "2026-11-30T02:42:12Z"
+    },
+    {
+      "source_id": "hal_science_morocco",
+      "source_name": "HAL Archives Ouvertes — Maroc",
+      "status": "ok",
+      "stage": "collecte_effectuee",
+      "fetched": 20,
+      "accepted": 20,
+      "error": null,
+      "checked_at": "2026-11-30T02:42:12Z"
+    },
+    {
+      "source_id": "hespress_ar",
+      "source_name": "Hespress — الرصد الإخباري المغربي",
+      "status": "ok",
+      "stage": "collecte_effectuee",
+      "fetched": 6,
+      "accepted": 6,
+      "error": null,
+      "checked_at": "2026-11-30T02:42:12Z"
+    },
+    {
+      "source_id": "alalam_ar",
+      "source_name": "العلم — رصد الشأن العام المغربي",
+      "status": "ok",
+      "stage": "collecte_effectuee",
+      "fetched": 9,
+      "accepted": 5,
+      "error": null,
+      "checked_at": "2026-11-30T02:42:12Z"
+    },
+    {
+      "source_id": "aujourdhui_maroc",
+      "source_name": "Aujourd'hui le Maroc — Actualité stratégique",
+      "status": "ok",
+      "stage": "collecte_effectuee",
+      "fetched": 1,
+      "accepted": 1,
+      "error": null,
+      "checked_at": "2026-11-30T02:42:12Z"
+    },
+    {
+      "source_id": "crossref_maroc",
+      "source_name": "Crossref — Publications scientifiques sur le Maroc",
+      "status": "ok",
+      "stage": "collecte_effectuee",
+      "fetched": 20,
+      "accepted": 5,
+      "error": null,
+      "checked_at": "2026-11-30T02:42:12Z"
+    },
+    {
+      "source_id": "world_bank_maroc",
+      "source_name": "Banque mondiale — Indicateurs du Maroc",
+      "status": "ok",
+      "stage": "collecte_effectuee",
+      "fetched": 14,
+      "accepted": 14,
+      "error": null,
+      "checked_at": "2026-11-30T02:42:12Z"
+    },
+    {
+      "source_id": "openalex_morocco_governance",
+      "source_name": "OpenAlex — Morocco governance public administration",
+      "status": "ok",
+      "stage": "collecte_effectuee",
+      "fetched": 30,
+      "accepted": 29,
+      "error": null,
+      "checked_at": "2026-11-30T02:42:12Z"
+    },
+    {
+      "source_id": "openalex_morocco_economy",
+      "source_name": "OpenAlex — Morocco public finance economic policy",
+      "status": "ok",
+      "stage": "collecte_effectuee",
+      "fetched": 30,
+      "accepted": 26,
+      "error": null,
+      "checked_at": "2026-11-30T02:42:12Z"
+    },
+    {
+      "source_id": "openalex_morocco_security",
+      "source_name": "OpenAlex — Morocco public security policing",
+      "status": "ok",
+      "stage": "collecte_effectuee",
+      "fetched": 30,
+      "accepted": 23,
+      "error": null,
+      "checked_at": "2026-11-30T02:42:12Z"
+    },
+    {
+      "source_id": "openalex_morocco_social",
+      "source_name": "OpenAlex — Morocco human development social policy",
+      "status": "ok",
+      "stage": "collecte_effectuee",
+      "fetched": 30,
+      "accepted": 27,
+      "error": null,
+      "checked_at": "2026-11-30T02:42:12Z"
+    },
+    {
+      "source_id": "openalex_morocco_geopolitics",
+      "source_name": "OpenAlex — Morocco international relations diplomacy",
+      "status": "ok",
+      "stage": "collecte_effectuee",
+      "fetched": 30,
+      "accepted": 27,
+      "error": null,
+      "checked_at": "2026-11-30T02:42:12Z"
+    },
+    {
+      "source_id": "bank_al_maghrib_monia",
+      "source_name": "Bank Al-Maghrib — Indice MONIA",
+      "status": "error",
+      "stage": "erreur_collecte",
+      "fetched": 0,
+      "accepted": 0,
+      "error": "HTTP Error 403: Forbidden",
+      "checked_at": "2026-11-30T02:42:12Z"
+    },
+    {
+      "source_id": "hcp_labour_statistics",
+      "source_name": "HCP — Indicateurs du marché du travail (EMO)",
+      "status": "warning",
+      "stage": "collecte_statistique_partielle",
+      "fetched": 8,
+      "accepted": 1,
+      "error": "Série régionale HCP rejetée : COMBINED_UNEMPLOYMENT_POTENTIAL:rural:DAKHLA_OUED_ED_DAHAB.; Série régionale HCP rejetée : COMBINED_UNEMPLOYMENT_POTENTIAL:rural:LAAYOUNE_SAKIA_EL_HAMRA.; Série régionale HCP rejetée : COMBINED_UNEMPLOYMENT_POTENTIAL:urban:DAKHLA_OUED_ED_DAHAB.",
+      "checked_at": "2026-11-30T02:42:12Z"
+    },
+    {
+      "source_id": "hcp_social_indicators_2026",
+      "source_name": "HCP — Indicateurs sociaux du Maroc, édition 2026",
+      "status": "ok",
+      "stage": "collecte_effectuee",
+      "fetched": 8,
+      "accepted": 8,
+      "error": null,
+      "checked_at": "2026-11-30T02:42:12Z"
+    },
+    {
+      "source_id": "mef_tand_statistics",
+      "source_name": "Ministère de l'Économie et des Finances — Tableau DSBB",
+      "status": "ok",
+      "stage": "series_statistiques_collectees",
+      "fetched": 9,
+      "accepted": 0,
+      "error": null,
+      "checked_at": "2026-11-30T02:42:12Z"
+    },
+    {
+      "source_id": "bank_al_maghrib_ckan",
+      "source_name": "Bank Al-Maghrib — Données ouvertes (CKAN)",
+      "status": "ok",
+      "stage": "collecte_effectuee",
+      "fetched": 1048,
+      "accepted": 36,
+      "error": null,
+      "checked_at": "2026-11-30T02:42:12Z"
+    }
+  ]
+}

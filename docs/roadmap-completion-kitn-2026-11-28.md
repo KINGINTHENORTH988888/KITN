@@ -2491,7 +2491,7 @@ Workflow tests : [Tests — run 46307231672](https://github.com/KINGINTHENORTH98
 - [x] Constat : ces 24 entrées n'ont pas de bloc concours.matching dans le snapshot courant. Le prototype Astro les comptait comme avis officiels mais ne rendait que les correspondances fortes ; les annonces incomplètes restaient donc invisibles dans la liste malgré leur présence et leurs liens.
 - [x] Correctif Astro : normaliser les avis via getCompetitionDisplayNotices, afficher les avis sans données de qualification en état explicite « À vérifier », conserver les liens officiels de détail et de PDF, et ajouter un filtre dédié « À vérifier ».
 - [x] Les avis déjà classés « hors profil » gardent un libellé distinct ; aucun avis incomplet n'est promu en correspondance forte et aucune éligibilité juridique n'est affirmée.
-- [ ] Confirmer la fin des workflows Python, frontend, régression concours et build Astro sur le SHA final courant (exécutions en cours au moment de cette mise à jour).
+- [x] Workflows terminés avec succès sur le commit code `13496e4` : 347 tests Python, 227 tests frontend, régression concours et build Astro (7 pages). Le commit documentaire suivant ne modifie pas le code ni les données.
 - [ ] Enrichir les 22 avis restants depuis leurs pages/PDF officiels, champ par champ, en gardant les valeurs absentes en « À vérifier » ; vérifier les dates limites et les postes avant d'afficher une candidature comme ouverte. Deux avis sont désormais enrichis à partir des pages officielles ; le premier arrêté PDF a été lu visuellement, le second reste à consulter.
 
 Commit correctif : edf16f4 — fix(concours): display incomplete official notices for manual review.

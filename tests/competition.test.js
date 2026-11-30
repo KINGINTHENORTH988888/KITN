@@ -58,3 +58,29 @@ test("keeps every official competition notice visible regardless of eligibility 
   assert.equal(isPubliclyVisibleCompetition({ ...sampleNotice, source_id: "other_source" }), false);
   assert.equal(isPubliclyVisibleCompetition({ ...sampleNotice, type_document: "article_presse" }), false);
 });
+
+
+test("overrides an eligibility classification when essential official fields are missing", () => {
+  const falselyStrong = {
+    ...sampleNotice,
+    concours: {
+      administration: "Ministère de l'Intérieur",
+      grade: "Administrateur 2ème grade - echelle 11",
+      diploma: "",
+      specialty: "Marketing",
+      matching: { status: "correspondance_forte", categories: ["administrateur_echelle_11"] }
+    }
+  };
+  const falselyOutside = {
+    ...sampleNotice,
+    concours: {
+      administration: "Ministère de l'Intérieur",
+      grade: "Administrateur 2ème grade - echelle 11",
+      diploma: "Master",
+      specialty: "",
+      matching: { status: "hors_profil", categories: ["administrateur_echelle_11"] }
+    }
+  };
+  assert.equal(getCompetitionDisplayNotices([falselyStrong])[0].concours.matching.status, "a_verifier");
+  assert.equal(getCompetitionDisplayNotices([falselyOutside])[0].concours.matching.status, "a_verifier");
+});

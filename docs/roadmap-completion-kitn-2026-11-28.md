@@ -2556,3 +2556,16 @@ Workflow tests : [Tests — run 46307231672](https://github.com/KINGINTHENORTH98
 - `BAM_CKAN_AGR_GATS_DE_MONNAIE_AUTRES_ACTIFS_MON_TAIRES` — Autres actifs Monétaires* (MDH) : 1 candidat(s) ; 2026-08=346964.7202551377.
 - `BAM_CKAN_AGR_GATS_DE_MONNAIE_AUTRES_D_P_TS_2` — Autres dépôts (MDH) : 1 candidat(s) ; 2021-06=14768.843192289962.
 - `BAM_CKAN_VENTILATION_DU_CR_DIT_BANCAIRE_PAR_SECTEUR_INSTITUTIONNEL_ADMINISTRATIONS_LOCALES` — Administrations locales (MDH) : 5 candidat(s) ; 2026-04=54158.018, 2026-05=54171.894, 2026-06=54313.703.
+
+
+## Audit sémantique — garde-fous numériques complémentaires (30 novembre 2026)
+
+- Correctif ajouté dans `scripts/audit_statistics_semantics.py` : les observations numériques doivent maintenant être finies. Les booléens, `NaN`, `Infinity`, `-Infinity` et entiers impossibles à convertir proprement sont comptés comme valeurs invalides et exclus des calculs de quantiles / signaux 3×IQR.
+- Le filtre des candidats atypiques applique la même règle de finitude ; une valeur non finie ne peut donc plus perturber les quartiles ni être publiée comme simple candidate statistique.
+- Test de non-régression ajouté dans `tests/test_statistics_semantic_audit.py` pour NaN, Infinity et booléens, avec vérification des compteurs numériques.
+- Commits : `99775cc9f9a67e9e6ef819fce8a929a8e5390106` (correctif) et `d93eaced98ee2a54be0ab90cedeba5a333145ba8` (test).
+- Relecture GitHub après écriture : le helper de finitude et le nouveau test sont présents sur la branche d'audit. Aucun fichier de données n'a été modifié.
+- CI : aucune exécution associée à ce SHA n'est visible dans la vérification effectuée. Les tests sont donc **ajoutés, mais pas encore déclarés exécutés**.
+- Limite d'accès : le connecteur GitHub n'a pas fourni le contenu complet de `data/statistics.json` (réponse vide sur ce grand fichier). Les résultats détaillés de l'audit précédent restent ceux du rapport déjà enregistré ; aucune nouvelle revue ligne par ligne des 853 séries n'est revendiquée.
+- État Git : comparaison actuelle de la branche avec `main` : 1 599 commits en avance, 8 en retard, statut divergent. Ne pas rebaser, fusionner ou retoucher `main` automatiquement.
+- Garde-fous maintenus : branche d'audit uniquement ; aucune collecte avec écriture, aucune fusion, aucun déploiement production, aucun service payant.

@@ -3046,7 +3046,7 @@ html, body { width: 100%; min-width: 0; overflow-x: clip; }
 /* Public search simplification: keep the single useful search field visible. */
 .filters-bar > :not(#search-input) { display:none !important; }
 .filters-secondary { display:none !important; }
-.footer--expanded { padding:3rem clamp(1.25rem,5vw,4rem) 1.2rem !important; background:#172820 !important; color:#f6f5ef !important; }
+.footer { padding:3rem clamp(1.25rem,5vw,4rem) 1.2rem !important; background:#172820 !important; color:#f6f5ef !important; }
 .footer-main { display:grid; grid-template-columns:1.4fr 1fr 1fr 1.2fr; gap:2rem; max-width:1240px; margin:0 auto; }
 .footer-brand p,.footer-column p { color:rgba(246,245,239,.72); font-size:.9rem; line-height:1.75; }
 .footer-independent { display:inline-flex; margin-top:.5rem; padding:.3rem .65rem; border:1px solid rgba(255,255,255,.2); border-radius:99px; color:#d9c09b; font-size:.72rem; }

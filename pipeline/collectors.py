@@ -1517,8 +1517,9 @@ def collect_emploi_public(source: dict) -> list[dict]:
             seen.add(notice_key)
             title = re.sub(r"^Avis de concours de recrutement de\s+", "", clean_text(label), flags=re.I)
             title = re.split(r"\s+(?:Annonce|Convocation|Résultats?|Résultat)\b", title, maxsplit=1, flags=re.I)[0]
-            if title:
-                candidates.append((url, title))
+            # Some listing cards expose an official detail link without anchor text.
+            # Preserve the verified URL with a neutral title rather than dropping it.
+            candidates.append((url, title or "Avis officiel de recrutement"))
             if len(candidates) >= limit:
                 break
         if len(candidates) >= limit:

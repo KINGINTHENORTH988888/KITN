@@ -726,12 +726,21 @@ function getMoroccoRelationLabel(item) {
   return lang === "ar" ? "صلة تحتاج إلى التحقق" : "Lien avec le Maroc à confirmer";
 }
 
+function isInInterfaceLanguage(item) {
+  const itemSpace = resolveItemSpace(item);
+  if (itemSpace === "academy" || itemSpace === "chiffres") return true;
+  const originalLanguage = String(item?.langue_originale || "").toLowerCase();
+  if (!originalLanguage) return true;
+  return originalLanguage === (lang === "ar" ? "ar" : "fr");
+}
+
 function matchesSpace(item, space) {
-  if (!space || space === "all") return true;
+  if (!space || space === "all") return isInInterfaceLanguage(item);
   if (space === "contribuer") return item.origine === "manuel" || String(item.id || "").startsWith("kitn_manual_");
   const itemSpace = resolveItemSpace(item);
-  if (space === "veille") return itemSpace === "veille" && isStrategicWatchItem(item);
-  return itemSpace === space;
+  if (itemSpace !== space || !isInInterfaceLanguage(item)) return false;
+  if (space === "veille") return isStrategicWatchItem(item);
+  return true;
 }
 
 function toggleFavorite(item) {
@@ -1932,7 +1941,7 @@ function render() {
   const availableTypes = [...new Set(indexItems.map((it) => it.type_document).filter(Boolean))];
   const availableConfidence = [...new Set(indexItems.map((it) => it.confiance_classification).filter(Boolean))];
   const availableDocLangs = [...new Set(indexItems.map((it) => it.langue_originale).filter(Boolean))];
-  const scienceItems = indexItems.filter((it) => resolveItemSpace(it) === "science");
+  const scienceItems = indexItems.filter((it) => resolveItemSpace(it) === "science" && isInInterfaceLanguage(it));
   const scienceYears = [...new Set(scienceItems
     .map((it) => String(it.date_publication || "").slice(0, 4))
     .filter((year) => /^\d{4}$/.test(year)))]
@@ -1946,6 +1955,7 @@ function render() {
   const publicVisibleItems = visibleItems.filter((it) => {
     const itemSpace = resolveItemSpace(it);
     if (itemSpace === "academy") return it.source_id === "emploi_public_maroc" && it.type_document === "concours";
+    if (!isInInterfaceLanguage(it)) return false;
     if (itemSpace === "veille") return isStrategicWatchItem(it);
     return true;
   });
@@ -1953,7 +1963,7 @@ function render() {
   const scienceVisibleCount = visibleItems.filter((it) => resolveItemSpace(it) === "science").length;
   const scienceCount = scienceVisibleCount;
   const statsCount = visibleItems.filter((it) => resolveItemSpace(it) === "chiffres").length;
-  const libraryCount = visibleItems.filter((it) => resolveItemSpace(it) === "bibliotheque").length;
+  const libraryCount = visibleItems.filter((it) => resolveItemSpace(it) === "bibliotheque" && isInInterfaceLanguage(it)).length;
   const watchCount = visibleItems.filter((it) => matchesSpace(it, "veille")).length;
   const hubCards = spaces.filter((s) => s.id !== "all");
 

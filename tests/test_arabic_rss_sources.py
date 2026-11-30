@@ -95,7 +95,7 @@ class TestArabicPressSources(unittest.TestCase):
 
         self.assertTrue(source["enabled"])
         self.assertEqual(source["type"], "rss_atom")
-        self.assertEqual(source["url"], "https://www.hespress.com/feed")
+        self.assertEqual(source["url"], "https://www.hespress.com/feed/index.rss")
         self.assertEqual(source["domain"], "www.hespress.com")
         self.assertEqual(source["target_space"], "veille")
         self.assertEqual(source["lang_hint"], "ar")

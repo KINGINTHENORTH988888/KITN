@@ -2516,3 +2516,43 @@ Workflow tests : [Tests — run 46307231672](https://github.com/KINGINTHENORTH98
 - [ ] Vérifier les formats réels présents dans les 853 séries nationales, notamment les libellés non reconnus et les séries à fréquences mixtes, avant d'étendre les règles de parsing.
 
 **Commits :** `e2d2887` (correctif) et `3b2b547` (tests). Aucun fichier de données statistiques n'a été modifié.
+
+
+## Audit sémantique initial des 853 indicateurs nationaux — 30 novembre 2026
+
+### Périmètre et méthode
+- Snapshot analysé en lecture seule : `data/statistics.json`, génération `2026-11-27T20:01:29Z`, 853 indicateurs et 80 186 observations.
+- Nouvel outil : `scripts/audit_statistics_semantics.py`, avec tests dédiés dans `tests/test_statistics_semantic_audit.py`. Le rapport est calculé à la demande ; aucun snapshot de données n'est modifié.
+- Les signaux sont séparés des erreurs : libellés similaires et valeurs atypiques deviennent des candidats à revue humaine. Aucune déduplication, suppression, correction, conversion d'unité ou imputation automatique.
+
+### Résultats mesurés
+- Identifiants et codes : 853/853 présents ; aucun code indicateur dupliqué.
+- Libellés, unités, sources, URL et historique : 853/853 renseignés. Les descriptions française et arabe sont également présentes pour 853/853 indicateurs.
+- Métadonnées méthodologiques : `methodology_note_fr` et `methodology_note_ar` absentes pour 845/853 indicateurs ; fréquence absente pour 845/853 ; `last_updated` absent pour 839/853 ; `reference_period` absent pour 837/853.
+- Sources : BAM Données ouvertes 828 ; BAM 2 ; MEF 9 ; HCP Social 2026 8 ; Banque mondiale 6. Le poids de BAM Données ouvertes est donc de 97,1 % environ ; ce constat signale une forte concentration de provenance, pas une erreur de données en soi.
+- Pôles : économie/finances publiques 842 ; société/développement humain 11. Cette distribution très déséquilibrée mérite une décision éditoriale, sans reclasser arbitrairement les séries.
+- Unités : MDH 818 ; Nombre 18 ; % 8 ; puis 9 unités singulières (Md USD, millions, base 2015=100, milliers, milliers d'habitants, enfants par femme, décès pour 1 000 naissances vivantes, indice 0–1).
+- Historique : 80 186 observations ; 297 valeurs négatives, 864 zéros, aucune valeur nulle dans le snapshot analysé. Les valeurs négatives peuvent être légitimes (croissance, soldes, variations) et les zéros ne sont pas assimilés à des données manquantes.
+- Libellés français identiques après normalisation accents/ponctuation : 147 groupes couvrant 647 séries. Les exemples BAM (crédits, actifs, passifs, administrations centrales) montrent que ces répétitions peuvent correspondre à des institutions, périmètres ou tableaux différents ; ce sont des alertes de comparaison, jamais des suppressions automatiques.
+- Détection d'atypies : méthode exploratoire 3×IQR sur les séries ayant au moins 8 valeurs ; 129 séries produisent 662 observation(s) candidate(s) à examiner. Ce filtre ne détermine pas si une observation est fausse et ne modifie aucune valeur.
+- Périodes observées : le script distingue désormais années, mois, trimestres, dates journalières, années scolaires et formats non reconnus, sans imposer une interprétation aux formats inconnus.
+
+### Décisions et limites
+- Les descriptions existent : ne pas les déclarer manquantes. Le déficit concerne les notes méthodologiques, les fréquences et les dates de mise à jour/référence.
+- Le champ `source_url` est présent, mais sa présence ne garantit pas à elle seule une provenance au niveau de chaque cellule, feuille ou tableau source ; les 828 séries BAM restent le lot prioritaire pour contrôler cette traçabilité.
+- Les candidats 3×IQR doivent être examinés avec la définition, la fréquence, l'unité, le contexte institutionnel et la publication source. Aucun seuil statistique générique ne doit être converti en règle de rejet.
+- Étape suivante : revue manuelle ciblée des familles BAM répétées et des candidats 3×IQR ; ensuite seulement, compléter les métadonnées manquantes à partir des sources officielles. La priorité concours du cahier des charges reste inchangée.
+
+**Échantillon de candidats 3×IQR (pour revue, pas pour correction) :**
+- `NY.GDP.MKTP.KD.ZG` — Croissance du PIB (%) : 1 candidat(s) ; 2020=-7.17820744246774.
+- `FP.CPI.TOTL.ZG` — Inflation (%) : 2 candidat(s) ; 2022=6.65704202759066, 2023=6.0911415250414.
+- `SL.UEM.TOTL.ZS` — Chômage (estimation OIT) (%) : 1 candidat(s) ; 2020=11.189.
+- `BAM_MONIA_VOLUME` — Volume des opérations MONIA (MDH) : 5 candidat(s) ; 2025-12-30=27835, 2025-12-31=26351, 2026-01-07=31541.
+- `BAM_CKAN_CONTREPARTIES_DE_M3_CR_ANCES_DE_BAM` — Créances de BAM (MDH) : 1 candidat(s) ; 2022-11=1956.69315546.
+- `BAM_CKAN_CONTREPARTIES_DE_M3_CR_ANCES_NETTES_DE_BAM` — Créances nettes de BAM (MDH) : 21 candidat(s) ; 2022-11=15687.09479986, 2022-12=18566.495187549997, 2023-01=35226.258251830004.
+- `BAM_CKAN_CONTREPARTIES_DE_M3_BAM` — BAM (MDH) : 1 candidat(s) ; 2026-02=42883.25188733004.
+- `BAM_CKAN_AGR_GATS_DE_PLACEMENTS_LIQUIDES_SOCI_T_S_NON_FINANCI_RES` — Sociétés non financières (MDH) : 1 candidat(s) ; 2025-02=35355.8209998.
+- `BAM_CKAN_AGR_GATS_DE_PLACEMENTS_LIQUIDES_PARTICULIERS_ET_MRE` — Particuliers et MRE (MDH) : 8 candidat(s) ; 2025-08=22405.411688857257, 2025-10=22680.50434788248, 2026-02=22545.303499299276.
+- `BAM_CKAN_AGR_GATS_DE_MONNAIE_AUTRES_ACTIFS_MON_TAIRES` — Autres actifs Monétaires* (MDH) : 1 candidat(s) ; 2026-08=346964.7202551377.
+- `BAM_CKAN_AGR_GATS_DE_MONNAIE_AUTRES_D_P_TS_2` — Autres dépôts (MDH) : 1 candidat(s) ; 2021-06=14768.843192289962.
+- `BAM_CKAN_VENTILATION_DU_CR_DIT_BANCAIRE_PAR_SECTEUR_INSTITUTIONNEL_ADMINISTRATIONS_LOCALES` — Administrations locales (MDH) : 5 candidat(s) ; 2026-04=54158.018, 2026-05=54171.894, 2026-06=54313.703.

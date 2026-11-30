@@ -49,6 +49,41 @@ const updatedFormatted = indexData.updated_at
     </div>
   </section>
 
+  <section class="section explore-section" aria-labelledby="explore-title">
+    <div class="section-head">
+      <div>
+        <h2 id="explore-title" data-fr="Explorer KITN" data-ar="استكشف KITN">Explorer KITN</h2>
+        <p class="muted" data-fr="Accédez directement aux trois espaces essentiels." data-ar="انتقل مباشرة إلى المساحات الأساسية الثلاث.">Accédez directement aux trois espaces essentiels.</p>
+      </div>
+    </div>
+    <div class="explore-grid">
+      <a href="/veille" class="card explore-card">
+        <span class="explore-icon" aria-hidden="true">⌕</span>
+        <span class="explore-copy">
+          <strong data-fr="Veille stratégique" data-ar="الرصد الاستراتيجي">Veille stratégique</strong>
+          <span data-fr="Actualités, analyses et signaux liés au Maroc." data-ar="أخبار وتحليلات ومؤشرات مرتبطة بالمغرب.">Actualités, analyses et signaux liés au Maroc.</span>
+        </span>
+        <span class="explore-arrow" aria-hidden="true">↗</span>
+      </a>
+      <a href="/bibliotheque" class="card explore-card">
+        <span class="explore-icon" aria-hidden="true">▤</span>
+        <span class="explore-copy">
+          <strong data-fr="Bibliothèque" data-ar="المكتبة">Bibliothèque</strong>
+          <span data-fr="Retrouvez rapports, publications et documents." data-ar="اعثر على التقارير والمنشورات والوثائق.">Retrouvez rapports, publications et documents.</span>
+        </span>
+        <span class="explore-arrow" aria-hidden="true">↗</span>
+      </a>
+      <a href="/concours-opportunites" class="card explore-card">
+        <span class="explore-icon" aria-hidden="true">✓</span>
+        <span class="explore-copy">
+          <strong data-fr="Concours & opportunités" data-ar="المباريات وفرص التوظيف">Concours & opportunités</strong>
+          <span data-fr="Consultez les avis officiels et leurs échéances." data-ar="اطلع على الإعلانات الرسمية وآجال الترشيح.">Consultez les avis officiels et leurs échéances.</span>
+        </span>
+        <span class="explore-arrow" aria-hidden="true">↗</span>
+      </a>
+    </div>
+  </section>
+
   <section class="section">
     <div class="section-head">
       <div>
@@ -256,4 +291,80 @@ const updatedFormatted = indexData.updated_at
       grid-template-columns: 1fr;
     }
   }
+
+  .explore-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .explore-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.9rem;
+    min-height: 126px;
+    padding: 1.2rem;
+    transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+  }
+
+  .explore-card:hover {
+    transform: translateY(-3px);
+    border-color: #bfdbfe;
+    box-shadow: 0 16px 34px rgba(15, 23, 42, 0.075);
+  }
+
+  .explore-icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 42px;
+    width: 42px;
+    height: 42px;
+    border-radius: 13px;
+    color: var(--primary);
+    background: #eff6ff;
+    font-size: 1.35rem;
+    font-weight: 800;
+  }
+
+  .explore-copy {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+
+  .explore-copy strong {
+    line-height: 1.35;
+  }
+
+  .explore-copy span {
+    color: var(--muted);
+    font-size: 0.86rem;
+    line-height: 1.55;
+  }
+
+  .explore-arrow {
+    color: var(--primary);
+    font-weight: 800;
+  }
+
+  .explore-card:focus-visible {
+    outline: 3px solid rgba(37, 99, 235, 0.42);
+    outline-offset: 3px;
+  }
+
+  html[dir='rtl'] .explore-arrow {
+    transform: scaleX(-1);
+  }
+
+  @media (max-width: 900px) {
+    .explore-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .explore-card {
+      min-height: auto;
+    }
+  }
+
 </style>

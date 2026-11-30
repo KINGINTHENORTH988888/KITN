@@ -13,11 +13,17 @@ const sourceStatusLabel = employmentSource?.status === 'ok'
     : employmentSource?.status === 'error'
       ? { fr: 'En erreur', ar: 'خطأ في المصدر' }
       : { fr: 'Non vérifiée', ar: 'غير متحقق منها' };
-const competitions = indexData.items.filter((item) =>
+const officialNotices = indexData.items.filter((item) =>
   item.source_id === 'emploi_public_maroc'
-  && item.concours?.matching
-  && item.concours.matching.status === 'correspondance_forte'
+  && item.type_document === 'concours'
   && !hasFuturePublicationDate(item)
+);
+const competitions = officialNotices.filter((item) =>
+  item.concours?.matching
+  && item.concours.matching.status === 'correspondance_forte'
+);
+const unclassifiedNotices = officialNotices.filter((item) =>
+  !item.concours?.matching || typeof item.concours.matching.status !== 'string'
 );
 
 const t = UI_TEXT.fr;
@@ -114,7 +120,16 @@ function categoryLabel(category: string): { fr: string; ar: string } {
       <button type="button" data-filter="category:irat" data-i18n="competitionIrat">{t.competitionIrat}</button>
       <button type="button" data-filter="category:commissaire_dgsn" data-i18n="competitionDgsn">{t.competitionDgsn}</button>
     </div>
-    <p class="competition-count" id="competition-count">{competitions.length} annonce(s)</p>
+    <p class="competition-count" id="competition-count">{competitions.length} / {officialNotices.length} annonce(s) qualifiée(s) / officielle(s)</p>
+    {unclassifiedNotices.length > 0 && (
+      <p class="competition-data-warning" role="status">
+        <strong data-fr="Qualification indisponible" data-ar="بيانات التأهيل غير مكتملة">Qualification indisponible</strong>
+        <span
+          data-fr={`${unclassifiedNotices.length} avis officiels sont indexés sans les données détaillées de diplôme, spécialité et résultat de correspondance. Ils restent à vérifier et ne sont pas présentés comme éligibles.`}
+          data-ar={`${unclassifiedNotices.length} إعلاناً رسمياً لا يتضمن حالياً بيانات الشهادة والتخصص ونتيجة المطابقة. تبقى قيد التحقق ولا تُعرض على أنها مؤهلة.`}
+        >{unclassifiedNotices.length} avis officiels sont indexés sans les données détaillées de diplôme, spécialité et résultat de correspondance. Ils restent à vérifier et ne sont pas présentés comme éligibles.</span>
+      </p>
+    )}
     <p class="competition-source-health">
       <span data-fr="Dernière vérification de la source Emploi Public" data-ar="آخر تحقق من مصدر التشغيل العمومي">Dernière vérification de la source Emploi Public</span>
       · {employmentSource?.checked_at || '—'}
@@ -193,7 +208,7 @@ function categoryLabel(category: string): { fr: string; ar: string } {
   </section>
 </BaseLayout>
 
-<script is:inline>
+<script is:inline define:vars={{ officialCount: officialNotices.length }}>
   const searchInput = document.getElementById('competition-search');
   const filterButtons = [...document.querySelectorAll('[data-filter]')];
   const cards = [...document.querySelectorAll('[data-competition-card]')];
@@ -254,7 +269,12 @@ function categoryLabel(category: string): { fr: string; ar: string } {
       card.hidden = !show;
       if (show) visible += 1;
     });
-    if (counter) counter.textContent = visible + ' / ' + cards.length + ' annonce(s)';
+    if (counter) {
+      const isArabic = document.documentElement.getAttribute('data-lang') === 'ar';
+      counter.textContent = isArabic
+        ? visible + ' / ' + officialCount + ' إعلاناً رسمياً'
+        : visible + ' / ' + officialCount + ' avis officiels';
+    }
   }
 
   updateCompetitionDeadlines();
@@ -302,4 +322,23 @@ function categoryLabel(category: string): { fr: string; ar: string } {
   .competition-source-note { margin-top: -.25rem; }
   .competition-empty { padding: 2rem; text-align: center; color: var(--muted); }
   @media (max-width: 640px) { .competition-fields { grid-template-columns: 1fr; } }
+</style>
+
+
+<style>
+  .competition-data-warning {
+    margin: 1rem 0;
+    padding: 1rem 1.15rem;
+    border: 1px solid rgba(194, 139, 55, 0.42);
+    border-inline-start: 4px solid #c28b37;
+    border-radius: 12px;
+    background: rgba(194, 139, 55, 0.09);
+    color: #263247;
+    line-height: 1.65;
+  }
+
+  .competition-data-warning strong {
+    display: block;
+    margin-bottom: 0.35rem;
+  }
 </style>

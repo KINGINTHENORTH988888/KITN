@@ -298,5 +298,35 @@ class TestCompetitionMatching(unittest.TestCase):
         self.assertEqual(result["status"], "hors_profil")
 
 
+    def test_missing_official_grade_or_administration_is_review_not_out_of_profile(self):
+        for missing in ("grade", "administration"):
+            notice = {
+                "title": "Avis officiel de recrutement",
+                "grade": "Administrateur 2ème grade - échelle 11",
+                "administration": "Ministère X",
+                "diploma": "Master",
+                "specialty": "Gestion",
+            }
+            notice[missing] = ""
+            result = classify_competition_notice(notice)
+            self.assertEqual(result["status"], "a_verifier")
+            self.assertFalse(result["eligibility_certified"])
+
+
+    def test_marketing_speciality_without_confirmed_diploma_stays_in_manual_review(self):
+        result = classify_competition_notice({
+            "title": "Administrateur 2ème grade - échelle 11",
+            "grade": "Administrateur 2ème grade - échelle 11",
+            "administration": "Ministère de l’Agriculture",
+            "diploma": "",
+            "specialty": "Marketing stratégique",
+        })
+        self.assertEqual(result["status"], "a_verifier")
+        self.assertIn("administrateur_echelle_11", result["categories"])
+        self.assertIn("Spécialité compatible détectée", " ".join(result["reasons"]))
+        self.assertIn("Niveau de diplôme requis non confirmé", " ".join(result["reasons"]))
+        self.assertFalse(result["eligibility_certified"])
+
+
 if __name__ == "__main__":
     unittest.main()

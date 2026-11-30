@@ -3,8 +3,11 @@
  * Missing qualification data is a review state, never a reason to hide an official notice.
  */
 export function isPubliclyVisibleCompetition(item) {
+  // Eligibility is a filter label, not a publication permission.
+  // Every official notice stays discoverable, including incomplete or
+  // out-of-profile notices; the UI must label its qualification status.
   return item?.source_id === "emploi_public_maroc"
-    && item?.concours?.matching?.status === "correspondance_forte";
+    && item?.type_document === "concours";
 }
 
 export function getCompetitionDeadlineStatus(rawValue, referenceDate = new Date()) {

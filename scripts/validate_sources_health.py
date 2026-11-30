@@ -74,6 +74,12 @@ def compare_source_health(
         )
     ]
     active_ids, duplicate_active = _unique_ids(active_sources, "id")
+    pending_initial_collection_ids = sorted(
+        str(item.get("id") or "").strip()
+        for item in enabled_sources
+        if item.get("requires_initial_collection") is True
+        and str(item.get("id") or "").strip() not in report_set
+    )
     active_missing_ids = [
         index for index, item in enumerate(active_sources)
         if not isinstance(item.get("id"), str) or not item["id"].strip()
@@ -241,7 +247,9 @@ def compare_source_health(
         "health_status_counts": health_status_counts,
         "non_object_source_rows": non_object_source_rows,
         "invalid_enabled_flags": invalid_enabled_flags,
+        "enabled_total": len(enabled_sources),
         "active_total": len(active_sources),
+        "pending_initial_collection_ids": pending_initial_collection_ids,
         "active_unique_ids": len(active_set),
         "health_rows": len(rows),
         "health_rows_is_list": health_rows_is_list,

@@ -1925,7 +1925,7 @@ function render() {
   document.title = activeArticleItem
     ? `${activeArticleItem.titre_original || "Publication"} | KITN`
     : activeSpace === "all"
-      ? "KITN — De l'information à la maîtrise"
+      ? "KITN — Veille & connaissances"
       : `${activeSpaceObj.label} | KITN`;
   const isDedicatedSpace = activeSpace !== "all";
   const allPoleKeys = Object.keys(POLE_LABELS[lang]);
@@ -1972,7 +1972,6 @@ function render() {
       <a href="/" class="brand" id="brand-home" data-space-id="all">
         <span class="brand-mark">K</span>
         <span class="brand-name">KITN<span class="brand-dot">.</span></span>
-        <span class="brand-author">by Hamza</span>
       </a>
       <nav class="nav ${mobileMenuOpen ? "is-open" : ""}" id="main-nav" aria-label="${lang === "ar" ? "التنقل الرئيسي" : "Navigation principale"}">
         <a class="nav-link ${activeSpace === "all" ? "is-active" : ""}" href="/" data-space-id="all">${lang === "ar" ? "الرئيسية" : "Accueil"}</a>

@@ -672,10 +672,65 @@ function rebuildCombinedIndex() {
   indexItems = merged;
 }
 
+const STRATEGIC_WATCH_KEYWORDS = [
+  "DGSN", "Sûreté nationale", "Police nationale", "Police marocaine", "Abdellatif Hammouchi",
+  "Police judiciaire", "Sécurité nationale", "Commissaire de police",
+  "Loi de finances", "Projet de loi de finances", "PLF 2027", "Budget de l'État",
+  "Finances publiques", "Déficit budgétaire", "Dette publique", "Dépenses publiques", "Recettes fiscales",
+  "Ministère de l'Intérieur", "Abdelouafi Laftit", "Administration territoriale", "Walis",
+  "Gouverneurs", "Collectivités territoriales", "Autorités locales", "Agents d'autorité",
+  "Politiques publiques", "Gouvernance", "Déconcentration administrative", "Réforme institutionnelle",
+  "Décision gouvernementale", "Investissement public", "Investissements", "Inflation", "Chômage",
+  "Marché du travail", "Dialogue social", "Salaires", "Emploi public", "Croissance économique",
+  "Diplomatie", "Relations internationales", "Migration", "Budget", "Fiscalité", "Parlement",
+  "المديرية العامة للأمن الوطني", "الأمن الوطني", "الشرطة الوطنية", "الشرطة المغربية",
+  "عبد اللطيف حموشي", "الشرطة القضائية", "مفوض الشرطة", "عميد شرطة",
+  "قانون المالية", "مشروع قانون المالية", "ميزانية الدولة", "المالية العمومية",
+  "العجز الميزانياتي", "الدين العمومي", "النفقات العمومية", "المداخيل الضريبية",
+  "وزارة الداخلية", "عبد الوافي لفتيت", "الإدارة الترابية", "الولاة", "العمال",
+  "الجماعات الترابية", "السلطات المحلية", "رجال السلطة",
+  "السياسات العمومية", "الحكامة", "إصلاح مؤسساتي", "قرار حكومي", "استثمار عمومي",
+  "الاستثمارات", "التضخم", "البطالة", "سوق الشغل", "الحوار الاجتماعي", "الأجور",
+  "التوظيف العمومي", "النمو الاقتصادي", "الدبلوماسية", "العلاقات الدولية", "الهجرة",
+  "الميزانية", "الضرائب", "البرلمان", "انتخابات تشريعية", "مجلس النواب"
+];
+
+const SPORTS_ONLY_TERMS = [
+  "football", "soccer", "coupe d'afrique", "coupe africaine", "CAN", "CAF", "FIFA",
+  "tribunal arbitral du sport", "التحكيم الرياضي", "كرة القدم", "كأس إفريقيا",
+  "كأس امم افريقيا", "المنتخب الوطني", "مباراة كرة القدم", "الدوري المغربي"
+];
+const PUBLIC_SECURITY_TERMS = [
+  "sécurité", "police", "dispositif sécuritaire", "sécurisation", "ordre public",
+  "DGSN", "sûreté nationale", "الأمن", "الشرطة", "تأمين", "النظام العام"
+];
+
+function isStrategicWatchItem(item) {
+  const title = normalizeSearchText(item?.titre_original || "");
+  const summary = normalizeSearchText(item?.resume || "");
+  const searchable = title + " " + summary;
+  if (!title.trim() || !summary.trim()) return false;
+  const hasStrategicKeyword = STRATEGIC_WATCH_KEYWORDS.some((keyword) => {
+    const normalized = normalizeSearchText(keyword);
+    return normalized && (title.includes(normalized) || summary.includes(normalized));
+  });
+  if (!hasStrategicKeyword) return false;
+  const sportsOnly = SPORTS_ONLY_TERMS.some((keyword) => searchable.includes(normalizeSearchText(keyword)));
+  const hasPublicSecurityContext = PUBLIC_SECURITY_TERMS.some((keyword) => searchable.includes(normalizeSearchText(keyword)));
+  return !sportsOnly || hasPublicSecurityContext;
+}
+
+function getMoroccoRelationLabel(item) {
+  if (item?.lien_maroc === "direct") return lang === "ar" ? "صلة مباشرة بالمغرب" : "Lien direct avec le Maroc";
+  if (item?.lien_maroc === "indirect_comparatif") return lang === "ar" ? "صلة غير مباشرة / مقارنة" : "Lien indirect / comparatif";
+  return lang === "ar" ? "صلة تحتاج إلى التحقق" : "Lien avec le Maroc à confirmer";
+}
+
 function matchesSpace(item, space) {
   if (!space || space === "all") return true;
   if (space === "contribuer") return item.origine === "manuel" || String(item.id || "").startsWith("kitn_manual_");
   const itemSpace = resolveItemSpace(item);
+  if (space === "veille") return itemSpace === "veille" && isStrategicWatchItem(item);
   return itemSpace === space;
 }
 
@@ -1660,6 +1715,7 @@ function renderResults() {
       const spaceLabels = { chiffres: lang === "ar" ? "المغرب بالأرقام" : "Maroc en chiffres", veille: lang === "ar" ? "الرصد" : "Veille", science: lang === "ar" ? "الدراسات والبحث" : "Études & recherche", bibliotheque: lang === "ar" ? "المكتبة" : "Bibliothèque", academy: lang === "ar" ? "مباريات وفرص التوظيف" : "Concours & opportunités" };
       const itemSpaceLabel = spaceLabels[resolveItemSpace(item)] || "";
       const metaRight = escapeHtml(activeSpace === "all" ? itemSpaceLabel + " · " + (formatDocType(item.type_document) || formatPole(item.pole) || "") : (formatDocType(item.type_document) || formatPole(item.pole) || ""));
+      const relationLabel = resolveItemSpace(item) === "veille" ? getMoroccoRelationLabel(item) : "";
       const statusFlag = st === "archive"
         ? `<span class="flag-warn">${escapeHtml(COPY[lang].archivedBadge)}</span>`
         : (isFutureDate(item)
@@ -1688,6 +1744,7 @@ function renderResults() {
           <div class="result-meta">
             <span>${metaLeft}</span>
             <span>${metaRight}</span>
+            ${relationLabel ? `<span class="relation-label">${escapeHtml(relationLabel)}</span>` : ""}
           </div>
           ${statusFlag}
           <h3>${escapeHtml(item.titre_original || "")}</h3>
@@ -1886,13 +1943,18 @@ function render() {
   const scienceFutureDateCount = scienceItems.filter((it) => isFutureDate(it)).length;
 
   const visibleItems = indexItems.filter((it) => !isFutureDate(it));
-  const publicVisibleItems = visibleItems.filter((it) => resolveItemSpace(it) !== "academy" || (it.source_id === "emploi_public_maroc" && it.type_document === "concours"));
-  const homeFeaturedItems = getHomeFeaturedItems(visibleItems.filter((it) => resolveItemSpace(it) !== "academy" && (lang === "ar" ? it.langue_originale === "ar" : it.langue_originale === "fr")), { getSpace: resolveItemSpace, getKey: getItemKey, limit: 5 });
+  const publicVisibleItems = visibleItems.filter((it) => {
+    const itemSpace = resolveItemSpace(it);
+    if (itemSpace === "academy") return it.source_id === "emploi_public_maroc" && it.type_document === "concours";
+    if (itemSpace === "veille") return isStrategicWatchItem(it);
+    return true;
+  });
+  const homeFeaturedItems = getHomeFeaturedItems(visibleItems.filter((it) => resolveItemSpace(it) !== "academy" && (resolveItemSpace(it) !== "veille" || isStrategicWatchItem(it)) && (lang === "ar" ? it.langue_originale === "ar" : it.langue_originale === "fr")), { getSpace: resolveItemSpace, getKey: getItemKey, limit: 5 });
   const scienceVisibleCount = visibleItems.filter((it) => resolveItemSpace(it) === "science").length;
   const scienceCount = scienceVisibleCount;
   const statsCount = visibleItems.filter((it) => resolveItemSpace(it) === "chiffres").length;
   const libraryCount = visibleItems.filter((it) => resolveItemSpace(it) === "bibliotheque").length;
-  const watchCount = visibleItems.filter((it) => resolveItemSpace(it) === "veille").length;
+  const watchCount = visibleItems.filter((it) => matchesSpace(it, "veille")).length;
   const hubCards = spaces.filter((s) => s.id !== "all");
 
   window.__KITN_RENDER_STAGE = "render:derived-data";

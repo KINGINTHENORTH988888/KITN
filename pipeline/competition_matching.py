@@ -61,7 +61,6 @@ def classify_competition_notice(notice: dict) -> dict:
     administration = _norm(notice.get("administration"))
     diploma = _norm(notice.get("diploma"))
     specialty = _norm(notice.get("specialty"))
-    conditions = _norm(notice.get("conditions"))
     combined = " ".join((title, grade, administration))
 
     categories = []

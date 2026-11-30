@@ -50,6 +50,10 @@ test("PDF diploma extraction uncertainty is visible in both recruitment interfac
   assert.match(source, /competition-pdf-review-note/);
   assert.match(astroCompetitionSource, /diploma_extraction_status === 'no_degree_evidence'/);
   assert.match(astroCompetitionSource, /competition-pdf-review-note/);
+  assert.match(astroCompetitionSource, /const officialNotices = indexData\.items\.filter/);
+  assert.match(astroCompetitionSource, /unclassifiedNotices\.length > 0/);
+  assert.match(astroCompetitionSource, /Qualification indisponible/);
+  assert.match(astroCompetitionSource, /\{competitions\.length\} \/ \{officialNotices\.length\}/);
 });
 
 test("public recruitment feed only renders strong matches from the official Emploi Public source", () => {
@@ -64,6 +68,8 @@ test("legacy Academy URL permanently redirects to the canonical recruitment rout
   assert.match(redirectsSource, /^\/academy \/concours-opportunites 301$/m);
   assert.match(rootRedirectsSource, /^\/academy \/concours-opportunites 301$/m);
   assert.match(source, /academy: "\/concours-opportunites"/);
+  assert.match(source, /if \(pathname === "\/academy"\)/);
+  assert.match(source, /window\.history\.replaceState\(window\.history\.state, "", SPACE_PATHS\.academy\)/);
 });
 
 test("public navigation exposes exactly six spaces in French and Arabic", () => {

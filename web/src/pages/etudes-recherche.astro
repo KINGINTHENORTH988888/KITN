@@ -47,7 +47,7 @@ const types = [...new Set(items.map((item) => item.type_document))];
           <li class="study-item" data-content-lang={item.langue_originale}>
             <div class="study-meta">
               <span class="badge" data-fr={item.langue_originale.toUpperCase()} data-ar={item.langue_originale === 'fr' ? 'FR' : 'AR'}>{item.langue_originale.toUpperCase()}</span>
-              <span>{DOC_TYPE_LABELS[item.type_document]?.fr || item.type_document.replaceAll('_', ' ')}</span>
+              <span data-fr={DOC_TYPE_LABELS[item.type_document]?.fr || item.type_document.replaceAll('_', ' ')} data-ar={DOC_TYPE_LABELS[item.type_document]?.ar || item.type_document.replaceAll('_', ' ')}>{DOC_TYPE_LABELS[item.type_document]?.fr || item.type_document.replaceAll('_', ' ')}</span>
               <span><span data-fr="Score" data-ar="درجة">Score</span> {item.score_pertinence}</span>
             </div>
             <h3><a href={`/fiche?id=${encodeURIComponent(item.id)}`}>{item.titre_original}</a></h3>

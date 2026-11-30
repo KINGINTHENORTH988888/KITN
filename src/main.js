@@ -709,7 +709,7 @@ function isStrategicWatchItem(item) {
   const title = normalizeSearchText(item?.titre_original || "");
   const summary = normalizeSearchText(item?.resume || "");
   const searchable = title + " " + summary;
-  if (!title.trim() || !summary.trim()) return false;
+  if (!title.trim()) return false;
   const hasStrategicKeyword = STRATEGIC_WATCH_KEYWORDS.some((keyword) => {
     const normalized = normalizeSearchText(keyword);
     return normalized && (title.includes(normalized) || summary.includes(normalized));

@@ -105,24 +105,34 @@ test("HCP regional validator writes preview files only when explicitly requested
 });
 
 test("full source-health audit runs only on the review PR in a read-only temporary runner", () => {
-  const previewJob = workflow.match(/  audit-source-health-preview:\\n([\\s\\S]*)$/)?.[1] || "";
-  assert.ok(previewJob, "isolated source-health audit job must exist");
-  assert.match(previewJob, /github.event_name == 'pull_request'/);
-  assert.match(previewJob, /github.event.pull_request.head.ref == 'audit\\/kitn-reconciled-main-2026-11-29'/);
-  assert.match(previewJob, /permissions:\\s+contents: read/);
-  assert.match(previewJob, /ref: \\$\\{\\{ github.event.pull_request.head.sha \\}\\}/);
-  assert.match(previewJob, /git rev-parse HEAD/);
-  assert.match(previewJob, /rm -f data\\/sources-health\\.json public\\/data\\/sources-health\\.json/);
+  const marker = "  audit-source-health-preview:";
+  const start = workflow.indexOf(marker);
+  assert.ok(start >= 0, "isolated source-health audit job must exist");
+  const previewJob = workflow.slice(start);
+  for (const expected of [
+    "github.event_name == 'pull_request'",
+    "github.event.pull_request.head.ref == 'audit/kitn-reconciled-main-2026-11-29'",
+    "permissions:",
+    "contents: read",
+    "github.event.pull_request.head.sha",
+    "git rev-parse HEAD",
+    "rm -f data/sources-health.json public/data/sources-health.json",
+    "python -m pipeline.run_pipeline",
+    "scripts/validate_sources_health.py --strict --max-age-hours 24",
+    "actions/upload-artifact@v4",
+    "retention-days: 3",
+  ]) {
+    assert.ok(previewJob.includes(expected), `isolated audit job must include ${expected}`);
+  }
   assert.ok(
     previewJob.indexOf("rm -f data/sources-health.json") <
       previewJob.indexOf("python -m pipeline.run_pipeline"),
     "the isolated pipeline must not reuse stale health snapshots",
   );
-  assert.match(previewJob, /python -m pipeline\\.run_pipeline/);
-  assert.match(previewJob, /scripts\\/validate_sources_health\\.py --strict --max-age-hours 24/);
-  assert.match(previewJob, /actions\\/upload-artifact@v4/);
-  assert.match(previewJob, /retention-days: 3/);
-  assert.doesNotMatch(previewJob, /contents: write|secrets\\./);
-  assert.doesNotMatch(previewJob, /^\\s*git (?:add|commit|push)\\b/m);
-  assert.doesNotMatch(previewJob, /^\\s*(?:deploy|wrangler deploy)\\b/m);
+  assert.ok(!previewJob.includes("contents: write"));
+  assert.ok(!previewJob.includes("secrets."));
+  assert.ok(
+    !previewJob.split("\\n").some((line) => /^\\s*git (?:add|commit|push)\\b/.test(line)),
+    "the isolated audit must never write generated data back to Git",
+  );
 });

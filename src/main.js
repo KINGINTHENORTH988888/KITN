@@ -218,17 +218,17 @@ const COPY = {
     navMethod: "Méthode",
     navResearch: "Espaces & Index",
     backPortalBtn: "← Retour au portail",
-    eyebrow: "Plateforme marocaine de veille stratégique, recherche, données & concours",
-    heroTitle: "Comprendre le Maroc. <span>Anticiper</span> ses transformations.",
-    heroIntro: "De l'information à la maîtrise : un outil structuré pour la veille stratégique, les publications scientifiques, les indicateurs du Maroc, la bibliothèque documentaire et les concours de recrutement adaptés à votre profil.",
+    eyebrow: "Une lecture claire des enjeux qui façonnent le Maroc",
+    heroTitle: "Le Maroc en perspective. <span>Les faits, les idées, les évolutions.</span>",
+    heroIntro: "KITN rassemble et met en perspective l’actualité, les données, les études, les documents de référence et les opportunités pour aider chacun à mieux comprendre les sujets qui comptent.",
     heroPrimary: "Accéder aux espaces ↗",
     heroSecondary: "Découvrir la méthode →",
-    heroNote: "DE L'INFORMATION À LA MAÎTRISE · MAROC",
+    heroNote: "VEILLE · ANALYSE · CONNAISSANCES",
     card1Top: "01 / MAROC",
     card1Map: "MA",
     card2Top: "KITN / 2026",
     card2Cap: "<strong>Information</strong> → Maîtrise",
-    chip: "✦ De l'information à la maîtrise",
+    chip: "✦ L’information mise en perspective",
     hubTitle: "Accès direct par espace",
     hubSub: "Chaque rubrique dispose de son périmètre, de ses repères et de son filtrage dédié.",
     openSpaceBtn: "Ouvrir l'espace →",
@@ -320,7 +320,7 @@ const COPY = {
     manualImportedMsg: "Contributions JSON importées avec succès.",
     manualInvalidJsonMsg: "Fichier JSON invalide : attendu { \"items\": [...] } ou [...].",
     manualStorageErrorMsg: "Enregistrement impossible : le stockage du navigateur est indisponible ou saturé.",
-    footerCopy: "© 2026 KITN — De l'information à la maîtrise."
+    footerCopy: "© 2026 KITN. Une plateforme indépendante de veille et de connaissances."
   },
   ar: {
     langBtn: "Français",
@@ -330,17 +330,17 @@ const COPY = {
     navMethod: "المنهجية",
     navResearch: "الفضاءات والفهرس",
     backPortalBtn: "العودة إلى البوابة →",
-    eyebrow: "المنصة المغربية للرصد الاستراتيجي والبحث والبيانات والمباريات",
-    heroTitle: "فهم المغرب. <span>واستشراف</span> تحولاته.",
-    heroIntro: "من المعلومة إلى التمكن: أداة مهيكلة للرصد الاستراتيجي والمنشورات العلمية والمؤشرات المغربية والمكتبة الوثائقية ورصد مباريات التوظيف الملائمة لملفك.",
+    eyebrow: "قراءة واضحة للتحولات والقضايا التي تهم المغرب",
+    heroTitle: "المغرب من زوايا متعددة. <span>معلومة، تحليل، ومعرفة.</span>",
+    heroIntro: "يجمع KITN الأخبار والبيانات والدراسات والوثائق المرجعية والفرص، ويقدمها في سياق واضح لمساعدة الجميع على فهم القضايا والتحولات المهمة.",
     heroPrimary: "الولوج إلى الفضاءات ↗",
     heroSecondary: "اكتشف المنهجية ←",
-    heroNote: "من المعلومة إلى التمكن · المغرب",
+    heroNote: "رصد · تحليل · معرفة",
     card1Top: "01 / المغرب",
     card1Map: "MA",
     card2Top: "KITN / 2026",
     card2Cap: "<strong>المعلومة</strong> ← التمكن",
-    chip: "✦ من المعلومة إلى التمكن",
+    chip: "✦ المعلومة في سياقها",
     hubTitle: "وصول مباشر حسب الفضاء",
     hubSub: "لكل فضاء اختصاصه ومعالمه وآليات التصفية الخاصة به.",
     openSpaceBtn: "فتح الفضاء ←",
@@ -1305,8 +1305,7 @@ function renderWatchDashboard() {
     '<div class="watch-total"><strong>' + watchItems.length.toLocaleString(isAr ? "ar-MA" : "fr-MA") + '</strong><span>' + (isAr ? "مادة مفهرسة" : "notices indexées") + '</span></div></div>' +
     '<div class="watch-quality-row"><span>' + (isAr ? "تم التحقق" : "Validées") + ' <strong>' + reviewedItems.length + '</strong></span><span>' + (isAr ? "تحتاج إلى المراجعة" : "À vérifier") + ' <strong>' + reviewItems.length + '</strong></span><span>' + (isAr ? "أنواع الوثائق الأكثر حضوراً" : "Types documentaires les plus présents") + '</span>' + typeLabels + '</div>' +
     '<div class="watch-topic-grid">' + cards + '</div>' +
-    sourceHealthMarkup +
-    '<p class="watch-footnote">' + (isAr ? "الأعداد تمثل les notices actuellement indexées dans KITN، وليست قياساً شاملاً لكل الأخبار المنشورة." : "Les volumes correspondent aux notices actuellement indexées dans KITN ; ils ne représentent pas un recensement exhaustif de toute l’actualité.") + '</p>' +
+    "" +
     '</section>';
 }
 
@@ -1987,7 +1986,7 @@ function render() {
         <div class="hero-art">
           <figure class="hero-photo">
             <img
-              src="https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/Bab_Bou_Jeloud_4.jpg/1280px-Bab_Bou_Jeloud_4.jpg"
+              src="https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/Bab_Bou_Jeloud_4.jpg/2560px-Bab_Bou_Jeloud_4.jpg"
               alt="${lang === "ar" ? "باب بوجلود، أحد أشهر أبواب المدينة العتيقة بفاس" : "Bab Boujloud, porte emblématique de la médina de Fès"}"
               fetchpriority="high"
               decoding="async"

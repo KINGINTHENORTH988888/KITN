@@ -27,3 +27,8 @@ export function getHomeFeaturedItems(items, { getSpace, getKey, limit = 5 } = {}
   }
   return selected;
 }
+
+export function countVisibleItemsForSpace(items, { space, getSpace, isVisible = () => true, isInLanguage = () => true } = {}) {
+  if (!Array.isArray(items) || typeof getSpace !== "function" || !space) return 0;
+  return items.reduce((count, item) => count + (getSpace(item) === space && isVisible(item) && isInLanguage(item) ? 1 : 0), 0);
+}

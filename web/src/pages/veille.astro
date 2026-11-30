@@ -384,7 +384,7 @@ const uniqueMonths = [
               : '';
 
           return `
-            <article class="card item-card">
+            <article class="card item-card" data-content-lang="${escapeHtml(item.langue_originale)}">
               <div class="item-top">
                 <span class="badge">${escapeHtml(poleText)}</span>
                 <span class="badge badge-score">Score ${escapeHtml(item.score_pertinence)}</span>

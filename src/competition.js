@@ -66,3 +66,37 @@ export function getCompetitionPublicationState(items) {
   );
   return { officialNotices, qualifiedNotices, unclassifiedNotices };
 }
+
+
+/**
+ * Prepare official Emploi Public notices for safe public display.
+ * Missing extraction/matching metadata becomes an explicit review state; it
+ * must never be interpreted as a strong match or silently discarded.
+ */
+export function getCompetitionDisplayNotices(items) {
+  const { officialNotices } = getCompetitionPublicationState(items);
+  return officialNotices.map((item) => {
+    const rawCompetition = item?.concours && typeof item.concours === "object"
+      ? item.concours
+      : {};
+    const rawMatching = rawCompetition.matching && typeof rawCompetition.matching === "object"
+      ? rawCompetition.matching
+      : {};
+    const matching = typeof rawMatching.status === "string"
+      ? rawMatching
+      : { ...rawMatching, status: "a_verifier" };
+    return {
+      ...item,
+      concours: {
+        ...rawCompetition,
+        matching: {
+          categories: [],
+          reasons: [],
+          ...matching
+        },
+        detail_url: rawCompetition.detail_url || item?.url_publication || "",
+        document_url: rawCompetition.document_url || item?.pdf_direct || ""
+      }
+    };
+  });
+}

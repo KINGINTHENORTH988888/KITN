@@ -1329,6 +1329,7 @@ class _PageMetadataExtractor(HTMLParser):
         self.links: list[tuple[str, str]] = []
         self.href = ""
         self.link_parts: list[str] = []
+        self.link_fallback = ""
         self.skip_depth = 0
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
@@ -1345,6 +1346,7 @@ class _PageMetadataExtractor(HTMLParser):
                 self.meta[key] = clean_text(attr["content"])
         elif tag == "a":
             self.href = attr.get("href", "")
+            self.link_fallback = attr.get("aria-label") or attr.get("title") or ""
             self.link_parts = []
 
     def handle_data(self, data: str) -> None:
@@ -1362,10 +1364,10 @@ class _PageMetadataExtractor(HTMLParser):
             self.skip_depth -= 1
             return
         if not self.skip_depth and tag == "a" and self.href:
-            label = clean_text(" ".join(self.link_parts))
+            label = clean_text(" ".join(self.link_parts)) or clean_text(self.link_fallback)
             if label:
                 self.links.append((self.href, label))
-            self.href, self.link_parts = "", []
+            self.href, self.link_parts, self.link_fallback = "", [], ""
 
 
 _FR_MONTHS = {

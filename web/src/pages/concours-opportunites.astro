@@ -10,6 +10,9 @@ const competitions = getCompetitionDisplayNotices(indexData.items).filter((item)
   && isPubliclyVisibleCompetition(item)
   && !hasFuturePublicationDate(item)
 );
+const reviewCount = competitions.filter((item) => item.concours.matching.status === 'a_verifier').length;
+const reviewWarningFr = reviewCount + " avis officiels ne contiennent pas encore toutes les informations de diplôme ou de spécialité nécessaires à une évaluation fiable. Ils restent visibles et ne sont pas présentés comme éligibles. Consultez l'avis officiel avant toute candidature.";
+const reviewWarningAr = reviewCount + " إعلاناً رسمياً لا يتضمن بعد جميع معلومات الشهادة أو التخصص اللازمة للتقييم الموثوق. تظل الإعلانات ظاهرة ولا تُعرض على أنها مؤهلة. يُرجى الرجوع إلى الإعلان الرسمي قبل الترشح.";
 
 const t = UI_TEXT.fr;
 const ta = UI_TEXT.ar;
@@ -94,6 +97,12 @@ function categoryLabel(category: string): { fr: string; ar: string } {
     </div>
   </section>
   <p class="competition-profile" data-i18n="competitionProfile">{t.competitionProfile}</p>
+  {reviewCount > 0 && (
+    <aside class="competition-data-warning" role="status">
+      <strong data-fr="Certaines informations de qualification restent à vérifier" data-ar="بعض معلومات التأهيل لا تزال بحاجة إلى التحقق">Certaines informations de qualification restent à vérifier</strong>
+      <p data-fr={reviewWarningFr} data-ar={reviewWarningAr}>{reviewWarningFr}</p>
+    </aside>
+  )}
 
   <section class="competition-tools card" aria-label="Filtres des concours">
     <label for="competition-search" data-i18n="competitionSearch">{t.competitionSearch}</label>
@@ -283,7 +292,10 @@ function categoryLabel(category: string): { fr: string; ar: string } {
   .competition-filters { display: flex; flex-wrap: wrap; gap: .5rem; }
   .competition-filters button { padding: .48rem .75rem; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); cursor: pointer; }
   .competition-filters button.active { color: #fff; background: var(--primary); border-color: var(--primary); }
-  .competition-count, .competition-source-note, .competition-source-health { color: var(--muted); font-size: .84rem; margin: 0; }
+  .competition-count, .competition-source-note { color: var(--muted); font-size: .84rem; margin: 0; }
+  .competition-data-warning { margin: 1rem 0; padding: 1rem 1.15rem; border: 1px solid rgba(194,139,55,.42); border-inline-start: 4px solid #c28b37; border-radius: 12px; background: rgba(194,139,55,.09); }
+  .competition-data-warning strong { display: block; margin-bottom: .35rem; }
+  .competition-data-warning p { margin: 0; line-height: 1.65; color: var(--muted); }
   .competition-list { display: grid; gap: 1rem; }
   .competition-card { display: grid; gap: .8rem; }
   .competition-card[hidden] { display: none; }

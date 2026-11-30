@@ -220,6 +220,24 @@ test("core statistics use a verified allowlist and exclude BAM component rows", 
     indicators.slice(0, 13).map((item) => item.indicator_code),
   );
   assert.equal(isCoreStatistic({ id: "MEF_TOTAL_CENTRAL_GOV_DEBT" }), true);
+  for (const [dataset_name, label_fr] of [
+    ["Agrégats de monnaie", "M3*"],
+    ["Ventilation du crédit bancaire par secteur institutionnel", "Crédit bancaire"],
+    ["Contreparties de M3", "Avoirs officiels de réserve"],
+  ]) {
+    assert.equal(isCoreStatistic({
+      indicator_code: "BAM_CKAN_SHEET_SPECIFIC_SERIES",
+      dataset_name,
+      label_fr,
+      sheet_name: "Série vérifiée",
+      source_position: 1,
+    }), true, dataset_name + " / " + label_fr + " must retain its curated core status");
+  }
+  assert.equal(isCoreStatistic({
+    indicator_code: "BAM_CKAN_UNREVIEWED_SERIES",
+    dataset_name: "Agrégats de monnaie",
+    label_fr: "M3*",
+  }), false, "a matching label without worksheet provenance is not sufficient");
   assert.equal(isCoreStatistic(null), false);
   assert.deepEqual(getCoreStatistics(null), []);
 });

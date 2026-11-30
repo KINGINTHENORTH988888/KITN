@@ -68,15 +68,11 @@ test("national statistics preserve unique identities, provenance and coherent hi
   }
 });
 
-test("published regional dataset has the expected complete series inventory", () => {
+test("published regional dataset has a coherent usable-series inventory", () => {
   assert.equal(regional.series.length, regional.series_count);
-  // The PR validation snapshot may run before the live HCP social-data
-  // workflow has committed its 108-series update. Both published states
-  // are valid; the full branch dataset contains 342 series.
-  assert.ok(
-    [234, 342].includes(regional.series_count),
-    `unexpected regional series count: ${regional.series_count}`,
-  );
+  // 318 is the clean output after removing 24 HCP cells whose three periods
+  // are all explicitly unavailable. 342 is the older snapshot with those cells.
+  assert.ok([234, 318, 342].includes(regional.series_count), "unexpected regional series count: " + regional.series_count);
 
   const ids = regional.series.map((item) => item.id);
   assert.ok(ids.every(Boolean), "every regional series needs a stable ID");
@@ -96,11 +92,17 @@ test("published regional dataset has the expected complete series inventory", ()
   assert.equal(emo.length, 6, "six EMO indicators should be published");
   assert.ok(emo.every(([, count]) => count === 39), "each EMO indicator covers 13 geographies and 3 scopes");
   const socialCount = social.reduce((sum, [, count]) => sum + count, 0);
-  assert.ok(
-    [0, 108].includes(socialCount),
-    `social series must be absent in the pre-publication snapshot or complete (108), got ${socialCount}`,
-  );
+  assert.ok([0, 84, 108].includes(socialCount), "social series must be absent, clean (84), or complete (108); got " + socialCount);
   assert.equal(regional.series_count, 234 + socialCount);
+
+  const allMissing = regional.series.filter((item) =>
+    !(item.history || []).some((point) => typeof point.value === "number" && Number.isFinite(point.value))
+  );
+  assert.ok([0, 24].includes(allMissing.length), "only the 24 documented HCP suppressed cells may have no numeric history; got " + allMissing.length);
+  assert.ok(allMissing.every((item) =>
+    (item.history || []).length > 0
+    && item.history.every((point) => point.value === null && point.quality_flag === "not_available")
+  ), "null-only series must be explicit HCP unavailable cells, never malformed values");
 
   const regionalGeographies = new Set(
     regional.series
@@ -109,7 +111,6 @@ test("published regional dataset has the expected complete series inventory", ()
   );
   assert.equal(regionalGeographies.size, 12, "social and regional series should cover the 12 regions");
 });
-
 test("regional series preserve source, chronology and explicit missing values", () => {
   for (const item of regional.series) {
     assert.ok(item.id, "every series needs a stable ID");

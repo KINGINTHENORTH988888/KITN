@@ -52,6 +52,17 @@ function toIsoFrenchDate(value) {
   return [match[3], String(month).padStart(2, "0"), String(Number(match[1])).padStart(2, "0")].join("-");
 }
 
+function hasMeaningfulCompetitionValue(value) {
+  const normalized = String(value || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase().replace(/[^a-z0-9\u0600-\u06FF]+/g, " ").trim();
+  const missingValues = new Set([
+    "n a", "na", "nd", "nc", "non renseigne", "non precise", "non communique",
+    "non disponible", "a confirmer", "a definir", "inconnu", "inconnue",
+    "غير محدد", "غير متوفر", "غير مذكور", "غير معروف", "لم يحدد"
+  ]);
+  return Boolean(normalized) && !missingValues.has(normalized);
+}
+
 function inferCompetitionCategories(item, grade, administration) {
   const roleText = (String(item?.titre_original || "") + " " + String(grade || "") + " " + String(administration || ""))
     .normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -96,10 +107,10 @@ export function getCompetitionDisplayNotices(items) {
     const categories = Array.isArray(rawMatching.categories) && rawMatching.categories.length
       ? rawMatching.categories
       : inferCompetitionCategories(item, grade, administration);
-    const qualificationIncomplete = !String(administration || "").trim()
-      || !String(grade || "").trim()
-      || !String(diploma || "").trim()
-      || !String(specialty || "").trim();
+    const qualificationIncomplete = !hasMeaningfulCompetitionValue(administration)
+      || !hasMeaningfulCompetitionValue(grade)
+      || !hasMeaningfulCompetitionValue(diploma)
+      || !hasMeaningfulCompetitionValue(specialty);
     const knownStatus = ["correspondance_forte", "hors_profil", "a_verifier"].includes(rawMatching.status);
     const matching = qualificationIncomplete
       ? {

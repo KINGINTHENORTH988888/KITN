@@ -96,14 +96,29 @@ export function getCompetitionDisplayNotices(items) {
     const categories = Array.isArray(rawMatching.categories) && rawMatching.categories.length
       ? rawMatching.categories
       : inferCompetitionCategories(item, grade, administration);
-    const matching = ["correspondance_forte", "hors_profil", "a_verifier"].includes(rawMatching.status)
-      ? rawMatching
-      : {
+    const qualificationIncomplete = !String(administration || "").trim()
+      || !String(grade || "").trim()
+      || !String(diploma || "").trim()
+      || !String(specialty || "").trim();
+    const knownStatus = ["correspondance_forte", "hors_profil", "a_verifier"].includes(rawMatching.status);
+    const matching = qualificationIncomplete
+      ? {
           ...rawMatching,
           status: "a_verifier",
-          reasons: ["Les critères détaillés d'éligibilité n'ont pas été entièrement extraits ; vérifiez l'avis officiel."],
+          reasons: [
+            ...(Array.isArray(rawMatching.reasons) ? rawMatching.reasons : []),
+            "Des informations essentielles (grade, administration, diplôme ou spécialité) sont absentes ou non extraites ; vérification manuelle nécessaire."
+          ],
           categories
-        };
+        }
+      : knownStatus
+        ? rawMatching
+        : {
+            ...rawMatching,
+            status: "a_verifier",
+            reasons: ["Les critères détaillés d'éligibilité n'ont pas été entièrement extraits ; vérifiez l'avis officiel."],
+            categories
+          };
     const deadlineDate = raw.deadline_date || toIsoFrenchDate(deadline);
     return {
       ...item,

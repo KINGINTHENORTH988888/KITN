@@ -108,18 +108,18 @@ function categoryLabel(category: string): { fr: string; ar: string } {
     <label for="competition-search" data-i18n="competitionSearch">{t.competitionSearch}</label>
     <input id="competition-search" type="search" data-i18n-placeholder="competitionSearch" placeholder={t.competitionSearch} />
     <div class="competition-filters" role="group" aria-label="Filtrer les annonces">
-      <button type="button" class="active" data-filter="all" data-i18n="competitionAll">{t.competitionAll}</button>
-      <button type="button" data-filter="open" data-i18n="competitionOpen">{t.competitionOpen}</button>
+      <button type="button" class="active" aria-pressed="true" data-filter="all" data-i18n="competitionAll">{t.competitionAll}</button>
+      <button type="button" aria-pressed="false" data-filter="open" data-i18n="competitionOpen">{t.competitionOpen}</button>
       <button type="button" data-filter="a_verifier" data-fr="À vérifier" data-ar="يحتاج إلى التحقق">À vérifier</button>
       <button type="button" data-filter="hors_profil" data-fr="Hors profil" data-ar="خارج الفئات المرجعية">Hors profil</button>
       <button type="button" data-filter="category:administrateur_echelle_11" data-i18n="competitionAdmin">{t.competitionAdmin}</button>
       <button type="button" data-filter="category:irat" data-i18n="competitionIrat">{t.competitionIrat}</button>
       <button type="button" data-filter="category:commissaire_dgsn" data-i18n="competitionDgsn">{t.competitionDgsn}</button>
     </div>
-    <p class="competition-count" id="competition-count">{competitions.length} annonce(s)</p>
+    <p class="competition-count" id="competition-count" role="status" aria-live="polite" aria-atomic="true">{competitions.length} annonce(s)</p>
    </section>
 
-  <section class="competition-list" id="competition-list">
+  <section class="competition-list" id="competition-list" aria-label="Annonces de concours">
     {competitions.map((item) => {
       const c = item.concours || {};
       const match = c.matching && typeof c.matching === 'object'
@@ -274,7 +274,11 @@ function categoryLabel(category: string): { fr: string; ar: string } {
   filterButtons.forEach((button) => {
     button.addEventListener('click', () => {
       activeFilter = button.getAttribute('data-filter') || 'all';
-      filterButtons.forEach((candidate) => candidate.classList.toggle('active', candidate === button));
+      filterButtons.forEach((candidate) => {
+        const selected = candidate === button;
+        candidate.classList.toggle('active', selected);
+        candidate.setAttribute('aria-pressed', String(selected));
+      });
       applyCompetitionFilters();
     });
   });
@@ -288,9 +292,9 @@ function categoryLabel(category: string): { fr: string; ar: string } {
   .competition-profile { margin: -.35rem 0 1rem; color: var(--muted); font-size: .88rem; }
   .competition-tools { display: grid; gap: .75rem; margin-bottom: 1.25rem; }
   .competition-tools label { font-weight: 700; }
-  .competition-tools input { width: 100%; min-height: 2.8rem; padding: .7rem .85rem; border: 1px solid var(--border); border-radius: 9px; background: var(--surface); color: var(--text); }
+  .competition-tools input { width: 100%; min-width: 0; min-height: 2.8rem; padding: .7rem .85rem; border: 1px solid var(--border); border-radius: 9px; background: var(--surface); color: var(--text); }
   .competition-filters { display: flex; flex-wrap: wrap; gap: .5rem; }
-  .competition-filters button { padding: .48rem .75rem; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); cursor: pointer; }
+  .competition-filters button { min-height: 2.5rem; padding: .48rem .75rem; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); cursor: pointer; }
   .competition-filters button.active { color: #fff; background: var(--primary); border-color: var(--primary); }
   .competition-count, .competition-source-note { color: var(--muted); font-size: .84rem; margin: 0; }
   .competition-data-warning { margin: 1rem 0; padding: 1rem 1.15rem; border: 1px solid rgba(194,139,55,.42); border-inline-start: 4px solid #c28b37; border-radius: 12px; background: rgba(194,139,55,.09); }
@@ -299,7 +303,7 @@ function categoryLabel(category: string): { fr: string; ar: string } {
   .competition-list { display: grid; gap: 1rem; }
   .competition-card { display: grid; gap: .8rem; }
   .competition-card[hidden] { display: none; }
-  .competition-card h2 { margin: 0; font-size: 1.15rem; line-height: 1.4; }
+  .competition-card h2 { margin: 0; font-size: 1.15rem; line-height: 1.4; overflow-wrap: anywhere; }
   .competition-card-top { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
   .match-badge, .deadline-badge { padding: .28rem .6rem; border-radius: 999px; font-size: .77rem; font-weight: 700; }
   .match-badge.strong, .deadline-badge.open { color: #166534; background: #dcfce7; }
@@ -313,7 +317,15 @@ function categoryLabel(category: string): { fr: string; ar: string } {
   .competition-reasons { margin: 0; padding-inline-start: 1.2rem; font-size: .86rem; }
   .competition-disclaimer { margin: 0; color: var(--muted); font-size: .82rem; }
   .competition-links { display: flex; flex-wrap: wrap; gap: .55rem; }
+  .competition-links a:focus-visible, .competition-filters button:focus-visible, .competition-tools input:focus-visible { outline: 3px solid rgba(37,99,235,.42); outline-offset: 2px; }
   .competition-source-note { margin-top: -.25rem; }
   .competition-empty { padding: 2rem; text-align: center; color: var(--muted); }
-  @media (max-width: 640px) { .competition-fields { grid-template-columns: 1fr; } }
+  @media (max-width: 640px) {
+    .competition-fields { grid-template-columns: 1fr; }
+    .competition-tools { padding: 1rem; }
+    .competition-filters { gap: .4rem; }
+    .competition-filters button { flex: 1 1 auto; }
+    .competition-card { gap: .7rem; }
+    .competition-links a { flex: 1 1 100%; justify-content: center; text-align: center; }
+  }
 </style>

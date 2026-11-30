@@ -2917,3 +2917,26 @@ html, body { width: 100%; min-width: 0; overflow-x: clip; }
 .hero-photo figcaption { z-index: 2; }
 .hero > div:nth-child(2) { position: relative; z-index: 2; }
 .render-fallback { box-shadow: 0 8px 24px rgba(50,35,15,.05); }
+
+
+/* Keyboard-first access to the primary content landmark. */
+.skip-link {
+  position: fixed;
+  inset-block-start: .75rem;
+  inset-inline-start: .75rem;
+  z-index: 10000;
+  transform: translateY(calc(-100% - 1rem));
+  padding: .75rem 1rem;
+  border-radius: .75rem;
+  background: #102c25;
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .2);
+}
+.skip-link:focus {
+  transform: translateY(0);
+  outline: 3px solid #d8a35e;
+  outline-offset: 3px;
+}
+#main-content:focus { outline: none; }

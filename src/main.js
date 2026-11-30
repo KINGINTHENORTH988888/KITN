@@ -5,7 +5,7 @@ import { safeExternalUrl } from "./url-safety.js";
 import { matchesSearchQuery, normalizeSearchText, getSearchResultWindow } from "./search.js";
 import { getHomeFeaturedItems } from "./home-discovery.js";
 import { getPageSlice } from "./pagination.js";
-import { getCompetitionDeadlineStatus, isPubliclyVisibleCompetition } from "./competition.js";
+import { getCompetitionDeadlineStatus, getCompetitionPublicationState, isPubliclyVisibleCompetition } from "./competition.js";
 import { getEffectiveSourceStatus, getSourceHealthFreshness, reconcileSourceHealth } from "./source-health.js";
 import configuredSources from "../data/sources.json";
 import { getLibraryQualitySummary } from "./library-quality.js";
@@ -1133,10 +1133,18 @@ function renderCompetitionNotices(copy) {
   const labels = isAr
     ? { all: "الكل", strong: "توافق قوي", review: "يحتاج إلى التحقق", open: "مباريات مفتوحة", empty: "لا توجد حالياً إعلانات ذات توافق قوي. الإعلانات الغامضة تبقى قيد التحقق.", browse: "تصفح جميع إعلانات التوظيف الرسمية على بوابة التشغيل العمومي", source: "الإعلان الرسمي", diploma: "الشهادة المطلوبة", specialty: "التخصص", conditions: "شروط إضافية", age: "السن الأقصى", deadline: "آخر أجل", exam: "تاريخ المباراة", posts: "عدد المناصب", code: "رمز المباراة", grade: "الإطار والدرجة", strongTag: "توافق قوي", reviewTag: "يحتاج إلى التحقق", notCertified: "التوافق مؤشر أولي وليس تأكيداً قانونياً للأهلية.", detected: "تاريخ الرصد" , published: "تاريخ نشر الإعلان" }
     : { all: "Toutes", strong: "Correspondance forte", review: "À vérifier", open: "Candidatures ouvertes", empty: "Aucune annonce à correspondance forte pour le moment. Les avis ambigus restent en vérification.", browse: "Consulter tous les avis officiels sur Emploi Public", source: "Avis officiel", diploma: "Diplôme demandé", specialty: "Spécialité", conditions: "Conditions supplémentaires", age: "Âge maximum", deadline: "Date limite", exam: "Date du concours", posts: "Nombre de postes", code: "Code du concours", grade: "Grade / cadre", strongTag: "Correspondance forte", reviewTag: "À vérifier", notCertified: "Cette correspondance est un premier tri, pas une certification juridique d’éligibilité.", detected: "Détecté le", published: "Publication officielle" };
-  const notices = indexItems.filter((item) =>
-    item.source_id === "emploi_public_maroc" && item.concours && item.concours.matching
-    && item.concours.matching.status === "correspondance_forte" && !isFutureDate(item)
-  );
+  const publicationState = getCompetitionPublicationState(indexItems);
+  const notices = publicationState.qualifiedNotices.filter((item) => !isFutureDate(item));
+  const unclassifiedCount = publicationState.unclassifiedNotices.filter((item) => !isFutureDate(item)).length;
+  const dataWarning = unclassifiedCount
+    ? '<div class="competition-data-warning" role="status"><strong>'
+      + (isAr ? "بيانات التأهيل غير مكتملة" : "Qualification indisponible")
+      + '</strong><p>'
+      + (isAr
+        ? `${unclassifiedCount} إعلاناً رسمياً لا يتضمن حالياً بيانات الشهادة والتخصص ونتيجة المطابقة. لم يتم تصنيفها كمطابقة قوية لتجنب إعطاء أهلية غير مؤكدة.`
+        : `${unclassifiedCount} avis officiels sont indexés sans les données détaillées de diplôme, spécialité et résultat de correspondance. Ils ne sont pas présentés comme éligibles afin d’éviter une fausse confirmation.`)
+      + '</p></div>'
+    : "";
   const officialSource = configuredSources.find((source) => source.id === "emploi_public_maroc");
   const officialSourceUrl = isSafeHttpUrl(officialSource?.url) ? officialSource.url : "";
   const normalizedQuery = normalizeSearchText(competitionSearch);
@@ -1189,6 +1197,7 @@ function renderCompetitionNotices(copy) {
   return '<section class="section competition-section" id="academy">'
     + '<div class="section-head"><div><span class="eyebrow">' + copy.academyEyebrow + '</span><h2>' + copy.academyTitle + '</h2></div><p>' + copy.academyText + '</p></div>'
     + '<p class="competition-profile">' + copy.academyProfile + '</p>'
+    + dataWarning
     + '<div class="competition-toolbar"><label class="competition-search-label" for="competition-search">' + (isAr ? "ابحث عن مباراة أو إدارة أو تخصص" : "Rechercher un concours, une administration ou une spécialité") + '</label>'
     + '<input id="competition-search" type="search" data-competition-search value="' + escapeHtml(competitionSearch) + '" placeholder="' + (isAr ? "مثال: متصرف، تدبير، تسويق..." : "Ex. administrateur, gestion, marketing...") + '">'
     + '<div class="competition-filters" role="group" aria-label="' + (isAr ? "تصفية المباريات" : "Filtrer les concours") + '">'
@@ -1569,11 +1578,10 @@ function renderResults() {
   if (!container || !countBadge) return;
 
   if (activeSpace === "academy") {
-    const strongNotices = indexItems.filter((item) =>
-      isPubliclyVisibleCompetition(item)
-      && !isFutureDate(item)
-    );
-    countBadge.textContent = strongNotices.length.toLocaleString(lang === "ar" ? "ar-MA" : "fr-MA");
+    const publicationState = getCompetitionPublicationState(indexItems);
+    const strongNotices = publicationState.qualifiedNotices.filter((item) => !isFutureDate(item));
+    const officialCount = publicationState.officialNotices.filter((item) => !isFutureDate(item)).length;
+    countBadge.textContent = `${strongNotices.length} / ${officialCount}`;
     if (poleBanner) {
       poleBanner.style.display = "none";
       poleBanner.innerHTML = "";

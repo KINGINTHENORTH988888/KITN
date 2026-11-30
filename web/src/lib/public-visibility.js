@@ -22,7 +22,7 @@ export function isPubliclyVisibleItem(item, referenceDate) {
     || parsed.getUTCDate() !== numericDay
   ) return true;
 
-  const today = referenceDate || new Intl.DateTimeFormat("en-CA", {
+  const today = (typeof referenceDate === 'string' ? referenceDate : null) || new Intl.DateTimeFormat("en-CA", {
     timeZone: "Africa/Casablanca",
     year: "numeric",
     month: "2-digit",

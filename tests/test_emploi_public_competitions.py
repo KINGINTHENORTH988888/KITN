@@ -717,3 +717,19 @@ class TestUnclassifiedOfficialNotices(unittest.TestCase):
         processed = process_raw_item(items[0], {"id": "emploi_public_maroc", "name": "Emploi Public"})
         self.assertIsNotNone(processed)
         self.assertEqual(processed["concours"]["matching"]["status"], "a_verifier")
+
+
+    def test_official_detail_link_without_anchor_text_is_not_dropped(self):
+        listing = f'<html><body><a href="{DETAIL_URL}"></a></body></html>'
+        with patch(
+            "pipeline.collectors._fetch_text",
+            side_effect=[listing, RuntimeError("detail page temporarily unavailable")],
+        ):
+            items = collect_emploi_public({
+                "id": "emploi_public_maroc",
+                "url": "https://www.emploi-public.ma/fr/concours-liste?page=1",
+                "max_items": 5,
+            })
+        self.assertEqual(len(items), 1)
+        self.assertEqual(items[0]["title"], "Avis officiel de recrutement")
+        self.assertEqual(items[0]["url"], DETAIL_URL)

@@ -1909,6 +1909,7 @@ function render() {
 
   window.__KITN_RENDER_STAGE = "render:template";
   app.innerHTML = `
+    <a class="skip-link" href="#main-content">${lang === "ar" ? "انتقل إلى المحتوى الرئيسي" : "Aller au contenu principal"}</a>
     <header class="topbar">
       <a href="/" class="brand" id="brand-home" data-space-id="all">
         <span class="brand-mark">K</span>
@@ -1959,6 +1960,7 @@ function render() {
       </div>
     </header>
 
+    <main id="main-content" tabindex="-1">
     ${activeArticleItem ? renderArticlePage(activeArticleItem) : ""}
     ${!isDedicatedSpace ? `
       <section class="hero">
@@ -2296,6 +2298,8 @@ function render() {
       </div>
     </section>
     `}
+
+    </main>
 
     <footer class="footer">
       <span>${escapeHtml(c.footerCopy)}</span>

@@ -58,6 +58,7 @@ test("les liens de navigation principaux ouvrent les rubriques", async ({ page }
 });
 
 test("le pied de page propose des pages d'information réelles et bilingues", async ({ page }) => {
+  test.skip(Boolean(process.env.KITN_BASE_URL), "La production reste sur la version précédente tant que la PR n'est pas validée.");
   await page.goto("/");
   for (const section of ["mission", "methodologie", "conditions", "mentions", "confidentialite", "cookies", "contact"]) {
     const link = page.locator(`.footer a[href="/pages/informations.html#${section}"]`);

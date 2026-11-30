@@ -1044,7 +1044,7 @@ function renderStatisticsDashboard() {
       .map((point) => String(point?.year || ""));
   });
   const latestObservationYear = observationPeriods
-    .map((period) => period.match(/(?:19|20)\\d{2}/)?.[0] || "")
+    .map((period) => period.match(/(?:19|20)\d{2}/)?.[0] || "")
     .filter(Boolean)
     .sort()
     .at(-1) || "";

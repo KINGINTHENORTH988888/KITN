@@ -48,7 +48,7 @@ test("PDF diploma extraction uncertainty is visible in both recruitment interfac
 });
 
 test("public recruitment feed only renders strong matches from the official Emploi Public source", () => {
-  assert.match(source, /isPubliclyVisibleCompetition\\(item\\)/);
+  assert.match(source, /isPubliclyVisibleCompetition\(item\)/);
   assert.match(source, /a_verifier/);
   assert.match(source, /ne sont pas publiées/);
 });
@@ -740,10 +740,10 @@ test("application shell exposes a keyboard skip link and primary main landmark",
 });
 
 test("homepage visible-notice total excludes recruitment notices not published publicly", () => {
-  assert.match(source, /const publicVisibleItems = visibleItems\\.filter/);
+  assert.match(source, /const publicVisibleItems = visibleItems\.filter/);
   const start = source.indexOf('<div class="principles-grid">');
   const end = source.indexOf('<div class="themes-grid">', start);
   const homeCounters = source.slice(start, end);
-  assert.match(homeCounters, /\\$\\{publicVisibleItems\\.length\\}/);
-  assert.doesNotMatch(homeCounters, /\\$\\{visibleItems\\.length\\}/);
+  assert.match(homeCounters, /\$\{publicVisibleItems\.length\}/);
+  assert.doesNotMatch(homeCounters, /\$\{visibleItems\.length\}/);
 });

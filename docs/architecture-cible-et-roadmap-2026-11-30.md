@@ -160,3 +160,41 @@ KITN n'est considérée comme prête que si :
 6. l'administration est inaccessible sans authentification serveur valide ;
 7. les tests et la recette visuelle de la version preview sont concluants ;
 8. la production n'est modifiée qu'après validation.
+
+
+## 9. Organisation de l'information et navigation — chantier prioritaire
+
+### Diagnostic vérifié de la version publique (branche de la PR #40)
+
+Les routes Astro présentes dans `web/src/pages` sont actuellement : accueil, veille, bibliothèque, concours-opportunités, favoris et fiche documentaire. La navigation globale expose Accueil, Veille, Bibliothèque, Concours et Favoris. Les espaces Statistiques et Études & recherche cités dans l'architecture cible ne disposent pas encore de routes Astro dédiées dans cette version. Ils ne doivent donc pas être ajoutés au menu sous forme de liens fictifs.
+
+### Architecture de navigation cible
+
+1. **Accueil** — point d'entrée et tableau de bord éditorial : accès rapides aux espaces, sélections récentes et raccourcis utiles.
+2. **Veille** — actualités et signaux stratégiques, avec filtres thématiques et accès aux fiches.
+3. **Études & recherche** — futur espace dédié aux publications scientifiques, rapports et documents de recherche ; à ouvrir uniquement après création et validation de sa route.
+4. **Maroc en chiffres** — futur espace dédié aux indicateurs nationaux et régionaux, avec période d'observation, unité, source et méthodologie ; à ouvrir uniquement après création et validation de sa route.
+5. **Bibliothèque** — catalogue documentaire transversal, organisé par pôles, avec recherche, langue originale, source et date.
+6. **Concours & opportunités** — annonces officielles, filtres de statut et échéances ; les champs inconnus restent explicitement inconnus.
+7. **Favoris** — espace personnel secondaire, accessible sans concurrencer les cinq espaces de contenu.
+
+### Règles UX à appliquer
+
+- Le menu principal doit privilégier les espaces de contenu ; Favoris reste un accès utilitaire secondaire.
+- Aucun lien ne doit pointer vers une route inexistante ou une page qui ne présente pas réellement la fonction annoncée.
+- Les intitulés doivent être courts, compréhensibles et cohérents en français et en arabe ; l'ordre des éléments doit rester identique en RTL.
+- L'accueil doit proposer des chemins par intention : s'informer, consulter les concours, explorer les chiffres, rechercher un document.
+- Les pages longues doivent avoir une hiérarchie constante : titre et promesse, recherche/filtres, contenu principal, état vide explicite, sources et méthode lorsque nécessaire.
+- Les filtres avancés restent dans leur espace ; l'accueil ne doit pas devenir un tableau de bord surchargé.
+- Sur mobile, la navigation doit rester accessible sans dépendre d'un menu horizontal qui déborde ; les actions prioritaires doivent rester visibles.
+- Chaque page doit fournir un titre unique, un état actif de navigation, un titre principal unique et une structure de titres logique.
+
+### Ordre d'exécution
+
+**Étape 1 — sécuriser l'existant :** auditer les liens et routes, harmoniser les libellés, clarifier les priorités du menu et les accès rapides de l'accueil sans créer de liens morts.
+
+**Étape 2 — construire les espaces manquants :** créer les routes Études & recherche et Maroc en chiffres seulement après vérification des composants, données et tests disponibles ; ensuite les intégrer au menu.
+
+**Étape 3 — recette UX :** vérifier les parcours Accueil → Veille → Fiche, Accueil → Concours, Accueil → Bibliothèque → Fiche, ainsi que les futurs parcours Statistiques et Études ; tester clavier, mobile, FR et AR/RTL.
+
+Aucune modification de production n'est autorisée par ce plan. Les changements restent sur la branche de travail et doivent être validés sur preview avant toute fusion.

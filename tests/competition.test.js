@@ -108,3 +108,18 @@ test("official recruitment notices with missing matching data remain visible as 
   assert.match(display[0].concours.document_url, /emploi-public\.ma/);
   assert.equal(display[1].concours.matching.status, "correspondance_forte");
 });
+
+
+test("unknown matching states are downgraded to review and counted transparently", async () => {
+  const { getCompetitionPublicationState, getCompetitionDisplayNotices } = await import("../src/competition.js");
+  const records = [
+    { source_id: "emploi_public_maroc", type_document: "concours", concours: { matching: { status: "eligible" } } },
+    { source_id: "emploi_public_maroc", type_document: "concours", concours: { matching: { status: "a_verifier" } } },
+  ];
+  const state = getCompetitionPublicationState(records);
+  const display = getCompetitionDisplayNotices(records);
+  assert.equal(state.unclassifiedNotices.length, 1);
+  assert.equal(state.reviewNotices.length, 2);
+  assert.equal(display[0].concours.matching.status, "a_verifier");
+  assert.equal(state.qualifiedNotices.length, 0);
+});

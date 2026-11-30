@@ -41,7 +41,7 @@ test("recruitment empty state links to the official Emploi Public listing withou
   assert.match(source, /target="_blank" rel="noopener noreferrer">' \+ labels\.browse/);
   assert.match(source, /getCompetitionPublicationState\(indexItems\)/);
   assert.match(source, /getCompetitionDisplayNotices\(indexItems\)/);
-  assert.match(source, /publicationState\.unclassifiedNotices/);
+  assert.match(source, /publicationState\.reviewNotices/);
   assert.match(source, /filtered\.length \+ ' \/ ' \+ officialCount/);
   assert.match(source, /const officialCount = publicationState\.officialNotices\.filter/);
 });
@@ -63,7 +63,7 @@ test("PDF diploma extraction uncertainty is visible in both recruitment interfac
 
 test("public recruitment feed shows official notices while keeping uncertain matches in review", () => {
   assert.match(source, /getCompetitionDisplayNotices\(indexItems\)/);
-  assert.match(source, /publicationState\.unclassifiedNotices/);
+  assert.match(source, /publicationState\.reviewNotices/);
   assert.match(source, /match\.status === "correspondance_forte"/);
   assert.match(source, /match\.status === "hors_profil"/);
   assert.match(source, /labels\.reviewTag/);

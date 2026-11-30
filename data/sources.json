@@ -1276,7 +1276,7 @@
     "target_space": "veille",
     "type": "rss_atom",
     "url": "https://lematin.ma/rssFeed/7",
-    "enabled": true,
+    "enabled": false,
     "lang_hint": "fr",
     "default_doc_type": "article_presse",
     "max_items": 12,
@@ -1327,7 +1327,8 @@
       "festival",
       "people",
       "horoscope"
-    ]
+    ],
+    "validation_candidate": true
   },
   {
     "id": "lematin_economie",
@@ -1336,7 +1337,7 @@
     "target_space": "veille",
     "type": "rss_atom",
     "url": "https://lematin.ma/rssFeed/4",
-    "enabled": true,
+    "enabled": false,
     "lang_hint": "fr",
     "default_doc_type": "article_presse",
     "max_items": 12,
@@ -1387,7 +1388,8 @@
       "festival",
       "people",
       "horoscope"
-    ]
+    ],
+    "validation_candidate": true
   },
   {
     "id": "hespress_fr",
@@ -1396,7 +1398,7 @@
     "target_space": "veille",
     "type": "rss_atom",
     "url": "https://fr.hespress.com/feed",
-    "enabled": true,
+    "enabled": false,
     "lang_hint": "fr",
     "default_doc_type": "article_presse",
     "max_items": 12,
@@ -1447,7 +1449,8 @@
       "festival",
       "people",
       "horoscope"
-    ]
+    ],
+    "validation_candidate": true
   },
   {
     "id": "le_reporter",
@@ -1456,7 +1459,7 @@
     "target_space": "veille",
     "type": "rss_atom",
     "url": "https://www.lereporter.ma/feed/",
-    "enabled": true,
+    "enabled": false,
     "lang_hint": "fr",
     "default_doc_type": "article_presse",
     "max_items": 12,
@@ -1507,7 +1510,8 @@
       "festival",
       "people",
       "horoscope"
-    ]
+    ],
+    "validation_candidate": true
   },
   {
     "id": "actu_maroc",
@@ -1516,7 +1520,7 @@
     "target_space": "veille",
     "type": "rss_atom",
     "url": "https://actu-maroc.com/feed/",
-    "enabled": true,
+    "enabled": false,
     "lang_hint": "fr",
     "default_doc_type": "article_presse",
     "max_items": 12,
@@ -1567,7 +1571,8 @@
       "festival",
       "people",
       "horoscope"
-    ]
+    ],
+    "validation_candidate": true
   },
   {
     "id": "rfi_maroc",
@@ -1576,7 +1581,7 @@
     "target_space": "veille",
     "type": "rss_atom",
     "url": "https://www.rfi.fr/fr/tag/maroc/rss",
-    "enabled": true,
+    "enabled": false,
     "lang_hint": "fr",
     "default_doc_type": "article_presse",
     "max_items": 10,
@@ -1627,7 +1632,8 @@
       "festival",
       "people",
       "horoscope"
-    ]
+    ],
+    "validation_candidate": true
   },
   {
     "id": "france24_maroc",
@@ -1636,7 +1642,7 @@
     "target_space": "veille",
     "type": "rss_atom",
     "url": "https://www.france24.com/fr/tag/maroc/rss",
-    "enabled": true,
+    "enabled": false,
     "lang_hint": "fr",
     "default_doc_type": "article_presse",
     "max_items": 10,
@@ -1687,7 +1693,8 @@
       "festival",
       "people",
       "horoscope"
-    ]
+    ],
+    "validation_candidate": true
   },
   {
     "id": "euronews_maroc",
@@ -1696,7 +1703,7 @@
     "target_space": "veille",
     "type": "rss_atom",
     "url": "https://fr.euronews.com/rss?level=tag&name=maroc",
-    "enabled": true,
+    "enabled": false,
     "lang_hint": "fr",
     "default_doc_type": "article_presse",
     "max_items": 10,
@@ -1747,7 +1754,8 @@
       "festival",
       "people",
       "horoscope"
-    ]
+    ],
+    "validation_candidate": true
   },
   {
     "id": "courrier_international_maroc",
@@ -1756,7 +1764,7 @@
     "target_space": "veille",
     "type": "rss_atom",
     "url": "https://www.courrierinternational.com/feed/rubrique/maroc/rss.xml",
-    "enabled": true,
+    "enabled": false,
     "lang_hint": "fr",
     "default_doc_type": "article_presse",
     "max_items": 10,
@@ -1807,7 +1815,8 @@
       "festival",
       "people",
       "horoscope"
-    ]
+    ],
+    "validation_candidate": true
   },
   {
     "id": "le_monde_maroc",
@@ -1816,7 +1825,7 @@
     "target_space": "veille",
     "type": "rss_atom",
     "url": "https://www.lemonde.fr/maroc/rss_full.xml",
-    "enabled": true,
+    "enabled": false,
     "lang_hint": "fr",
     "default_doc_type": "article_presse",
     "max_items": 10,
@@ -1867,7 +1876,8 @@
       "festival",
       "people",
       "horoscope"
-    ]
+    ],
+    "validation_candidate": true
   },
   {
     "id": "telquel",
@@ -1876,7 +1886,7 @@
     "target_space": "veille",
     "type": "rss_atom",
     "url": "https://feeds.feedburner.com/telquel/mY700BWzo4L",
-    "enabled": true,
+    "enabled": false,
     "lang_hint": "fr",
     "default_doc_type": "article_presse",
     "max_items": 10,
@@ -1927,7 +1937,8 @@
       "festival",
       "people",
       "horoscope"
-    ]
+    ],
+    "validation_candidate": true
   },
   {
     "id": "liberation_maroc",
@@ -1936,7 +1947,7 @@
     "target_space": "veille",
     "type": "rss_atom",
     "url": "https://www.liberation.fr/arc/outboundfeeds/rss/tags_slug/maroc/?outputType=xml",
-    "enabled": true,
+    "enabled": false,
     "lang_hint": "fr",
     "default_doc_type": "article_presse",
     "max_items": 10,
@@ -1987,7 +1998,8 @@
       "festival",
       "people",
       "horoscope"
-    ]
+    ],
+    "validation_candidate": true
   },
   {
     "id": "monde_diplomatique_maroc",
@@ -1996,7 +2008,7 @@
     "target_space": "veille",
     "type": "rss_atom",
     "url": "https://www.monde-diplomatique.fr/spip.php?page=backend&id_mot=89",
-    "enabled": true,
+    "enabled": false,
     "lang_hint": "fr",
     "default_doc_type": "article_presse",
     "max_items": 8,
@@ -2047,7 +2059,8 @@
       "festival",
       "people",
       "horoscope"
-    ]
+    ],
+    "validation_candidate": true
   },
   {
     "id": "la_vie_eco",
@@ -2108,6 +2121,7 @@
       "people",
       "horoscope"
     ],
-    "validation_note": "Flux repéré dans l'annuaire RSS, mais accès 403 lors du contrôle externe ; garder désactivé jusqu'à validation par le collecteur."
+    "validation_note": "Flux repéré dans l'annuaire RSS, mais accès 403 lors du contrôle externe ; garder désactivé jusqu'à validation par le collecteur.",
+    "validation_candidate": true
   }
 ]

@@ -164,37 +164,42 @@ KITN n'est considérée comme prête que si :
 
 ## 9. Organisation de l'information et navigation — chantier prioritaire
 
-### Diagnostic vérifié de la version publique (branche de la PR #40)
+### Diagnostic vérifié de la version réellement déployée
 
-Les routes Astro présentes dans `web/src/pages` couvrent désormais l'accueil, la veille, la bibliothèque, les concours-opportunités, les favoris, la fiche documentaire, `/etudes-recherche` et `/maroc-en-chiffres`. La navigation globale expose ces cinq espaces de contenu, avec Favoris comme accès utilitaire secondaire. Les deux nouvelles routes sont reliées au menu bilingue et aux raccourcis de l'accueil.
+Le dépôt distingue deux interfaces qu'il ne faut pas confondre :
+
+- **Application active :** Vite à la racine du dépôt (`index.html`, `src/`, `package.json`), publiée sur Cloudflare Pages `kitn.pages.dev`. C'est cette application qui constitue la référence pour la recette publique et la validation utilisateur.
+- **Prototype expérimental :** Astro dans `web/`, distinct de l'application active et non construit par le workflow principal décrit dans le README. Les routes Astro `/etudes-recherche` et `/maroc-en-chiffres` existent dans ce prototype, mais leur présence ne signifie pas qu'elles sont déployées sur le site Pages.
+
+La navigation et les espaces doivent donc être validés dans l'application Vite active. Les modifications du prototype Astro ne sont pas comptabilisées comme des fonctionnalités livrées au site public tant que le choix de déploiement n'a pas été explicitement effectué.
 
 ### Architecture de navigation cible
 
-1. **Accueil** — point d'entrée et tableau de bord éditorial : accès rapides aux espaces, sélections récentes et raccourcis utiles.
-2. **Veille** — actualités et signaux stratégiques, avec filtres thématiques et accès aux fiches.
-3. **Études & recherche** — espace dédié aux publications scientifiques, rapports et documents de recherche publics, affichés dans leur langue originale.
-4. **Maroc en chiffres** — espace dédié aux indicateurs régionaux HCP, avec période d'observation, unité, source et notes méthodologiques.
-5. **Bibliothèque** — catalogue documentaire transversal, organisé par pôles, avec recherche, langue originale, source et date.
-6. **Concours & opportunités** — annonces officielles, filtres de statut et échéances ; les champs inconnus restent explicitement inconnus.
-7. **Favoris** — espace personnel secondaire, accessible sans concurrencer les cinq espaces de contenu.
+1. **Accueil** — orientation vers les espaces et les contenus utiles, sans compteurs techniques de collecte.
+2. **Veille** — actualités, signaux et publications stratégiques liés au Maroc, avec recherche et filtres éditoriaux.
+3. **Études & recherche** — publications scientifiques, auteurs et DOI, en respectant la langue originale lorsque la traduction n'est pas validée.
+4. **Maroc en chiffres** — indicateurs nationaux et régionaux, périodes d'observation, unités, sources et méthodologies.
+5. **Bibliothèque** — rapports et documents de référence organisés par domaines, avec accès aux fiches et sources originales.
+6. **Concours & opportunités** — avis officiels, diplômes, spécialités, échéances et liens de candidature ; les champs inconnus restent inconnus.
+7. **Favoris** — accès utilitaire secondaire, sans concurrencer les espaces de contenu.
 
 ### Règles UX à appliquer
 
-- Le menu principal doit privilégier les espaces de contenu ; Favoris reste un accès utilitaire secondaire.
+- Le menu principal privilégie les cinq espaces de contenu ; Favoris reste un accès utilitaire secondaire.
 - Aucun lien ne doit pointer vers une route inexistante ou une page qui ne présente pas réellement la fonction annoncée.
 - Les intitulés doivent être courts, compréhensibles et cohérents en français et en arabe ; l'ordre des éléments doit rester identique en RTL.
-- L'accueil doit proposer des chemins par intention : s'informer, consulter les concours, explorer les chiffres, rechercher un document.
-- Les pages longues doivent avoir une hiérarchie constante : titre et promesse, recherche/filtres, contenu principal, état vide explicite, sources et méthode lorsque nécessaire.
-- Les filtres avancés restent dans leur espace ; l'accueil ne doit pas devenir un tableau de bord surchargé.
-- Sur mobile, la navigation doit rester accessible sans dépendre d'un menu horizontal qui déborde ; les actions prioritaires doivent rester visibles.
-- Chaque page doit fournir un titre unique, un état actif de navigation, un titre principal unique et une structure de titres logique.
+- L'accueil propose des chemins directs par intention : s'informer, consulter les concours, explorer les chiffres, rechercher un document.
+- Les pages longues gardent une hiérarchie constante : titre et promesse, recherche/filtres, contenu principal, état vide explicite, sources et méthode lorsque nécessaire.
+- Les diagnostics de collecte, codes HTTP, compteurs d'exécution et erreurs internes restent dans les outils privés, jamais dans l'espace public.
+- Sur mobile, la navigation reste accessible, les filtres ne débordent pas et les actions prioritaires restent visibles.
+- Chaque page fournit un titre unique, un état actif de navigation, un titre principal unique et une structure de titres logique.
 
 ### Ordre d'exécution
 
-**Étape 1 — sécuriser l'existant :** auditer les liens et routes, harmoniser les libellés, clarifier les priorités du menu et les accès rapides de l'accueil sans créer de liens morts.
+**Étape 1 — recette de l'application active :** contrôler les six espaces Vite, les URL directes, la navigation clavier, les liens internes et les états vides sur la preview Cloudflare Pages.
 
-**Étape 2 — construire les espaces manquants :** routes `/etudes-recherche` et `/maroc-en-chiffres` créées sur la branche de livraison. La première expose les notices de recherche publiques dont les dates sont fiables (25 notices françaises au relevé du 30/11/2026 ; aucune notice arabe actuellement visible). La seconde s'appuie sur un jeu de 342 séries au total, dont 324 séries régionales affichées, regroupées en 13 indicateurs et 12 régions, avec période, unité, provenance et avertissement de rupture méthodologique pour les séries concernées. Les deux routes sont reliées au menu bilingue et aux raccourcis de l'accueil ; la validation finale doit couvrir build, navigation, affichage FR/AR et mobile.
+**Étape 2 — cohérence fonctionnelle :** corriger les écarts de contenu ou de navigation dans `src/` et `public/`, qui alimentent réellement le site Pages. Ne pas dupliquer une fonctionnalité dans `web/` sans décision d'architecture.
 
-**Étape 3 — recette UX :** vérifier les parcours Accueil → Veille → Fiche, Accueil → Concours, Accueil → Bibliothèque → Fiche, ainsi que les parcours Maroc en chiffres et Études & recherche ; tester clavier, mobile, FR et AR/RTL.
+**Étape 3 — recette bilingue et responsive :** vérifier les parcours Accueil → Veille → Fiche, Accueil → Concours, Accueil → Bibliothèque → Fiche, ainsi que les vues Études & recherche et Maroc en chiffres ; tester FR, AR/RTL, clavier et mobile.
 
-Aucune modification de production n'est autorisée par ce plan. Les changements restent sur la branche de travail et doivent être validés sur preview avant toute fusion.
+Le prototype Astro reste isolé tant que son rôle et son mode de déploiement ne sont pas validés. Aucune modification de production n'est autorisée par ce plan ; toute fusion ou publication de production nécessite une validation explicite.

@@ -123,3 +123,23 @@ test("unknown matching states are downgraded to review and counted transparently
   assert.equal(display[0].concours.matching.status, "a_verifier");
   assert.equal(state.qualifiedNotices.length, 0);
 });
+
+
+test("verified health-ministry administrator notice keeps official facts and review-only matching", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const { fileURLToPath } = await import("node:url");
+  const { dirname, resolve } = await import("node:path");
+  const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+  const index = JSON.parse(await readFile(resolve(root, "data/index/search-index.json"), "utf8"));
+  const notice = index.items.find((item) => item.id === "kitn_60847e783da0d52c");
+  assert.ok(notice, "the official notice must remain in the published index");
+  assert.equal(notice.concours.administration, "Ministère de la Santé et de la Protection sociale");
+  assert.equal(notice.concours.posts, 100);
+  assert.equal(notice.concours.deadline_date, "2026-12-31");
+  assert.equal(notice.concours.exam_date, "17 janvier 2027");
+  assert.equal(notice.concours.code, "C 44901/26");
+  assert.equal(notice.concours.diploma_source, "pdf_officiel");
+  assert.equal(notice.concours.matching.status, "a_verifier");
+  assert.equal(notice.concours.matching.eligibility_certified, false);
+  assert.match(notice.concours.document_url, /^https:\/\/www\\.emploi-public\\.ma\\//);
+});

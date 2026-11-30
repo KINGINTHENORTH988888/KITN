@@ -2,7 +2,9 @@
 
 **État au 28 novembre 2026 — branche `audit/kitn-quality-review-2026-11` — PR #22**
 
-Ce document est le point de reprise global. Une fonctionnalité codée n'est considérée terminée qu'après validation des données, tests, rendu preview et comportement réel. Les cases restent ouvertes tant que la preuve correspondante n'existe pas.
+> **Mise à jour du 30 novembre 2026 — statut de référence : document historique à réconcilier.** La PR #27 (branche `audit/kitn-reconciled-main-2026-11-29`) est désormais la branche de revue propre. La décision produit du 29 novembre remplace l'ancienne Academy pédagogique par **Concours & opportunités**, une veille d'avis officiels Emploi Public. KITN ne doit pas proposer de parcours de préparation, cours, fiches de révision ou QCM DGSN/IRAT/Administrateur. Les mentions pédagogiques plus bas décrivent l'ancien périmètre et ne sont plus des tâches à livrer. Aucun contenu généré ne doit être publié pour faire artificiellement passer les contrôles.
+
+Ce document est un état de travail daté, pas une preuve d'état courant. Pour le périmètre public actuel, se référer à `docs/architecture-cible-ux-2026-11.md` et au README. Une fonctionnalité codée n'est considérée terminée qu'après validation des données, tests, rendu preview et comportement réel. Les cases restent ouvertes tant que la preuve correspondante n'existe pas.
 
 ## État déjà réalisé sur la branche
 
@@ -15,8 +17,8 @@ Ce document est le point de reprise global. Une fonctionnalité codée n'est con
 - Statistiques : conservation de l'historique, filtres de périodes, tri chronologique, exclusion des observations futures, contrôles de valeurs, séries régionales et avertissements méthodologiques.
 - Veille : rapprochement registre/rapport santé, états non vérifiés, fraîcheur du rapport, détails des erreurs.
 - Bibliothèque : qualité documentaire, titres/sources/dates manquants, liens sûrs, DOI/URL et doublons potentiels.
-- Navigation publique Vite autour des six espaces : Accueil, Maroc en chiffres, Veille, Études & recherche, Bibliothèque, KITN Academy ; vues dédiées, URLs, recherche, pagination et recommandations transversales.
-- Academy : parcours DGSN, IRAT, Administrateur, contenus FR/AR, leçons, QCM avec explications, progression locale, tableau de bord, export/import JSON.
+- Navigation publique Vite autour des six espaces : Accueil, Maroc en chiffres, Veille, Études & recherche, Bibliothèque, Concours & opportunités ; vues dédiées, URLs, recherche, pagination et recommandations transversales.
+- Ancien prototype Academy pédagogique conservé comme archive interne ; il n'est plus chargé dans l'interface publique. Son ancien périmètre de cours/QCM est explicitement abandonné.
 - Tests Python/JavaScript ajoutés, Vite mis à niveau, documentation d'audit et inventaire des sources créés.
 
 ## Limites confirmées au dernier contrôle
@@ -95,18 +97,19 @@ Ce document est le point de reprise global. Une fonctionnalité codée n'est con
 
 **Sortie attendue :** chaque espace est cohérent, utile et complet selon son rôle.
 
-### F — Finalisation de KITN Academy
-- [ ] Inventorier les matières, objectifs, leçons, fiches et QCM de DGSN, IRAT et Administrateur.
-- [ ] Vérifier exactitude/actualité des cours et corrections ; distinguer sources officielles et conseils.
-- [ ] Compléter la couverture matière par matière selon le périmètre pédagogique final.
-- [ ] Vérifier les 30 QCM et les explications de chaque option.
-- [ ] Tester progression locale, rechargement, langue, reset d'un parcours et conservation des autres.
-- [ ] Tester import/export entre appareils, JSON invalide, gros fichier, version future et sauvegarde partielle.
-- [ ] Expliquer clairement que la progression est locale à l'appareil, sans compte/synchronisation actuellement.
-- [ ] Tester accessibilité clavier/lecteur d'écran, mobile et RTL.
-- [ ] Maintenir les contenus et fonctions gratuits, sans API payante.
+### F — Finalisation de « Concours & opportunités »
+- [ ] Détecter les avis depuis les pages officielles Emploi Public en français et en arabe, sans scraper des sources non autorisées.
+- [ ] Ouvrir et conserver le lien officiel de détail de chaque avis ; vérifier les pièces jointes et PDF lorsqu'ils existent.
+- [ ] Extraire l'intitulé, l'administration, le grade/cadre, l'échelle, le nombre de postes, le diplôme, la spécialité, les conditions, l'âge, la date limite, la date du concours et le code lorsqu'ils sont publiés.
+- [ ] Qualifier les avis selon les conditions réelles : « Correspondance forte », « À vérifier » ou « Hors profil » ; ne jamais assimiler des mots-clés à une preuve d'éligibilité.
+- [ ] Prioriser Administrateur 2e grade / Échelle 11, IRAT et Commissaire DGSN, tout en acceptant les autres concours Échelle 11 réellement compatibles avec Licence Gestion + Master MSMCE.
+- [ ] Ne pas publier les avis ambigus comme correspondances fortes ; ne jamais inventer un diplôme, une spécialité, une date ou un nombre de postes.
+- [ ] Vérifier les dates d'échéance avec le fuseau `Africa/Casablanca`, y compris les dates absentes, invalides et expirées.
+- [ ] Tester recherche, filtres, pagination, liens officiels, rendu FR/AR RTL et affichage mobile.
+- [ ] Afficher clairement que la qualification est une présélection informative et non une garantie juridique d'éligibilité.
+- [ ] Retirer de l'interface publique toute référence à des cours, parcours, fiches de révision ou QCM de préparation DGSN/IRAT/Administrateur.
 
-**Sortie attendue :** parcours complets selon le périmètre validé, fiables, bilingues et sans perte de progression.
+**Sortie attendue :** une veille de recrutement bilingue, exacte, traçable et ciblée, sans contenu pédagogique hors périmètre.
 
 ### G — UX, accessibilité, sécurité et performance
 - [ ] Parcours navigateur complet desktop et largeurs 360/390/768 px.

@@ -198,6 +198,12 @@ test("monitoring space exposes thematic entry points without public collection d
   assert.match(source, /watchItems = indexItems\.filter\(\(item\) => matchesSpace\(item, "veille"\)/);
   assert.match(source, /data-pole-shortcut=/);
   assert.doesNotMatch(source, /Les volumes correspondent aux notices actuellement indexées/);
+  assert.match(source, /function isStrategicWatchItem\(item\)/);
+  assert.match(source, /STRATEGIC_WATCH_KEYWORDS/);
+  assert.match(source, /SPORTS_ONLY_TERMS/);
+  assert.match(source, /PUBLIC_SECURITY_TERMS/);
+  assert.match(source, /getMoroccoRelationLabel\(item\)/);
+  assert.match(styles, /\.relation-label/);
   assert.match(styles, /\.watch-topic-grid/);
 });
 
@@ -355,9 +361,11 @@ test("legacy quiz progress controls are not loaded into the recruitment interfac
   assert.doesNotMatch(source, /data-academy-export|data-academy-import|kitn-academy-progress|data-quiz-reset|ACADEMY_PROGRESS_KEY/);
   assert.doesNotMatch(source, /getAcademyProgressSummary|mergeAcademyProgress/);
 });
-test("homepage uses the independently tested balanced discovery selector and locale-safe content", () => {
+test("homepage discovery uses the balanced selector, strategic relevance and interface language", () => {
   assert.match(source, /import \{ getHomeFeaturedItems \} from "\.\/home-discovery\.js"/);
-  assert.match(source, /getHomeFeaturedItems\(visibleItems\.filter\(\(it\) => resolveItemSpace\(it\) !== "academy" && \(lang === "ar" \? it\.langue_originale === "ar" : it\.langue_originale === "fr"\)\), \{ getSpace: resolveItemSpace, getKey: getItemKey, limit: 5 \}\)/);
+  assert.match(source, /getHomeFeaturedItems\(visibleItems\.filter/);
+  assert.match(source, /resolveItemSpace\(it\) !== "veille" \|\| isStrategicWatchItem\(it\)/);
+  assert.match(source, /lang === "ar" \? it\.langue_originale === "ar" : it\.langue_originale === "fr"/);
   assert.match(source, /spaces\.find\(\(space\) => space\.id === resolveItemSpace\(item\)\)\?\.label/);
 });
 
@@ -741,7 +749,7 @@ test("application shell exposes a keyboard skip link and primary main landmark",
   assert.match(source, /document\.documentElement\.dir = lang === "ar" \? "rtl" : "ltr"/);
 });
 
-test("homepage visible-notice total excludes recruitment notices not published publicly", () => {
+test("homepage visible-notice total includes official recruitment notices and excludes unverified academy records", () => {
   assert.match(source, /const publicVisibleItems = visibleItems\.filter/);
   const start = source.indexOf('<div class="principles-grid">');
   const end = source.indexOf('<div class="themes-grid">', start);

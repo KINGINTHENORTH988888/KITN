@@ -165,6 +165,12 @@ const tAr = UI_TEXT.ar;
     box-sizing: border-box;
   }
 
+  /* Never present a source-language title or abstract as if it were translated. */
+  html[data-lang='fr'] [data-content-lang]:not([data-content-lang='fr']),
+  html[data-lang='ar'] [data-content-lang]:not([data-content-lang='ar']) {
+    display: none !important;
+  }
+
   html,
   body {
     margin: 0;

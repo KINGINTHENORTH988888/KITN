@@ -366,6 +366,8 @@ test("homepage discovery uses the balanced selector, strategic relevance and int
   assert.match(source, /getHomeFeaturedItems\(visibleItems\.filter/);
   assert.match(source, /resolveItemSpace\(it\) !== "veille" \|\| isStrategicWatchItem\(it\)/);
   assert.match(source, /lang === "ar" \? it\.langue_originale === "ar" : it\.langue_originale === "fr"/);
+  assert.match(source, /function isInInterfaceLanguage\(item\)/);
+  assert.match(source, /return originalLanguage === \(lang === "ar" \? "ar" : "fr"\)/);
   assert.match(source, /spaces\.find\(\(space\) => space\.id === resolveItemSpace\(item\)\)\?\.label/);
 });
 

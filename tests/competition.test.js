@@ -73,6 +73,8 @@ test("overrides an eligibility classification when essential official fields are
   };
   const falselyOutside = {
     ...sampleNotice,
+    titre_original: "Administrateur 2ème grade - echelle 11",
+    resume: "Concours de recrutement. Administration organisatrice: Ministère de l'Intérieur. Grade: Administrateur 2ème grade - echelle 11. Nombre de postes: 12.",
     concours: {
       administration: "Ministère de l'Intérieur",
       grade: "Administrateur 2ème grade - echelle 11",

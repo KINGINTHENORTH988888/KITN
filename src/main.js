@@ -1950,7 +1950,7 @@ function render() {
           </div>
         </div>
         <a class="nav-link ${activeSpace === "bibliotheque" ? "is-active" : ""}" href="/bibliotheque" data-space-id="bibliotheque">${lang === "ar" ? "المكتبة" : "Bibliothèque"}</a>
-        <a class="nav-link ${activeSpace === "academy" ? "is-active" : ""}" href="/academy" data-space-id="academy">${c.navAcademy}</a>
+        <a class="nav-link ${activeSpace === "academy" ? "is-active" : ""}" href="/concours-opportunites" data-space-id="academy">${c.navAcademy}</a>
       </nav>
       <div class="topbar-actions">
         ${isDedicatedSpace ? `<button type="button" class="lang" id="back-portal-top" data-space-id="all">${escapeHtml(c.backPortalBtn)}</button>` : ""}
@@ -2769,7 +2769,7 @@ const SPACE_PATHS = {
   veille: "/veille",
   science: "/etudes-recherche",
   bibliotheque: "/bibliotheque",
-  academy: "/academy"
+  academy: "/concours-opportunites"
 };
 function getArticleIdFromLocation() {
   const prefix = "/publication/";

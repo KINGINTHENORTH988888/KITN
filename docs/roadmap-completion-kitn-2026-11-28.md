@@ -2483,3 +2483,34 @@ Workflow tests : [Tests — run 46307231672](https://github.com/KINGINTHENORTH98
 - La collecte complète n'a pas été déclenchée sur la branche d'audit : le job `collect-and-update` est resté ignoré, conformément à la barrière de sécurité du workflow. La prochaine actualisation complète du rapport doit passer par une collecte autorisée sur la branche principale, après résolution/acceptation des limites OpenAlex 429 et BAM MONIA 403.
 - Conclusion : Al Alam et HCP social ont une preuve de fonctionnement live récente, mais le rapport consolidé demeure périmé et incomplet. Ces deux états sont désormais distingués dans l'audit ; aucune donnée publiée n'a été fabriquée ou modifiée.
 - Références : commit audité `d5d08371225793fb93aef02e8671a91b8368785e` ; workflow intégré [46313043643](https://github.com/KINGINTHENORTH988888/KITN/actions/runs/46313043643) ; tests [46313043663](https://github.com/KINGINTHENORTH988888/KITN/actions/runs/46313043663).
+
+
+## Concours & opportunités — affichage des avis incomplets (30 novembre 2026)
+
+- [x] Audit du snapshot : 24 avis Emploi Public officiels de type concours sont présents dans l'index (generated_at: 2026-11-29T16:17:56Z), avec leurs URL de détail et liens PDF officiels.
+- [x] Constat : ces 24 entrées n'ont pas de bloc concours.matching dans le snapshot courant. Le prototype Astro les comptait comme avis officiels mais ne rendait que les correspondances fortes ; les annonces incomplètes restaient donc invisibles dans la liste malgré leur présence et leurs liens.
+- [x] Correctif Astro : normaliser les avis via getCompetitionDisplayNotices, afficher les avis sans données de qualification en état explicite « À vérifier », conserver les liens officiels de détail et de PDF, et ajouter un filtre dédié « À vérifier ».
+- [x] Les avis déjà classés « hors profil » gardent un libellé distinct ; aucun avis incomplet n'est promu en correspondance forte et aucune éligibilité juridique n'est affirmée.
+- [x] Workflows terminés avec succès sur le commit code `13496e4` : 347 tests Python, 227 tests frontend, régression concours et build Astro (7 pages). Le commit documentaire suivant ne modifie pas le code ni les données.
+- [ ] Enrichir les 22 avis restants depuis leurs pages/PDF officiels, champ par champ, en gardant les valeurs absentes en « À vérifier » ; vérifier les dates limites et les postes avant d'afficher une candidature comme ouverte. Deux avis sont désormais enrichis à partir des pages officielles ; le premier arrêté PDF a été lu visuellement, le second reste à consulter.
+
+Commit correctif : edf16f4 — fix(concours): display incomplete official notices for manual review.
+
+
+### Enrichissement vérifié d'un avis officiel — 30 novembre 2026
+- Source primaire consultée : page Emploi Public de l'avis « Administrateur 2ème grade – échelle 11 », Ministère de la Santé et de la Protection sociale, code C 44901/26 : https://www.emploi-public.ma/fr/concours/details/452b86be-aaab-4f8d-aa06-cf054908b8ca.
+- La page officielle indique : publication le 24 novembre 2026, 100 postes, dépôt avant le 31 décembre 2026 à 16:30, concours le 17 janvier 2027, grade Administrateur 2ème grade – échelle 11, spécialité « administrateur ».
+- L'arrêté PDF officiel (3 pages) précise la ventilation des 100 postes : Sciences administratives et financières (50), Droit du contentieux (20), Audit et contrôle de gestion (15), Logistique (7), Communication (8). Il exige un diplôme de niveau Master / Master spécialisé ou équivalent selon la formulation de l'arrêté.
+- Enrichissement ajouté dans `data/index/search-index.json` pour l'identifiant `kitn_60847e783da0d52c` : administration, grade, diplôme retranscrit après lecture visuelle du PDF, spécialités et volumes, échéance, date du concours, code, liens officiels et provenance PDF. Le PDF est scanné ; aucun faux nombre de caractères extraits automatiquement n'est enregistré.
+- Garde-fou profil : statut conservé à `a_verifier`, `eligibility_certified: false`. Le Master MSMCE n'est pas assimilé automatiquement à une spécialité de l'arrêté ; la correspondance doit être vérifiée humainement à partir du diplôme exact et du texte intégral.
+- Test de non-régression ajouté : vérifie les faits publiés, le lien PDF officiel et l'absence de certification d'éligibilité.
+- Limite : l'index conserve son horodatage de génération d'origine (29 novembre) ; cet enrichissement manuel ciblé ne constitue pas une collecte générale ni une actualisation de l'ensemble des 24 avis.
+
+
+### Deuxième avis vérifié — spécialité Marketing stratégique — 30 novembre 2026
+- Source primaire : https://www.emploi-public.ma/fr/concours/details/a1c6e668-6fb2-470a-818c-6d6b8d5f574d.
+- La page officielle consultée indique le Ministère de l’Agriculture, de la Pêche maritime et de la Souveraineté alimentaire — Département de l’Agriculture ; Administrateur 2ème grade — échelle 11 ; 38 postes ; code C 44904/26 ; publication le 24 novembre 2026 ; échéance le 15 décembre 2026 à 16:30 ; concours le 31 janvier 2027.
+- Les spécialités publiées incluent explicitement « Marketing stratégique », ainsi que gestion administrative et financière, ressources humaines, communication et autres domaines listés sur la page officielle.
+- L'avis est enrichi dans l'index et son miroir public avec les champs vérifiés et les URL officielles. Le PDF est conservé comme lien, mais ses conditions détaillées n'ont pas pu être lues dans cette session.
+- Correspondance : statut `a_verifier`, motif indiquant le recoupement apparent avec le Master MSMCE et la nécessité de contrôler le diplôme exact dans l'arrêté. Aucune éligibilité n'est certifiée.
+- Test de non-régression ajouté pour les 38 postes, le code, la date limite, la spécialité Marketing stratégique et le statut prudent.

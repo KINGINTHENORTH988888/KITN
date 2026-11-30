@@ -49,3 +49,58 @@ export function getCompetitionDeadlineStatus(rawValue, referenceDate = new Date(
 
   return deadline >= today ? "open" : "expired";
 }
+
+
+/**
+ * Summarize the public recruitment data contract without promoting unqualified
+ * notices. A record without the nested extraction/matching payload is not a
+ * negative match: it is an unavailable qualification result.
+ */
+export function getCompetitionPublicationState(items) {
+  const officialNotices = Array.isArray(items)
+    ? items.filter((item) => item?.source_id === "emploi_public_maroc" && item?.type_document === "concours")
+    : [];
+  const qualifiedNotices = officialNotices.filter(isPubliclyVisibleCompetition);
+  const allowedStatuses = new Set(["correspondance_forte", "hors_profil", "a_verifier"]);
+  const unclassifiedNotices = officialNotices.filter((item) =>
+    !item?.concours || !item.concours.matching || !allowedStatuses.has(item.concours.matching.status)
+  );
+  const reviewNotices = officialNotices.filter((item) =>
+    unclassifiedNotices.includes(item) || item?.concours?.matching?.status === "a_verifier"
+  );
+  return { officialNotices, qualifiedNotices, unclassifiedNotices, reviewNotices };
+}
+
+
+/**
+ * Prepare official Emploi Public notices for safe public display.
+ * Missing extraction/matching metadata becomes an explicit review state; it
+ * must never be interpreted as a strong match or silently discarded.
+ */
+export function getCompetitionDisplayNotices(items) {
+  const { officialNotices } = getCompetitionPublicationState(items);
+  return officialNotices.map((item) => {
+    const rawCompetition = item?.concours && typeof item.concours === "object"
+      ? item.concours
+      : {};
+    const rawMatching = rawCompetition.matching && typeof rawCompetition.matching === "object"
+      ? rawCompetition.matching
+      : {};
+    const matching = ["correspondance_forte", "hors_profil", "a_verifier"].includes(rawMatching.status)
+      ? rawMatching
+      : { ...rawMatching, status: "a_verifier" };
+    return {
+      ...item,
+      concours: {
+        ...rawCompetition,
+        matching: {
+          categories: [],
+          reasons: [],
+          ...matching
+        },
+        detail_url: rawCompetition.detail_url || item?.url_publication || "",
+        document_url: rawCompetition.document_url || item?.pdf_direct || ""
+      }
+    };
+  });
+}

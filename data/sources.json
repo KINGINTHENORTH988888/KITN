@@ -400,18 +400,12 @@
     "name": "Hespress — الرصد الإخباري المغربي",
     "domain": "www.hespress.com",
     "target_space": "veille",
-    "type": "hespress_news",
-    "url": "https://www.hespress.com/politique",
+    "type": "rss_atom",
+    "url": "https://www.hespress.com/feed",
     "enabled": true,
     "lang_hint": "ar",
     "default_doc_type": "article_presse",
     "max_items": 15,
-    "listing_urls": [
-      "https://www.hespress.com/politique",
-      "https://www.hespress.com/economie",
-      "https://www.hespress.com/societe",
-      "https://www.hespress.com/regions"
-    ],
     "include_title_tokens": [
       "gouvernement",
       "ministère",
@@ -535,8 +529,7 @@
       "champions league",
       "CAF",
       "CAN"
-    ],
-    "max_candidates": 12
+    ]
   },
   {
     "id": "alalam_ar",

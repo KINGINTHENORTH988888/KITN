@@ -1217,12 +1217,23 @@ function renderCompetitionNotices(copy) {
     ? { all: "الكل", strong: "توافق قوي", review: "يحتاج إلى التحقق", open: "مباريات مفتوحة", empty: "لا توجد إعلانات رسمية متاحة حالياً.", browse: "تصفح جميع إعلانات التوظيف الرسمية على بوابة التشغيل العمومي", source: "الإعلان الرسمي", diploma: "الشهادة المطلوبة", specialty: "التخصص", conditions: "شروط إضافية", age: "السن الأقصى", deadline: "آخر أجل", exam: "تاريخ المباراة", posts: "عدد المناصب", code: "رمز المباراة", grade: "الإطار والدرجة", strongTag: "توافق قوي", reviewTag: "يحتاج إلى التحقق", notRelevantTag: "خارج الملف المرجعي", notCertified: "يعرض KITN المعلومات المنشورة؛ وتبقى الإدارة المنظمة الجهة الوحيدة المخولة بتأكيد الشروط والأهلية.", detected: "تاريخ الرصد" , published: "تاريخ نشر الإعلان" }
     : { all: "Toutes", strong: "Correspondance forte", review: "À vérifier", open: "Candidatures ouvertes", empty: "Aucun avis officiel n’est disponible pour le moment.", browse: "Consulter tous les avis officiels sur Emploi Public", source: "Avis officiel", diploma: "Diplôme demandé", specialty: "Spécialité", conditions: "Conditions supplémentaires", age: "Âge maximum", deadline: "Date limite", exam: "Date du concours", posts: "Nombre de postes", code: "Code du concours", grade: "Grade / cadre", strongTag: "Correspondance forte", reviewTag: "À vérifier", notRelevantTag: "Hors profil de référence", notCertified: "KITN relaie les informations publiées ; seule l’administration organisatrice peut confirmer les conditions et l’éligibilité.", detected: "Détecté le", published: "Publication officielle" };
   const notices = getCompetitionDisplayNotices(indexItems).filter((item) => !isFutureDate(item));
+  const reviewCount = notices.filter((item) => item.concours.matching.status === "a_verifier").length;
+  const dataWarning = reviewCount
+    ? '<aside class="competition-data-warning" role="status"><strong>'
+      + (isAr ? "بعض الإعلانات تتطلب التحقق" : "Certaines annonces nécessitent une vérification")
+      + '</strong><p>'
+      + (isAr
+        ? reviewCount + " إعلاناً رسمياً لا يتضمن معلومات كافية عن الشهادة أو التخصص. تظل الإعلانات ظاهرة ولا تُعرض على أنها مؤهلة دون أدلة كافية."
+        : reviewCount + " avis officiels ne disposent pas encore de toutes les informations de diplôme ou de spécialité. Ils restent visibles et ne sont pas présentés comme éligibles sans éléments suffisants.")
+      + '</p></aside>'
+    : "";
   const officialSource = configuredSources.find((source) => source.id === "emploi_public_maroc");
   const officialSourceUrl = isSafeHttpUrl(officialSource?.url) ? officialSource.url : "";
   const normalizedQuery = normalizeSearchText(competitionSearch);
   const filtered = notices.filter((item) => {
     const match = item.concours.matching;
     if (competitionFilter === "open" && getCompetitionDeadlineStatus(item.concours.deadline_date || item.concours.deadline) !== "open") return false;
+    if (["a_verifier", "hors_profil"].includes(competitionFilter) && match.status !== competitionFilter) return false;
     if (competitionFilter.startsWith("category:") && !(match.categories || []).includes(competitionFilter.slice(9))) return false;
     const c = item.concours;
     const haystack = normalizeSearchText([item.titre_original, c.administration, c.grade, c.code, c.posts, c.diploma, c.specialty, c.conditions, c.age, c.deadline, c.exam_date, c.published_date, ...(item.mots_cles || [])].join(" "));
@@ -1259,7 +1270,7 @@ function renderCompetitionNotices(copy) {
        + '<div class="competition-card-top"><span class="competition-status ' + (match.status === "correspondance_forte" ? "is-strong" : "is-review") + '">' + statusLabel + '</span><span class="competition-category">' + escapeHtml(category) + '</span><span class="competition-deadline ' + deadlineStatus + '">' + deadlineLabel + '</span></div>'
       + '<h3>' + escapeHtml(item.titre_original || c.grade || "Concours de recrutement") + '</h3>'
       + '<p class="competition-administration">' + escapeHtml(c.administration || "") + '</p>'
-      + '<dl class="competition-fields">' + field(labels.grade, c.grade) + field(labels.posts, c.posts) + field(labels.code, c.code) + field(labels.diploma, c.diploma ? c.diploma + (c.diploma_source === "pdf_officiel" ? (isAr ? " — مستخرج من PDF رسمي" : " — extrait du PDF officiel") : "") : "") + field(labels.specialty, c.specialty) + field(labels.conditions, c.conditions) + field(labels.age, c.age) + field(labels.deadline, c.deadline) + field(labels.exam, c.exam_date) + field(labels.published, c.published_date) + '</dl>'
+      + '<dl class="competition-fields">' + field(labels.grade, c.grade) + field(labels.posts, c.posts) + field(labels.code, c.code) + field(labels.diploma, c.diploma ? c.diploma + (c.diploma_source === "pdf_officiel" ? (isAr ? " — مستخرج من PDF رسمي" : " — extrait du PDF officiel") : "") : (isAr ? "لم تُستخرج المعلومة — راجع الإعلان الرسمي" : "Non extrait — consulter l'avis officiel")) + field(labels.specialty, c.specialty || (isAr ? "غير محدد — راجع الإعلان الرسمي" : "Non précisée — consulter l'avis officiel")) + field(labels.conditions, c.conditions) + field(labels.age, c.age) + field(labels.deadline, c.deadline) + field(labels.exam, c.exam_date) + field(labels.published, c.published_date) + '</dl>'
       + '<p class="competition-reasons">' + reasons.map(escapeHtml).join(" · ") + '</p>'
       + (c.diploma_extraction_status === "no_degree_evidence" ? '<p class="competition-pdf-review-note">' + (isAr ? "تعذر استخراج الشهادة آلياً من الوثيقة الرسمية؛ يلزم التحقق يدوياً." : "Le diplôme n'a pas pu être extrait automatiquement du PDF officiel ; une vérification manuelle est nécessaire.") + '</p>' : "")
       + '<p class="competition-disclaimer">' + labels.notCertified + '</p>'
@@ -1270,11 +1281,14 @@ function renderCompetitionNotices(copy) {
   return '<section class="section competition-section" id="academy">'
     + '<div class="section-head"><div><span class="eyebrow">' + copy.academyEyebrow + '</span><h2>' + copy.academyTitle + '</h2></div><p>' + copy.academyText + '</p></div>'
     + '<p class="competition-profile">' + copy.academyProfile + '</p>'
+    + dataWarning
     + '<div class="competition-toolbar"><label class="competition-search-label" for="competition-search">' + (isAr ? "ابحث عن مباراة أو إدارة أو تخصص" : "Rechercher un concours, une administration ou une spécialité") + '</label>'
     + '<input id="competition-search" type="search" data-competition-search value="' + escapeHtml(competitionSearch) + '" placeholder="' + (isAr ? "مثال: متصرف، تدبير، تسويق..." : "Ex. administrateur, gestion, marketing...") + '">'
     + '<div class="competition-filters" role="group" aria-label="' + (isAr ? "تصفية المباريات" : "Filtrer les concours") + '">'
     + '<button type="button" data-competition-filter="all" class="' + (competitionFilter === "all" ? "is-active" : "") + '">' + labels.all + '</button>'
     + '<button type="button" data-competition-filter="open" class="' + (competitionFilter === "open" ? "is-active" : "") + '">' + labels.open + '</button>'
+    + '<button type="button" data-competition-filter="a_verifier" class="' + (competitionFilter === "a_verifier" ? "is-active" : "") + '">' + labels.review + '</button>'
+    + '<button type="button" data-competition-filter="hors_profil" class="' + (competitionFilter === "hors_profil" ? "is-active" : "") + '">' + labels.notRelevantTag + '</button>'
     + '<button type="button" data-competition-filter="category:administrateur_echelle_11" class="' + (competitionFilter === "category:administrateur_echelle_11" ? "is-active" : "") + '">' + (isAr ? "متصرف · السلم 11" : "Administrateur · Échelle 11") + '</button>'
     + '<button type="button" data-competition-filter="category:irat" class="' + (competitionFilter === "category:irat" ? "is-active" : "") + '">' + (isAr ? "المعهد الملكي للإدارة الترابية" : "IRAT") + '</button>'
     + '<button type="button" data-competition-filter="category:commissaire_dgsn" class="' + (competitionFilter === "category:commissaire_dgsn" ? "is-active" : "") + '">' + (isAr ? "مفوض الشرطة · الأمن الوطني" : "Commissaire · DGSN") + '</button></div></div>'

@@ -327,6 +327,7 @@ const uniqueMonths = [
       const sort = els.sort?.value || 'relevance';
 
       let filtered = allItems.filter((item) => {
+        if (item.langue_originale !== lang) return false;
         if (pole && item.pole !== pole) return false;
         if (docType && item.type_document !== docType) return false;
         if (itemLang && item.langue_originale !== itemLang) return false;

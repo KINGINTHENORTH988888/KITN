@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getCompetitionDeadlineStatus, getCompetitionDisplayNotices } from "../src/competition.js";
+import { getCompetitionDeadlineStatus, getCompetitionDisplayNotices, isPubliclyVisibleCompetition } from "../src/competition.js";
 
 const sampleNotice = {
   id: "test-official-notice",
@@ -46,3 +46,15 @@ test("classifies competition deadlines against the Morocco local date", () => {
 });
 
 // Regression coverage for the public recruitment data contract.
+
+
+test("keeps every official competition notice visible regardless of eligibility classification", () => {
+  const uncertain = { ...sampleNotice, concours: { matching: { status: "a_verifier" } } };
+  const outsideReference = { ...sampleNotice, concours: { matching: { status: "hors_profil" } } };
+  const noMatchingMetadata = { ...sampleNotice };
+  assert.equal(isPubliclyVisibleCompetition(uncertain), true);
+  assert.equal(isPubliclyVisibleCompetition(outsideReference), true);
+  assert.equal(isPubliclyVisibleCompetition(noMatchingMetadata), true);
+  assert.equal(isPubliclyVisibleCompetition({ ...sampleNotice, source_id: "other_source" }), false);
+  assert.equal(isPubliclyVisibleCompetition({ ...sampleNotice, type_document: "article_presse" }), false);
+});

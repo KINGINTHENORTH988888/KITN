@@ -1,213 +1,91 @@
 # KITN — Correspondance entre l'existant et l'architecture cible
 
-**Document de travail — 27 novembre 2026**  
-Objectif : déplacer les fonctionnalités existantes vers la nouvelle architecture sans perdre leur comportement ni leurs données.
+> **Version réconciliée — 30 novembre 2026.** Ce document remplace la version du 27 novembre, qui décrivait encore une Academy pédagogique. Le périmètre actuel ne comporte aucun parcours de préparation, cours, fiche de révision ou QCM DGSN/IRAT/Administrateur.
 
 ## 1. Règle générale
 
-La refonte doit déplacer les fonctions, pas les réinventer. Chaque fonctionnalité existante reçoit :
-- une destination cible ;
-- une règle de conservation ;
-- une amélioration éventuelle ;
-- un test de non-régression.
+La refonte déplace les fonctionnalités utiles sans perdre les données, identifiants, sources, URL canoniques ni historiques. Chaque migration doit être accompagnée d'un contrôle de non-régression. Les données générées ne sont jamais modifiées artificiellement pour satisfaire un test.
 
-Les identifiants historiques, les DOI, les URL canoniques, les archives et les codes d'indicateurs doivent rester stables.
+## 2. Correspondance des espaces publics
 
-## 2. Correspondance des espaces
+| Espace public | Contenu et responsabilités |
+|---|---|
+| Accueil | Orientation, recherche globale et sélection limitée de contenus vérifiés. |
+| Maroc en chiffres | Indicateurs nationaux, séries historiques, comparaisons régionales, définitions, unités, périodes et sources. |
+| Veille | Actualités et suivi institutionnel, classés par domaines et institutions. |
+| Études & recherche | Publications scientifiques, auteurs, disciplines, années, résumés et DOI. |
+| Bibliothèque | Rapports et documents institutionnels, notices, archives et liens vers les originaux. |
+| Concours & opportunités | Veille des avis officiels de recrutement, conditions, correspondance informative avec le profil, échéances et liens directs de candidature. |
 
-| Fonction actuelle | Destination cible | Décision |
-|---|---|---|
-| Portail / vue globale | Accueil | Garder les accès rapides et les derniers contenus, sans faire de l'accueil un catalogue entier |
-| Actualité & veille | Veille | Garder les filtres et les fiches ; ajouter une page de lecture éditoriale |
-| Articles scientifiques | Études & recherche | Garder auteurs, DOI, revue, année, résumé, langue et statut d'accès |
-| Maroc en chiffres | Maroc en chiffres | En faire un véritable espace de données avec pages autonomes par indicateur |
-| Concours & Academy | KITN Academy | Déplacer les concours, fiches et QCM vers un espace pédagogique indépendant |
-| Bibliothèque | Bibliothèque | Garder les rapports, documents, archives et liens vers les originaux |
-| Administration & contributions | Administration privée + formulaire public | Séparer les propositions des opérations éditoriales privées |
+Les six pôles de classement sont transversaux ; ils ne remplacent pas les six espaces de navigation.
 
-## 3. Fonctionnalités à préserver
+## 3. Concours & opportunités — périmètre obligatoire
 
-### Index documentaire et dédoublonnage
-À conserver :
-- fusion des notices manuelles et automatiques ;
-- identifiants stables ;
-- dédoublonnage par identifiant, DOI, URL et titre/date ;
-- conservation des champs riches lorsqu'une nouvelle collecte est moins complète ;
-- archives mensuelles.
+La source prioritaire est Emploi Public Maroc. Chaque annonce retenue doit être ouverte sur sa page officielle et ses pièces jointes examinées lorsqu'elles existent.
 
-À améliorer :
-- historiser les changements importants ;
-- garder la provenance de chaque champ enrichi ;
-- exposer les conflits de fusion dans un journal d'administration.
+Champs à extraire lorsque publiés : intitulé exact, administration, grade/cadre, échelle, nombre de postes, diplôme, spécialité, conditions, âge, date limite, date du concours, code et documents officiels.
 
-### Filtres documentaires
-À conserver :
-- espace ;
-- pôle ;
-- type de document ;
-- langue ;
-- confiance de classification ;
-- dates ;
-- auteur et discipline pour les publications scientifiques ;
-- tri par date et score ;
-- favoris ;
-- export JSON.
+La qualification doit distinguer :
+- **Correspondance forte** : les exigences essentielles publiées correspondent aux diplômes et spécialités du profil de référence ;
+- **À vérifier** : une information essentielle manque, est ambiguë ou nécessite une lecture humaine ;
+- **Hors profil** : une condition publiée exclut clairement le profil.
 
-À ajouter progressivement :
-- institution/source ;
-- période de référence ;
-- disponibilité réelle du texte intégral ;
-- statut d'accès ;
-- région/territoire lorsqu'une donnée territoriale existe ;
-- dossier thématique associé.
+Les mots-clés ne constituent jamais une preuve d'éligibilité. L'interface doit rappeler qu'il s'agit d'une présélection informative, pas d'une garantie juridique. Les annonces ambiguës ne sont pas promues en correspondance forte.
 
-### Fiches documentaires
-À conserver :
-- titre ;
-- auteurs ;
-- revue/institution ;
-- date ;
-- résumé ;
-- mots-clés ;
-- DOI ;
-- URL de la source ;
-- PDF lorsqu'il est réellement disponible ;
-- date de collecte et de mise à jour ;
-- statut éditorial.
+Priorités de veille : Administrateur 2e grade / Échelle 11, IRAT et Commissaire DGSN, ainsi que tout autre concours réellement compatible avec Licence en Gestion + Master MSMCE. Les intitulés DGSN et IRAT désignent uniquement des avis officiels de recrutement, jamais des parcours pédagogiques.
 
-À corriger :
-- ne pas transformer un lien DOI en promesse de texte intégral ;
-- distinguer « page de l'éditeur », « résumé disponible », « texte intégral ouvert » et « fichier hébergé par KITN » ;
-- afficher les dates anormales comme à vérifier.
-
-### Maroc en chiffres
-À conserver :
-- chargement de `data/statistics.json` ;
-- filtres par catégorie et période ;
-- historique ;
-- comparaison avec la période précédente ;
-- graphiques et tableaux historiques ;
-- source affichée.
-
-À développer :
-- fiches indicateurs indépendantes ;
-- définition et méthode ;
-- unité, échelle et fréquence ;
-- période de référence ;
-- date de dernière observation ;
-- date de collecte ;
-- fraîcheur de la série ;
-- historique des révisions ;
-- comparaison régionale uniquement si les séries sont comparables ;
-- téléchargement CSV/XLSX après validation.
-
-Le tableau actuel se limite à deux catégories et à un choix de période (5 ans, 10 ans, toute la série). Il ne suffit pas à couvrir tous les secteurs attendus.
-
-### KITN Academy
-À préserver avant déplacement :
-- les parcours DGSN, IRAT et concours administratifs ;
-- les fiches et méthodologies ;
-- les anciens sujets ;
-- les QCM, propositions, réponses et explications ;
-- la navigation entre questions.
-
-À améliorer :
-- séparer les questions des composants de page ;
-- conserver les réponses et explications dans des fichiers de contenu structurés ;
-- ajouter score et progression uniquement si le stockage est défini ;
-- afficher les dates de concours uniquement lorsqu'elles viennent d'une source officielle ;
-- distinguer contenu pédagogique éditorial et annonce de concours.
-
-### Contributions et modération
-À conserver :
-- possibilité de proposer une ressource ;
-- import/export JSON pour les opérations de maintenance ;
-- statut de validation ;
-- archivage.
-
-À changer :
-- le stockage navigateur ne doit pas être présenté comme une base partagée ;
-- une proposition publique doit rester en attente de modération ;
-- l'administration doit être privée ;
-- toute décision éditoriale doit être persistée et historisée.
-
-## 4. Contrats de données à stabiliser
-
-Les fichiers générés doivent avoir une version de schéma et des dates cohérentes.
+## 4. Contrats de données à préserver
 
 ### Index documentaire
-Champs indispensables :
-- `schema_version`
-- `generated_at`
-- `total`
-- `items[]`
-- identifiant stable
-- titre
-- source
-- URL canonique
-- type documentaire
-- espace
-- pôle
-- date de publication et son statut
-- date de collecte
-- date de mise à jour
+Conserver les identifiants stables, titres, sources, URL canoniques, DOI, type documentaire, espace, pôle, langue, date de publication et son statut, date de collecte, date de mise à jour, résumé disponible et statut de validation.
 
 ### Séries statistiques
-Champs indispensables :
-- `schema_version`
-- `indicator_code`
-- libellé et définition ;
-- unité et échelle ;
-- fréquence ;
-- catégorie ;
-- source institutionnelle ;
-- URL de provenance ;
-- historique d'observations ;
-- dernière période observée ;
-- date de collecte réussie ;
-- fraîcheur ;
-- statut de validation ;
-- notes méthodologiques.
+Conserver le code indicateur, libellés FR/AR, définition, unité, échelle, fréquence, catégorie, source institutionnelle, URL de provenance, observations historiques, dernière période observée, date de collecte, fraîcheur, statut de validation et notes méthodologiques.
 
-Une observation doit contenir au minimum période, valeur, unité (ou référence à l'unité de la série) et éventuellement statut de révision.
+Une observation ne doit pas être comparée à une autre sans vérifier la comparabilité des définitions, unités, périodes et périmètres géographiques.
 
-### Academy
-Champs indispensables :
-- identifiant du parcours ;
-- titre FR/AR ;
-- niveau ;
-- domaine ;
-- modules ;
-- ressources ;
-- questions ;
-- propositions ;
-- réponse attendue ;
-- explication ;
-- source ou statut éditorial.
+### Avis de recrutement
+Conserver l'identifiant/code officiel, l'URL de détail, les PDF, les champs extraits, la date de dernière vérification, le statut d'extraction, les raisons de correspondance, les éléments incertains et l'historique des changements de l'avis.
 
-## 5. Ordre de migration sans rupture
+## 5. Fonctionnalités transversales
 
-1. Écrire et valider les contrats de données.
-2. Ajouter des tests qui lisent les vrais fichiers produits par le pipeline.
-3. Séparer les données Academy du rendu JavaScript.
-4. Construire une couche de lecture commune pour le frontend.
-5. Créer les pages cibles en parallèle, sans retirer les pages actuelles.
-6. Comparer les nombres de notices, les codes statistiques et les QCM entre ancienne et nouvelle version.
-7. Tester les pages sur mobile, desktop et en arabe RTL.
-8. Faire une prévisualisation non publique.
-9. Basculer le déploiement uniquement après validation et avec une possibilité de retour arrière.
+- Recherche globale avec normalisation des accents et prise en charge FR/AR.
+- Filtres et pagination propres à chaque espace.
+- Favoris locaux clairement identifiés comme locaux et exportables.
+- Navigation par URL, retour/précédent navigateur et liens directs.
+- Affichage des sources et de la date de mise à jour.
+- Contrôle des dates futures, des doublons et des liens morts.
+- Respect des licences : ne pas reproduire un texte intégral sans droit ; renvoyer vers la source lorsque nécessaire.
 
-## 6. Contrôles de non-régression
+## 6. Administration et contributions
 
-Avant chaque étape de migration, comparer :
-- nombre total de notices et répartition par espace ;
-- ensemble des identifiants ;
-- ensemble des DOI ;
-- ensemble des codes d'indicateurs ;
-- nombre de points historiques par série ;
-- liens PDF et DOI ;
-- nombre de parcours, modules et questions Academy ;
-- favoris et contributions locales exportées ;
-- langue, dates, filtres et liens des fiches.
+Les outils de pilotage, diagnostics de sources, import/export de maintenance et opérations éditoriales ne sont pas des espaces publics. Les contributions publiques éventuelles doivent rester en attente de modération. Aucune opération sensible ne doit être exposée sans authentification, rôles et journalisation.
 
-Une différence n'est pas automatiquement une erreur, mais elle doit être expliquée avant de poursuivre.
+## 7. Migration sans rupture
+
+1. Stabiliser les contrats de données et les identifiants.
+2. Tester les vrais fichiers issus des collecteurs.
+3. Construire une couche de lecture commune.
+4. Déployer les espaces dédiés en prévisualisation.
+5. Comparer les identifiants, DOI, codes d'indicateurs, observations, URL et avis officiels avant/après.
+6. Tester desktop, mobile, FR/AR RTL, clavier et accessibilité.
+7. Vérifier les liens et les sources officielles.
+8. Préparer une sauvegarde et un rollback.
+9. Fusionner ou publier uniquement après recette et autorisation explicite.
+
+## 8. Contrôles de non-régression
+
+Avant chaque migration, comparer :
+- le nombre de notices et leur répartition par espace ;
+- l'ensemble des identifiants, DOI et URL canoniques ;
+- les codes d'indicateurs et le nombre d'observations par série ;
+- les unités, périodes, sources et valeurs manquantes ;
+- les avis de recrutement, pièces jointes, échéances et statuts de correspondance ;
+- les favoris/exportations locales lorsque leur migration est concernée ;
+- les libellés, langues, filtres, liens directs et retours navigateur.
+
+Une différence n'est pas automatiquement une erreur, mais elle doit être expliquée et documentée avant de poursuivre.
+
+## 9. Statut des anciens contenus Academy
+
+Les anciennes données et pages pédagogiques peuvent rester dans l'historique Git à des fins d'archive. Elles ne sont pas chargées dans l'interface publique et ne font plus partie de la feuille de route de livraison. L'identifiant technique historique `academy` est conservé temporairement dans le code pour limiter le risque de migration, tandis que la route publique est désormais `/concours-opportunites`. L'ancienne URL `/academy` redirige vers la nouvelle route.

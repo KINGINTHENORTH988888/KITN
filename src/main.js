@@ -244,10 +244,10 @@ const COPY = {
     activePoleBanner: "Filtre actif sur le pôle :",
     allPoles: "Tous les pôles",
     allPolesSelect: "Tous les pôles (6)",
-    academyEyebrow: "VEILLE PERSONNALISÉE · EMPLOI PUBLIC",
+    academyEyebrow: "AVIS OFFICIELS · EMPLOI PUBLIC",
     academyTitle: "Concours & recrutements publics : les avis à suivre.",
     academyText: "Retrouvez les avis officiels de recrutement, leurs conditions, leurs échéances et les documents publiés par les administrations. Les informations absentes ou ambiguës sont signalées comme telles et doivent être confirmées auprès de l’organisme organisateur.",
-    academyProfile: "Consultez les annonces officielles, comparez les échéances et accédez directement aux avis et documents des administrations.",
+    academyProfile: "Les conditions et l’éligibilité doivent toujours être confirmées auprès de l’administration organisatrice.",
     methodEyebrow: "Notre approche",
     methodTitle: "La connaissance commence par une bonne question.",
     methodText: "KITN privilégie la clarté, la vérification, le respect des droits d'auteur et la mise en perspective.",
@@ -356,10 +356,10 @@ const COPY = {
     activePoleBanner: "تصفية نشطة حسب القطب:",
     allPoles: "كل الأقطاب",
     allPolesSelect: "كل الأقطاب (6)",
-    academyEyebrow: "رصد مخصص · التشغيل العمومي",
-    academyTitle: "مباريات التوظيف المناسبة لملفك.",
-    academyText: "يرصد KITN إعلانات التوظيف الرسمية ويصنفها حسب الشهادات والتخصصات والشروط المنشورة. تبقى الإعلانات الناقصة أو الغامضة قيد التحقق ولا تُنشر. ولا يشكل التوافق القوي ضماناً قانونياً للأهلية.",
-    academyProfile: "الملف المرجعي: ماستر التسويق الاستراتيجي والتدبير التجاري وتسيير المقاولات + الإجازة في التسيير.",
+    academyEyebrow: "إعلانات رسمية · التوظيف العمومي",
+    academyTitle: "مباريات التوظيف العمومي والإعلانات الرسمية.",
+    academyText: "يجمع KITN إعلانات التوظيف الرسمية وشروطها وآجالها والوثائق المنشورة من الإدارات. وتُعرض المعلومات الناقصة أو غير المؤكدة بوضوح، مع ضرورة الرجوع إلى الجهة المنظمة.",
+    academyProfile: "قارن الإعلانات الرسمية والآجال، واطلع مباشرة على قرارات ووثائق الإدارات المنظمة.",
     methodEyebrow: "مقاربتنا",
     methodTitle: "المعرفة تبدأ بسؤال جيد.",
     methodText: "تُقدّم KITN الوضوح والتحقق واحترام حقوق النشر والربط السياقي.",
@@ -1131,8 +1131,8 @@ function renderRegionalStatisticsDashboard() {
 function renderCompetitionNotices(copy) {
   const isAr = lang === "ar";
   const labels = isAr
-    ? { all: "الكل", strong: "توافق قوي", review: "يحتاج إلى التحقق", open: "مباريات مفتوحة", empty: "لا توجد إعلانات رسمية متاحة حالياً.", browse: "تصفح جميع إعلانات التوظيف الرسمية على بوابة التشغيل العمومي", source: "الإعلان الرسمي", diploma: "الشهادة المطلوبة", specialty: "التخصص", conditions: "شروط إضافية", age: "السن الأقصى", deadline: "آخر أجل", exam: "تاريخ المباراة", posts: "عدد المناصب", code: "رمز المباراة", grade: "الإطار والدرجة", strongTag: "توافق قوي", reviewTag: "يحتاج إلى التحقق", notRelevantTag: "خارج الملف المرجعي", notCertified: "التوافق مؤشر أولي وليس تأكيداً قانونياً للأهلية.", detected: "تاريخ الرصد" , published: "تاريخ نشر الإعلان" }
-    : { all: "Toutes", strong: "Correspondance forte", review: "À vérifier", open: "Candidatures ouvertes", empty: "Aucun avis officiel n’est disponible pour le moment.", browse: "Consulter tous les avis officiels sur Emploi Public", source: "Avis officiel", diploma: "Diplôme demandé", specialty: "Spécialité", conditions: "Conditions supplémentaires", age: "Âge maximum", deadline: "Date limite", exam: "Date du concours", posts: "Nombre de postes", code: "Code du concours", grade: "Grade / cadre", strongTag: "Correspondance forte", reviewTag: "À vérifier", notRelevantTag: "Hors profil de référence", notCertified: "Cette correspondance est un premier tri, pas une certification juridique d’éligibilité.", detected: "Détecté le", published: "Publication officielle" };
+    ? { all: "الكل", strong: "توافق قوي", review: "يحتاج إلى التحقق", open: "مباريات مفتوحة", empty: "لا توجد إعلانات رسمية متاحة حالياً.", browse: "تصفح جميع إعلانات التوظيف الرسمية على بوابة التشغيل العمومي", source: "الإعلان الرسمي", diploma: "الشهادة المطلوبة", specialty: "التخصص", conditions: "شروط إضافية", age: "السن الأقصى", deadline: "آخر أجل", exam: "تاريخ المباراة", posts: "عدد المناصب", code: "رمز المباراة", grade: "الإطار والدرجة", strongTag: "توافق قوي", reviewTag: "يحتاج إلى التحقق", notRelevantTag: "خارج الملف المرجعي", notCertified: "يعرض KITN المعلومات المنشورة؛ وتبقى الإدارة المنظمة الجهة الوحيدة المخولة بتأكيد الشروط والأهلية.", detected: "تاريخ الرصد" , published: "تاريخ نشر الإعلان" }
+    : { all: "Toutes", strong: "Correspondance forte", review: "À vérifier", open: "Candidatures ouvertes", empty: "Aucun avis officiel n’est disponible pour le moment.", browse: "Consulter tous les avis officiels sur Emploi Public", source: "Avis officiel", diploma: "Diplôme demandé", specialty: "Spécialité", conditions: "Conditions supplémentaires", age: "Âge maximum", deadline: "Date limite", exam: "Date du concours", posts: "Nombre de postes", code: "Code du concours", grade: "Grade / cadre", strongTag: "Correspondance forte", reviewTag: "À vérifier", notRelevantTag: "Hors profil de référence", notCertified: "KITN relaie les informations publiées ; seule l’administration organisatrice peut confirmer les conditions et l’éligibilité.", detected: "Détecté le", published: "Publication officielle" };
   const notices = getCompetitionDisplayNotices(indexItems).filter((item) => !isFutureDate(item));
   const officialSource = configuredSources.find((source) => source.id === "emploi_public_maroc");
   const officialSourceUrl = isSafeHttpUrl(officialSource?.url) ? officialSource.url : "";
@@ -1887,7 +1887,7 @@ function render() {
 
   const visibleItems = indexItems.filter((it) => !isFutureDate(it));
   const publicVisibleItems = visibleItems;
-  const homeFeaturedItems = getHomeFeaturedItems(visibleItems.filter((it) => resolveItemSpace(it) !== "academy"), { getSpace: resolveItemSpace, getKey: getItemKey, limit: 5 });
+  const homeFeaturedItems = getHomeFeaturedItems(visibleItems.filter((it) => resolveItemSpace(it) !== "academy" && (lang === "ar" ? it.langue_originale === "ar" : it.langue_originale === "fr")), { getSpace: resolveItemSpace, getKey: getItemKey, limit: 5 });
   const scienceVisibleCount = visibleItems.filter((it) => resolveItemSpace(it) === "science").length;
   const scienceCount = scienceVisibleCount;
   const statsCount = visibleItems.filter((it) => resolveItemSpace(it) === "chiffres").length;

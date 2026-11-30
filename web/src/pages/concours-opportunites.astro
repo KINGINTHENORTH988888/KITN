@@ -123,8 +123,11 @@ function categoryLabel(category: string): { fr: string; ar: string } {
     <p class="competition-count" id="competition-count">{competitions.length} / {officialNotices.length} annonce(s) qualifiée(s) / officielle(s)</p>
     {unclassifiedNotices.length > 0 && (
       <p class="competition-data-warning" role="status">
-        <strong>Qualification indisponible</strong>
-        {unclassifiedNotices.length} avis officiels sont indexés sans les données détaillées de diplôme, spécialité et résultat de correspondance. Ils restent à vérifier et ne sont pas présentés comme éligibles.
+        <strong data-fr="Qualification indisponible" data-ar="بيانات التأهيل غير مكتملة">Qualification indisponible</strong>
+        <span
+          data-fr={`${unclassifiedNotices.length} avis officiels sont indexés sans les données détaillées de diplôme, spécialité et résultat de correspondance. Ils restent à vérifier et ne sont pas présentés comme éligibles.`}
+          data-ar={`${unclassifiedNotices.length} إعلاناً رسمياً لا يتضمن حالياً بيانات الشهادة والتخصص ونتيجة المطابقة. تبقى قيد التحقق ولا تُعرض على أنها مؤهلة.`}
+        >{unclassifiedNotices.length} avis officiels sont indexés sans les données détaillées de diplôme, spécialité et résultat de correspondance. Ils restent à vérifier et ne sont pas présentés comme éligibles.</span>
       </p>
     )}
     <p class="competition-source-health">
@@ -266,7 +269,12 @@ function categoryLabel(category: string): { fr: string; ar: string } {
       card.hidden = !show;
       if (show) visible += 1;
     });
-    if (counter) counter.textContent = visible + ' / ' + officialCount + ' avis officiel(s)';
+    if (counter) {
+      const isArabic = document.documentElement.getAttribute('data-lang') === 'ar';
+      counter.textContent = isArabic
+        ? visible + ' / ' + officialCount + ' إعلاناً رسمياً'
+        : visible + ' / ' + officialCount + ' avis officiels';
+    }
   }
 
   updateCompetitionDeadlines();

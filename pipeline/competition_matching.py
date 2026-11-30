@@ -110,10 +110,10 @@ def classify_competition_notice(notice: dict) -> dict:
     reasons = []
     if categories:
         reasons.append("Catégorie ciblée : " + ", ".join(categories))
-    if not degree_present:
-        reasons.append("Niveau de diplôme requis non confirmé dans les informations extraites")
-    if not full_requirements.strip():
-        reasons.append("Diplôme et spécialité non renseignés ou non extraits")
+    if not degree_present and diploma.strip():
+        reasons.append("Niveau de diplôme extrait non confirmé comme compatible avec le profil")
+    if not diploma.strip() or specialty_missing:
+        reasons.append("Diplôme et/ou spécialité non renseignés ou non extraits")
     elif profile_match:
         reasons.append("Spécialité compatible détectée : " + ", ".join(specialty_hits))
     elif review_specialty_hits:
@@ -122,18 +122,26 @@ def classify_competition_notice(notice: dict) -> dict:
         reasons.append("Aucune spécialité compatible confirmée dans le champ de spécialité officiel")
 
     priority_categories = {"administrateur_echelle_11", "irat", "commissaire_dgsn"}
-    if not grade.strip() or not administration.strip():
+    # Missing evidence is not evidence of ineligibility. Route every notice with
+    # incomplete essential fields to manual review before evaluating profile fit.
+    essential_metadata_missing = (
+        not grade.strip()
+        or not administration.strip()
+        or not diploma.strip()
+        or specialty_missing
+    )
+    if essential_metadata_missing:
         status = "a_verifier"
-        score = 20
-        reasons.append("Informations officielles de grade ou d'administration incomplètes")
+        score = 45
+        reasons.append("Une ou plusieurs informations essentielles (grade, administration, diplôme, spécialité) sont absentes ou non extraites")
     elif not priority_categories.intersection(categories):
         status = "hors_profil"
         score = 0
         if categories:
             reasons.append("Concours administratif générique hors des catégories prioritaires")
-    elif not full_requirements.strip() or not degree_present or specialty_missing:
-        status = "a_verifier"
-        score = 45
+    elif not degree_present:
+        status = "hors_profil"
+        score = 20
     elif profile_match:
         status = "correspondance_forte"
         score = 90 if "administrateur_echelle_11" in categories else 80

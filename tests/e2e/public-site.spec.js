@@ -74,3 +74,17 @@ test("le pied de page propose des pages d'information réelles et bilingues", as
   await expect(page.locator("html")).toHaveAttribute("lang", "ar");
   await expect(page.locator("#methodologie h2")).toContainText("المنهجية");
 });
+
+test("les fichiers SEO décrivent uniquement les espaces publics KITN", async ({ request }) => {
+  test.skip(Boolean(process.env.KITN_BASE_URL), "Le sitemap de la branche n'est pas encore publié en production.");
+  const robots = await request.get("/robots.txt");
+  expect(robots.status()).toBe(200);
+  await expect(robots.text()).resolves.toContain("Sitemap: https://kitn.pages.dev/sitemap.xml");
+
+  const sitemap = await request.get("/sitemap.xml");
+  expect(sitemap.status()).toBe(200);
+  const xml = await sitemap.text();
+  for (const path of ["/", "/veille", "/etudes-recherche", "/maroc-en-chiffres", "/bibliotheque", "/concours-opportunites", "/pages/informations.html"]) {
+    expect(xml).toContain("https://kitn.pages.dev" + path);
+  }
+});

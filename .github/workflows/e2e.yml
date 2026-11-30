@@ -21,6 +21,8 @@ on:
       - "public/**"
       - "index.html"
       - "tests/e2e/**"
+      - "web/**"
+      - "playwright.astro.config.js"
       - "playwright.config.js"
       - ".github/workflows/e2e.yml"
   workflow_dispatch:
@@ -58,6 +60,18 @@ jobs:
           KITN_BASE_URL: ${{ inputs.base_url }}
           CI: true
         run: npx playwright test
+      - name: Set up Node.js 22 for Astro
+        uses: actions/setup-node@v7.1.0
+        with:
+          node-version: "22"
+      - name: Build the production Astro site
+        run: |
+          npm --prefix web install --no-package-lock
+          npm --prefix web run build
+      - name: Test the production Astro site in a real browser
+        env:
+          CI: true
+        run: npx playwright test --config=playwright.astro.config.js
       - name: Smoke-test the currently deployed public site
         env:
           KITN_BASE_URL: https://kitn.pages.dev

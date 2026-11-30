@@ -79,6 +79,21 @@ textarea {
   color: var(--accent);
 }
 
+.brand-author {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 0.12rem;
+  padding-left: 0.68rem;
+  border-left: 1px solid var(--line);
+  color: var(--muted);
+  font-family: "DM Sans", "Tajawal", sans-serif;
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.015em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
 .nav {
   display: flex;
   flex-wrap: wrap;

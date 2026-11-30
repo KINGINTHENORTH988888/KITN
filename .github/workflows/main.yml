@@ -173,7 +173,9 @@ jobs:
 
   collect-and-update:
     timeout-minutes: 20
-    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+    # Manual collection is allowed on main (existing production schedule) and on the isolated audit branch.
+    # PR events remain read-only; audit-branch runs can only push generated data back to that same branch.
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/audit/kitn-quality-review-2026-11')) || (github.event_name == 'push' && github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
     permissions:
       contents: write

@@ -1,0 +1,50 @@
+import { test, expect } from "@playwright/test";
+
+const pages = ["/", "/veille", "/bibliotheque", "/concours-opportunites", "/favoris"];
+
+test("les cinq pages publiques Astro répondent et affichent un contenu principal", async ({ page }) => {
+  const pageErrors = [];
+  page.on("pageerror", error => pageErrors.push(error.message));
+
+  for (const path of pages) {
+    const response = await page.goto(path);
+    expect(response, path + " doit répondre").not.toBeNull();
+    expect(response.status(), path + " doit répondre en HTTP 200").toBe(200);
+    await expect(page.locator("main")).toBeVisible();
+    await expect(page.locator("main")).not.toBeEmpty();
+    await expect(page.locator("h1").first()).toBeVisible();
+  }
+
+  expect(pageErrors, "aucune exception JavaScript non gérée").toEqual([]);
+});
+
+test("les dates futures signalées à vérifier ne sont pas publiées dans les catalogues", async ({ page }) => {
+  const anomalousTitles = [
+    "Chapter 2. Between Portuguese Expansionism and Muslim Morocco",
+    "Data on rare earth element leaching from Moroccan phosphate tailings"
+  ];
+
+  for (const path of ["/", "/veille", "/bibliotheque"]) {
+    await page.goto(path);
+    const body = page.locator("body");
+    for (const title of anomalousTitles) {
+      await expect(body).not.toContainText(title);
+    }
+  }
+});
+
+test("le changement de langue adapte la navigation et la direction", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("lang", "fr");
+  await page.locator("#lang-toggle").click();
+  await expect(page.locator("html")).toHaveAttribute("lang", "ar");
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  await expect(page.locator("nav")).toContainText("المكتبة");
+});
+
+test("la version Astro reste utilisable sur mobile sans débordement horizontal", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+  expect(overflow, "pas de débordement horizontal sur mobile").toBe(false);
+});

@@ -48,3 +48,26 @@ test("la version Astro reste utilisable sur mobile sans débordement horizontal"
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
   expect(overflow, "pas de débordement horizontal sur mobile").toBe(false);
 });
+
+test("les contenus visibles respectent la langue active", async ({ page }) => {
+  for (const path of ["/", "/veille", "/bibliotheque"]) {
+    await page.goto(path);
+    const mismatches = await page.locator("[data-content-lang]:visible").evaluateAll((nodes) =>
+      nodes
+        .filter((node) => node.getAttribute("data-content-lang") !== "fr")
+        .map((node) => node.getAttribute("data-content-lang"))
+    );
+    expect(mismatches, path + " ne doit pas mélanger les langues en français").toEqual([]);
+  }
+
+  await page.locator("#lang-toggle").click();
+  for (const path of ["/", "/veille", "/bibliotheque"]) {
+    await page.goto(path);
+    const mismatches = await page.locator("[data-content-lang]:visible").evaluateAll((nodes) =>
+      nodes
+        .filter((node) => node.getAttribute("data-content-lang") !== "ar")
+        .map((node) => node.getAttribute("data-content-lang"))
+    );
+    expect(mismatches, path + " ne doit pas mélanger les langues en arabe").toEqual([]);
+  }
+});

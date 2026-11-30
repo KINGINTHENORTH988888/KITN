@@ -3,7 +3,7 @@ import { filterStatisticsHistory, getLocalizedStatisticField, getStatisticsCateg
 import { buildRegionalStatisticsModel, filterRegionalStatisticOptions } from "./regional-statistics.js";
 import { safeExternalUrl } from "./url-safety.js";
 import { matchesSearchQuery, normalizeSearchText, getSearchResultWindow } from "./search.js";
-import { getHomeFeaturedItems } from "./home-discovery.js";
+import { countVisibleItemsForSpace, getHomeFeaturedItems } from "./home-discovery.js";
 import { getPageSlice } from "./pagination.js";
 import { getCompetitionDeadlineStatus, isPubliclyVisibleCompetition, getCompetitionDisplayNotices } from "./competition.js";
 import { getEffectiveSourceStatus, getSourceHealthFreshness, reconcileSourceHealth } from "./source-health.js";
@@ -2005,8 +2005,7 @@ function render() {
     return true;
   });
   const homeFeaturedItems = getHomeFeaturedItems(visibleItems.filter((it) => resolveItemSpace(it) !== "academy" && (resolveItemSpace(it) !== "veille" || isStrategicWatchItem(it)) && (lang === "ar" ? it.langue_originale === "ar" : it.langue_originale === "fr")), { getSpace: resolveItemSpace, getKey: getItemKey, limit: 5 });
-  const scienceVisibleCount = visibleItems.filter((it) => resolveItemSpace(it) === "science").length;
-  const scienceCount = scienceVisibleCount;
+  const scienceCount = countVisibleItemsForSpace(visibleItems, { space: "science", getSpace: resolveItemSpace, isInLanguage: isInInterfaceLanguage });
   const statsCount = visibleItems.filter((it) => resolveItemSpace(it) === "chiffres").length;
   const libraryCount = visibleItems.filter((it) => resolveItemSpace(it) === "bibliotheque" && isInInterfaceLanguage(it)).length;
   const watchCount = visibleItems.filter((it) => matchesSpace(it, "veille")).length;

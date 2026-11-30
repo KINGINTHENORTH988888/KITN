@@ -669,10 +669,6 @@ class TestEmploiPublicCompetitionExtraction(unittest.TestCase):
         self.assertIsNone(processed["concours"]["published_date_iso"])
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class TestUnclassifiedOfficialNotices(unittest.TestCase):
     def test_detail_fetch_failure_keeps_official_notice_for_manual_review(self):
         listing = f'<html><body><a href="{DETAIL_URL}">Avis de concours Administrateur 2ème grade</a></body></html>'
@@ -733,3 +729,7 @@ class TestUnclassifiedOfficialNotices(unittest.TestCase):
         self.assertEqual(len(items), 1)
         self.assertEqual(items[0]["title"], "Avis officiel de recrutement")
         self.assertEqual(items[0]["url"], DETAIL_URL)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,3 +1,12 @@
+/**
+ * Only strong matches from the official Emploi Public source are public.
+ * Ambiguous and out-of-profile notices stay in the internal index.
+ */
+export function isPubliclyVisibleCompetition(item) {
+  return item?.source_id === "emploi_public_maroc"
+    && item?.concours?.matching?.status === "correspondance_forte";
+}
+
 export function getCompetitionDeadlineStatus(rawValue, referenceDate = new Date()) {
   const raw = String(rawValue || "").trim();
   if (!raw) return "unknown";

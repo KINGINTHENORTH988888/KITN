@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { loadSearchIndex, loadSourcesHealth } from '../lib/data';
+import { loadSearchIndex, loadSourcesHealth, isPubliclyVisibleItem } from '../lib/data';
 import { DOC_TYPE_LABELS, POLE_LABELS, UI_TEXT } from '../lib/i18n';
 
 const indexData = loadSearchIndex();
@@ -20,7 +20,7 @@ const healthStatusLabels = {
   error: { fr: UI_TEXT.fr.healthStatusError, ar: UI_TEXT.ar.healthStatusError },
   unknown: { fr: UI_TEXT.fr.healthStatusUnknown, ar: UI_TEXT.ar.healthStatusUnknown }
 };
-const items = indexData.items;
+const items = indexData.items.filter(isPubliclyVisibleItem);
 
 const uniqueLangs = [...new Set(items.map((i) => i.langue_originale).filter(Boolean))].sort();
 const uniqueSources = [...new Set(items.map((i) => i.source_nom).filter(Boolean))].sort();

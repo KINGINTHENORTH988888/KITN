@@ -107,6 +107,10 @@ test("header exposes the six dedicated spaces and useful dropdown shortcuts", ()
   assert.match(source, /data-space-id="academy"/);
   assert.match(source, /data-stat-view-shortcut="regional"/);
   assert.match(source, /data-pole-shortcut="institutions_gouvernance"/);
+  assert.match(source, /Sous-menu Maroc en chiffres/);
+  assert.match(source, /Sous-menu Veille/);
+  assert.match(source, /Sous-menu Études et recherche/);
+  assert.doesNotMatch(source, /Ouvrir le sous-menu/);
 });
 
 test("homepage keeps the recruitment feed and full research index out of the landing view", () => {

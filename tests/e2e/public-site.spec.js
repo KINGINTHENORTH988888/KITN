@@ -95,7 +95,7 @@ test("les avis de concours incomplets restent visibles et sont signalés dans le
   await expect(page.locator(".competition-data-warning")).toContainText("24 avis officiels");
   await expect(page.locator(".competition-card")).toHaveCount(24);
   await expect(page.locator(".competition-card .competition-status.is-review")).toHaveCount(24);
-  await expect(page.locator(".competition-card .competition-fields")).toContainText("Non extrait — consulter l'avis officiel");
+  await expect(page.locator(".competition-card .competition-fields").first()).toContainText("Non extrait — consulter l'avis officiel");
   await page.locator('[data-competition-filter="a_verifier"]').click();
   await expect(page.locator(".competition-card")).toHaveCount(24);
   await page.locator("#lang-toggle").click();

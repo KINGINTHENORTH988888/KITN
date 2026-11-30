@@ -60,7 +60,13 @@ export function getCompetitionDisplayNotices(items) {
     const age = raw.age || readResumeField(summary, "Âge maximum", next.filter(x => x !== "Âge maximum"));
     const rawMatching = raw.matching && typeof raw.matching === "object" ? raw.matching : {};
     const matching = ["correspondance_forte", "hors_profil", "a_verifier"].includes(rawMatching.status) ? rawMatching : { ...rawMatching, status: "a_verifier", reasons: ["Les critères détaillés d'éligibilité n'ont pas été entièrement extraits ; vérifiez l'avis officiel."], categories: [] };
+    const roleText = `${item.titre_original || ""} ${grade} ${administration}`.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase();
+    const inferredCategories = [];
+    if (/administrateur.*(2e|2eme|deuxieme|2eme grade).*echelle 11|administrateur.*echelle 11/.test(roleText)) inferredCategories.push("administrateur_echelle_11");
+    if (/institut royal de l'administration territoriale|\\birat\\b|المعهد الملكي للادارة الترابية/.test(roleText)) inferredCategories.push("irat");
+    if (/commissaire.*dgsn|direction generale de la surete nationale|المديرية العامة للامن الوطني/.test(roleText)) inferredCategories.push("commissaire_dgsn");
+    if (!inferredCategories.length && /administrateur|متصرف/.test(roleText)) inferredCategories.push("administrateur_autre");
     const deadlineDate = raw.deadline_date || toIsoFrenchDate(deadline);
-    return { ...item, concours: { ...raw, administration, grade, posts, deadline, deadline_date: deadlineDate, exam_date: examDate, code, diploma, specialty, conditions, age, matching: { categories: [], reasons: [], ...matching }, detail_url: raw.detail_url || item.url_publication || "", document_url: raw.document_url || item.pdf_direct || "" } };
+    return { ...item, concours: { ...raw, administration, grade, posts, deadline, deadline_date: deadlineDate, exam_date: examDate, code, diploma, specialty, conditions, age, matching: { categories: inferredCategories, reasons: [], ...matching, categories: rawMatching.categories || inferredCategories }, detail_url: raw.detail_url || item.url_publication || "", document_url: raw.document_url || item.pdf_direct || "" } };
   });
 }

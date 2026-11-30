@@ -12,6 +12,7 @@ import { getLibraryQualitySummary } from "./library-quality.js";
 import { findRelatedKnowledgeItems } from "./knowledge-connections.js";
 import { buildStatisticsNavigationUrl, getSpaceNavigationTarget, getStatisticsNavigationState, getThemePoleFilterState } from "./navigation.js";
 import { getFavoriteStorageKey, hasFavorite, normalizeFavoriteEntries, removeFavorite } from "./favorites.js";
+import { isFuturePublication } from "./public-visibility.js";
 
 const FAVORITES_KEY = "kitn_favorites_v1";
 const LEGACY_FAVORITES_KEY = "kitn_favorites";
@@ -604,13 +605,8 @@ function getLocalizedSummary(item) {
 }
 
 function isFutureDate(item) {
-  if (item && item.date_anomalie === true) return true;
-  if (item && item.date_statut === "date_future_a_verifier") return true;
-  const clean = String(item?.date_publication || "").slice(0, 10);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(clean)) return false;
-  return clean > REFERENCE_DATE;
+  return isFuturePublication(item, REFERENCE_DATE);
 }
-
 function matchesDateRange(item) {
   if (!dateFromFilter && !dateToFilter) return true;
   const rawDate = String(item?.date_publication || "").trim();

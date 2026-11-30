@@ -10,6 +10,7 @@ import argparse
 import json
 import re
 import unicodedata
+from datetime import date
 from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any
@@ -39,17 +40,27 @@ def _quantile(values: list[float], fraction: float) -> float:
 
 
 def _period_kind(value: Any) -> str:
+    """Classify a period only when its calendar components are valid."""
     period = str(value if value is not None else "").strip()
     if re.fullmatch(r"\d{4}", period):
-        return "annual"
-    if re.fullmatch(r"\d{4}/\d{2}", period):
-        return "school_year"
-    if re.fullmatch(r"\d{4}-[TQ][1-4]", period, re.IGNORECASE):
-        return "quarterly"
+        return "annual" if 1 <= int(period) <= 9999 else "other"
+    school_year = re.fullmatch(r"(\d{4})/(\d{2})", period)
+    if school_year:
+        start_year, end_year = map(int, school_year.groups())
+        return "school_year" if 1 <= start_year < 9999 and end_year == (start_year + 1) % 100 else "other"
+    quarter = re.fullmatch(r"(\d{4})-[TQ]([1-4])", period, re.IGNORECASE)
+    if quarter:
+        return "quarterly" if 1 <= int(quarter.group(1)) <= 9999 else "other"
     if re.fullmatch(r"\d{4}-\d{2}-\d{2}", period):
-        return "daily"
-    if re.fullmatch(r"\d{4}-\d{2}", period):
-        return "monthly"
+        try:
+            date.fromisoformat(period)
+            return "daily"
+        except ValueError:
+            return "other"
+    month = re.fullmatch(r"(\d{4})-(\d{2})", period)
+    if month:
+        year, month_number = map(int, month.groups())
+        return "monthly" if 1 <= year <= 9999 and 1 <= month_number <= 12 else "other"
     return "other"
 
 
@@ -84,6 +95,9 @@ def audit_statistics_semantics(dataset: Any, *, max_candidates: int = 100) -> di
     period_kinds: Counter[str] = Counter()
     numeric_points = 0
     null_points = 0
+    invalid_value_points = 0
+    invalid_history_rows = 0
+    invalid_period_points = 0
     zero_points = 0
     negative_points = 0
     outlier_candidates: list[dict[str, Any]] = []
@@ -109,12 +123,17 @@ def audit_statistics_semantics(dataset: Any, *, max_candidates: int = 100) -> di
         values: list[float] = []
         for point in history:
             if not isinstance(point, dict):
+                invalid_history_rows += 1
                 continue
-            period_kinds[_period_kind(point.get("year"))] += 1
+            period_kind = _period_kind(point.get("year"))
+            period_kinds[period_kind] += 1
+            if period_kind == "other":
+                invalid_period_points += 1
             value = point.get("value")
             if value is None:
                 null_points += 1
             elif isinstance(value, bool) or not isinstance(value, (int, float)):
+                invalid_value_points += 1
                 continue
             else:
                 numeric_points += 1
@@ -191,6 +210,9 @@ def audit_statistics_semantics(dataset: Any, *, max_candidates: int = 100) -> di
         "observations": {
             "numeric": numeric_points,
             "null": null_points,
+            "invalid_value": invalid_value_points,
+            "invalid_history_rows": invalid_history_rows,
+            "invalid_period": invalid_period_points,
             "zero": zero_points,
             "negative": negative_points,
             "series_without_numeric_values": series_without_numeric_values,

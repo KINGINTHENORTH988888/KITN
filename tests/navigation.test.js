@@ -388,10 +388,12 @@ test("legacy quiz progress controls are not loaded into the recruitment interfac
   assert.doesNotMatch(source, /getAcademyProgressSummary|mergeAcademyProgress/);
 });
 test("homepage discovery uses the balanced selector, strategic relevance and interface language", () => {
-  assert.match(source, /import \{ getHomeFeaturedItems \} from "\.\/home-discovery\.js"/);
+  assert.match(source, /import \{ countVisibleItemsForSpace, getHomeFeaturedItems \} from "\.\/home-discovery\.js"/);
   assert.match(source, /getHomeFeaturedItems\(visibleItems\.filter/);
   assert.match(source, /resolveItemSpace\(it\) !== "veille" \|\| isStrategicWatchItem\(it\)/);
   assert.match(source, /lang === "ar" \? it\.langue_originale === "ar" : it\.langue_originale === "fr"/);
+  assert.match(source, /const scienceCount = countVisibleItemsForSpace\(visibleItems, \{ space: "science", getSpace: resolveItemSpace, isInLanguage: isInInterfaceLanguage \}\)/);
+  assert.match(source, /scienceItems\.length === 0 \? `<p class="science-language-note"/);
   assert.match(source, /function isInInterfaceLanguage\(item\)/);
   assert.match(source, /return originalLanguage === \(lang === "ar" \? "ar" : "fr"\)/);
   assert.match(source, /spaces\.find\(\(space\) => space\.id === resolveItemSpace\(item\)\)\?\.label/);

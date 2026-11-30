@@ -22,7 +22,7 @@ const types = [...new Set(items.map((item) => item.type_document))];
     <a class="btn-secondary" href="/bibliotheque" data-i18n="navLibrary">{UI_TEXT.fr.navLibrary}</a>
   </section>
 
-  <section class="summary-grid" aria-label="Indicateurs du catalogue">
+  <section class="summary-grid" aria-label="Indicateurs du catalogue" data-fr-label="Indicateurs du catalogue" data-ar-label="مؤشرات الفهرس">
     <article class="card summary-card"><strong>{items.length}</strong><span data-fr="Documents visibles" data-ar="وثائق متاحة">Documents visibles</span></article>
     <article class="card summary-card"><strong>{frenchCount}</strong><span data-fr="En français" data-ar="بالفرنسية">En français</span></article>
     <article class="card summary-card"><strong>{arabicCount}</strong><span data-fr="En arabe" data-ar="بالعربية">En arabe</span></article>
@@ -35,11 +35,13 @@ const types = [...new Set(items.map((item) => item.type_document))];
         <h2 data-fr="Publications et études" data-ar="المنشورات والدراسات">Publications et études</h2>
         <p class="muted" data-fr="Les notices signalées comme dates futures ou anomalies sont exclues de cet espace public." data-ar="تم استبعاد السجلات ذات التواريخ المستقبلية أو غير المؤكدة من هذا الفضاء العمومي.">Les notices signalées comme dates futures ou anomalies sont exclues de cet espace public.</p>
       </div>
-      <span class="badge">{items.length} résultats</span>
+      <span class="badge"><span data-fr="résultats" data-ar="نتائج">résultats</span> · {items.length}</span>
     </div>
     {items.length === 0 ? (
       <p class="empty" data-fr="Aucune publication validée n’est actuellement disponible dans ce pôle." data-ar="لا توجد حالياً منشورات مؤكدة في هذا المجال.">Aucune publication validée n’est actuellement disponible dans ce pôle.</p>
     ) : (
+      <>
+      {arabicCount === 0 ? <p class="language-empty" data-fr="Aucune notice en arabe n’est actuellement validée. Les documents en français restent consultables dans leur langue originale." data-ar="لا تتوفر حالياً سجلات موثقة باللغة العربية. تُعرض الوثائق الفرنسية بلغتها الأصلية فقط.">Aucune notice en arabe n’est actuellement validée. Les documents en français restent consultables dans leur langue originale.</p> : null}
       <ul class="study-list">
         {items.map((item) => (
           <li class="study-item" data-content-lang={item.langue_originale}>
@@ -54,6 +56,7 @@ const types = [...new Set(items.map((item) => item.type_document))];
           </li>
         ))}
       </ul>
+      </>
     )}
   </section>
 </BaseLayout>
@@ -79,5 +82,7 @@ const types = [...new Set(items.map((item) => item.type_document))];
   .study-item h3 a:hover{color:var(--primary)}
   .study-item p,.study-item small{display:block;color:var(--muted);font-size:.82rem;line-height:1.5;margin:.2rem 0;overflow-wrap:anywhere}
   .empty{padding:1.5rem 0;color:var(--muted)}
+  .language-empty{display:none;padding:1rem;margin:.5rem 0 1rem;border-inline-start:3px solid var(--primary);background:var(--surface-alt);border-radius:8px;color:var(--muted);font-size:.88rem;line-height:1.6}
+  html[data-lang="ar"] .language-empty{display:block}
   @media(max-width:720px){.summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.collection{padding:1rem}}
 </style>

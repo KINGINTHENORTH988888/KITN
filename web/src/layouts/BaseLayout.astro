@@ -56,12 +56,12 @@ const tAr = UI_TEXT.ar;
           </span>
         </a>
 
-        <nav class="main-nav" aria-label="Navigation principale">
-          <a href="/" class={activeNav === 'home' ? 'active' : ''} data-i18n="navHome">{tFr.navHome}</a>
-          <a href="/veille" class={activeNav === 'watch' ? 'active' : ''} data-i18n="navWatch">{tFr.navWatch}</a>
-          <a href="/bibliotheque" class={activeNav === 'library' ? 'active' : ''} data-i18n="navLibrary">{tFr.navLibrary}</a>
-          <a href="/concours-opportunites" class={activeNav === 'academy' ? 'active' : ''} data-i18n="navAcademy">{tFr.navAcademy}</a>
-          <a href="/favoris" class={activeNav === 'favorites' ? 'active' : ''} data-i18n="navFavorites">{tFr.navFavorites}</a>
+        <nav class="main-nav" aria-label="Navigation principale" data-fr-label="Navigation principale" data-ar-label="التنقل الرئيسي">
+          <a href="/" class={activeNav === 'home' ? 'active' : ''} aria-current={activeNav === 'home' ? 'page' : undefined} data-i18n="navHome">{tFr.navHome}</a>
+          <a href="/veille" class={activeNav === 'watch' ? 'active' : ''} aria-current={activeNav === 'watch' ? 'page' : undefined} data-i18n="navWatch">{tFr.navWatch}</a>
+          <a href="/bibliotheque" class={activeNav === 'library' ? 'active' : ''} aria-current={activeNav === 'library' ? 'page' : undefined} data-i18n="navLibrary">{tFr.navLibrary}</a>
+          <a href="/concours-opportunites" class={activeNav === 'academy' ? 'active' : ''} aria-current={activeNav === 'academy' ? 'page' : undefined} data-i18n="navAcademy">{tFr.navAcademy}</a>
+          <a href="/favoris" class:list={ [activeNav === 'favorites' && 'active', 'nav-utility'] } aria-current={activeNav === 'favorites' ? 'page' : undefined} data-i18n="navFavorites">{tFr.navFavorites}</a>
         </nav>
 
         <button type="button" id="lang-toggle" class="lang-btn" aria-label="Changer de langue / تغيير اللغة">

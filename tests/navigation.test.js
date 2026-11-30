@@ -690,7 +690,7 @@ test("popstate rollback restores the last successfully rendered entry, not the a
 });
 
 test("successful article and space navigation refresh the rollback snapshot", () => {
-  assert.equal((source.match(/lastSuccessfulNavigation = \{/g) || []).length, 5);
+  assert.equal((source.match(/lastSuccessfulNavigation = \{/g) || []).length, 6);
   assert.match(source, /window\.history\.pushState\(\{ kitnArticle: key \}[^\n]*\n\s*lastSuccessfulNavigation = \{/);
   assert.match(source, /window\.history\.pushState\(\{ kitnSpace: activeSpace \}[^\n]*\n\s*lastSuccessfulNavigation = \{/);
 });
@@ -746,4 +746,18 @@ test("homepage visible-notice total excludes recruitment notices not published p
   const homeCounters = source.slice(start, end);
   assert.match(homeCounters, /\$\{publicVisibleItems\.length\}/);
   assert.doesNotMatch(homeCounters, /\$\{visibleItems\.length\}/);
+});
+
+
+test("statistics category and view controls update the URL and browser history immediately", () => {
+  assert.match(source, /function commitStatisticsNavigation\(\)/);
+  assert.match(source, /buildStatisticsNavigationUrl\(SPACE_PATHS\.chiffres, \{/);
+  assert.match(source, /window\.history\.pushState\(\{ kitnSpace: "chiffres" \}, "", navigationUrl\)/);
+  assert.match(source, /lastSuccessfulNavigation = \{[\s\S]*?url: window\.location\.pathname \+ window\.location\.search/);
+  const viewHandler = source.slice(source.indexOf('document.querySelectorAll("[data-stat-view]")'), source.indexOf('document.querySelector("[data-stat-retry]")'));
+  const categoryHandler = source.slice(source.indexOf('document.querySelectorAll("[data-stat-category]")'), source.indexOf('document.querySelectorAll("[data-stat-range]")'));
+  assert.match(viewHandler, /render\(\);[\s\S]*commitStatisticsNavigation\(\)/);
+  assert.match(categoryHandler, /statisticsPriorityMode = statisticsCategory === "all" \? "core" : "all"/);
+  assert.match(categoryHandler, /statisticsSearch = ""/);
+  assert.match(categoryHandler, /render\(\);[\s\S]*commitStatisticsNavigation\(\)/);
 });

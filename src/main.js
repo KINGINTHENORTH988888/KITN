@@ -5,7 +5,7 @@ import { safeExternalUrl } from "./url-safety.js";
 import { matchesSearchQuery, normalizeSearchText, getSearchResultWindow } from "./search.js";
 import { getHomeFeaturedItems } from "./home-discovery.js";
 import { getPageSlice } from "./pagination.js";
-import { getCompetitionDeadlineStatus, isPubliclyVisibleCompetition } from "./competition.js";
+import { getCompetitionDeadlineStatus, isPubliclyVisibleCompetition, getCompetitionDisplayNotices } from "./competition.js";
 import { getEffectiveSourceStatus, getSourceHealthFreshness, reconcileSourceHealth } from "./source-health.js";
 import configuredSources from "../data/sources.json";
 import { getLibraryQualitySummary } from "./library-quality.js";
@@ -245,9 +245,9 @@ const COPY = {
     allPoles: "Tous les pôles",
     allPolesSelect: "Tous les pôles (6)",
     academyEyebrow: "VEILLE PERSONNALISÉE · EMPLOI PUBLIC",
-    academyTitle: "Les concours qui correspondent à ton profil.",
-    academyText: "KITN repère les avis officiels de recrutement et les classe selon les diplômes, spécialités et conditions réellement publiés. Les annonces incomplètes ou ambiguës restent en vérification et ne sont pas publiées. Une correspondance forte ne garantit pas juridiquement l’éligibilité.",
-    academyProfile: "Profil de référence : Master MSMCE (Marketing stratégique et Management commercial et d’entreprise) + Licence en Gestion.",
+    academyTitle: "Concours & recrutements publics : les avis à suivre.",
+    academyText: "Retrouvez les avis officiels de recrutement, leurs conditions, leurs échéances et les documents publiés par les administrations. Les informations absentes ou ambiguës sont signalées comme telles et doivent être confirmées auprès de l’organisme organisateur.",
+    academyProfile: "Consultez les annonces officielles, comparez les échéances et accédez directement aux avis et documents des administrations.",
     methodEyebrow: "Notre approche",
     methodTitle: "La connaissance commence par une bonne question.",
     methodText: "KITN privilégie la clarté, la vérification, le respect des droits d'auteur et la mise en perspective.",
@@ -1131,12 +1131,9 @@ function renderRegionalStatisticsDashboard() {
 function renderCompetitionNotices(copy) {
   const isAr = lang === "ar";
   const labels = isAr
-    ? { all: "الكل", strong: "توافق قوي", review: "يحتاج إلى التحقق", open: "مباريات مفتوحة", empty: "لا توجد حالياً إعلانات ذات توافق قوي. الإعلانات الغامضة تبقى قيد التحقق.", browse: "تصفح جميع إعلانات التوظيف الرسمية على بوابة التشغيل العمومي", source: "الإعلان الرسمي", diploma: "الشهادة المطلوبة", specialty: "التخصص", conditions: "شروط إضافية", age: "السن الأقصى", deadline: "آخر أجل", exam: "تاريخ المباراة", posts: "عدد المناصب", code: "رمز المباراة", grade: "الإطار والدرجة", strongTag: "توافق قوي", reviewTag: "يحتاج إلى التحقق", notCertified: "التوافق مؤشر أولي وليس تأكيداً قانونياً للأهلية.", detected: "تاريخ الرصد" , published: "تاريخ نشر الإعلان" }
-    : { all: "Toutes", strong: "Correspondance forte", review: "À vérifier", open: "Candidatures ouvertes", empty: "Aucune annonce à correspondance forte pour le moment. Les avis ambigus restent en vérification.", browse: "Consulter tous les avis officiels sur Emploi Public", source: "Avis officiel", diploma: "Diplôme demandé", specialty: "Spécialité", conditions: "Conditions supplémentaires", age: "Âge maximum", deadline: "Date limite", exam: "Date du concours", posts: "Nombre de postes", code: "Code du concours", grade: "Grade / cadre", strongTag: "Correspondance forte", reviewTag: "À vérifier", notCertified: "Cette correspondance est un premier tri, pas une certification juridique d’éligibilité.", detected: "Détecté le", published: "Publication officielle" };
-  const notices = indexItems.filter((item) =>
-    item.source_id === "emploi_public_maroc" && item.concours && item.concours.matching
-    && item.concours.matching.status === "correspondance_forte" && !isFutureDate(item)
-  );
+    ? { all: "الكل", strong: "توافق قوي", review: "يحتاج إلى التحقق", open: "مباريات مفتوحة", empty: "لا توجد إعلانات رسمية متاحة حالياً.", browse: "تصفح جميع إعلانات التوظيف الرسمية على بوابة التشغيل العمومي", source: "الإعلان الرسمي", diploma: "الشهادة المطلوبة", specialty: "التخصص", conditions: "شروط إضافية", age: "السن الأقصى", deadline: "آخر أجل", exam: "تاريخ المباراة", posts: "عدد المناصب", code: "رمز المباراة", grade: "الإطار والدرجة", strongTag: "توافق قوي", reviewTag: "يحتاج إلى التحقق", notRelevantTag: "خارج الملف المرجعي", notCertified: "التوافق مؤشر أولي وليس تأكيداً قانونياً للأهلية.", detected: "تاريخ الرصد" , published: "تاريخ نشر الإعلان" }
+    : { all: "Toutes", strong: "Correspondance forte", review: "À vérifier", open: "Candidatures ouvertes", empty: "Aucun avis officiel n’est disponible pour le moment.", browse: "Consulter tous les avis officiels sur Emploi Public", source: "Avis officiel", diploma: "Diplôme demandé", specialty: "Spécialité", conditions: "Conditions supplémentaires", age: "Âge maximum", deadline: "Date limite", exam: "Date du concours", posts: "Nombre de postes", code: "Code du concours", grade: "Grade / cadre", strongTag: "Correspondance forte", reviewTag: "À vérifier", notRelevantTag: "Hors profil de référence", notCertified: "Cette correspondance est un premier tri, pas une certification juridique d’éligibilité.", detected: "Détecté le", published: "Publication officielle" };
+  const notices = getCompetitionDisplayNotices(indexItems).filter((item) => !isFutureDate(item));
   const officialSource = configuredSources.find((source) => source.id === "emploi_public_maroc");
   const officialSourceUrl = isSafeHttpUrl(officialSource?.url) ? officialSource.url : "";
   const normalizedQuery = normalizeSearchText(competitionSearch);
@@ -1174,8 +1171,9 @@ function renderCompetitionNotices(copy) {
     const conditions = c.conditions || "";
     const deadlineStatus = getCompetitionDeadlineStatus(c.deadline_date || c.deadline);
     const deadlineLabel = deadlineStatus === "open" ? (isAr ? "الترشيح مفتوح" : "Candidature ouverte") : deadlineStatus === "expired" ? (isAr ? "انتهى الأجل" : "Délai expiré") : (isAr ? "الأجل غير مؤكد" : "Échéance à vérifier");
+    const statusLabel = match.status === "correspondance_forte" ? labels.strongTag : match.status === "hors_profil" ? labels.notRelevantTag : labels.reviewTag;
     return '<article class="competition-card">'
-      + '<div class="competition-card-top"><span class="competition-status ' + (match.status === "correspondance_forte" ? "is-strong" : "is-review") + '">' + (match.status === "correspondance_forte" ? labels.strongTag : labels.reviewTag) + '</span><span class="competition-category">' + escapeHtml(category) + '</span><span class="competition-deadline ' + deadlineStatus + '">' + deadlineLabel + '</span></div>'
+       + '<div class="competition-card-top"><span class="competition-status ' + (match.status === "correspondance_forte" ? "is-strong" : "is-review") + '">' + statusLabel + '</span><span class="competition-category">' + escapeHtml(category) + '</span><span class="competition-deadline ' + deadlineStatus + '">' + deadlineLabel + '</span></div>'
       + '<h3>' + escapeHtml(item.titre_original || c.grade || "Concours de recrutement") + '</h3>'
       + '<p class="competition-administration">' + escapeHtml(c.administration || "") + '</p>'
       + '<dl class="competition-fields">' + field(labels.grade, c.grade) + field(labels.posts, c.posts) + field(labels.code, c.code) + field(labels.diploma, c.diploma ? c.diploma + (c.diploma_source === "pdf_officiel" ? (isAr ? " — مستخرج من PDF رسمي" : " — extrait du PDF officiel") : "") : "") + field(labels.specialty, c.specialty) + field(labels.conditions, c.conditions) + field(labels.age, c.age) + field(labels.deadline, c.deadline) + field(labels.exam, c.exam_date) + field(labels.published, c.published_date) + '</dl>'
@@ -1183,7 +1181,7 @@ function renderCompetitionNotices(copy) {
       + (c.diploma_extraction_status === "no_degree_evidence" ? '<p class="competition-pdf-review-note">' + (isAr ? "تعذر استخراج الشهادة آلياً من الوثيقة الرسمية؛ يلزم التحقق يدوياً." : "Le diplôme n'a pas pu être extrait automatiquement du PDF officiel ; une vérification manuelle est nécessaire.") + '</p>' : "")
       + '<p class="competition-disclaimer">' + labels.notCertified + '</p>'
       + '<div class="competition-links">' + (detailUrl ? '<a class="btn primary" href="' + escapeHtml(detailUrl) + '" target="_blank" rel="noopener noreferrer">' + labels.source + ' ↗</a>' : "") + (pdfUrl ? '<a class="btn secondary" href="' + escapeHtml(pdfUrl) + '" target="_blank" rel="noopener noreferrer">' + (isAr ? "تحميل الوثيقة الرسمية" : "Document officiel") + ' ↗</a>' : "") + '</div>'
-      + '<p class="competition-source-note">' + labels.detected + ' · ' + escapeHtml(item.collecte_le || "") + '</p>'
+      
       + '</article>';
   }).join("");
   return '<section class="section competition-section" id="academy">'
@@ -1197,7 +1195,7 @@ function renderCompetitionNotices(copy) {
     + '<button type="button" data-competition-filter="category:administrateur_echelle_11" class="' + (competitionFilter === "category:administrateur_echelle_11" ? "is-active" : "") + '">' + (isAr ? "متصرف · السلم 11" : "Administrateur · Échelle 11") + '</button>'
     + '<button type="button" data-competition-filter="category:irat" class="' + (competitionFilter === "category:irat" ? "is-active" : "") + '">' + (isAr ? "المعهد الملكي للإدارة الترابية" : "IRAT") + '</button>'
     + '<button type="button" data-competition-filter="category:commissaire_dgsn" class="' + (competitionFilter === "category:commissaire_dgsn" ? "is-active" : "") + '">' + (isAr ? "مفوض الشرطة · الأمن الوطني" : "Commissaire · DGSN") + '</button></div></div>'
-    + '<p class="competition-count">' + filtered.length + ' / ' + notices.length + ' ' + (isAr ? "إعلان مطابق" : "annonce(s) ciblée(s)") + '</p>'
+    + '<p class="competition-count">' + filtered.length + ' / ' + notices.length + ' ' + (isAr ? "إعلان رسمي" : "annonce(s) officielle(s)") + '</p>'
     + '<div class="competition-list">' + (cards || '<div class="competition-empty"><p>' + labels.empty + '</p>' + (officialSourceUrl ? '<a class="btn secondary" href="' + escapeHtml(officialSourceUrl) + '" target="_blank" rel="noopener noreferrer">' + labels.browse + ' ↗</a>' : "") + '</div>') + '</div></section>';
 }
 
@@ -1212,7 +1210,7 @@ function renderGlobalSearchOverview() {
   ];
   const visible = indexItems.filter((item) => !isFutureDate(item));
   const cards = spaces.map((space) => {
-    const count = visible.filter((item) => matchesSpace(item,space.id) && (space.id !== "academy" || isPubliclyVisibleCompetition(item))).length;
+    const count = space.id === "academy" ? getCompetitionDisplayNotices(visible).length : visible.filter((item) => matchesSpace(item,space.id)).length;
     return '<button type="button" class="global-search-space" data-space-id="' + space.id + '"><strong>' + count.toLocaleString(isAr ? "ar-MA" : "fr-MA") + '</strong><span>' + escapeHtml(space.label) + '</span></button>';
   }).join("");
   return '<section class="global-search-overview"><div class="global-search-copy"><span class="mini-label">' + (isAr ? "بحث موحد" : "EXPLORATION TRANSVERSALE") + '</span><h3>' + (isAr ? "ابحث عبر جميع مجالات KITN" : "Une recherche à travers tout KITN") + '</h3><p>' + (isAr ? "ابحث في العناوين والملخصات والمؤلفين والمؤسسات والكلمات المفتاحية والمراجع. يمكنك تضييق النتائج حسب المجال." : "Interrogez les titres, résumés, auteurs, institutions, mots-clés et références, puis affinez par espace.") + '</p></div><div class="global-search-spaces">' + cards + '</div><p class="global-search-note">' + (isAr ? "الأعداد تخص المواد المفهرسة والمتاحة حالياً، قبل تطبيق كلمات البحث." : "Volumes des notices actuellement indexées et non exclues, avant application de votre recherche.") + '</p></section>';
@@ -1568,11 +1566,8 @@ function renderResults() {
   if (!container || !countBadge) return;
 
   if (activeSpace === "academy") {
-    const strongNotices = indexItems.filter((item) =>
-      isPubliclyVisibleCompetition(item)
-      && !isFutureDate(item)
-    );
-    countBadge.textContent = strongNotices.length.toLocaleString(lang === "ar" ? "ar-MA" : "fr-MA");
+    const officialNotices = getCompetitionDisplayNotices(indexItems).filter((item) => !isFutureDate(item));
+    countBadge.textContent = officialNotices.length.toLocaleString(lang === "ar" ? "ar-MA" : "fr-MA");
     if (poleBanner) {
       poleBanner.style.display = "none";
       poleBanner.innerHTML = "";
@@ -1891,9 +1886,7 @@ function render() {
   const scienceFutureDateCount = scienceItems.filter((it) => isFutureDate(it)).length;
 
   const visibleItems = indexItems.filter((it) => !isFutureDate(it));
-  const publicVisibleItems = visibleItems.filter((it) =>
-    resolveItemSpace(it) !== "academy" || isPubliclyVisibleCompetition(it)
-  );
+  const publicVisibleItems = visibleItems;
   const homeFeaturedItems = getHomeFeaturedItems(visibleItems.filter((it) => resolveItemSpace(it) !== "academy"), { getSpace: resolveItemSpace, getKey: getItemKey, limit: 5 });
   const scienceVisibleCount = visibleItems.filter((it) => resolveItemSpace(it) === "science").length;
   const scienceCount = scienceVisibleCount;

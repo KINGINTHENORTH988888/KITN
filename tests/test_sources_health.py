@@ -44,6 +44,34 @@ class TestSourceHealthCoverage(unittest.TestCase):
         self.assertTrue(result["coverage_complete"])
         self.assertEqual(result["active_total"], 0)
 
+    def test_pending_initial_collection_sources_are_not_misreported_as_missing(self):
+        sources = [
+            {"id": "already-tracked", "enabled": True},
+            {"id": "new-feed", "enabled": True, "requires_initial_collection": True},
+        ]
+        report = {"active_sources": 1, "sources": [{"source_id": "already-tracked"}]}
+        result = compare_source_health(sources, report)
+        self.assertTrue(result["coverage_complete"])
+        self.assertEqual(result["active_total"], 1)
+        self.assertEqual(result["enabled_total"], 2)
+        self.assertEqual(result["pending_initial_collection_ids"], ["new-feed"])
+        self.assertEqual(result["missing_source_ids"], [])
+
+    def test_pending_source_becomes_health_tracked_after_first_collection(self):
+        sources = [
+            {"id": "already-tracked", "enabled": True},
+            {"id": "new-feed", "enabled": True, "requires_initial_collection": True},
+        ]
+        report = {
+            "active_sources": 2,
+            "sources": [{"source_id": "already-tracked"}, {"source_id": "new-feed"}],
+        }
+        result = compare_source_health(sources, report)
+        self.assertTrue(result["coverage_complete"])
+        self.assertEqual(result["active_total"], 2)
+        self.assertEqual(result["pending_initial_collection_ids"], [])
+        self.assertEqual(result["missing_source_ids"], [])
+
     def test_detects_duplicate_configured_ids(self):
         result = compare_source_health([{"id": "a"}, {"id": "a"}], {"sources": [{"source_id": "a"}]})
         self.assertEqual(result["duplicate_active_ids"], ["a"])

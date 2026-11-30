@@ -1752,6 +1752,9 @@ function renderResults() {
       const pdfHtml = safePdf
         ? `<a href="${escapeHtml(safePdf)}" target="_blank" rel="noopener noreferrer">${escapeHtml(COPY[lang].pdfLink)}</a>`
         : "";
+      const pdfPreviewHtml = safePdf && resolveItemSpace(item) === "bibliotheque"
+        ? '<details class="result-pdf-preview"><summary>' + (lang === "ar" ? "معاينة ملف PDF" : "Aperçu du PDF") + '</summary><iframe loading="lazy" referrerpolicy="no-referrer" src="' + escapeHtml(safePdf) + '#view=FitH" title="' + escapeHtml(item.titre_original || (lang === "ar" ? "وثيقة PDF" : "Document PDF")) + '"></iframe><a href="' + escapeHtml(safePdf) + '" target="_blank" rel="noopener noreferrer">' + (lang === "ar" ? "فتح ملف PDF لدى المصدر" : "Ouvrir le PDF chez la source") + '</a></details>'
+        : "";
       const sourceHtml = safeUrl
         ? `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer">${lang === "ar" ? "المنشور الأصلي" : "Publication originale"}</a>`
         : "";
@@ -1768,6 +1771,7 @@ function renderResults() {
           <p class="result-authors">${escapeHtml(authorsText)}${venueText ? ` · ${escapeHtml(venueText)}` : ""}</p>
           ${resumeSnippet}
           ${keywordsHtml}
+          ${pdfPreviewHtml}
           <div class="result-actions">
             ${sourceHtml}
             ${doiHtml}

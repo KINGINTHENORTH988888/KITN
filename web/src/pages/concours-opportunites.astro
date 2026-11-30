@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { loadSearchIndex, loadSourcesHealth, safeExternalUrl } from '../lib/data';
+import { loadSearchIndex, loadSourcesHealth, safeExternalUrl, isPubliclyVisibleItem } from '../lib/data';
 import { UI_TEXT } from '../lib/i18n';
 
 const indexData = loadSearchIndex();
@@ -14,6 +14,8 @@ const sourceStatusLabel = employmentSource?.status === 'ok'
       ? { fr: 'En erreur', ar: 'خطأ في المصدر' }
       : { fr: 'Non vérifiée', ar: 'غير متحقق منها' };
 const competitions = indexData.items.filter((item) =>
+  isPubliclyVisibleItem(item)
+  &&
   item.source_id === 'emploi_public_maroc'
   && item.concours?.matching
   && item.concours.matching.status === 'correspondance_forte'

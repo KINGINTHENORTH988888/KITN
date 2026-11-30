@@ -15,6 +15,12 @@ const indicators = [...new Map(regionalSeries.map((item) => [item.indicator_code
   methodology_note_ar: item.methodology_note_ar || ''
 }])).values()];
 const regionsCount = new Set(regionalSeries.map((item) => item.geography_code)).size;
+const qualityLabels = {
+  standard: { fr: 'Standard', ar: 'عادي' },
+  medium_significance: { fr: 'Significativité moyenne', ar: 'دلالة إحصائية متوسطة' },
+  not_available: { fr: 'Non disponible', ar: 'غير متاح' },
+  insufficient_significance: { fr: 'Significativité insuffisante', ar: 'دلالة إحصائية غير كافية' }
+};
 const firstIndicator = indicators[0]?.code || '';
 const formattedDate = dataset.generated_at ? dataset.generated_at.slice(0, 10) : '—';
 ---
@@ -30,7 +36,7 @@ const formattedDate = dataset.generated_at ? dataset.generated_at.slice(0, 10) :
   </section>
 
   <section class="summary-grid">
-    <article class="card summary-card"><strong>{dataset.series_count}</strong><span data-fr="Séries statistiques" data-ar="سلسلة إحصائية">Séries statistiques</span></article>
+    <article class="card summary-card"><strong>{regionalSeries.length}</strong><span data-fr="Séries régionales" data-ar="سلسلة جهوية">Séries régionales</span></article>
     <article class="card summary-card"><strong>{indicators.length}</strong><span data-fr="Indicateurs" data-ar="مؤشرات">Indicateurs</span></article>
     <article class="card summary-card"><strong>{regionsCount}</strong><span data-fr="Régions couvertes" data-ar="جهة مشمولة">Régions couvertes</span></article>
     <article class="card summary-card"><strong>{formattedDate}</strong><span data-fr="Dernière génération du jeu" data-ar="تاريخ إعداد البيانات">Dernière génération du jeu</span></article>
@@ -68,9 +74,9 @@ const formattedDate = dataset.generated_at ? dataset.generated_at.slice(0, 10) :
             {regionalSeries.map((item) => (
               <tr data-indicator-row={item.indicator_code} hidden={item.indicator_code !== firstIndicator}>
                 <th scope="row"><span data-fr={item.geography_name_fr} data-ar={item.geography_name_ar || item.geography_name_fr}>{item.geography_name_fr}</span></th>
-                <td class="value">{item.latest.value === null ? '—' : item.latest.value.toLocaleString('fr-FR')} <small>{item.unit_fr}</small></td>
+                <td class="value">{item.latest.value === null ? '—' : item.latest.value.toLocaleString('fr-FR')} <small data-fr={item.unit_fr} data-ar={item.unit_ar || item.unit_fr}>{item.unit_fr}</small></td>
                 <td>{item.latest.year}</td>
-                <td>{item.latest.quality_flag || '—'}</td>
+                <td data-fr={qualityLabels[item.latest.quality_flag]?.fr || item.latest.quality_flag || '—'} data-ar={qualityLabels[item.latest.quality_flag]?.ar || item.latest.quality_flag || '—'}>{qualityLabels[item.latest.quality_flag]?.fr || item.latest.quality_flag || '—'}</td>
               </tr>
             ))}
           </tbody>

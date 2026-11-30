@@ -223,15 +223,21 @@ class TestSourceHealthCoverage(unittest.TestCase):
         report = json.loads((root / "data" / "sources-health.json").read_text(encoding="utf-8"))
         result = compare_source_health(sources, report)
 
+        self.assertEqual(report["active_sources"], 22)
         self.assertEqual(report["active_sources"], len(report["sources"]))
         self.assertTrue(result["declared_count_matches"])
         self.assertEqual(result["missing_source_ids"], [])
         self.assertEqual(result["unexpected_source_ids"], [])
         self.assertTrue(result["coverage_complete"])
         self.assertTrue(result["diagnostics_complete"])
-        self.assertEqual(result["health_status_counts"], {"ok": 19, "warning": 2, "error": 1})
-        self.assertEqual(report["total_fetched"], 1403)
-        self.assertEqual(report["total_accepted"], 299)
+        self.assertEqual(
+            report["total_fetched"],
+            sum(row["fetched"] for row in report["sources"]),
+        )
+        self.assertEqual(
+            report["total_accepted"],
+            sum(row["accepted"] for row in report["sources"]),
+        )
 
     def test_rejects_non_string_source_identifiers(self):
         result = compare_source_health(

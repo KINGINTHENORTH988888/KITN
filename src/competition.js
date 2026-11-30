@@ -10,11 +10,11 @@ export function isPubliclyVisibleCompetition(item) {
 export function getCompetitionDeadlineStatus(rawValue, referenceDate = new Date()) {
   const raw = String(rawValue || "").trim();
   if (!raw) return "unknown";
-  let match = raw.match(/^(\\d{4})-(\\d{2})-(\\d{2})(?:$|T)/);
+  let match = raw.match(/^(\d{4})-(\\d{2})-(\\d{2})(?:$|T)/);
   let year, month, day;
   if (match) { year = Number(match[1]); month = Number(match[2]); day = Number(match[3]); }
   else {
-    match = raw.match(/^(\\d{1,2})[\\/. -](\\d{1,2})[\\/. -](\\d{4})$/);
+    match = raw.match(/^(\d{1,2})[\/. -](\\d{1,2})[\/. -](\\d{4})$/);
     if (!match) return "unknown";
     day = Number(match[1]); month = Number(match[2]); year = Number(match[3]);
   }
@@ -30,12 +30,12 @@ export function getCompetitionDeadlineStatus(rawValue, referenceDate = new Date(
 function readResumeField(text, label, nextLabels) {
   const next = nextLabels.join("|");
   const pattern = new RegExp(label + "\\s*:\\s*(.*?)(?=\\s*\\.?\\s*(?:" + next + ")\\s*:|$)", "i");
-  return String(text || "").match(pattern)?.[1]?.trim().replace(/[.;\\s]+$/, "") || "";
+  return String(text || "").match(pattern)?.[1]?.trim().replace(/[.;\s]+$/, "") || "";
 }
 
 function toIsoFrenchDate(value) {
   const months = { janvier:1, février:2, fevrier:2, mars:3, avril:4, mai:5, juin:6, juillet:7, août:8, aout:8, septembre:9, octobre:10, novembre:11, décembre:12, decembre:12 };
-  const match = String(value || "").toLocaleLowerCase("fr").match(/(\\d{1,2})\\s+([a-zéû]+)\\s+(\\d{4})/i);
+  const match = String(value || "").toLocaleLowerCase("fr").match(/(\d{1,2})\s+([a-zéû]+)\s+(\\d{4})/i);
   if (!match) return "";
   const month = months[match[2]];
   if (!month) return "";
@@ -55,7 +55,7 @@ export function getCompetitionDisplayNotices(items) {
     const examDate = raw.exam_date || readResumeField(summary, "Date du concours", next.filter(x => x !== "Date du concours"));
     const code = raw.code || readResumeField(summary, "Code du concours", next.filter(x => x !== "Code du concours"));
     const diploma = raw.diploma || readResumeField(summary, "Diplôme demandé", next.filter(x => x !== "Diplôme demandé"));
-    const specialty = raw.specialty || readResumeField(summary, "Spécialité", next.filter(x => x !== "Spécialité")) || (String(item.titre_original || "").match(/Spécialité\\s*:\\s*(.+)$/i)?.[1] || "");
+    const specialty = raw.specialty || readResumeField(summary, "Spécialité", next.filter(x => x !== "Spécialité")) || (String(item.titre_original || "").match(/Spécialité\s*:\\s*(.+)$/i)?.[1] || "");
     const conditions = raw.conditions || readResumeField(summary, "Conditions", next.filter(x => x !== "Conditions"));
     const age = raw.age || readResumeField(summary, "Âge maximum", next.filter(x => x !== "Âge maximum"));
     const rawMatching = raw.matching && typeof raw.matching === "object" ? raw.matching : {};

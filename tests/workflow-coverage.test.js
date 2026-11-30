@@ -72,6 +72,7 @@ test("the full PR workflow runs every publication validator and frontend build",
   for (const command of [
     "scripts/validate_sources_health.py",
     "scripts/validate_statistics_data.py",
+    "scripts/audit_statistics_semantics.py",
     "scripts/validate_regional_statistics.py",
     "scripts/validate_search_index.py",
     "npm run test:frontend",

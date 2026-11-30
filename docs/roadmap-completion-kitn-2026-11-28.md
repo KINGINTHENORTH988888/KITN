@@ -2483,3 +2483,15 @@ Workflow tests : [Tests — run 46307231672](https://github.com/KINGINTHENORTH98
 - La collecte complète n'a pas été déclenchée sur la branche d'audit : le job `collect-and-update` est resté ignoré, conformément à la barrière de sécurité du workflow. La prochaine actualisation complète du rapport doit passer par une collecte autorisée sur la branche principale, après résolution/acceptation des limites OpenAlex 429 et BAM MONIA 403.
 - Conclusion : Al Alam et HCP social ont une preuve de fonctionnement live récente, mais le rapport consolidé demeure périmé et incomplet. Ces deux états sont désormais distingués dans l'audit ; aucune donnée publiée n'a été fabriquée ou modifiée.
 - Références : commit audité `d5d08371225793fb93aef02e8671a91b8368785e` ; workflow intégré [46313043643](https://github.com/KINGINTHENORTH988888/KITN/actions/runs/46313043643) ; tests [46313043663](https://github.com/KINGINTHENORTH988888/KITN/actions/runs/46313043663).
+
+
+## Concours & opportunités — affichage des avis incomplets (30 novembre 2026)
+
+- [x] Audit du snapshot : 24 avis Emploi Public officiels de type concours sont présents dans l'index (generated_at: 2026-11-29T16:17:56Z), avec leurs URL de détail et liens PDF officiels.
+- [x] Constat : ces 24 entrées n'ont pas de bloc concours.matching dans le snapshot courant. Le prototype Astro les comptait comme avis officiels mais ne rendait que les correspondances fortes ; les annonces incomplètes restaient donc invisibles dans la liste malgré leur présence et leurs liens.
+- [x] Correctif Astro : normaliser les avis via getCompetitionDisplayNotices, afficher les avis sans données de qualification en état explicite « À vérifier », conserver les liens officiels de détail et de PDF, et ajouter un filtre dédié « À vérifier ».
+- [x] Les avis déjà classés « hors profil » gardent un libellé distinct ; aucun avis incomplet n'est promu en correspondance forte et aucune éligibilité juridique n'est affirmée.
+- [ ] Valider le build Astro et les tests sur le SHA final du PR ; aucune exécution CI n'est encore confirmée pour ce commit.
+- [ ] Enrichir les 24 avis depuis leurs pages/PDF officiels, champ par champ, en gardant les valeurs absentes en « À vérifier » ; vérifier les dates limites et les postes avant d'afficher une candidature comme ouverte.
+
+Commit correctif : edf16f4 — fix(concours): display incomplete official notices for manual review.

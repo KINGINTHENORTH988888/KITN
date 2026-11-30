@@ -193,7 +193,7 @@ Les routes Astro présentes dans `web/src/pages` sont actuellement : accueil, ve
 
 **Étape 1 — sécuriser l'existant :** auditer les liens et routes, harmoniser les libellés, clarifier les priorités du menu et les accès rapides de l'accueil sans créer de liens morts.
 
-**Étape 2 — construire les espaces manquants :** créer les routes Études & recherche et Maroc en chiffres seulement après vérification des composants, données et tests disponibles ; ensuite les intégrer au menu.
+**Étape 2 — construire les espaces manquants :** routes `/etudes-recherche` et `/maroc-en-chiffres` créées sur la branche de livraison. La première expose les notices de recherche publiques dont les dates sont fiables (25 notices françaises au relevé du 30/11/2026 ; aucune notice arabe actuellement visible). La seconde exploite les 342 séries régionales HCP, regroupées en 12 indicateurs et 12 régions, avec période, unité, provenance et avertissement de rupture méthodologique pour les séries concernées. Les deux routes sont désormais reliées au menu bilingue et aux raccourcis de l'accueil ; leur recette de build et de navigation reste en attente des contrôles CI et de la preview.
 
 **Étape 3 — recette UX :** vérifier les parcours Accueil → Veille → Fiche, Accueil → Concours, Accueil → Bibliothèque → Fiche, ainsi que les futurs parcours Statistiques et Études ; tester clavier, mobile, FR et AR/RTL.
 

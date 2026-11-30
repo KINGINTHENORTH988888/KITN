@@ -39,6 +39,16 @@ class TestCompetitionMatchingCompleteness(unittest.TestCase):
         self.assertEqual(result["status"], "a_verifier")
         self.assertTrue(any("informations essentielles" in reason.lower() for reason in result["reasons"]))
 
+    def test_placeholder_diploma_and_specialty_require_review(self):
+        result = classify_competition_notice({
+            "title": "Administrateur 2ème grade - echelle 11",
+            "grade": "Administrateur 2ème grade - echelle 11",
+            "administration": "Ministère de l'Intérieur",
+            "diploma": "Non renseigné",
+            "specialty": "-",
+        })
+        self.assertEqual(result["status"], "a_verifier")
+
     def test_missing_grade_or_administration_requires_review(self):
         result = classify_competition_notice({
             "title": "Administrateur 2ème grade - echelle 11",

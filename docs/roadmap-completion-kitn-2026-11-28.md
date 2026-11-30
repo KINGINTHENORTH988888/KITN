@@ -2504,3 +2504,15 @@ Workflow tests : [Tests — run 46307231672](https://github.com/KINGINTHENORTH98
 - [ ] Vérifier le résultat de la collecte, les 22 lignes de santé, les agrégats, la fraîcheur et l'égalité des miroirs public/interne ; corriger les sources en erreur avant de déclarer la couverture complète.
 
 **Important :** le changement rend la collecte de branche possible, mais aucun lancement de workflow n'a été déclenché depuis cette session. Aucun snapshot n'a été modifié et aucune publication n'a été effectuée.
+
+
+## Contrôle chronologique des périodes nationales — 30 novembre 2026
+
+- [x] Défaut identifié dans `scripts/validate_statistics_data.py` : l'ordre des périodes était contrôlé uniquement par tri lexical, incorrect pour des périodes mensuelles non complétées par zéro (ex. `2024-M2` et `2024-M10`).
+- [x] Ajout d'un parseur conservateur pour années, trimestres `T/Q`, mois `M` ou `YYYY-MM`, dates calendaires ISO et années scolaires `YYYY/YYYY+1`.
+- [x] Comparaison chronologique numérique lorsque toutes les périodes d'une série appartiennent à une même famille reconnue ; conservation du comportement lexical historique pour les libellés mixtes ou non reconnus afin de ne pas inventer leur sémantique.
+- [x] Ajout de tests ciblés : mois non rembourrés dans le bon ordre, mois désordonnés, trimestres et dates calendaires.
+- [ ] Exécuter les 17 tests nationaux et toute la CI sur le SHA final ; aucune exécution CI n'est encore confirmée pour ce changement.
+- [ ] Vérifier les formats réels présents dans les 853 séries nationales, notamment les libellés non reconnus et les séries à fréquences mixtes, avant d'étendre les règles de parsing.
+
+**Commits :** `e2d2887` (correctif) et `3b2b547` (tests). Aucun fichier de données statistiques n'a été modifié.

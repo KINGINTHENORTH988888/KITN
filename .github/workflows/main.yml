@@ -95,6 +95,9 @@ jobs:
       - name: Validate national statistics snapshot and public mirror
         run: PYTHONPATH=. python scripts/validate_statistics_data.py
 
+      - name: Run read-only semantic audit of national indicators
+        run: PYTHONPATH=. python scripts/audit_statistics_semantics.py
+
       - name: Validate regional statistics snapshot and public mirror
         run: PYTHONPATH=. python scripts/validate_regional_statistics.py
 

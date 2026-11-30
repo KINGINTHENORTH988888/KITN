@@ -208,6 +208,19 @@ jobs:
       - name: Enforce complete and fresh source health report (final gate)
         run: PYTHONPATH=. python scripts/validate_sources_health.py --strict
 
+      - name: Upload generated data snapshots for isolated audit
+        if: github.ref == 'refs/heads/audit/kitn-reconciled-main-2026-11-29'
+        uses: actions/upload-artifact@v4
+        with:
+          name: kitn-generated-data-audit
+          path: |
+            data/statistics.json
+            data/regional-statistics.json
+            data/sources-health.json
+            data/index/search-index.json
+          if-no-files-found: ignore
+          retention-days: 1
+
       - name: Set up Node.js
         uses: actions/setup-node@v7.1.0
         with:

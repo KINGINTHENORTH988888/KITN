@@ -1575,15 +1575,26 @@ def collect_emploi_public(source: dict) -> list[dict]:
             # The official notice is still useful to visitors, even if the page
             # markup changed and qualification fields could not be extracted.
             fallback = _unclassified_emploi_public_item(listing_title, detail_url, pdf_url)
-            if administration:
-                fallback["concours"]["administration"] = administration
-            if grade:
-                fallback["concours"]["grade"] = grade
-            if deadline:
-                fallback["concours"]["deadline"] = deadline
-                fallback["concours"]["deadline_date"] = _emploi_date(deadline)
-            if exam_date:
-                fallback["concours"]["exam_date"] = exam_date
+            fallback["concours"].update({
+                "administration": administration,
+                "grade": grade,
+                "diploma": diploma,
+                "diploma_extraction_status": "detail_incomplete",
+                "specialty": specialty,
+                "conditions": conditions,
+                "age": age,
+                "posts": int(posts_m.group(1)) if posts_m else None,
+                "deadline": deadline,
+                "deadline_date": _emploi_date(deadline) if deadline else None,
+                "exam_date": exam_date,
+                "published_date": published,
+                "published_date_raw": published_raw,
+                "published_date_iso": published_iso,
+                "code": clean_text(code_m.group(1)) if code_m else "",
+                "document_url": pdf_url or "",
+            })
+            if diploma:
+                fallback["concours"]["diploma_source"] = "page_officielle"
             items.append(fallback)
             continue
         if diploma:

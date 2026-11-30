@@ -51,7 +51,11 @@ test("PDF diploma extraction uncertainty is visible in both recruitment interfac
   assert.match(source, /competition-pdf-review-note/);
   assert.match(astroCompetitionSource, /diploma_extraction_status === 'no_degree_evidence'/);
   assert.match(astroCompetitionSource, /competition-pdf-review-note/);
-  assert.match(astroCompetitionSource, /const officialNotices = indexData\.items\.filter/);
+  assert.match(astroCompetitionSource, /const publicationState = getCompetitionPublicationState\(indexData\.items\)/);
+  assert.match(astroCompetitionSource, /const officialNotices = publicationState\.officialNotices\.filter/);
+  assert.match(astroCompetitionSource, /const competitions = getCompetitionDisplayNotices\(officialNotices\)/);
+  assert.match(astroCompetitionSource, /publicationState\.reviewNotices\.filter/);
+  assert.match(astroCompetitionSource, /data-filter="a_verifier"/);
   assert.match(astroCompetitionSource, /unclassifiedNotices\.length > 0/);
   assert.match(astroCompetitionSource, /Qualification indisponible/);
   assert.match(astroCompetitionSource, /data-ar="بيانات التأهيل غير مكتملة"/);

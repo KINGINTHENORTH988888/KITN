@@ -240,6 +240,7 @@ def main() -> int:
         print("Units:", json.dumps(report["distributions"]["units"], ensure_ascii=False, sort_keys=True))
         print("Duplicate-label groups (manual review):", report["duplicate_label_review"]["group_count"])
         print("Outlier series (manual review):", report["outlier_review"]["series_with_candidates"])
+        print("Outlier observations (manual review):", report["outlier_review"]["candidate_observation_count"])
         print("Read-only: no values changed, deduplicated, removed or imputed.")
     return 0
 

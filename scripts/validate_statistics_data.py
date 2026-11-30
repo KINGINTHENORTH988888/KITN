@@ -40,6 +40,40 @@ def _is_finite_number(value: Any) -> bool:
         return False
 
 
+def _period_sort_key(period: str) -> tuple[str, int, int, int] | None:
+    """Parse supported period labels into chronological keys.
+
+    Unknown formats deliberately return None so legacy labels keep the
+    validator's previous lexical-order behavior instead of being guessed.
+    """
+    value = period.strip()
+    match = re.fullmatch(r"(\d{4})", value)
+    if match:
+        return ("year", int(match.group(1)), 0, 0)
+    match = re.fullmatch(r"(\d{4})-(?:T|Q)([1-4])", value, re.IGNORECASE)
+    if match:
+        return ("quarter", int(match.group(1)), int(match.group(2)), 0)
+    match = re.fullmatch(r"(\d{4})-M(\d{1,2})", value, re.IGNORECASE)
+    if match:
+        month = int(match.group(2))
+        return ("month", int(match.group(1)), month, 0) if 1 <= month <= 12 else None
+    match = re.fullmatch(r"(\d{4})-(\d{1,2})", value)
+    if match:
+        month = int(match.group(2))
+        return ("month", int(match.group(1)), month, 0) if 1 <= month <= 12 else None
+    match = re.fullmatch(r"(\d{4})-(\d{2})-(\d{2})", value)
+    if match:
+        try:
+            parsed = datetime.strptime(value, "%Y-%m-%d").date()
+        except ValueError:
+            return None
+        return ("day", parsed.year, parsed.month, parsed.day)
+    match = re.fullmatch(r"(\d{4})/(\d{4})", value)
+    if match and int(match.group(2)) == int(match.group(1)) + 1:
+        return ("school_year", int(match.group(1)), 0, 0)
+    return None
+
+
 def validate_statistics_dataset(dataset: Any) -> list[str]:
     """Return structural and historical-consistency errors without mutating data."""
     errors: list[str] = []
@@ -137,7 +171,15 @@ def validate_statistics_dataset(dataset: Any) -> list[str]:
         if len(periods) == len(history):
             if len(periods) != len(set(periods)):
                 errors.append(f"{prefix}.history contains duplicate periods")
-            if periods != sorted(periods):
+            parsed_periods = [_period_sort_key(period) for period in periods]
+            if all(key is not None for key in parsed_periods) and len(
+                {key[0] for key in parsed_periods if key is not None}
+            ) == 1:
+                chronological = parsed_periods == sorted(parsed_periods)
+            else:
+                # Preserve compatibility for mixed/legacy period labels.
+                chronological = periods == sorted(periods)
+            if not chronological:
                 errors.append(f"{prefix}.history periods are not chronological")
 
         latest = item.get("latest")

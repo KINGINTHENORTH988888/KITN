@@ -44,3 +44,5 @@ test("classifies competition deadlines against the Morocco local date", () => {
   assert.equal(getCompetitionDeadlineStatus("2026-11-29", referenceDate), "expired");
   assert.equal(getCompetitionDeadlineStatus("2026-02-31", referenceDate), "unknown");
 });
+
+// Regression coverage for the public recruitment data contract.

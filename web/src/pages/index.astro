@@ -5,7 +5,7 @@ import { POLE_LABELS, UI_TEXT } from '../lib/i18n';
 
 const indexData = loadSearchIndex();
 const sourceHealth = loadSourcesHealth();
-const publicItems = indexData.items.filter(isPubliclyVisibleItem);
+const publicItems = indexData.items.filter((item) => isPubliclyVisibleItem(item));
 const sourcesCount = sourceHealth.operationalCount;
 const polesEntries = Object.entries(POLE_LABELS);
 const recentItems = [...publicItems]

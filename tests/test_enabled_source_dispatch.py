@@ -18,7 +18,6 @@ COLLECTOR_BY_TYPE = {
     "html_links": "collect_html_links",
     "rss_atom": "collect_rss_atom",
     "hal_api": "collect_hal_api",
-    "hespress_news": "collect_hespress_news",
     "crossref": "collect_crossref",
     "world_bank_api": "collect_world_bank_api",
     "bank_al_maghrib": "collect_bank_al_maghrib",

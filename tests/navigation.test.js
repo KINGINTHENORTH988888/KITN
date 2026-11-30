@@ -576,7 +576,7 @@ test("header section links use immediate SPA navigation without a document reloa
     ["veille", "/veille"],
     ["science", "/etudes-recherche"],
     ["bibliotheque", "/bibliotheque"],
-    ["academy", "/academy"]
+    ["academy", "/concours-opportunites"]
   ]) {
     assert.ok(source.includes('href="' + path + '" data-space-id="' + id + '"'));
   }

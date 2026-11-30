@@ -9,6 +9,8 @@ const htmlShell = await readFile(new URL("../index.html", import.meta.url), "utf
 const searchSource = await readFile(new URL("../src/search.js", import.meta.url), "utf8");
 const knowledgeSource = await readFile(new URL("../src/knowledge-connections.js", import.meta.url), "utf8");
 const astroCompetitionSource = await readFile(new URL("../web/src/pages/concours-opportunites.astro", import.meta.url), "utf8");
+const astroLayoutSource = await readFile(new URL("../web/src/layouts/BaseLayout.astro", import.meta.url), "utf8");
+const redirectsSource = await readFile(new URL("../web/public/_redirects", import.meta.url), "utf8");
 const spacesMatch = source.match(/const SPACES = \{([\s\S]*?)\n\};/);
 
 
@@ -41,6 +43,13 @@ test("public recruitment feed only renders strong matches from the official Empl
   assert.match(source, /a_verifier/);
   assert.match(source, /ne sont pas publiées/);
 });
+
+test("legacy Academy URL permanently redirects to the canonical recruitment route", () => {
+  assert.match(astroLayoutSource, /href="\/concours-opportunites"/);
+  assert.match(redirectsSource, /^\/academy \/concours-opportunites 301$/m);
+  assert.match(source, /academy: "\/concours-opportunites"/);
+});
+
 test("public navigation exposes exactly six spaces in French and Arabic", () => {
   assert.ok(spacesMatch, "SPACES configuration must exist");
   const spaces = spacesMatch[1];

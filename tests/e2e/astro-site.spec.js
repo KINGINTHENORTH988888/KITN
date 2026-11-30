@@ -79,6 +79,7 @@ test("les avis officiels incomplets restent visibles, détaillés et clairement 
   await expect(cards).toHaveCount(24);
   const first = cards.first();
   await expect(first.locator(".match-badge")).toContainText("À vérifier");
+  await expect(page.locator('[data-competition-card][data-status="a_verifier"]')).toHaveCount(24);
   await expect(first.locator(".competition-administration")).not.toBeEmpty();
   await expect(first.locator(".competition-fields")).toContainText("Nombre de postes");
   await expect(first.locator(".competition-fields")).toContainText("Date limite");

@@ -91,6 +91,10 @@ test("les fichiers SEO décrivent uniquement les espaces publics KITN", async ({
 
 
 test("les avis de concours incomplets restent visibles et sont signalés dans le frontend principal", async ({ page }) => {
+  test.skip(
+    process.env.KITN_BASE_URL === "https://kitn.pages.dev",
+    "La production reste volontairement inchangée ; ce contrôle porte sur la build de la branche de travail."
+  );
   await page.goto("/concours-opportunites");
   await expect(page.locator(".competition-data-warning")).toContainText("24 avis officiels");
   await expect(page.locator(".competition-card")).toHaveCount(24);

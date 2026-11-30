@@ -99,6 +99,19 @@ class StatisticsSemanticAuditTests(unittest.TestCase):
         self.assertEqual(report["observations"]["invalid_value"], 1)
         self.assertEqual(report["observations"]["invalid_history_rows"], 1)
 
+    def test_rejects_non_finite_and_boolean_observations(self):
+        data = sample_dataset()
+        data["indicators"][0]["history"].extend([
+            {"year": "2025", "value": float("nan")},
+            {"year": "2026", "value": float("inf")},
+            {"year": "2027", "value": True},
+        ])
+        report = audit_statistics_semantics(data)
+        self.assertEqual(report["observations"]["invalid_value"], 3)
+        self.assertEqual(report["observations"]["numeric"], 16)
+        self.assertEqual(report["observations"]["zero"], 0)
+        self.assertEqual(report["observations"]["negative"], 0)
+
 
 if __name__ == "__main__":
     unittest.main()

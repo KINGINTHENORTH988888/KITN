@@ -1886,7 +1886,7 @@ function render() {
   const scienceFutureDateCount = scienceItems.filter((it) => isFutureDate(it)).length;
 
   const visibleItems = indexItems.filter((it) => !isFutureDate(it));
-  const publicVisibleItems = visibleItems;
+  const publicVisibleItems = visibleItems.filter((it) => resolveItemSpace(it) !== "academy" || (it.source_id === "emploi_public_maroc" && it.type_document === "concours"));
   const homeFeaturedItems = getHomeFeaturedItems(visibleItems.filter((it) => resolveItemSpace(it) !== "academy" && (lang === "ar" ? it.langue_originale === "ar" : it.langue_originale === "fr")), { getSpace: resolveItemSpace, getKey: getItemKey, limit: 5 });
   const scienceVisibleCount = visibleItems.filter((it) => resolveItemSpace(it) === "science").length;
   const scienceCount = scienceVisibleCount;
@@ -2298,7 +2298,7 @@ function render() {
 
     </main>
 
-    <footer class="footer footer--expanded">
+    <footer class="footer">
       <div class="footer-main">
         <div class="footer-brand">
           <a class="brand" href="/" data-space-id="all"><span class="brand-mark">K</span><span>KITN</span></a>

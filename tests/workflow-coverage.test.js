@@ -104,32 +104,25 @@ test("HCP regional validator writes preview files only when explicitly requested
   assert.match(liveWorkflow, /python scripts\/validate_hcp_emo_regional_live\.py --write/);
 });
 
-test("audit source-health preview is manual, isolated, read-only and artifact-only", () => {
-  const preview = readFileSync(
-    new URL("../.github/workflows/audit-source-health-preview.yml", import.meta.url),
-    "utf8",
-  );
-  assert.match(preview, /  workflow_dispatch:/);
-  assert.match(preview, /  push:/);
-  assert.ok(preview.includes("- audit/kitn-quality-review-2026-11"));
-  assert.ok(preview.includes("- .github/workflows/audit-source-health-preview.yml"));
-  assert.ok(preview.includes("if: github.ref == 'refs/heads/audit/kitn-quality-review-2026-11'"));
-  assert.match(preview, /permissions:\s+contents: read/);
-  assert.match(preview, /git rev-parse HEAD/);
-  assert.match(preview, /rm -f data\/sources-health\.json public\/data\/sources-health\.json/);
+test("full source-health audit runs only on the review PR in a read-only temporary runner", () => {
+  const previewJob = workflow.match(/  audit-source-health-preview:\\n([\\s\\S]*)$/)?.[1] || "";
+  assert.ok(previewJob, "isolated source-health audit job must exist");
+  assert.match(previewJob, /github.event_name == 'pull_request'/);
+  assert.match(previewJob, /github.event.pull_request.head.ref == 'audit\\/kitn-reconciled-main-2026-11-29'/);
+  assert.match(previewJob, /permissions:\\s+contents: read/);
+  assert.match(previewJob, /ref: \\$\\{\\{ github.event.pull_request.head.sha \\}\\}/);
+  assert.match(previewJob, /git rev-parse HEAD/);
+  assert.match(previewJob, /rm -f data\\/sources-health\\.json public\\/data\\/sources-health\\.json/);
   assert.ok(
-    preview.indexOf("rm -f data/sources-health.json") <
-      preview.indexOf("python -m pipeline.run_pipeline"),
-    "checked-out health snapshots must be removed before the isolated collection",
+    previewJob.indexOf("rm -f data/sources-health.json") <
+      previewJob.indexOf("python -m pipeline.run_pipeline"),
+    "the isolated pipeline must not reuse stale health snapshots",
   );
-  assert.match(preview, /python -m pipeline\.run_pipeline/);
-  assert.match(preview, /scripts\/validate_sources_health\.py --strict/);
-  assert.match(preview, /MAX_AGE_HOURS: \$\{\{ inputs\.max_age_hours \|\| '24' \}\}/);
-  assert.match(preview, /--max-age-hours "\$MAX_AGE_HOURS"/);
-  assert.doesNotMatch(preview, /--max-age-hours "\$\{\{ inputs\.max_age_hours/);
-  assert.match(preview, /actions\/upload-artifact@v4/);
-  assert.match(preview, /retention-days: 3/);
-  assert.doesNotMatch(preview, /contents: write|secrets\./);
-  assert.doesNotMatch(preview, /^\s*git (?:add|commit|push)\b/m);
-  assert.doesNotMatch(preview, /^\s*(?:pull_request|schedule):/m);
+  assert.match(previewJob, /python -m pipeline\\.run_pipeline/);
+  assert.match(previewJob, /scripts\\/validate_sources_health\\.py --strict --max-age-hours 24/);
+  assert.match(previewJob, /actions\\/upload-artifact@v4/);
+  assert.match(previewJob, /retention-days: 3/);
+  assert.doesNotMatch(previewJob, /contents: write|secrets\\./);
+  assert.doesNotMatch(previewJob, /^\\s*git (?:add|commit|push)\\b/m);
+  assert.doesNotMatch(previewJob, /^\\s*(?:deploy|wrangler deploy)\\b/m);
 });

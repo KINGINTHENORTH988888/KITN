@@ -207,6 +207,8 @@ test("monitoring space exposes thematic entry points without public collection d
   assert.match(source, /Afficher la suite/);
   assert.match(source, /result-keywords/);
   assert.match(source, /Publication originale/);
+  assert.match(source, /result-pdf-preview/);
+  assert.match(source, /loading="lazy"/);
   assert.match(styles, /\.relation-label/);
   assert.match(styles, /\.watch-topic-grid/);
 });

@@ -47,6 +47,15 @@ test("PDF diploma extraction uncertainty is visible in both recruitment interfac
   assert.match(astroCompetitionSource, /competition-pdf-review-note/);
 });
 
+test("localized summaries remove a second-language abstract from French and Arabic views", () => {
+  assert.match(source, /function getLocalizedSummary\(item\)/);
+  assert.match(source, /proficiency in the/);
+  assert.match(source, /le présent article/);
+  assert.match(source, /getLocalizedSummary\(item\)/);
+  assert.doesNotMatch(source, /correspondent à votre profil/);
+  assert.doesNotMatch(source, /متوافقة مع ملفك/);
+});
+
 test("statistics show observation periods instead of confusing collection and generation dates", () => {
   assert.match(source, /Dernière année d’observation disponible/);
   assert.doesNotMatch(source, /Fichier statistique généré le/);

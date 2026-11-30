@@ -119,10 +119,16 @@ function categoryLabel(category: string): { fr: string; ar: string } {
             reasons: ["Les critères détaillés ne sont pas disponibles dans la notice ; consultez l'avis officiel."]
           };
       const deadline = deadlineStatus(c.deadline_date);
-      const category = (match.categories || []).map(categoryLabel);
+      const categoriesList = Array.isArray(match.categories)
+        ? match.categories.filter((value): value is string => typeof value === 'string')
+        : [];
+      const reasonsList = Array.isArray(match.reasons)
+        ? match.reasons.filter((value): value is string => typeof value === 'string')
+        : [];
+      const category = categoriesList.map(categoryLabel);
       const categoryFr = category.map((x) => x.fr).join(' · ');
       const categoryAr = category.map((x) => x.ar).join(' · ');
-      const matchReasons = (match.reasons || []).map((reason) => {
+      const matchReasons = reasonsList.map((reason) => {
         if (reason.startsWith('Catégorie ciblée')) return { fr: 'Catégorie ciblée : ' + categoryFr, ar: 'الفئة المستهدفة: ' + categoryAr };
         const hits = reason.includes(':') ? reason.split(':').slice(1).join(':').split(',').map((hit) => hit.trim()) : [];
         return { fr: reason, ar: 'التخصص المتوافق: ' + hits.map(translateSpecialityHit).join('، ') };
@@ -146,7 +152,7 @@ function categoryLabel(category: string): { fr: string; ar: string } {
           class="competition-card card"
           data-competition-card
           data-status={match.status}
-          data-category={(match.categories || []).join(',')}
+          data-category={categoriesList.join(',')}
           data-deadline={deadline}
           data-deadline-date={c.deadline_date || ''}
           data-search={searchable}

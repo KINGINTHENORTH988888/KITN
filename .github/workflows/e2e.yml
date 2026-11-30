@@ -56,6 +56,12 @@ jobs:
           KITN_BASE_URL: ${{ inputs.base_url }}
           CI: true
         run: npx playwright test
+      - name: Smoke-test the currently deployed public site
+        env:
+          KITN_BASE_URL: https://kitn.pages.dev
+          CI: true
+        run: npx playwright test
+
       - name: Upload browser diagnostics
         if: failure()
         uses: actions/upload-artifact@v6

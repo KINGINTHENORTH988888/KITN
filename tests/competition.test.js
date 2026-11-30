@@ -86,3 +86,20 @@ test("overrides an eligibility classification when essential official fields are
   assert.equal(getCompetitionDisplayNotices([falselyStrong])[0].concours.matching.status, "a_verifier");
   assert.equal(getCompetitionDisplayNotices([falselyOutside])[0].concours.matching.status, "a_verifier");
 });
+
+
+test("treats placeholder qualification values as missing metadata", () => {
+  const notice = {
+    ...sampleNotice,
+    titre_original: "Administrateur 2ème grade - echelle 11",
+    resume: "Administration organisatrice : Ministère de l'Intérieur. Grade : Administrateur 2ème grade - echelle 11.",
+    concours: {
+      administration: "Ministère de l'Intérieur",
+      grade: "Administrateur 2ème grade - echelle 11",
+      diploma: "Non renseigné",
+      specialty: "-",
+      matching: { status: "correspondance_forte", categories: ["administrateur_echelle_11"] }
+    }
+  };
+  assert.equal(getCompetitionDisplayNotices([notice])[0].concours.matching.status, "a_verifier");
+});

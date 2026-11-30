@@ -378,10 +378,10 @@ jobs:
           cmp --silent /tmp/kitn-health/data/sources-health.json /tmp/kitn-health/public/data/sources-health.json
           cp /tmp/kitn-health/data/sources-health.json data/sources-health.json
           cp /tmp/kitn-health/public/data/sources-health.json public/data/sources-health.json
-          rm -f tests/.publish-source-health-once
+          rm -f tests/.publish-source-health-once tests/publish_source_health_once.txt
           PYTHONPATH=. python scripts/validate_sources_health.py --strict --max-age-hours 24
           PYTHONPATH=. python -m unittest discover -s tests -p 'test_sources_health.py' -v
-          git add data/sources-health.json public/data/sources-health.json tests/.publish-source-health-once
+          git add data/sources-health.json public/data/sources-health.json tests/.publish-source-health-once tests/publish_source_health_once.txt
           if git diff --cached --quiet; then
             echo "The approved source-health snapshots are already current."
           else

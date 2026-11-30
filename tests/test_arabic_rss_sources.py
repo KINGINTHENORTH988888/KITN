@@ -93,9 +93,11 @@ class TestArabicPressSources(unittest.TestCase):
         sources = json.loads(config_path.read_text(encoding="utf-8"))
         source = next(item for item in sources if item.get("id") == "hespress_ar")
 
-        self.assertTrue(source["enabled"])
+        # Hespress currently answers HTTP 403 from CI; keep the source definition
+        # and filters, but do not schedule a feed that cannot be fetched.
+        self.assertFalse(source["enabled"])
         self.assertEqual(source["type"], "rss_atom")
-        self.assertEqual(source["url"], "https://www.hespress.com/feed/index.rss")
+        self.assertEqual(source["url"], "https://www.hespress.com/feed")
         self.assertEqual(source["domain"], "www.hespress.com")
         self.assertEqual(source["target_space"], "veille")
         self.assertEqual(source["lang_hint"], "ar")

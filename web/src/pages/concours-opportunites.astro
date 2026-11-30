@@ -1,0 +1,305 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { loadSearchIndex, loadSourcesHealth, safeExternalUrl } from '../lib/data';
+import { UI_TEXT } from '../lib/i18n';
+
+const indexData = loadSearchIndex();
+const sourceHealth = loadSourcesHealth();
+const employmentSource = sourceHealth.sources.find((source) => source.source_id === 'emploi_public_maroc');
+const sourceStatusLabel = employmentSource?.status === 'ok'
+  ? { fr: 'Opérationnelle', ar: 'تعمل بشكل سليم' }
+  : employmentSource?.status === 'warning'
+    ? { fr: 'À surveiller', ar: 'تحتاج إلى المراقبة' }
+    : employmentSource?.status === 'error'
+      ? { fr: 'En erreur', ar: 'خطأ في المصدر' }
+      : { fr: 'Non vérifiée', ar: 'غير متحقق منها' };
+const competitions = indexData.items.filter((item) =>
+  item.source_id === 'emploi_public_maroc'
+  && item.concours?.matching
+  && item.concours.matching.status === 'correspondance_forte'
+  && !hasFuturePublicationDate(item)
+);
+
+const t = UI_TEXT.fr;
+const ta = UI_TEXT.ar;
+const labels = {
+  grade: { fr: 'Grade / cadre', ar: 'الإطار والدرجة' },
+  administration: { fr: 'Administration', ar: 'الإدارة' },
+  posts: { fr: 'Nombre de postes', ar: 'عدد المناصب' },
+  code: { fr: 'Code du concours', ar: 'رمز المباراة' },
+  diploma: { fr: 'Diplôme demandé', ar: 'الشهادة المطلوبة' },
+  specialty: { fr: 'Spécialité', ar: 'التخصص' },
+  conditions: { fr: 'Conditions supplémentaires', ar: 'شروط إضافية' },
+  age: { fr: 'Âge maximum', ar: 'السن الأقصى' },
+  deadline: { fr: 'Date limite', ar: 'آخر أجل' },
+  published: { fr: 'Publication officielle', ar: 'تاريخ نشر الإعلان' },
+  exam: { fr: 'Date du concours', ar: 'تاريخ المباراة' },
+  detected: { fr: 'Détecté le', ar: 'تاريخ الرصد' }
+};
+
+function hasFuturePublicationDate(item: { date_publication?: string | null; date_anomalie?: boolean; date_statut?: string }): boolean {
+  if (item.date_anomalie || item.date_statut === 'date_future_a_verifier') return true;
+  const raw = String(item.date_publication || '').slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(raw)) return false;
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Africa/Casablanca',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit'
+  }).formatToParts(new Date());
+  const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+  return raw > `${values.year}-${values.month}-${values.day}`;
+}
+
+function deadlineStatus(value?: string | null): 'open' | 'expired' | 'unknown' {
+  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return 'unknown';
+  const [year, month, day] = value.split('-').map(Number);
+  const parsed = new Date(Date.UTC(year, month - 1, day));
+  if (
+    parsed.getUTCFullYear() !== year
+    || parsed.getUTCMonth() !== month - 1
+    || parsed.getUTCDate() !== day
+  ) return 'unknown';
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Africa/Casablanca',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit'
+  }).formatToParts(new Date());
+  const todayParts = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+  const today = `${todayParts.year}-${todayParts.month}-${todayParts.day}`;
+  return value >= today ? 'open' : 'expired';
+}
+
+function translateSpecialityHit(value: string): string {
+  const labels: Record<string, string> = {
+    gestion: 'التسيير',
+    marketing: 'التسويق',
+    management: 'التدبير',
+    commerce: 'التجارة',
+    'sciences de gestion': 'علوم التسيير',
+    'administration des entreprises': 'إدارة المقاولات',
+    'administration d entreprise': 'إدارة المقاولات',
+    'gestion des entreprises': 'تسيير المقاولات'
+  };
+  return labels[value.trim().toLowerCase()] || value.trim();
+}
+
+function categoryLabel(category: string): { fr: string; ar: string } {
+  const map: Record<string, { fr: string; ar: string }> = {
+    administrateur_echelle_11: { fr: 'Administrateur · Échelle 11', ar: 'متصرف · السلم 11' },
+    irat: { fr: 'IRAT', ar: 'المعهد الملكي للإدارة الترابية' },
+    commissaire_dgsn: { fr: 'Commissaire · DGSN', ar: 'مفوض الشرطة · الأمن الوطني' }
+  };
+  return map[category] || { fr: category, ar: category };
+}
+---
+
+<BaseLayout title="Concours & opportunités" activeNav="academy">
+  <section class="page-head">
+    <div>
+      <h1 data-i18n="academyTitle">{t.academyTitle}</h1>
+      <p class="muted" data-i18n="academyDesc">{t.academyDesc}</p>
+    </div>
+  </section>
+  <p class="competition-profile" data-i18n="competitionProfile">{t.competitionProfile}</p>
+
+  <section class="competition-tools card" aria-label="Filtres des concours">
+    <label for="competition-search" data-i18n="competitionSearch">{t.competitionSearch}</label>
+    <input id="competition-search" type="search" data-i18n-placeholder="competitionSearch" placeholder={t.competitionSearch} />
+    <div class="competition-filters" role="group" aria-label="Filtrer les annonces">
+      <button type="button" class="active" data-filter="all" data-i18n="competitionAll">{t.competitionAll}</button>
+      <button type="button" data-filter="open" data-i18n="competitionOpen">{t.competitionOpen}</button>
+      <button type="button" data-filter="category:administrateur_echelle_11" data-i18n="competitionAdmin">{t.competitionAdmin}</button>
+      <button type="button" data-filter="category:irat" data-i18n="competitionIrat">{t.competitionIrat}</button>
+      <button type="button" data-filter="category:commissaire_dgsn" data-i18n="competitionDgsn">{t.competitionDgsn}</button>
+    </div>
+    <p class="competition-count" id="competition-count">{competitions.length} annonce(s)</p>
+    <p class="competition-source-health">
+      <span data-fr="Dernière vérification de la source Emploi Public" data-ar="آخر تحقق من مصدر التشغيل العمومي">Dernière vérification de la source Emploi Public</span>
+      · {employmentSource?.checked_at || '—'}
+      · <span data-fr={sourceStatusLabel.fr} data-ar={sourceStatusLabel.ar}>{sourceStatusLabel.fr}</span>
+    </p>
+  </section>
+
+  <section class="competition-list" id="competition-list">
+    {competitions.map((item) => {
+      const c = item.concours!;
+      const match = c.matching!;
+      const deadline = deadlineStatus(c.deadline_date);
+      const category = (match.categories || []).map(categoryLabel);
+      const categoryFr = category.map((x) => x.fr).join(' · ');
+      const categoryAr = category.map((x) => x.ar).join(' · ');
+      const matchReasons = (match.reasons || []).map((reason) => {
+        if (reason.startsWith('Catégorie ciblée')) return { fr: 'Catégorie ciblée : ' + categoryFr, ar: 'الفئة المستهدفة: ' + categoryAr };
+        const hits = reason.includes(':') ? reason.split(':').slice(1).join(':').split(',').map((hit) => hit.trim()) : [];
+        return { fr: reason, ar: 'التخصص المتوافق: ' + hits.map(translateSpecialityHit).join('، ') };
+      });
+      const detailUrl = safeExternalUrl(c.detail_url || item.url_publication);
+      const documentUrl = safeExternalUrl(c.document_url || item.pdf_direct);
+      const conditions = c.conditions || '';
+      const searchable = [item.titre_original, c.administration, c.grade, c.diploma, c.specialty, c.conditions, c.age, c.code, c.posts, c.deadline, c.exam_date, c.published_date, categoryFr, categoryAr].filter(Boolean).join(' ').toLowerCase();
+      const statusLabel = match.status === 'correspondance_forte'
+        ? { fr: 'Correspondance forte', ar: 'توافق قوي' }
+        : { fr: 'À vérifier', ar: 'يحتاج إلى التحقق' };
+      const deadlineLabel = deadline === 'open'
+        ? { fr: t.competitionOpenLabel, ar: ta.competitionOpenLabel }
+        : deadline === 'expired'
+          ? { fr: t.competitionExpired, ar: ta.competitionExpired }
+          : { fr: t.competitionUnknown, ar: ta.competitionUnknown };
+      return (
+        <article
+          class="competition-card card"
+          data-competition-card
+          data-status={match.status}
+          data-category={(match.categories || []).join(',')}
+          data-deadline={deadline}
+          data-deadline-date={c.deadline_date || ''}
+          data-search={searchable}
+        >
+          <div class="competition-card-top">
+            <span class={`match-badge ${match.status === 'correspondance_forte' ? 'strong' : 'review'}`} data-fr={statusLabel.fr} data-ar={statusLabel.ar}>{statusLabel.fr}</span>
+            <span class="category-label" data-fr={categoryFr} data-ar={categoryAr}>{categoryFr}</span>
+            <span class={`deadline-badge ${deadline}`} data-deadline-badge data-fr={deadlineLabel.fr} data-ar={deadlineLabel.ar}>{deadlineLabel.fr}</span>
+          </div>
+          <h2>{item.titre_original}</h2>
+          <p class="competition-administration">{c.administration}</p>
+          <dl class="competition-fields">
+            {c.grade && <div><dt data-fr={labels.grade.fr} data-ar={labels.grade.ar}>{labels.grade.fr}</dt><dd>{c.grade}</dd></div>}
+            {c.posts != null && <div><dt data-fr={labels.posts.fr} data-ar={labels.posts.ar}>{labels.posts.fr}</dt><dd>{c.posts}</dd></div>}
+            {c.code && <div><dt data-fr={labels.code.fr} data-ar={labels.code.ar}>{labels.code.fr}</dt><dd>{c.code}</dd></div>}
+            {c.diploma && <div><dt data-fr={labels.diploma.fr} data-ar={labels.diploma.ar}>{labels.diploma.fr}</dt><dd>{c.diploma}{c.diploma_source === 'pdf_officiel' && <small data-fr="Extrait du PDF officiel" data-ar="مستخرج من الوثيقة الرسمية"> — Extrait du PDF officiel</small>}</dd></div>}
+            {c.specialty && <div><dt data-fr={labels.specialty.fr} data-ar={labels.specialty.ar}>{labels.specialty.fr}</dt><dd>{c.specialty}</dd></div>}
+            {conditions && <div><dt data-fr={labels.conditions.fr} data-ar={labels.conditions.ar}>{labels.conditions.fr}</dt><dd>{conditions}</dd></div>}
+            {c.age && <div><dt data-fr={labels.age.fr} data-ar={labels.age.ar}>{labels.age.fr}</dt><dd>{c.age}</dd></div>}
+            {c.deadline && <div><dt data-fr={labels.deadline.fr} data-ar={labels.deadline.ar}>{labels.deadline.fr}</dt><dd>{c.deadline}</dd></div>}
+            {c.exam_date && <div><dt data-fr={labels.exam.fr} data-ar={labels.exam.ar}>{labels.exam.fr}</dt><dd>{c.exam_date}</dd></div>}
+            {c.published_date && <div><dt data-fr={labels.published.fr} data-ar={labels.published.ar}>{labels.published.fr}</dt><dd>{c.published_date}</dd></div>}
+          </dl>
+          <ul class="competition-reasons">
+            {matchReasons.map((reason) => <li data-fr={reason.fr} data-ar={reason.ar}>{reason.fr}</li>)}
+          </ul>
+          {c.diploma_extraction_status === 'no_degree_evidence' && <p class="competition-pdf-review-note" data-fr="Le diplôme n'a pas pu être extrait automatiquement du PDF officiel ; une vérification manuelle est nécessaire." data-ar="تعذر استخراج الشهادة آلياً من الوثيقة الرسمية؛ يلزم التحقق يدوياً.">Le diplôme n'a pas pu être extrait automatiquement du PDF officiel ; une vérification manuelle est nécessaire.</p>}
+          <p class="competition-disclaimer" data-i18n="competitionNotCertified">{t.competitionNotCertified}</p>
+          <div class="competition-links">
+            {detailUrl && <a class="btn-primary" href={detailUrl} target="_blank" rel="noopener noreferrer" data-i18n="competitionSource">{t.competitionSource}</a>}
+            {documentUrl && <a class="btn-secondary" href={documentUrl} target="_blank" rel="noopener noreferrer" data-i18n="competitionPdf">{t.competitionPdf}</a>}
+          </div>
+          <p class="competition-source-note"><span data-fr={labels.detected.fr} data-ar={labels.detected.ar}>{labels.detected.fr}</span> · {item.collecte_le || '—'}</p>
+        </article>
+      );
+    })}
+    {competitions.length === 0 && <p class="competition-empty" data-i18n="competitionEmpty">{t.competitionEmpty}</p>}
+  </section>
+</BaseLayout>
+
+<script is:inline>
+  const searchInput = document.getElementById('competition-search');
+  const filterButtons = [...document.querySelectorAll('[data-filter]')];
+  const cards = [...document.querySelectorAll('[data-competition-card]')];
+  const counter = document.getElementById('competition-count');
+  let activeFilter = 'all';
+
+  function updateCompetitionDeadlines() {
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Africa/Casablanca',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit'
+    }).formatToParts(new Date());
+    const todayParts = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+    const today = `${todayParts.year}-${todayParts.month}-${todayParts.day}`;
+
+    cards.forEach((card) => {
+      const raw = card.getAttribute('data-deadline-date') || '';
+      let status = 'unknown';
+      if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) {
+        const [year, month, day] = raw.split('-').map(Number);
+        const parsed = new Date(Date.UTC(year, month - 1, day));
+        if (
+          parsed.getUTCFullYear() === year
+          && parsed.getUTCMonth() === month - 1
+          && parsed.getUTCDate() === day
+        ) {
+          status = raw >= today ? 'open' : 'expired';
+        }
+      }
+      card.setAttribute('data-deadline', status);
+      const badge = card.querySelector('[data-deadline-badge]');
+      if (!badge) return;
+      badge.classList.remove('open', 'expired', 'unknown');
+      badge.classList.add(status);
+      const fr = status === 'open' ? 'Candidature ouverte' : status === 'expired' ? 'Délai expiré' : 'Échéance à vérifier';
+      const ar = status === 'open' ? 'الترشيح مفتوح' : status === 'expired' ? 'انتهى الأجل' : 'الأجل غير مؤكد';
+      badge.setAttribute('data-fr', fr);
+      badge.setAttribute('data-ar', ar);
+      badge.textContent = document.documentElement.getAttribute('data-lang') === 'ar' ? ar : fr;
+    });
+  }
+
+  function applyCompetitionFilters() {
+    const query = (searchInput?.value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+    let visible = 0;
+    cards.forEach((card) => {
+      const status = card.getAttribute('data-status');
+      const categories = (card.getAttribute('data-category') || '').split(',');
+      const deadline = card.getAttribute('data-deadline');
+      const searchable = (card.getAttribute('data-search') || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+      const matchesFilter = activeFilter === 'all'
+        || activeFilter === status
+        || (activeFilter === 'open' && deadline === 'open')
+        || (activeFilter.startsWith('category:') && categories.includes(activeFilter.slice(9)));
+      const matchesQuery = !query || searchable.includes(query);
+      const show = matchesFilter && matchesQuery;
+      card.hidden = !show;
+      if (show) visible += 1;
+    });
+    if (counter) counter.textContent = visible + ' / ' + cards.length + ' annonce(s)';
+  }
+
+  updateCompetitionDeadlines();
+  window.addEventListener('kitn:lang-change', updateCompetitionDeadlines);
+
+  filterButtons.forEach((button) => {
+    button.addEventListener('click', () => {
+      activeFilter = button.getAttribute('data-filter') || 'all';
+      filterButtons.forEach((candidate) => candidate.classList.toggle('active', candidate === button));
+      applyCompetitionFilters();
+    });
+  });
+  searchInput?.addEventListener('input', applyCompetitionFilters);
+</script>
+
+<style>
+  .page-head { margin-bottom: 1.25rem; }
+  .page-head h1 { margin: 0; font-size: 1.8rem; }
+  .muted { max-width: 72ch; color: var(--muted); }
+  .competition-profile { margin: -.35rem 0 1rem; color: var(--muted); font-size: .88rem; }
+  .competition-tools { display: grid; gap: .75rem; margin-bottom: 1.25rem; }
+  .competition-tools label { font-weight: 700; }
+  .competition-tools input { width: 100%; min-height: 2.8rem; padding: .7rem .85rem; border: 1px solid var(--border); border-radius: 9px; background: var(--surface); color: var(--text); }
+  .competition-filters { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .competition-filters button { padding: .48rem .75rem; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); cursor: pointer; }
+  .competition-filters button.active { color: #fff; background: var(--primary); border-color: var(--primary); }
+  .competition-count, .competition-source-note, .competition-source-health { color: var(--muted); font-size: .84rem; margin: 0; }
+  .competition-list { display: grid; gap: 1rem; }
+  .competition-card { display: grid; gap: .8rem; }
+  .competition-card[hidden] { display: none; }
+  .competition-card h2 { margin: 0; font-size: 1.15rem; line-height: 1.4; }
+  .competition-card-top { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+  .match-badge, .deadline-badge { padding: .28rem .6rem; border-radius: 999px; font-size: .77rem; font-weight: 700; }
+  .match-badge.strong, .deadline-badge.open { color: #166534; background: #dcfce7; }
+  .match-badge.review, .deadline-badge.unknown { color: #92400e; background: #fef3c7; }
+  .deadline-badge.expired { color: var(--muted); background: var(--surface-alt); }
+  .category-label, .competition-administration { color: var(--muted); font-size: .88rem; }
+  .competition-administration { margin: -.55rem 0 0; }
+  .competition-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem 1rem; margin: 0; padding: 1rem; border-radius: 10px; background: var(--surface-alt); }
+  .competition-fields dt { color: var(--muted); font-size: .78rem; }
+  .competition-fields dd { margin: .12rem 0 0; font-size: .9rem; overflow-wrap: anywhere; }
+  .competition-reasons { margin: 0; padding-inline-start: 1.2rem; font-size: .86rem; }
+  .competition-disclaimer { margin: 0; color: var(--muted); font-size: .82rem; }
+  .competition-links { display: flex; flex-wrap: wrap; gap: .55rem; }
+  .competition-source-note { margin-top: -.25rem; }
+  .competition-empty { padding: 2rem; text-align: center; color: var(--muted); }
+  @media (max-width: 640px) { .competition-fields { grid-template-columns: 1fr; } }
+</style>

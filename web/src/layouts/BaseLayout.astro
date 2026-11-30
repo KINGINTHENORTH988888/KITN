@@ -4,7 +4,7 @@ import { UI_TEXT, type Lang } from '../lib/i18n';
 interface Props {
   title: string;
   description?: string;
-  activeNav?: 'home' | 'watch' | 'library' | 'academy' | 'favorites';
+  activeNav?: 'home' | 'watch' | 'library' | 'studies' | 'numbers' | 'academy' | 'favorites';
 }
 
 const {
@@ -60,6 +60,8 @@ const tAr = UI_TEXT.ar;
           <a href="/" class={activeNav === 'home' ? 'active' : ''} aria-current={activeNav === 'home' ? 'page' : undefined} data-i18n="navHome">{tFr.navHome}</a>
           <a href="/veille" class={activeNav === 'watch' ? 'active' : ''} aria-current={activeNav === 'watch' ? 'page' : undefined} data-i18n="navWatch">{tFr.navWatch}</a>
           <a href="/bibliotheque" class={activeNav === 'library' ? 'active' : ''} aria-current={activeNav === 'library' ? 'page' : undefined} data-i18n="navLibrary">{tFr.navLibrary}</a>
+          <a href="/etudes-recherche" class={activeNav === 'studies' ? 'active' : ''} aria-current={activeNav === 'studies' ? 'page' : undefined} data-i18n="navStudies">{tFr.navStudies}</a>
+          <a href="/maroc-en-chiffres" class={activeNav === 'numbers' ? 'active' : ''} aria-current={activeNav === 'numbers' ? 'page' : undefined} data-i18n="navNumbers">{tFr.navNumbers}</a>
           <a href="/concours-opportunites" class={activeNav === 'academy' ? 'active' : ''} aria-current={activeNav === 'academy' ? 'page' : undefined} data-i18n="navAcademy">{tFr.navAcademy}</a>
           <a href="/favoris" class:list={ [activeNav === 'favorites' && 'active', 'nav-utility'] } aria-current={activeNav === 'favorites' ? 'page' : undefined} data-i18n="navFavorites">{tFr.navFavorites}</a>
         </nav>
@@ -82,6 +84,8 @@ const tAr = UI_TEXT.ar;
         <div class="footer-links">
           <a href="/veille" data-i18n="navWatch">{tFr.navWatch}</a>
           <a href="/bibliotheque" data-i18n="navLibrary">{tFr.navLibrary}</a>
+          <a href="/etudes-recherche" data-i18n="navStudies">{tFr.navStudies}</a>
+          <a href="/maroc-en-chiffres" data-i18n="navNumbers">{tFr.navNumbers}</a>
           <a href="/concours-opportunites" data-i18n="navAcademy">{tFr.navAcademy}</a>
           <a href="/favoris" data-i18n="navFavorites">{tFr.navFavorites}</a>
         </div>

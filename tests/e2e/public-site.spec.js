@@ -108,3 +108,32 @@ test("les avis de concours incomplets restent visibles et sont signalés dans le
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
   await expect(page.locator(".competition-data-warning")).toContainText("إعلاناً رسمياً");
 });
+
+test("les six espaces restent lisibles en mobile à 360 px en français et en arabe", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.addInitScript(() => localStorage.clear());
+
+  for (const space of spaces) {
+    const response = await page.goto(space.path);
+    expect(response?.status(), space.path + " doit répondre en mobile").toBe(200);
+    await expect(page.locator("#app")).not.toBeEmpty();
+
+    const frenchOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+    expect(frenchOverflow, space.path + " : aucun débordement horizontal en français").toBe(false);
+
+    const menu = page.locator("#menu-toggle");
+    await expect(menu).toBeVisible();
+    await menu.click();
+    await expect(menu).toHaveAttribute("aria-expanded", "true");
+    await expect(page.locator("#main-nav")).toHaveClass(/is-open/);
+    await menu.click();
+    await expect(menu).toHaveAttribute("aria-expanded", "false");
+
+    const language = page.locator("#lang-toggle");
+    await language.click();
+    await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+    const arabicOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+    expect(arabicOverflow, space.path + " : aucun débordement horizontal en arabe").toBe(false);
+    await expect(page.locator("#app")).not.toBeEmpty();
+  }
+});

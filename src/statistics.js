@@ -211,10 +211,28 @@ const CORE_STATISTIC_CODES = new Set([
   "BAM_CKAN_CONTREPARTIES_DE_M3_AVOIRS_OFFICIELS_DE_R_SERVE", // Official reserves
 ]);
 
+const CORE_STATISTIC_BAM_IDENTITIES = new Set([
+  "Agrégats de monnaie|M3*",
+  "Ventilation du crédit bancaire par secteur institutionnel|Crédit bancaire",
+  "Contreparties de M3|Avoirs officiels de réserve",
+]);
+
 export function isCoreStatistic(indicator) {
   if (!indicator || typeof indicator !== "object") return false;
   const code = String(indicator.indicator_code || indicator.id || "").trim();
-  return CORE_STATISTIC_CODES.has(code);
+  if (CORE_STATISTIC_CODES.has(code)) return true;
+
+  // BAM now gives some worksheets their own stable series IDs. The previous
+  // curated IDs are retired when a sheet-specific replacement is collected;
+  // retain reviewed identities only when worksheet provenance is present.
+  const identity = [
+    String(indicator.dataset_name || "").trim(),
+    String(indicator.label_fr || "").trim(),
+  ].join("|");
+  return code.startsWith("BAM_CKAN_")
+    && Boolean(indicator.sheet_name)
+    && Boolean(indicator.source_position)
+    && CORE_STATISTIC_BAM_IDENTITIES.has(identity);
 }
 
 export function getCoreStatistics(indicators) {

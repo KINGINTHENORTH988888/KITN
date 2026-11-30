@@ -3034,3 +3034,23 @@ html, body { width: 100%; min-width: 0; overflow-x: clip; }
     font-size: clamp(2.55rem, 10.5vw, 3.7rem);
   }
 }
+
+
+/* Visible data-contract warning for recruitment notices that lack qualification metadata. */
+.competition-data-warning {
+  margin: 1.25rem 0;
+  padding: 1rem 1.15rem;
+  border: 1px solid rgba(194, 139, 55, 0.42);
+  border-inline-start: 4px solid #c28b37;
+  border-radius: 12px;
+  background: rgba(194, 139, 55, 0.09);
+  color: var(--text, #263247);
+}
+.competition-data-warning strong {
+  display: block;
+  margin-bottom: 0.35rem;
+}
+.competition-data-warning p {
+  margin: 0;
+  line-height: 1.65;
+}

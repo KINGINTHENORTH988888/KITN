@@ -122,7 +122,11 @@ def classify_competition_notice(notice: dict) -> dict:
         reasons.append("Aucune spécialité compatible confirmée dans le champ de spécialité officiel")
 
     priority_categories = {"administrateur_echelle_11", "irat", "commissaire_dgsn"}
-    if not priority_categories.intersection(categories):
+    if not grade.strip() or not administration.strip():
+        status = "a_verifier"
+        score = 20
+        reasons.append("Informations officielles de grade ou d'administration incomplètes")
+    elif not priority_categories.intersection(categories):
         status = "hors_profil"
         score = 0
         if categories:

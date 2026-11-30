@@ -10,7 +10,9 @@ const searchSource = await readFile(new URL("../src/search.js", import.meta.url)
 const knowledgeSource = await readFile(new URL("../src/knowledge-connections.js", import.meta.url), "utf8");
 const astroCompetitionSource = await readFile(new URL("../web/src/pages/concours-opportunites.astro", import.meta.url), "utf8");
 const astroLayoutSource = await readFile(new URL("../web/src/layouts/BaseLayout.astro", import.meta.url), "utf8");
+const academyAliasSource = await readFile(new URL("../web/src/pages/academy.astro", import.meta.url), "utf8");
 const redirectsSource = await readFile(new URL("../web/public/_redirects", import.meta.url), "utf8");
+const rootRedirectsSource = await readFile(new URL("../public/_redirects", import.meta.url), "utf8");
 const spacesMatch = source.match(/const SPACES = \{([\s\S]*?)\n\};/);
 
 
@@ -37,7 +39,11 @@ test("recruitment empty state links to the official Emploi Public listing withou
   assert.match(source, /isSafeHttpUrl\(officialSource\?\.url\)/);
   assert.match(source, /class="competition-empty"><p>' \+ labels\.empty/);
   assert.match(source, /target="_blank" rel="noopener noreferrer">' \+ labels\.browse/);
-  assert.match(source, /item\.concours\.matching\.status === "correspondance_forte"/);
+  assert.match(source, /getCompetitionPublicationState\(indexItems\)/);
+  assert.match(source, /getCompetitionDisplayNotices\(indexItems\)/);
+  assert.match(source, /publicationState\.reviewNotices/);
+  assert.match(source, /filtered\.length \+ ' \/ ' \+ officialCount/);
+  assert.match(source, /const officialCount = publicationState\.officialNotices\.filter/);
 });
 
 test("PDF diploma extraction uncertainty is visible in both recruitment interfaces", () => {
@@ -45,18 +51,34 @@ test("PDF diploma extraction uncertainty is visible in both recruitment interfac
   assert.match(source, /competition-pdf-review-note/);
   assert.match(astroCompetitionSource, /diploma_extraction_status === 'no_degree_evidence'/);
   assert.match(astroCompetitionSource, /competition-pdf-review-note/);
+  assert.match(astroCompetitionSource, /const officialNotices = indexData\.items\.filter/);
+  assert.match(astroCompetitionSource, /unclassifiedNotices\.length > 0/);
+  assert.match(astroCompetitionSource, /Qualification indisponible/);
+  assert.match(astroCompetitionSource, /data-ar="بيانات التأهيل غير مكتملة"/);
+  assert.match(astroCompetitionSource, /إعلاناً رسمياً/);
+  assert.match(astroCompetitionSource, /\{competitions\.length\} \/ \{officialNotices\.length\}/);
+  assert.match(astroCompetitionSource, /define:vars=\{\{ officialCount: officialNotices\.length \}\}/);
+  assert.match(astroCompetitionSource, /visible \+ ' \/ ' \+ officialCount/);
 });
 
-test("public recruitment feed only renders strong matches from the official Emploi Public source", () => {
-  assert.match(source, /isPubliclyVisibleCompetition\(item\)/);
-  assert.match(source, /a_verifier/);
-  assert.match(source, /ne sont pas publiées/);
+test("public recruitment feed shows official notices while keeping uncertain matches in review", () => {
+  assert.match(source, /getCompetitionDisplayNotices\(indexItems\)/);
+  assert.match(source, /publicationState\.reviewNotices/);
+  assert.match(source, /match\.status === "correspondance_forte"/);
+  assert.match(source, /match\.status === "hors_profil"/);
+  assert.match(source, /labels\.reviewTag/);
 });
 
 test("legacy Academy URL permanently redirects to the canonical recruitment route", () => {
   assert.match(astroLayoutSource, /href="\/concours-opportunites"/);
   assert.match(redirectsSource, /^\/academy \/concours-opportunites 301$/m);
+  assert.match(rootRedirectsSource, /^\/academy \/concours-opportunites 301$/m);
   assert.match(source, /academy: "\/concours-opportunites"/);
+  assert.match(source, /if \(pathname === "\/academy"\)/);
+  assert.match(source, /window\.history\.replaceState\(window\.history\.state, "", SPACE_PATHS\.academy\)/);
+  assert.match(academyAliasSource, /location\.replace\('\/concours-opportunites'\)/);
+  assert.match(academyAliasSource, /http-equiv="refresh"/);
+  assert.match(academyAliasSource, /rel="canonical"/);
 });
 
 test("public navigation exposes exactly six spaces in French and Arabic", () => {

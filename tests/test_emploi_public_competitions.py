@@ -671,3 +671,65 @@ class TestEmploiPublicCompetitionExtraction(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestUnclassifiedOfficialNotices(unittest.TestCase):
+    def test_detail_fetch_failure_keeps_official_notice_for_manual_review(self):
+        listing = f'<html><body><a href="{DETAIL_URL}">Avis de concours Administrateur 2ème grade</a></body></html>'
+        with patch(
+            "pipeline.collectors._fetch_text",
+            side_effect=[listing, RuntimeError("temporary detail-page outage")],
+        ):
+            items = collect_emploi_public({
+                "id": "emploi_public_maroc",
+                "url": "https://www.emploi-public.ma/fr/concours-liste?page=1",
+                "max_items": 5,
+            })
+
+        self.assertEqual(len(items), 1)
+        self.assertEqual(items[0]["url"], DETAIL_URL)
+        self.assertEqual(items[0]["concours"]["diploma_extraction_status"], "detail_unavailable")
+        self.assertEqual(items[0]["concours"]["detail_url"], DETAIL_URL)
+        processed = process_raw_item(items[0], {"id": "emploi_public_maroc", "name": "Emploi Public"})
+        self.assertIsNotNone(processed)
+        self.assertEqual(processed["concours"]["matching"]["status"], "a_verifier")
+
+    def test_detail_without_grade_keeps_official_notice_and_available_fields(self):
+        listing = f'<html><body><a href="{DETAIL_URL}">Avis de concours de recrutement de Ministère X</a></body></html>'
+        detail = """
+        <html><body>
+        Administration qui recrute : Ministère X
+        Nombre de postes : 12
+        Délai de dépôt des candidatures : 15/12/2026
+        </body></html>
+        """
+        with patch("pipeline.collectors._fetch_text", side_effect=[listing, detail]):
+            items = collect_emploi_public({
+                "id": "emploi_public_maroc",
+                "url": "https://www.emploi-public.ma/fr/concours-liste?page=1",
+                "max_items": 5,
+            })
+
+        self.assertEqual(len(items), 1)
+        self.assertEqual(items[0]["concours"]["administration"], "Ministère X")
+        self.assertEqual(items[0]["concours"]["grade"], "")
+        self.assertEqual(items[0]["concours"]["posts"], 12)
+        processed = process_raw_item(items[0], {"id": "emploi_public_maroc", "name": "Emploi Public"})
+        self.assertIsNotNone(processed)
+        self.assertEqual(processed["concours"]["matching"]["status"], "a_verifier")
+
+
+    def test_official_detail_link_without_anchor_text_is_not_dropped(self):
+        listing = f'<html><body><a href="{DETAIL_URL}" aria-label="Avis officiel de recrutement"></a></body></html>'
+        with patch(
+            "pipeline.collectors._fetch_text",
+            side_effect=[listing, RuntimeError("detail page temporarily unavailable")],
+        ):
+            items = collect_emploi_public({
+                "id": "emploi_public_maroc",
+                "url": "https://www.emploi-public.ma/fr/concours-liste?page=1",
+                "max_items": 5,
+            })
+        self.assertEqual(len(items), 1)
+        self.assertEqual(items[0]["title"], "Avis officiel de recrutement")
+        self.assertEqual(items[0]["url"], DETAIL_URL)

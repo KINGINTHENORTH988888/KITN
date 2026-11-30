@@ -143,3 +143,21 @@ test("verified health-ministry administrator notice keeps official facts and rev
   assert.equal(notice.concours.matching.eligibility_certified, false);
   assert.ok(notice.concours.document_url.startsWith("https://www.emploi-public.ma/"));
 });
+
+
+test("agriculture administrator notice surfaces the exact marketing specialty without certifying eligibility", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const { fileURLToPath } = await import("node:url");
+  const { dirname, resolve } = await import("node:path");
+  const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+  const index = JSON.parse(await readFile(resolve(root, "data/index/search-index.json"), "utf8"));
+  const notice = index.items.find((item) => item.url_publication === "https://www.emploi-public.ma/fr/concours/details/a1c6e668-6fb2-470a-818c-6d6b8d5f574d");
+  assert.ok(notice);
+  assert.equal(notice.concours.posts, 38);
+  assert.equal(notice.concours.deadline_date, "2026-12-15");
+  assert.equal(notice.concours.code, "C 44904/26");
+  assert.match(notice.concours.specialty, /Marketing stratégique/);
+  assert.equal(notice.concours.matching.status, "a_verifier");
+  assert.equal(notice.concours.matching.eligibility_certified, false);
+  assert.ok(notice.concours.document_url.startsWith("https://www.emploi-public.ma/"));
+});

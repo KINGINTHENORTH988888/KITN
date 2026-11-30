@@ -2505,3 +2505,12 @@ Commit correctif : edf16f4 — fix(concours): display incomplete official notice
 - Garde-fou profil : statut conservé à `a_verifier`, `eligibility_certified: false`. Le Master MSMCE n'est pas assimilé automatiquement à une spécialité de l'arrêté ; la correspondance doit être vérifiée humainement à partir du diplôme exact et du texte intégral.
 - Test de non-régression ajouté : vérifie les faits publiés, le lien PDF officiel et l'absence de certification d'éligibilité.
 - Limite : l'index conserve son horodatage de génération d'origine (29 novembre) ; cet enrichissement manuel ciblé ne constitue pas une collecte générale ni une actualisation de l'ensemble des 24 avis.
+
+
+### Deuxième avis vérifié — spécialité Marketing stratégique — 30 novembre 2026
+- Source primaire : https://www.emploi-public.ma/fr/concours/details/a1c6e668-6fb2-470a-818c-6d6b8d5f574d.
+- La page officielle consultée indique le Ministère de l’Agriculture, de la Pêche maritime et de la Souveraineté alimentaire — Département de l’Agriculture ; Administrateur 2ème grade — échelle 11 ; 38 postes ; code C 44904/26 ; publication le 24 novembre 2026 ; échéance le 15 décembre 2026 à 16:30 ; concours le 31 janvier 2027.
+- Les spécialités publiées incluent explicitement « Marketing stratégique », ainsi que gestion administrative et financière, ressources humaines, communication et autres domaines listés sur la page officielle.
+- L'avis est enrichi dans l'index et son miroir public avec les champs vérifiés et les URL officielles. Le PDF est conservé comme lien, mais ses conditions détaillées n'ont pas pu être lues dans cette session.
+- Correspondance : statut `a_verifier`, motif indiquant le recoupement apparent avec le Master MSMCE et la nécessité de contrôler le diplôme exact dans l'arrêté. Aucune éligibilité n'est certifiée.
+- Test de non-régression ajouté pour les 38 postes, le code, la date limite, la spécialité Marketing stratégique et le statut prudent.

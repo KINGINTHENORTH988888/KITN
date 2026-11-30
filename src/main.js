@@ -1036,7 +1036,18 @@ function renderStatisticsDashboard() {
         <div class="stat-card-foot"><span>${escapeHtml(sourceLabel)}${indicator.last_updated ? ` · ${isAr ? "تحديث المصدر" : "date indiquée par la source"} ${escapeHtml(indicator.last_updated)}` : ""}${collectionDate ? ` · ${collectionLabel} ${escapeHtml(collectionDate)}` : ""}</span>${sourceUrl ? `<a href="${escapeHtml(sourceUrl)}" target="_blank" rel="noopener noreferrer">${isAr ? "السلسلة الأصلية" : "Série originale"} ↗</a>` : ""}</div>
       </article>`;
   }).join("");
-  const updateDate = statisticsData.generated_at ? String(statisticsData.generated_at).slice(0,10) : "";
+  const observationPeriods = allIndicators.flatMap((indicator) => {
+    const history = filterStatisticsHistory(Array.isArray(indicator.history) ? indicator.history : [], "all", statisticsData.generated_at);
+    const latest = filterStatisticsHistory(indicator.latest ? [indicator.latest] : [], "all", statisticsData.generated_at);
+    return [...history, ...latest]
+      .filter((point) => isFiniteStatisticValue(point?.value))
+      .map((point) => String(point?.year || ""));
+  });
+  const latestObservationYear = observationPeriods
+    .map((period) => period.match(/(?:19|20)\\d{2}/)?.[0] || "")
+    .filter(Boolean)
+    .sort()
+    .at(-1) || "";
   const emptyFiltered = isAr ? "لا توجد مؤشرات في هذا التصنيف." : "Aucun indicateur dans cette catégorie.";
   const statisticsPagination = statisticsPageCount > 1
     ? `<nav class="stats-pagination" aria-label="${isAr ? "التنقل بين المؤشرات" : "Pagination des indicateurs"}">
@@ -1049,12 +1060,12 @@ function renderStatisticsDashboard() {
     ${viewTabs}
     <section class="stats-dashboard">
       ${overview}
-      <div class="stats-heading"><div><span class="mini-label">${isAr ? "بيانات رسمية" : "DONNÉES OFFICIELLES"}</span><h3>${heading}</h3><p>${intro}</p></div><span class="stats-updated">${isAr ? "تاريخ إنشاء ملف البيانات" : "Fichier statistique généré le"} : ${escapeHtml(updateDate)}</span></div>
+      <div class="stats-heading"><div><span class="mini-label">${isAr ? "بيانات رسمية" : "DONNÉES OFFICIELLES"}</span><h3>${heading}</h3><p>${intro}</p></div><span class="stats-updated">${isAr ? "آخر سنة تتوفر بشأنها ملاحظة" : "Dernière année d’observation disponible"} : ${escapeHtml(latestObservationYear || "—")}</span></div>
       ${controls}
       <div class="stats-results-meta">${isAr ? "المؤشرات المعروضة" : "Indicateurs affichés"} : <strong>${pageStart.toLocaleString(isAr ? "ar-MA" : "fr-MA")}–${pageEnd.toLocaleString(isAr ? "ar-MA" : "fr-MA")}</strong> / ${filteredIndicators.length.toLocaleString(isAr ? "ar-MA" : "fr-MA")} (${allIndicators.length.toLocaleString(isAr ? "ar-MA" : "fr-MA")} ${isAr ? "إجمالاً" : "au total"})</div>
       <div class="stats-grid">${cards || `<p class="empty-results">${emptyFiltered}</p>`}</div>
       ${statisticsPagination}
-      <p class="stats-source-note">${isAr ? "تاريخ إنشاء الملف لا يعني بالضرورة أن كل مؤشر قد حُيّن. الفترات المعروضة هي الفترات الفعلية للقيم المتاحة." : "La date de génération du fichier ne correspond pas nécessairement à la date de la dernière observation. Les périodes affichées correspondent aux valeurs réellement disponibles."}</p>
+      <details class="stats-methodology-details"><summary>${isAr ? "حول الفترات والتواريخ" : "À propos des périodes et des dates"}</summary><p class="stats-source-note">${isAr ? "تاريخ إنشاء الملف لا يعني بالضرورة أن كل مؤشر قد حُيّن. الفترات المعروضة هي الفترات الفعلية للقيم المتاحة." : "La date de génération du fichier ne correspond pas nécessairement à la date de la dernière observation. Les périodes affichées correspondent aux valeurs réellement disponibles."}</p></details>
     </section>`;
 }
 
@@ -1151,22 +1162,13 @@ function renderRegionalStatisticsDashboard() {
   }).join("");
   const sourceUrl = isSafeHttpUrl(model.sourceUrl) ? model.sourceUrl : "";
   const regionalUnit = isAr ? model.unitAr : model.unitFr;
-  const updateDate = model.lastSuccessfulCollectionAt
-    ? String(model.lastSuccessfulCollectionAt).slice(0, 10)
-    : (model.generatedAt ? String(model.generatedAt).slice(0, 10) : "");
-  const collectionLabel = model.collectionStatus === "carried_forward"
-    ? (isAr ? "بيانات محفوظة منذ آخر جمع ناجح" : "Données conservées depuis la dernière collecte réussie")
-    : model.collectionStatus === "manual_verified"
-      ? (isAr ? "بيانات موثقة من المصدر" : "Données vérifiées dans la source")
-      : model.collectionStatus === "partial"
-        ? (isAr ? "تحديث جزئي للسلاسل" : "Mise à jour partielle des séries")
-        : (isAr ? "آخر جمع ناجح" : "Dernière collecte réussie");
+  const latestObservationPeriod = model.latestPeriod || "—";
   const methodologyNote = isAr ? model.methodologyNoteAr : model.methodologyNoteFr;
   const methodologyText = methodologyNote || (isAr
     ? "تنبيه منهجي: لا ينبغي وصل نتائج EMO 2026 مباشرة بالسلاسل القديمة للبحث الوطني حول التشغيل."
     : "Précaution méthodologique : les résultats EMO 2026 ne doivent pas être raccordés directement aux anciennes séries ENE.");
   return `<section class="regional-stats-dashboard">
-    <div class="stats-heading"><div><span class="mini-label">${isAr ? "بيانات جهوية" : "DONNÉES TERRITORIALES"}</span><h3>${title}</h3><p>${intro}</p></div><span class="stats-updated">${escapeHtml(collectionLabel)} : ${escapeHtml(updateDate || "—")}</span></div>
+    <div class="stats-heading"><div><span class="mini-label">${isAr ? "بيانات جهوية" : "DONNÉES TERRITORIALES"}</span><h3>${title}</h3><p>${intro}</p></div><span class="stats-updated">${isAr ? "أحدث فترة متاحة" : "Dernière période disponible"} : ${escapeHtml(latestObservationPeriod)}</span></div>
     <div class="regional-controls">
       ${priorityControls}
       <label><span>${isAr ? "المؤشر" : "Indicateur"}</span><select data-regional-indicator aria-label="${isAr ? "اختيار المؤشر" : "Choisir un indicateur"}">${indicatorOptions}</select></label>
@@ -1183,11 +1185,14 @@ function renderRegionalStatisticsDashboard() {
       <thead><tr><th scope="col">${isAr ? "الجهة" : "Région"}</th>${model.periods.map((period) => `<th scope="col">${escapeHtml(period)}${regionalUnit ? ` (${escapeHtml(regionalUnit)})` : ""}</th>`).join("")}</tr></thead>
       <tbody>${rows || `<tr><td colspan="${model.periods.length + 1}">${isAr ? "لا توجد بيانات متاحة." : "Aucune observation disponible."}</td></tr>`}</tbody>
     </table></div>
-    <p class="regional-legend">${isAr
-      ? "ms: دلالة إحصائية متوسطة · *: قيمة مقدّرة · ps: غير دال إحصائياً بما يكفي · .: غير متاح."
-      : "ms : significativité moyenne · * : valeur estimée · ps : résultat insuffisamment significatif · . : valeur non disponible."}</p>
-    <p class="regional-methodology-note">${escapeHtml(methodologyText)}</p>
-    <div class="stat-card-foot"><span>${escapeHtml(isAr ? model.sourceNameAr : model.sourceName)} · ${model.rows.length} ${isAr ? (model.rows.some((row) => row.geographyCode === "MAR") ? "جهة ومجموع وطني" : "جهة") : "lignes géographiques"}</span>${sourceUrl ? `<a href="${escapeHtml(sourceUrl)}" target="_blank" rel="noopener noreferrer">${isAr ? "المصدر الأصلي" : "Document HCP original"}${model.sourcePage ? (isAr ? " · الصفحة " : " · p. ") + model.sourcePage : ""} ↗</a>` : ""}</div>
+    <details class="regional-methodology-details">
+      <summary>${isAr ? "فهم الرموز والمنهجية" : "Comprendre les notes et la méthodologie"}</summary>
+      <p class="regional-legend">${isAr
+        ? "ms: دلالة إحصائية متوسطة · *: قيمة مقدّرة · ps: غير دال إحصائياً بما يكفي · .: غير متاح."
+        : "ms : significativité moyenne · * : valeur estimée · ps : résultat insuffisamment significatif · . : valeur non disponible."}</p>
+      <p class="regional-methodology-note">${escapeHtml(methodologyText)}</p>
+    </details>
+    <div class="stat-card-foot"><span>${escapeHtml(isAr ? model.sourceNameAr : model.sourceName)}</span>${sourceUrl ? `<a href="${escapeHtml(sourceUrl)}" target="_blank" rel="noopener noreferrer">${isAr ? "المصدر الأصلي" : "Document HCP original"}${model.sourcePage ? (isAr ? " · الصفحة " : " · p. ") + model.sourcePage : ""} ↗</a>` : ""}</div>
   </section>`;
 }
 

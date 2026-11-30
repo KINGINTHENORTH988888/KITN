@@ -713,7 +713,7 @@ class TestUnclassifiedOfficialNotices(unittest.TestCase):
         self.assertEqual(len(items), 1)
         self.assertEqual(items[0]["concours"]["administration"], "Ministère X")
         self.assertEqual(items[0]["concours"]["grade"], "")
-        self.assertEqual(items[0]["concours"]["posts"], None)
+        self.assertEqual(items[0]["concours"]["posts"], 12)
         processed = process_raw_item(items[0], {"id": "emploi_public_maroc", "name": "Emploi Public"})
         self.assertIsNotNone(processed)
         self.assertEqual(processed["concours"]["matching"]["status"], "a_verifier")

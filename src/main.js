@@ -2425,6 +2425,7 @@ function render() {
         <div class="footer-column">
           <h3>${lang === "ar" ? "الخصوصية والتواصل" : "Confidentialité & contact"}</h3>
           <a href="/pages/informations.html#confidentialite">${lang === "ar" ? "الخصوصية" : "Confidentialité"}</a>
+          <a href="/pages/informations.html#cookies">${lang === "ar" ? "ملفات تعريف الارتباط" : "Cookies & préférences"}</a>
           <a href="/pages/informations.html#contact">${lang === "ar" ? "اقتراح أو الإبلاغ عن خطأ" : "Suggestion / signaler une erreur"}</a>
         </div>
         <div class="footer-column footer-column--note">

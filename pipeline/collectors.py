@@ -3123,7 +3123,7 @@ def collect_from_source(source: dict) -> list[dict]:
         return collect_hal_api(source)
     if stype == "emploi_public" or str(source.get("id") or "").lower() == "emploi_public_maroc":
         return collect_emploi_public(source)
-    if stype == "hespress_news" or str(source.get("id") or "").lower().startswith("hespress"):
+    if stype == "hespress_news":
         return collect_hespress_news(source)
     if stype == "html_links":
         return collect_html_links(source)

@@ -5,7 +5,7 @@ import { safeExternalUrl } from "./url-safety.js";
 import { matchesSearchQuery, normalizeSearchText, getSearchResultWindow } from "./search.js";
 import { getHomeFeaturedItems } from "./home-discovery.js";
 import { getPageSlice } from "./pagination.js";
-import { getCompetitionDeadlineStatus } from "./competition.js";
+import { getCompetitionDeadlineStatus, isPubliclyVisibleCompetition } from "./competition.js";
 import { getEffectiveSourceStatus, getSourceHealthFreshness, reconcileSourceHealth } from "./source-health.js";
 import configuredSources from "../data/sources.json";
 import { getLibraryQualitySummary } from "./library-quality.js";
@@ -1212,7 +1212,7 @@ function renderGlobalSearchOverview() {
   ];
   const visible = indexItems.filter((item) => !isFutureDate(item));
   const cards = spaces.map((space) => {
-    const count = visible.filter((item) => matchesSpace(item,space.id) && (space.id !== "academy" || (item.source_id === "emploi_public_maroc" && item.concours?.matching?.status === "correspondance_forte"))).length;
+    const count = visible.filter((item) => matchesSpace(item,space.id) && (space.id !== "academy" || isPubliclyVisibleCompetition(item))).length;
     return '<button type="button" class="global-search-space" data-space-id="' + space.id + '"><strong>' + count.toLocaleString(isAr ? "ar-MA" : "fr-MA") + '</strong><span>' + escapeHtml(space.label) + '</span></button>';
   }).join("");
   return '<section class="global-search-overview"><div class="global-search-copy"><span class="mini-label">' + (isAr ? "بحث موحد" : "EXPLORATION TRANSVERSALE") + '</span><h3>' + (isAr ? "ابحث عبر جميع مجالات KITN" : "Une recherche à travers tout KITN") + '</h3><p>' + (isAr ? "ابحث في العناوين والملخصات والمؤلفين والمؤسسات والكلمات المفتاحية والمراجع. يمكنك تضييق النتائج حسب المجال." : "Interrogez les titres, résumés, auteurs, institutions, mots-clés et références, puis affinez par espace.") + '</p></div><div class="global-search-spaces">' + cards + '</div><p class="global-search-note">' + (isAr ? "الأعداد تخص المواد المفهرسة والمتاحة حالياً، قبل تطبيق كلمات البحث." : "Volumes des notices actuellement indexées et non exclues, avant application de votre recherche.") + '</p></section>';
@@ -1570,8 +1570,7 @@ function renderResults() {
 
   if (activeSpace === "academy") {
     const strongNotices = indexItems.filter((item) =>
-      item.source_id === "emploi_public_maroc"
-      && item.concours?.matching?.status === "correspondance_forte"
+      isPubliclyVisibleCompetition(item)
       && !isFutureDate(item)
     );
     countBadge.textContent = strongNotices.length.toLocaleString(lang === "ar" ? "ar-MA" : "fr-MA");
@@ -1893,6 +1892,9 @@ function render() {
   const scienceFutureDateCount = scienceItems.filter((it) => isFutureDate(it)).length;
 
   const visibleItems = indexItems.filter((it) => !isFutureDate(it));
+  const publicVisibleItems = visibleItems.filter((it) =>
+    resolveItemSpace(it) !== "academy" || isPubliclyVisibleCompetition(it)
+  );
   const homeFeaturedItems = getHomeFeaturedItems(visibleItems.filter((it) => resolveItemSpace(it) !== "academy"), { getSpace: resolveItemSpace, getKey: getItemKey, limit: 5 });
   const scienceVisibleCount = visibleItems.filter((it) => resolveItemSpace(it) === "science").length;
   const scienceCount = scienceVisibleCount;
@@ -2009,7 +2011,7 @@ function render() {
 
         <div class="principles-grid">
           <div class="principle-card is-active">
-            <span>${visibleItems.length}</span>
+            <span>${publicVisibleItems.length}</span>
             <h3>${escapeHtml(c.statTotal)}</h3>
           </div>
           <div class="principle-card">

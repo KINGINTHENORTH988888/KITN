@@ -260,7 +260,7 @@ jobs:
   audit-source-health-preview:
     # Exécuter la collecte complète uniquement dans le runner éphémère de cette PR.
     # Aucun snapshot ne peut être poussé : permissions contents: read et aucun git commit/push.
-    if: github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'audit/kitn-reconciled-main-2026-11-29'
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'audit/kitn-reconciled-main-2026-11-29' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -296,6 +296,7 @@ jobs:
       - name: Run isolated 22-source pipeline
         env:
           KITN_DOI_ENRICHMENT_LIMIT: "0"
+          OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
         run: PYTHONPATH=. python -m pipeline.run_pipeline
 
       - name: Enforce complete and fresh diagnostics

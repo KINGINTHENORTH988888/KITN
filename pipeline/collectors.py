@@ -1453,8 +1453,8 @@ def _unclassified_emploi_public_item(title: str, detail_url: str, pdf_url: str |
         "title": title or "Avis officiel de recrutement",
         "abstract": (
             "Concours de recrutement de la fonction publique au Maroc. "
-            "Avis officiel conservé pour vérification manuelle : les informations détaillées "
-            "de qualification n'ont pas pu être extraites automatiquement."
+            "Avis officiel conservé pour vérification manuelle : les informations de "
+            "qualification sont incomplètes ou n'ont pas pu être extraites automatiquement."
         ),
         "authors": [],
         "venue": "Emploi-Public.ma",

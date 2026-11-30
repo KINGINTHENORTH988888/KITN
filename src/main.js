@@ -2316,6 +2316,7 @@ function render() {
 
       ${renderSectionSafely("science-filters", () => activeSpace === "science" ? `
         <div class="science-search-panel">
+          ${scienceItems.length === 0 ? `<p class="science-language-note" role="status">${lang === "ar" ? "لا توجد حالياً منشورات علمية مفهرسة باللغة العربية. تبقى المراجع المتاحة بلغات أخرى بلغتها الأصلية ولا تُترجم تلقائياً." : "Aucune publication scientifique n’est actuellement indexée en arabe. Les références disponibles dans d’autres langues restent dans leur langue originale et ne sont pas traduites automatiquement."}</p>` : ""}
           <div class="science-metrics">
             <div><strong>${scienceCount}</strong><span>${lang === "ar" ? "منشور متاح" : "publications visibles"}</span></div>
             <div><strong>${scienceWithAbstract}</strong><span>${lang === "ar" ? "ملخص متاح" : "résumés disponibles"}</span></div>

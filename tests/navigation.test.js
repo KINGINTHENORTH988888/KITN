@@ -10,6 +10,7 @@ const searchSource = await readFile(new URL("../src/search.js", import.meta.url)
 const knowledgeSource = await readFile(new URL("../src/knowledge-connections.js", import.meta.url), "utf8");
 const astroCompetitionSource = await readFile(new URL("../web/src/pages/concours-opportunites.astro", import.meta.url), "utf8");
 const astroLayoutSource = await readFile(new URL("../web/src/layouts/BaseLayout.astro", import.meta.url), "utf8");
+const academyAliasSource = await readFile(new URL("../web/src/pages/academy.astro", import.meta.url), "utf8");
 const redirectsSource = await readFile(new URL("../web/public/_redirects", import.meta.url), "utf8");
 const rootRedirectsSource = await readFile(new URL("../public/_redirects", import.meta.url), "utf8");
 const spacesMatch = source.match(/const SPACES = \{([\s\S]*?)\n\};/);
@@ -54,6 +55,8 @@ test("PDF diploma extraction uncertainty is visible in both recruitment interfac
   assert.match(astroCompetitionSource, /unclassifiedNotices\.length > 0/);
   assert.match(astroCompetitionSource, /Qualification indisponible/);
   assert.match(astroCompetitionSource, /\{competitions\.length\} \/ \{officialNotices\.length\}/);
+  assert.match(astroCompetitionSource, /define:vars=\{\{ officialCount: officialNotices\.length \}\}/);
+  assert.match(astroCompetitionSource, /visible \+ ' \/ ' \+ officialCount/);
 });
 
 test("public recruitment feed only renders strong matches from the official Emploi Public source", () => {
@@ -70,6 +73,9 @@ test("legacy Academy URL permanently redirects to the canonical recruitment rout
   assert.match(source, /academy: "\/concours-opportunites"/);
   assert.match(source, /if \(pathname === "\/academy"\)/);
   assert.match(source, /window\.history\.replaceState\(window\.history\.state, "", SPACE_PATHS\.academy\)/);
+  assert.match(academyAliasSource, /location\.replace\('\/concours-opportunites'\)/);
+  assert.match(academyAliasSource, /http-equiv="refresh"/);
+  assert.match(academyAliasSource, /rel="canonical"/);
 });
 
 test("public navigation exposes exactly six spaces in French and Arabic", () => {

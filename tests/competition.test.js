@@ -55,3 +55,28 @@ test("ambiguous, out-of-profile and non-official recruitment notices stay privat
   }), false);
   assert.equal(isPubliclyVisibleCompetition(null), false);
 });
+
+
+test("flat public recruitment records are reported as unclassified, never as strong matches", async () => {
+  const { getCompetitionPublicationState } = await import("../src/competition.js");
+  const records = [
+    { source_id: "emploi_public_maroc", type_document: "concours", titre_original: "Administrateur 2ème grade" },
+    { source_id: "emploi_public_maroc", type_document: "concours", concours: { matching: { status: "correspondance_forte" } } },
+    { source_id: "other_source", type_document: "concours" },
+  ];
+  const state = getCompetitionPublicationState(records);
+  assert.equal(state.officialNotices.length, 2);
+  assert.equal(state.qualifiedNotices.length, 1);
+  assert.equal(state.unclassifiedNotices.length, 1);
+  assert.equal(isPubliclyVisibleCompetition(records[0]), false);
+});
+
+test("missing competition qualification data is not counted as an out-of-profile result", async () => {
+  const { getCompetitionPublicationState } = await import("../src/competition.js");
+  const state = getCompetitionPublicationState([
+    { source_id: "emploi_public_maroc", type_document: "concours" },
+    { source_id: "emploi_public_maroc", type_document: "concours", concours: { matching: { status: "hors_profil" } } },
+  ]);
+  assert.equal(state.unclassifiedNotices.length, 1);
+  assert.equal(state.qualifiedNotices.length, 0);
+});

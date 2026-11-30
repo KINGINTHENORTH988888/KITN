@@ -2403,6 +2403,7 @@ function render() {
     btn.addEventListener("click", () => {
       statisticsView = btn.getAttribute("data-stat-view") === "regional" ? "regional" : "national";
       render();
+      commitStatisticsNavigation();
     });
   });
   document.querySelector("[data-stat-retry]")?.addEventListener("click", () => {
@@ -2433,8 +2434,11 @@ function render() {
   document.querySelectorAll("[data-stat-category]").forEach((btn) => {
     btn.addEventListener("click", () => {
       statisticsCategory = btn.getAttribute("data-stat-category") || "all";
+      statisticsPriorityMode = statisticsCategory === "all" ? "core" : "all";
+      statisticsSearch = "";
       statisticsPage = 1;
       render();
+      commitStatisticsNavigation();
     });
   });
 
@@ -2814,6 +2818,22 @@ let lastSuccessfulNavigation = {
   state: window.history.state,
   url: window.location.pathname + window.location.search + window.location.hash
 };
+
+function commitStatisticsNavigation() {
+  const navigationUrl = buildStatisticsNavigationUrl(SPACE_PATHS.chiffres, {
+    category: statisticsCategory,
+    view: statisticsView
+  });
+  const currentUrl = window.location.pathname + window.location.search + window.location.hash;
+  if (navigationUrl !== currentUrl) {
+    window.history.pushState({ kitnSpace: "chiffres" }, "", navigationUrl);
+  }
+  lastSuccessfulNavigation = {
+    state: window.history.state,
+    url: window.location.pathname + window.location.search + window.location.hash
+  };
+}
+
 window.addEventListener("popstate", () => {
   const previousSpace = activeSpace;
   const previousArticleId = activeArticleId;

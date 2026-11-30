@@ -13,6 +13,10 @@ on:
       - audit/kitn-reconciled-main-2026-11-29
     paths:
       - .github/workflows/audit-source-health-preview.yml
+  pull_request:
+    branches:
+      - main
+    types: [opened, synchronize, reopened]
 
 # This workflow may collect into its temporary runner workspace, but it has
 # read-only repository permissions and never commits or pushes generated data.
@@ -25,19 +29,26 @@ concurrency:
 
 jobs:
   audit-source-health-preview:
-    if: github.ref == 'refs/heads/audit/kitn-reconciled-main-2026-11-29'
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/audit/kitn-reconciled-main-2026-11-29') || (github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'audit/kitn-reconciled-main-2026-11-29')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - name: Checkout exact audit revision
         uses: actions/checkout@v7.0.1
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
 
       - name: Verify isolated review branch
         run: |
-          test "$GITHUB_REF" = "refs/heads/audit/kitn-reconciled-main-2026-11-29"
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
+            test "$GITHUB_HEAD_REF" = "audit/kitn-reconciled-main-2026-11-29"
+            expected_sha="$GITHUB_EVENT_PATH"
+            expected_sha="${{ github.event.pull_request.head.sha }}"
+          else
+            test "$GITHUB_REF" = "refs/heads/audit/kitn-reconciled-main-2026-11-29"
+            expected_sha="$GITHUB_SHA"
+          fi
+          test "$(git rev-parse HEAD)" = "$expected_sha"
           echo "Repository permissions remain read-only; no push or commit step exists."
 
       - name: Set up Python

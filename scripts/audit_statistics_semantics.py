@@ -9,7 +9,6 @@ from __future__ import annotations
 import argparse
 import json
 import re
-import statistics
 import unicodedata
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -43,14 +42,14 @@ def _period_kind(value: Any) -> str:
     period = str(value if value is not None else "").strip()
     if re.fullmatch(r"\d{4}", period):
         return "annual"
-    if re.fullmatch(r"\d{4}[-/]\d{2}", period):
-        return "monthly_or_school_year"
+    if re.fullmatch(r"\d{4}/\d{2}", period):
+        return "school_year"
     if re.fullmatch(r"\d{4}-[TQ][1-4]", period, re.IGNORECASE):
         return "quarterly"
     if re.fullmatch(r"\d{4}-\d{2}-\d{2}", period):
         return "daily"
-    if re.fullmatch(r"\d{4}/\d{2}", period):
-        return "school_year"
+    if re.fullmatch(r"\d{4}-\d{2}", period):
+        return "monthly"
     return "other"
 
 

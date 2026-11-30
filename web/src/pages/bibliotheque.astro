@@ -5,7 +5,7 @@ import { POLE_LABELS, UI_TEXT } from '../lib/i18n';
 
 const indexData = loadSearchIndex();
 const publicItems = indexData.items.filter((item) => isPubliclyVisibleItem(item));
-const polesEntries = Object.entries(POLE_LABELS);
+const polesEntries = Object.entries(POLE_LABELS).filter(([poleKey]) => publicItems.some((item) => item.pole === poleKey && ['fr', 'ar'].includes(item.langue_originale)));
 ---
 
 <BaseLayout title="Bibliothèque" activeNav="library">
@@ -13,8 +13,9 @@ const polesEntries = Object.entries(POLE_LABELS);
     <div>
       <h1 data-i18n="navLibrary">{UI_TEXT.fr.navLibrary}</h1>
       <p class="muted">
-        {publicItems.length} {UI_TEXT.fr.resultsCount}
+        Consultez les publications et documents classés par domaine.
       </p>
+      <p class="muted library-total">{publicItems.length} {UI_TEXT.fr.resultsCount}</p>
     </div>
     <a href="/veille" class="btn-primary" data-i18n="ctaWatch">{UI_TEXT.fr.ctaWatch}</a>
   </section>
@@ -25,9 +26,9 @@ const polesEntries = Object.entries(POLE_LABELS);
       const frenchItems = poleItems.filter((i) => i.langue_originale === 'fr');
       const arabicItems = poleItems.filter((i) => i.langue_originale === 'ar');
       return (
-        <section class="card pole-block">
+        <section class="card pole-block" id={`pole-${poleKey}`} aria-labelledby={`heading-${poleKey}`}>
           <div class="pole-header">
-            <h2 data-fr={labels.fr} data-ar={labels.ar}>{labels.fr}</h2>
+            <h2 id={`heading-${poleKey}`} data-fr={labels.fr} data-ar={labels.ar}>{labels.fr}</h2>
             <span class="badge" data-fr={frenchItems.length} data-ar={arabicItems.length}>{frenchItems.length}</span>
           </div>
 
@@ -78,10 +79,20 @@ const polesEntries = Object.entries(POLE_LABELS);
     font-size: 0.92rem;
   }
 
+  .library-total { font-weight: 650; }
+
   .lib-sections {
     display: grid;
     gap: 1.2rem;
   }
+
+  .pole-block { min-width: 0; }
+
+  .doc-link, .doc-info { overflow-wrap: anywhere; }
+
+  .doc-link { line-height: 1.5; }
+
+  .doc-info { line-height: 1.45; }
 
   .pole-header {
     display: flex;

@@ -37,7 +37,17 @@ class TestCompetitionMatchingCompleteness(unittest.TestCase):
             "specialty": "",
         })
         self.assertEqual(result["status"], "a_verifier")
-        self.assertIn("a_verifier", {result["status"]})
+        self.assertTrue(any("informations essentielles" in reason.lower() for reason in result["reasons"]))
+
+    def test_missing_grade_or_administration_requires_review(self):
+        result = classify_competition_notice({
+            "title": "Administrateur 2ème grade - echelle 11",
+            "grade": "",
+            "administration": "Ministère de l'Intérieur",
+            "diploma": "Master",
+            "specialty": "Marketing",
+        })
+        self.assertEqual(result["status"], "a_verifier")
 
     def test_complete_unrelated_notice_can_be_out_of_profile(self):
         result = classify_competition_notice({

@@ -343,6 +343,40 @@ class TestPipelineProcessors(unittest.TestCase):
         )
         self.assertFalse(irrelevant["is_relevant"])
 
+    def test_alalam_arabic_public_affairs_pass_morocco_relevance(self):
+        source = {"id": "alalam_ar", "type": "rss_atom"}
+        examples = [
+            (
+                "استعداداً لانتخابات 2027.. الداخلية تفتح ورش التخليق والرقمنة وتحيين اللوائح",
+                "تنفيذاً للتعليمات الملكية لصاحب الجلالة الملك محمد السادس، تستعد المملكة لانتخابات 2027 ومراجعة اللوائح الانتخابية.",
+            ),
+            (
+                "الأمن الوطني يطلق بالرباط حملة تواصلية واسعة للنهوض بالأوضاع الاجتماعية لموظفيه",
+                "أعلنت المديرية العامة للأمن الوطني عن مبادرة لفائدة أسرة الشرطة المغربية.",
+            ),
+            (
+                "مطلب برلماني بإحداث مناطق صناعية بفاس وتوفير الشغل للشباب",
+                "دعا برلمانيون إلى دعم الصناعة وفرص الشغل والتنمية الاقتصادية في فاس.",
+            ),
+            (
+                "عامل السميك مضطر للعمل 11 ساعة لاقتناء كيلو من اللحم",
+                "تتفاقم الضغوط على القدرة الشرائية والأجور والأسعار لدى الأسر المغربية.",
+            ),
+        ]
+
+        for title, abstract in examples:
+            with self.subTest(title=title):
+                result = evaluate_morocco_relevance(title, abstract, source)
+                self.assertTrue(result["is_relevant"], result)
+                self.assertGreaterEqual(result["score"], 40)
+
+        foreign_interior_ministry = evaluate_morocco_relevance(
+            "الداخلية الفرنسية تعلن إجراءات جديدة",
+            "تتعلق الإجراءات بالشأن الداخلي الفرنسي دون صلة بالمغرب.",
+            source,
+        )
+        self.assertFalse(foreign_interior_ministry["is_relevant"])
+
     def test_relevance_uses_word_boundaries_and_english_topics(self):
         false_positive = evaluate_morocco_relevance(
             "Made-up experimental notes",

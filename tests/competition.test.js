@@ -141,5 +141,5 @@ test("verified health-ministry administrator notice keeps official facts and rev
   assert.equal(notice.concours.diploma_source, "pdf_officiel");
   assert.equal(notice.concours.matching.status, "a_verifier");
   assert.equal(notice.concours.matching.eligibility_certified, false);
-  assert.match(notice.concours.document_url, /^https:\/\/www\\.emploi-public\\.ma\\//);
+  assert.ok(notice.concours.document_url.startsWith("https://www.emploi-public.ma/"));
 });

@@ -40,7 +40,7 @@ test("recruitment empty state links to the official Emploi Public listing withou
   assert.match(source, /class="competition-empty"><p>' \+ labels\.empty/);
   assert.match(source, /target="_blank" rel="noopener noreferrer">' \+ labels\.browse/);
   assert.match(source, /getCompetitionPublicationState\(indexItems\)/);
-  assert.match(source, /publicationState\.qualifiedNotices/);
+  assert.match(source, /getCompetitionDisplayNotices\(indexItems\)/);
   assert.match(source, /publicationState\.unclassifiedNotices/);
   assert.match(source, /filtered\.length \+ ' \/ ' \+ officialCount/);
   assert.match(source, /const officialCount = publicationState\.officialNotices\.filter/);
@@ -61,11 +61,12 @@ test("PDF diploma extraction uncertainty is visible in both recruitment interfac
   assert.match(astroCompetitionSource, /visible \+ ' \/ ' \+ officialCount/);
 });
 
-test("public recruitment feed only renders strong matches from the official Emploi Public source", () => {
-  assert.match(source, /publicationState\.qualifiedNotices/);
-  assert.match(source, /getCompetitionPublicationState\(indexItems\)/);
-  assert.match(source, /a_verifier/);
-  assert.match(source, /ne sont pas publiées/);
+test("public recruitment feed shows official notices while keeping uncertain matches in review", () => {
+  assert.match(source, /getCompetitionDisplayNotices\(indexItems\)/);
+  assert.match(source, /publicationState\.unclassifiedNotices/);
+  assert.match(source, /match\.status === "correspondance_forte"/);
+  assert.match(source, /match\.status === "hors_profil"/);
+  assert.match(source, /labels\.reviewTag/);
 });
 
 test("legacy Academy URL permanently redirects to the canonical recruitment route", () => {

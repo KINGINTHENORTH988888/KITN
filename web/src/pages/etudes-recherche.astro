@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { loadSearchIndex, isPubliclyVisibleItem } from '../lib/data';
-import { UI_TEXT } from '../lib/i18n';
+import { DOC_TYPE_LABELS, UI_TEXT } from '../lib/i18n';
 
 const indexData = loadSearchIndex();
 const items = indexData.items
@@ -45,8 +45,8 @@ const types = [...new Set(items.map((item) => item.type_document))];
           <li class="study-item" data-content-lang={item.langue_originale}>
             <div class="study-meta">
               <span class="badge" data-fr={item.langue_originale.toUpperCase()} data-ar={item.langue_originale === 'fr' ? 'FR' : 'AR'}>{item.langue_originale.toUpperCase()}</span>
-              <span>{item.type_document.replaceAll('_', ' ')}</span>
-              <span>Score {item.score_pertinence}</span>
+              <span>{DOC_TYPE_LABELS[item.type_document]?.fr || item.type_document.replaceAll('_', ' ')}</span>
+              <span><span data-fr="Score" data-ar="درجة">Score</span> {item.score_pertinence}</span>
             </div>
             <h3><a href={`/fiche?id=${encodeURIComponent(item.id)}`}>{item.titre_original}</a></h3>
             <p>{item.source_nom} · {item.date_publication || 'Date non précisée'}</p>

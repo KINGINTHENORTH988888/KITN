@@ -1,24 +1,13 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { loadSearchIndex, loadSourcesHealth, safeExternalUrl, isPubliclyVisibleItem } from '../lib/data';
+import { loadSearchIndex, safeExternalUrl, isPubliclyVisibleItem } from '../lib/data';
+import { isPubliclyVisibleCompetition } from '../../../src/competition.js';
 import { UI_TEXT } from '../lib/i18n';
 
 const indexData = loadSearchIndex();
-const sourceHealth = loadSourcesHealth();
-const employmentSource = sourceHealth.sources.find((source) => source.source_id === 'emploi_public_maroc');
-const sourceStatusLabel = employmentSource?.status === 'ok'
-  ? { fr: 'Opérationnelle', ar: 'تعمل بشكل سليم' }
-  : employmentSource?.status === 'warning'
-    ? { fr: 'À surveiller', ar: 'تحتاج إلى المراقبة' }
-    : employmentSource?.status === 'error'
-      ? { fr: 'En erreur', ar: 'خطأ في المصدر' }
-      : { fr: 'Non vérifiée', ar: 'غير متحقق منها' };
 const competitions = indexData.items.filter((item) =>
   isPubliclyVisibleItem(item)
-  &&
-  item.source_id === 'emploi_public_maroc'
-  && item.concours?.matching
-  && item.concours.matching.status === 'correspondance_forte'
+  && isPubliclyVisibleCompetition(item)
   && !hasFuturePublicationDate(item)
 );
 
@@ -117,17 +106,18 @@ function categoryLabel(category: string): { fr: string; ar: string } {
       <button type="button" data-filter="category:commissaire_dgsn" data-i18n="competitionDgsn">{t.competitionDgsn}</button>
     </div>
     <p class="competition-count" id="competition-count">{competitions.length} annonce(s)</p>
-    <p class="competition-source-health">
-      <span data-fr="Dernière vérification de la source Emploi Public" data-ar="آخر تحقق من مصدر التشغيل العمومي">Dernière vérification de la source Emploi Public</span>
-      · {employmentSource?.checked_at || '—'}
-      · <span data-fr={sourceStatusLabel.fr} data-ar={sourceStatusLabel.ar}>{sourceStatusLabel.fr}</span>
-    </p>
-  </section>
+   </section>
 
   <section class="competition-list" id="competition-list">
     {competitions.map((item) => {
-      const c = item.concours!;
-      const match = c.matching!;
+      const c = item.concours || {};
+      const match = c.matching && typeof c.matching === 'object'
+        ? c.matching
+        : {
+            status: 'a_verifier',
+            categories: [],
+            reasons: ["Les critères détaillés ne sont pas disponibles dans la notice ; consultez l'avis officiel."]
+          };
       const deadline = deadlineStatus(c.deadline_date);
       const category = (match.categories || []).map(categoryLabel);
       const categoryFr = category.map((x) => x.fr).join(' · ');
@@ -143,7 +133,9 @@ function categoryLabel(category: string): { fr: string; ar: string } {
       const searchable = [item.titre_original, c.administration, c.grade, c.diploma, c.specialty, c.conditions, c.age, c.code, c.posts, c.deadline, c.exam_date, c.published_date, categoryFr, categoryAr].filter(Boolean).join(' ').toLowerCase();
       const statusLabel = match.status === 'correspondance_forte'
         ? { fr: 'Correspondance forte', ar: 'توافق قوي' }
-        : { fr: 'À vérifier', ar: 'يحتاج إلى التحقق' };
+        : match.status === 'hors_profil'
+          ? { fr: 'Hors profil de référence', ar: 'خارج الفئات المرجعية' }
+          : { fr: 'À vérifier', ar: 'يحتاج إلى التحقق' };
       const deadlineLabel = deadline === 'open'
         ? { fr: t.competitionOpenLabel, ar: ta.competitionOpenLabel }
         : deadline === 'expired'

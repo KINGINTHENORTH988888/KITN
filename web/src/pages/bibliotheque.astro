@@ -21,17 +21,23 @@ const polesEntries = Object.entries(POLE_LABELS);
 
   <div class="lib-sections">
     {polesEntries.map(([poleKey, labels]) => {
-      const poleItems = publicItems.filter((i) => i.pole === poleKey);
+      const poleItems = publicItems.filter((i) => i.pole === poleKey && ['fr', 'ar'].includes(i.langue_originale));
+      const frenchItems = poleItems.filter((i) => i.langue_originale === 'fr');
+      const arabicItems = poleItems.filter((i) => i.langue_originale === 'ar');
       return (
         <section class="card pole-block">
           <div class="pole-header">
             <h2 data-fr={labels.fr} data-ar={labels.ar}>{labels.fr}</h2>
-            <span class="badge">{poleItems.length}</span>
+            <span class="badge" data-fr={frenchItems.length} data-ar={arabicItems.length}>{frenchItems.length}</span>
           </div>
 
-          {poleItems.length === 0 ? (
-            <p class="muted" data-i18n="noResults">{UI_TEXT.fr.noResults}</p>
-          ) : (
+          {frenchItems.length === 0 ? (
+            <p class="muted" data-content-lang="fr" data-i18n="noResults">{UI_TEXT.fr.noResults}</p>
+          ) : null}
+          {arabicItems.length === 0 ? (
+            <p class="muted" data-content-lang="ar" data-i18n="noResults">{UI_TEXT.fr.noResults}</p>
+          ) : null}
+          {poleItems.length > 0 ? (
             <ul class="doc-list">
               {poleItems.map((item) => (
                 <li data-content-lang={item.langue_originale || "unknown"}>
@@ -44,7 +50,7 @@ const polesEntries = Object.entries(POLE_LABELS);
                 </li>
               ))}
             </ul>
-          )}
+          ) : null}
         </section>
       );
     })}

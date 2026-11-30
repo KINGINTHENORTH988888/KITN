@@ -86,6 +86,7 @@ test("les avis officiels incomplets restent visibles, détaillés et clairement 
   await expect(first.locator(".competition-fields")).toContainText("Non extrait — consulter l'avis officiel");
   await expect(first.locator('a[href*="emploi-public.ma"]')).toHaveCount(2);
   await expect(page.locator(".competition-source-health")).toHaveCount(0);
+  await expect(page.locator(".competition-data-warning")).toContainText("24 avis officiels");
 
   await page.locator('[data-filter="a_verifier"]').click();
   await expect(page.locator("[data-competition-card]:visible")).toHaveCount(24);
@@ -94,4 +95,9 @@ test("les avis officiels incomplets restent visibles, détaillés et clairement 
   await page.locator("#competition-search").fill("Attaché de justice");
   await expect(cards.filter({ hasText: "Attaché de justice" }).first()).toBeVisible();
   await expect(cards.filter({ hasText: "Pharmacien" }).first()).toBeHidden();
+
+  await page.locator("#lang-toggle").click();
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  await expect(first.locator(".match-badge")).toContainText("يحتاج إلى التحقق");
+  await expect(first.locator(".competition-fields")).toContainText("لم تُستخرج المعلومة");
 });

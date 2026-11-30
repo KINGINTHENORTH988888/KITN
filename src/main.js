@@ -1732,8 +1732,16 @@ function renderResults() {
             : (st === "a_verifier"
                 ? `<span class="flag-warn">${escapeHtml(COPY[lang].unverifiedBadge)}</span>`
                 : ""));
-      const resumeSnippet = item.resume && String(item.resume).trim()
-        ? `<p class="result-resume">${escapeHtml(item.resume)}</p>`
+      const resumeText = item.resume && String(item.resume).trim() ? String(item.resume).trim() : "";
+      const resumeExcerpt = resumeText.length > 280
+        ? resumeText.slice(0, 280).replace(/\\s+\\S*$/, "").trimEnd() + "…"
+        : resumeText;
+      const resumeSnippet = resumeText
+        ? `<div class="result-summary"><span class="result-summary-label">${lang === "ar" ? "ملخص KITN" : "Résumé KITN"}</span><p class="result-resume">${escapeHtml(resumeExcerpt)}</p>${resumeText.length > 280 ? `<details class="result-read-more"><summary>${lang === "ar" ? "عرض المزيد" : "Afficher la suite"}</summary><p>${escapeHtml(resumeText)}</p></details>` : ""}</div>`
+        : "";
+      const keywordList = Array.isArray(item.mots_cles) ? item.mots_cles.filter(Boolean).slice(0, 5) : [];
+      const keywordsHtml = keywordList.length
+        ? `<div class="result-keywords" aria-label="${lang === "ar" ? "كلمات مفتاحية" : "Mots-clés"}">${keywordList.map((keyword) => `<span class="result-keyword">${escapeHtml(keyword)}</span>`).join("")}</div>`
         : "";
       const safePdf = isSafeHttpUrl(item.pdf_direct) ? item.pdf_direct.trim() : "";
       const safeUrl = isSafeHttpUrl(item.url_publication) ? item.url_publication.trim() : "";
@@ -1745,7 +1753,7 @@ function renderResults() {
         ? `<a href="${escapeHtml(safePdf)}" target="_blank" rel="noopener noreferrer">${escapeHtml(COPY[lang].pdfLink)}</a>`
         : "";
       const sourceHtml = safeUrl
-        ? `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(COPY[lang].sourceLink)}</a>`
+        ? `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer">${lang === "ar" ? "المنشور الأصلي" : "Publication originale"}</a>`
         : "";
 
       return `
@@ -1759,6 +1767,7 @@ function renderResults() {
           <h3>${escapeHtml(item.titre_original || "")}</h3>
           <p class="result-authors">${escapeHtml(authorsText)}${venueText ? ` · ${escapeHtml(venueText)}` : ""}</p>
           ${resumeSnippet}
+          ${keywordsHtml}
           <div class="result-actions">
             ${sourceHtml}
             ${doiHtml}

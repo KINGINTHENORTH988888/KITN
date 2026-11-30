@@ -10,7 +10,7 @@ export function isPubliclyVisibleCompetition(item) {
 export function getCompetitionDeadlineStatus(rawValue, referenceDate = new Date()) {
   const raw = String(rawValue || "").trim();
   if (!raw) return "unknown";
-  let match = raw.match(/^(\d{4})-(\\d{2})-(\\d{2})(?:$|T)/);
+  let match = raw.match(/^(\d{4})-(\d{2})-(\d{2})(?:$|T)/);
   let year, month, day;
   if (match) { year = Number(match[1]); month = Number(match[2]); day = Number(match[3]); }
   else {

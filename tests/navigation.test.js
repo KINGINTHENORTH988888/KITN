@@ -11,6 +11,7 @@ const knowledgeSource = await readFile(new URL("../src/knowledge-connections.js"
 const astroCompetitionSource = await readFile(new URL("../web/src/pages/concours-opportunites.astro", import.meta.url), "utf8");
 const astroLayoutSource = await readFile(new URL("../web/src/layouts/BaseLayout.astro", import.meta.url), "utf8");
 const redirectsSource = await readFile(new URL("../web/public/_redirects", import.meta.url), "utf8");
+const rootRedirectsSource = await readFile(new URL("../public/_redirects", import.meta.url), "utf8");
 const spacesMatch = source.match(/const SPACES = \{([\s\S]*?)\n\};/);
 
 
@@ -60,6 +61,7 @@ test("public recruitment feed only renders strong matches from the official Empl
 test("legacy Academy URL permanently redirects to the canonical recruitment route", () => {
   assert.match(astroLayoutSource, /href="\/concours-opportunites"/);
   assert.match(redirectsSource, /^\/academy \/concours-opportunites 301$/m);
+  assert.match(rootRedirectsSource, /^\/academy \/concours-opportunites 301$/m);
   assert.match(source, /academy: "\/concours-opportunites"/);
 });
 

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { isPubliclyVisibleItem } from "../web/src/lib/data.ts";
+import { isPubliclyVisibleItem } from "../web/src/lib/public-visibility.js";
 
 const today = "2026-11-30";
 

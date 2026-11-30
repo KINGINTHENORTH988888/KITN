@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import re
 import unicodedata
 from datetime import date
@@ -37,6 +38,16 @@ def _quantile(values: list[float], fraction: float) -> float:
     upper = min(lower + 1, len(ordered) - 1)
     weight = position - lower
     return ordered[lower] * (1 - weight) + ordered[upper] * weight
+
+
+def _is_finite_number(value: Any) -> bool:
+    """Accept finite JSON numbers only; booleans and infinities are not data values."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return False
+    try:
+        return math.isfinite(value)
+    except (OverflowError, TypeError, ValueError):
+        return False
 
 
 def _period_kind(value: Any) -> str:
@@ -132,7 +143,7 @@ def audit_statistics_semantics(dataset: Any, *, max_candidates: int = 100) -> di
             value = point.get("value")
             if value is None:
                 null_points += 1
-            elif isinstance(value, bool) or not isinstance(value, (int, float)):
+            elif not _is_finite_number(value):
                 invalid_value_points += 1
                 continue
             else:
@@ -158,8 +169,7 @@ def audit_statistics_semantics(dataset: Any, *, max_candidates: int = 100) -> di
                     {"year": point.get("year"), "value": point.get("value")}
                     for point in history
                     if isinstance(point, dict)
-                    and isinstance(point.get("value"), (int, float))
-                    and not isinstance(point.get("value"), bool)
+                    and _is_finite_number(point.get("value"))
                     and (point["value"] < low or point["value"] > high)
                 ]
                 if flagged:

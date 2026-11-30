@@ -192,7 +192,7 @@ def evaluate_morocco_relevance(title: str, abstract: str = "", source: dict | No
         for k in (
             "maroc", "hcp", "bam", "bkam", "bank_al_maghrib", "finances", "tgr",
             "cour_des_comptes", "cese", "sgg", "interieur",
-            "emploi_public", "prsm", "imist", "map", "hespress", "medias24"
+            "emploi_public", "prsm", "imist", "map", "hespress", "alalam", "medias24"
         )
     )
 

@@ -54,6 +54,8 @@ test("PDF diploma extraction uncertainty is visible in both recruitment interfac
   assert.match(astroCompetitionSource, /const officialNotices = indexData\.items\.filter/);
   assert.match(astroCompetitionSource, /unclassifiedNotices\.length > 0/);
   assert.match(astroCompetitionSource, /Qualification indisponible/);
+  assert.match(astroCompetitionSource, /data-ar="بيانات التأهيل غير مكتملة"/);
+  assert.match(astroCompetitionSource, /إعلاناً رسمياً/);
   assert.match(astroCompetitionSource, /\{competitions\.length\} \/ \{officialNotices\.length\}/);
   assert.match(astroCompetitionSource, /define:vars=\{\{ officialCount: officialNotices\.length \}\}/);
   assert.match(astroCompetitionSource, /visible \+ ' \/ ' \+ officialCount/);

@@ -34,7 +34,7 @@ const polesEntries = Object.entries(POLE_LABELS);
           ) : (
             <ul class="doc-list">
               {poleItems.map((item) => (
-                <li>
+                <li data-content-lang={item.langue_originale || "unknown"}>
                   <a href={`/fiche?id=${encodeURIComponent(item.id)}`} class="doc-link">
                     {item.titre_original}
                   </a>

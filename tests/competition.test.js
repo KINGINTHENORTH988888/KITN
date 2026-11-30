@@ -80,3 +80,31 @@ test("missing competition qualification data is not counted as an out-of-profile
   assert.equal(state.unclassifiedNotices.length, 1);
   assert.equal(state.qualifiedNotices.length, 0);
 });
+
+
+test("official recruitment notices with missing matching data remain visible as review items", async () => {
+  const { getCompetitionDisplayNotices } = await import("../src/competition.js");
+  const records = [
+    {
+      id: "notice-flat",
+      source_id: "emploi_public_maroc",
+      type_document: "concours",
+      titre_original: "Administrateur 2ème grade - echelle 11",
+      url_publication: "https://www.emploi-public.ma/fr/concours/details/example",
+      pdf_direct: "https://www.emploi-public.ma/fr/concours/download/example"
+    },
+    {
+      id: "notice-strong",
+      source_id: "emploi_public_maroc",
+      type_document: "concours",
+      concours: { matching: { status: "correspondance_forte", categories: ["administrateur_echelle_11"] } }
+    }
+  ];
+  const display = getCompetitionDisplayNotices(records);
+  assert.equal(display.length, 2);
+  assert.equal(display[0].concours.matching.status, "a_verifier");
+  assert.deepEqual(display[0].concours.matching.categories, []);
+  assert.match(display[0].concours.detail_url, /emploi-public\.ma/);
+  assert.match(display[0].concours.document_url, /emploi-public\.ma/);
+  assert.equal(display[1].concours.matching.status, "correspondance_forte");
+});

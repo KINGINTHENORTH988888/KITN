@@ -1,6 +1,6 @@
 import unittest
 
-from scripts.audit_statistics_semantics import audit_statistics_semantics
+from scripts.audit_statistics_semantics import _period_kind, audit_statistics_semantics
 
 
 def sample_dataset():
@@ -73,6 +73,12 @@ class StatisticsSemanticAuditTests(unittest.TestCase):
             audit_statistics_semantics([])
         with self.assertRaises(ValueError):
             audit_statistics_semantics(sample_dataset(), max_candidates=0)
+
+    def test_distinguishes_monthly_and_school_year_periods(self):
+        self.assertEqual(_period_kind("2024-02"), "monthly")
+        self.assertEqual(_period_kind("2024/25"), "school_year")
+        self.assertEqual(_period_kind("2024-T2"), "quarterly")
+        self.assertEqual(_period_kind("2024-02-29"), "daily")
 
 
 if __name__ == "__main__":

@@ -2317,7 +2317,7 @@ function render() {
       ${renderSectionSafely("science-filters", () => activeSpace === "science" ? `
         <div class="science-search-panel">
           <div class="science-metrics">
-            <div><strong>${scienceVisibleCount}</strong><span>${lang === "ar" ? "منشور متاح" : "publications visibles"}</span></div>
+            <div><strong>${scienceCount}</strong><span>${lang === "ar" ? "منشور متاح" : "publications visibles"}</span></div>
             <div><strong>${scienceWithAbstract}</strong><span>${lang === "ar" ? "ملخص متاح" : "résumés disponibles"}</span></div>
             <div><strong>${scienceWithDoi}</strong><span>DOI</span></div>
             <div><strong>${scienceNeedsReview}</strong><span>${lang === "ar" ? "تحتاج إلى التحقق" : "à vérifier"}</span></div>

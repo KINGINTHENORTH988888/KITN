@@ -1,8 +1,8 @@
 {
-  "updated_at": "2026-11-30T01:14:27Z",
+  "updated_at": "2026-11-30T01:31:08Z",
   "active_sources": 22,
   "total_fetched": 1403,
-  "total_accepted": 299,
+  "total_accepted": 304,
   "sources": [
     {
       "source_id": "openalex_morocco_policy",
@@ -23,7 +23,7 @@
       "statistics_missing_indicators": [],
       "statistics_warnings": [],
       "error": null,
-      "checked_at": "2026-11-30T01:14:27Z"
+      "checked_at": "2026-11-30T01:31:08Z"
     },
     {
       "source_id": "emploi_public_maroc",
@@ -44,7 +44,7 @@
       "statistics_missing_indicators": [],
       "statistics_warnings": [],
       "error": null,
-      "checked_at": "2026-11-30T01:14:27Z"
+      "checked_at": "2026-11-30T01:31:08Z"
     },
     {
       "source_id": "cour_des_comptes_maroc",
@@ -65,7 +65,7 @@
       "statistics_missing_indicators": [],
       "statistics_warnings": [],
       "error": null,
-      "checked_at": "2026-11-30T01:14:27Z"
+      "checked_at": "2026-11-30T01:31:08Z"
     },
     {
       "source_id": "hcp_maroc",
@@ -86,7 +86,7 @@
       "statistics_missing_indicators": [],
       "statistics_warnings": [],
       "error": null,
-      "checked_at": "2026-11-30T01:14:27Z"
+      "checked_at": "2026-11-30T01:31:08Z"
     },
     {
       "source_id": "cese_maroc",
@@ -107,7 +107,7 @@
       "statistics_missing_indicators": [],
       "statistics_warnings": [],
       "error": null,
-      "checked_at": "2026-11-30T01:14:27Z"
+      "checked_at": "2026-11-30T01:31:08Z"
     },
     {
       "source_id": "ires_maroc",
@@ -128,7 +128,7 @@
       "statistics_missing_indicators": [],
       "statistics_warnings": [],
       "error": null,
-      "checked_at": "2026-11-30T01:14:27Z"
+      "checked_at": "2026-11-30T01:31:08Z"
     },
     {
       "source_id": "hal_science_morocco",
@@ -149,7 +149,7 @@
       "statistics_missing_indicators": [],
       "statistics_warnings": [],
       "error": null,
-      "checked_at": "2026-11-30T01:14:27Z"
+      "checked_at": "2026-11-30T01:31:08Z"
     },
     {
       "source_id": "hespress_ar",
@@ -170,7 +170,7 @@
       "statistics_missing_indicators": [],
       "statistics_warnings": [],
       "error": null,
-      "checked_at": "2026-11-30T01:14:27Z"
+      "checked_at": "2026-11-30T01:31:08Z"
     },
     {
       "source_id": "alalam_ar",
@@ -179,10 +179,10 @@
       "target_space": "veille",
       "type": "rss_atom",
       "enabled": true,
-      "status": "warning",
-      "stage": "aucun_document_pertinent",
+      "status": "ok",
+      "stage": "collecte_effectuee",
       "fetched": 9,
-      "accepted": 0,
+      "accepted": 5,
       "statistics_configured": 0,
       "statistics_configured_indicators": [],
       "statistics_collected": 0,
@@ -190,8 +190,8 @@
       "statistics_indicators": [],
       "statistics_missing_indicators": [],
       "statistics_warnings": [],
-      "error": "Des éléments ont été collectés, mais aucun n'a passé les contrôles de pertinence.",
-      "checked_at": "2026-11-30T01:14:27Z"
+      "error": null,
+      "checked_at": "2026-11-30T01:31:08Z"
     },
     {
       "source_id": "aujourdhui_maroc",
@@ -212,7 +212,7 @@
       "statistics_missing_indicators": [],
       "statistics_warnings": [],
       "error": null,
-      "checked_at": "2026-11-30T01:14:27Z"
+      "checked_at": "2026-11-30T01:31:08Z"
     },
     {
       "source_id": "crossref_maroc",
@@ -233,7 +233,7 @@
       "statistics_missing_indicators": [],
       "statistics_warnings": [],
       "error": null,
-      "checked_at": "2026-11-30T01:14:27Z"
+      "checked_at": "2026-11-30T01:31:08Z"
     },
     {
       "source_id": "world_bank_maroc",
@@ -284,7 +284,7 @@
       "statistics_missing_indicators": [],
       "statistics_warnings": [],
       "error": null,
-      "checked_at": "2026-11-30T01:14:27Z"
+      "checked_at": "2026-11-30T01:31:08Z"
     },
     {
       "source_id": "openalex_morocco_governance",
@@ -305,7 +305,7 @@
       "statistics_missing_indicators": [],
       "statistics_warnings": [],
       "error": null,
-      "checked_at": "2026-11-30T01:14:27Z"
+      "checked_at": "2026-11-30T01:31:08Z"
     },
     {
       "source_id": "openalex_morocco_economy",
@@ -326,7 +326,7 @@
       "statistics_missing_indicators": [],
       "statistics_warnings": [],
       "error": null,
-      "checked_at": "2026-11-30T01:14:27Z"
+      "checked_at": "2026-11-30T01:31:08Z"
     },
     {
       "source_id": "openalex_morocco_security",
@@ -347,7 +347,7 @@
       "statistics_missing_indicators": [],
       "statistics_warnings": [],
       "error": null,
-      "checked_at": "2026-11-30T01:14:27Z"
+      "checked_at": "2026-11-30T01:31:08Z"
     },
     {
       "source_id": "openalex_morocco_social",
@@ -368,7 +368,7 @@
       "statistics_missing_indicators": [],
       "statistics_warnings": [],
       "error": null,
-      "checked_at": "2026-11-30T01:14:27Z"
+      "checked_at": "2026-11-30T01:31:08Z"
     },
     {
       "source_id": "openalex_morocco_geopolitics",
@@ -389,7 +389,7 @@
       "statistics_missing_indicators": [],
       "statistics_warnings": [],
       "error": null,
-      "checked_at": "2026-11-30T01:14:27Z"
+      "checked_at": "2026-11-30T01:31:08Z"
     },
     {
       "source_id": "bank_al_maghrib_monia",
@@ -410,7 +410,7 @@
       "statistics_missing_indicators": [],
       "statistics_warnings": [],
       "error": "HTTP Error 403: Forbidden",
-      "checked_at": "2026-11-30T01:14:27Z"
+      "checked_at": "2026-11-30T01:31:08Z"
     },
     {
       "source_id": "hcp_labour_statistics",
@@ -465,7 +465,7 @@
         "Série régionale HCP rejetée : UNDERUTILIZATION:urban:LAAYOUNE_SAKIA_EL_HAMRA."
       ],
       "error": "Série régionale HCP rejetée : COMBINED_UNEMPLOYMENT_POTENTIAL:rural:DAKHLA_OUED_ED_DAHAB.; Série régionale HCP rejetée : COMBINED_UNEMPLOYMENT_POTENTIAL:rural:LAAYOUNE_SAKIA_EL_HAMRA.; Série régionale HCP rejetée : COMBINED_UNEMPLOYMENT_POTENTIAL:urban:DAKHLA_OUED_ED_DAHAB.",
-      "checked_at": "2026-11-30T01:14:27Z"
+      "checked_at": "2026-11-30T01:31:08Z"
     },
     {
       "source_id": "hcp_social_indicators_2026",
@@ -495,7 +495,7 @@
       "statistics_missing_indicators": [],
       "statistics_warnings": [],
       "error": null,
-      "checked_at": "2026-11-30T01:14:27Z"
+      "checked_at": "2026-11-30T01:31:08Z"
     },
     {
       "source_id": "mef_tand_statistics",
@@ -526,7 +526,7 @@
       "statistics_missing_indicators": [],
       "statistics_warnings": [],
       "error": null,
-      "checked_at": "2026-11-30T01:14:27Z"
+      "checked_at": "2026-11-30T01:31:08Z"
     },
     {
       "source_id": "bank_al_maghrib_ckan",
@@ -1596,7 +1596,7 @@
       "statistics_missing_indicators": [],
       "statistics_warnings": [],
       "error": null,
-      "checked_at": "2026-11-30T01:14:27Z"
+      "checked_at": "2026-11-30T01:31:08Z"
     }
   ]
 }

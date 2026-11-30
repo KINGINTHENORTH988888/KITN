@@ -44,8 +44,13 @@ test("PR and review branches cannot collect or commit generated snapshots", () =
   assert.ok(collectionJob.includes("github.event_name == 'schedule'"));
   assert.ok(collectionJob.includes("github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'"));
   assert.ok(collectionJob.includes("github.event_name == 'push' && github.ref == 'refs/heads/main'"));
-  assert.doesNotMatch(collectionJob, /refs\/heads\/audit\//);
-  assert.doesNotMatch(collectionJob, /pull_request/);
+  const collectionCondition = collectionJob.match(/^\s*if:\s*(.*)$/m)?.[1] || "";
+  assert.doesNotMatch(collectionCondition, /refs\/heads\/audit\//);
+  assert.ok(
+    collectionJob.includes("if: github.ref == 'refs/heads/audit/kitn-reconciled-main-2026-11-29'"),
+    "the review branch may upload an isolated artifact but must not collect or push snapshots",
+  );
+  assert.doesNotMatch(collectionCondition, /pull_request/);
 });
 
 test("audit pushes run integrated checks for frontend and test changes without collecting generated snapshots", () => {

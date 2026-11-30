@@ -35,16 +35,17 @@ test("the dedicated Python test workflow runs when scripts, tests or documentati
   assert.match(pythonWorkflow, /python -m unittest discover -s tests -v/);
 });
 
-test("pull-request and manual validation are read-only on non-main branches", () => {
-  assert.match(workflow, /permissions:\n  contents: read/);
-  const validationJob = workflow.match(/  validate-pull-request:\n([\s\S]*?)\n    runs-on:/)?.[1] || "";
-  assert.match(validationJob, /github\.event_name == 'workflow_dispatch'/);
-  const collectionJob = workflow.match(/  collect-and-update:\n([\s\S]*)$/)?.[1] || "";
+test("PR validation is read-only and collection is restricted to main or the isolated reconciliation branch", () => {
+  assert.match(workflow, /permissions:\\n  contents: read/);
+  const validationJob = workflow.match(/  validate-pull-request:\\n([\\s\\S]*?)\\n    runs-on:/)?.[1] || "";
+  assert.match(validationJob, /github\\.event_name == 'workflow_dispatch'/);
+  const collectionJob = workflow.match(/  collect-and-update:\\n([\\s\\S]*)$/)?.[1] || "";
   assert.ok(collectionJob, "collection job must be present");
-  assert.match(collectionJob, /github\.event_name == 'schedule'/);
-  assert.match(collectionJob, /github\.event_name == 'workflow_dispatch' && github\.ref == 'refs\/heads\/main'/);
-  assert.match(collectionJob, /github\.event_name == 'push' && github\.ref == 'refs\/heads\/main'/);
+  assert.match(collectionJob, /github\\.event_name == 'schedule'/);
+  assert.match(collectionJob, /github\\.ref == 'refs\\/heads\\/main'/);
+  assert.match(collectionJob, /github\\.ref == 'refs\\/heads\\/audit\\/kitn-reconciled-main-2026-11-29'/);
   assert.doesNotMatch(collectionJob, /pull_request/);
+  assert.doesNotMatch(collectionJob, /refs\\/heads\\/audit\\/kitn-quality-review-2026-11/);
 });
 
 test("audit pushes run integrated checks for frontend and test changes without collecting generated snapshots", () => {

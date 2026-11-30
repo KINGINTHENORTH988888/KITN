@@ -55,14 +55,14 @@ const SPACE_DESCRIPTIONS = {
     veille: "Suivre les actualités et les institutions, repérer les évolutions importantes et contrôler la fraîcheur des sources.",
     science: "Retrouver des publications, consulter leurs résumés et DOI, puis explorer les travaux par thème et discipline.",
     bibliotheque: "Consulter rapports, études et documents de référence avec des repères sur leur date, leur source et leur qualité.",
-    academy: "Repérer les concours de recrutement officiels qui correspondent à votre profil, avec leurs conditions, échéances et liens directs."
+    academy: "Consulter les concours et recrutements publics officiels, leurs conditions, leurs échéances et leurs liens directs."
   },
   ar: {
     chiffres: "استكشاف المؤشرات الوطنية وتتبع تطورها ومقارنة الجهات انطلاقاً من بيانات موثقة.",
     veille: "متابعة الأخبار والمؤسسات ورصد التحولات المهمة والتحقق من حداثة المصادر.",
     science: "البحث عن المنشورات العلمية وقراءة ملخصاتها ومعرفات DOI واستكشاف الدراسات حسب الموضوع والتخصص.",
     bibliotheque: "الاطلاع على التقارير والدراسات والوثائق المرجعية مع معلومات عن التاريخ والمصدر والجودة.",
-    academy: "اكتشاف مباريات التوظيف الرسمية المتوافقة مع ملفك، مع الشروط والآجال والروابط المباشرة."
+    academy: "الاطلاع على مباريات التوظيف العمومي الرسمية وشروطها وآجالها وروابطها المباشرة."
   }
 };
 const THEMES = {
@@ -583,6 +583,24 @@ function getDoiUrl(doi) {
   const value = String(doi || "").trim().replace(/^https?:\/\/(dx\.)?doi\.org\//i, "");
   if (!/^10\.\d{4,9}\/\S+$/i.test(value)) return "";
   return "https://doi.org/" + value.split("/").map(encodeURIComponent).join("/");
+}
+
+function getLocalizedSummary(item) {
+  const raw = String(item?.resume || "").trim();
+  if (!raw) return "";
+  const markers = lang === "ar"
+    ? [
+        /\n{1,2}\s*(?:dans un contexte|le présent article|cette étude|cette recherche|cet article|abstract\s*:|this study|this paper)\b/i
+      ]
+    : [
+        /\n{1,2}\s*(?:proficiency in the|while the|this study|this paper|the present study|abstract\s*:|keywords\s*:)\b/i
+      ];
+  let cutAt = raw.length;
+  for (const pattern of markers) {
+    const match = pattern.exec(raw);
+    if (match && match.index > 0) cutAt = Math.min(cutAt, match.index);
+  }
+  return raw.slice(0, cutAt).trim();
 }
 
 function isFutureDate(item) {
@@ -1434,7 +1452,7 @@ function getRelatedKnowledgeItems(item, limit = 3) {
 function renderArticlePage(item) {
   const isAr = lang === "ar";
   const title = item.titre_original || (isAr ? "منشور" : "Publication");
-  const abstract = String(item.resume || "").trim();
+  const abstract = getLocalizedSummary(item);
   const analysis = String(item.analyse_strategique || "").trim();
   const sourceUrl = isSafeHttpUrl(item.url_publication) ? item.url_publication.trim() : "";
   const pdfUrl = isSafeHttpUrl(item.pdf_direct) ? item.pdf_direct.trim() : "";
@@ -1496,9 +1514,8 @@ function renderModal() {
   const keywordsText = Array.isArray(item.mots_cles) && item.mots_cles.length
     ? item.mots_cles.join(" · ")
     : "";
-  const resumeText = item.resume && String(item.resume).trim()
-    ? item.resume
-    : c.noAbstract;
+  const localizedResume = getLocalizedSummary(item);
+  const resumeText = localizedResume || c.noAbstract;
   const statusLabel = st === "archive"
     ? c.statusArchived
     : (st === "valide" && !isFutureDate(item) ? c.statusValid : c.statusReview);
@@ -1737,7 +1754,7 @@ function renderResults() {
             : (st === "a_verifier"
                 ? `<span class="flag-warn">${escapeHtml(COPY[lang].unverifiedBadge)}</span>`
                 : ""));
-      const resumeText = item.resume && String(item.resume).trim() ? String(item.resume).trim() : "";
+      const resumeText = getLocalizedSummary(item);
       const resumeExcerpt = resumeText.length > 280
         ? resumeText.slice(0, 280).replace(/\\s+\\S*$/, "").trimEnd() + "…"
         : resumeText;
@@ -2377,8 +2394,8 @@ function render() {
           <article class="home-featured-card">
             <span class="mini-label">${escapeHtml([spaces.find((space) => space.id === resolveItemSpace(item))?.label, formatDocType(item.type_document) || formatPole(item.pole)].filter(Boolean).join(" · ") || (lang === "ar" ? "منشور" : "Publication"))}</span>
             <h3>${escapeHtml(item.titre_original || "")}</h3>
-            <p>${escapeHtml(String(item.resume || "").slice(0, 180))}${String(item.resume || "").length > 180 ? "…" : ""}</p>
-            <button type="button" class="link-btn" data-open-home-item="${escapeHtml(getItemKey(item))}">${lang === "ar" ? "قراءة التفاصيل" : "Lire la suite"}</button>
+            <p>${escapeHtml(getLocalizedSummary(item).slice(0, 180))}${getLocalizedSummary(item).length > 180 ? "…" : ""}</p>
+            <button type="button" class="link-btn" data-open-home-item="${escapeHtml(getItemKey(item))}">${lang === "ar" ? "عرض المزيد" : "Afficher la suite"}</button>
           </article>
         `).join("")}
       </div>
@@ -2390,7 +2407,7 @@ function render() {
     <footer class="footer">
       <div class="footer-main">
         <div class="footer-brand">
-          <a class="brand" href="/" data-space-id="all"><span class="brand-mark">K</span><span>KITN</span></a>
+          <a class="brand" href="/" data-space-id="all" aria-label="KITN"><span class="brand-mark" aria-hidden="true">K</span><span class="footer-brand-name">KITN</span></a>
           <p>${lang === "ar" ? "منصة مستقلة تجمع الأخبار والبيانات والدراسات والموارد لفهم القضايا المعاصرة." : "Une plateforme indépendante qui rassemble actualité, données, études et ressources pour mieux comprendre les enjeux contemporains."}</p>
           <span class="footer-independent">${lang === "ar" ? "مشروع مستقل" : "Projet indépendant"}</span>
         </div>

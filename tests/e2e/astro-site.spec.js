@@ -71,3 +71,21 @@ test("les contenus visibles respectent la langue active", async ({ page }) => {
     expect(mismatches, path + " ne doit pas mélanger les langues en arabe").toEqual([]);
   }
 });
+
+
+test("les avis officiels incomplets restent visibles, détaillés et clairement signalés", async ({ page }) => {
+  await page.goto("/concours-opportunites");
+  const cards = page.locator("[data-competition-card]");
+  await expect(cards).toHaveCount(24);
+  const first = cards.first();
+  await expect(first.locator(".match-badge")).toContainText("À vérifier");
+  await expect(first.locator(".competition-administration")).not.toBeEmpty();
+  await expect(first.locator(".competition-fields")).toContainText("Nombre de postes");
+  await expect(first.locator(".competition-fields")).toContainText("Date limite");
+  await expect(first.locator('a[href*="emploi-public.ma"]')).toHaveCount(2);
+  await expect(page.locator(".competition-source-health")).toHaveCount(0);
+
+  await page.locator("#competition-search").fill("Attaché de justice");
+  await expect(cards.filter({ hasText: "Attaché de justice" }).first()).toBeVisible();
+  await expect(cards.filter({ hasText: "Pharmacien" }).first()).toBeHidden();
+});

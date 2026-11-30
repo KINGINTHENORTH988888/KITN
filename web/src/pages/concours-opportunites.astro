@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { loadSearchIndex, loadSourcesHealth, safeExternalUrl } from '../lib/data';
 import { UI_TEXT } from '../lib/i18n';
+import { getCompetitionDisplayNotices, getCompetitionPublicationState } from '../../../src/competition.js';
 
 const indexData = loadSearchIndex();
 const sourceHealth = loadSourcesHealth();
@@ -13,18 +14,12 @@ const sourceStatusLabel = employmentSource?.status === 'ok'
     : employmentSource?.status === 'error'
       ? { fr: 'En erreur', ar: 'خطأ في المصدر' }
       : { fr: 'Non vérifiée', ar: 'غير متحقق منها' };
-const officialNotices = indexData.items.filter((item) =>
-  item.source_id === 'emploi_public_maroc'
-  && item.type_document === 'concours'
-  && !hasFuturePublicationDate(item)
-);
-const competitions = officialNotices.filter((item) =>
-  item.concours?.matching
-  && item.concours.matching.status === 'correspondance_forte'
-);
-const unclassifiedNotices = officialNotices.filter((item) =>
-  !item.concours?.matching || typeof item.concours.matching.status !== 'string'
-);
+const publicationState = getCompetitionPublicationState(indexData.items);
+const officialNotices = publicationState.officialNotices.filter((item) => !hasFuturePublicationDate(item));
+// Display every official notice. Missing extraction/matching metadata is explicitly
+// normalized to "a_verifier" and never silently hidden or treated as eligible.
+const competitions = getCompetitionDisplayNotices(officialNotices);
+const unclassifiedNotices = publicationState.reviewNotices.filter((item) => !hasFuturePublicationDate(item));
 
 const t = UI_TEXT.fr;
 const ta = UI_TEXT.ar;
@@ -116,11 +111,12 @@ function categoryLabel(category: string): { fr: string; ar: string } {
     <div class="competition-filters" role="group" aria-label="Filtrer les annonces">
       <button type="button" class="active" data-filter="all" data-i18n="competitionAll">{t.competitionAll}</button>
       <button type="button" data-filter="open" data-i18n="competitionOpen">{t.competitionOpen}</button>
+      <button type="button" data-filter="a_verifier" data-fr="À vérifier" data-ar="يحتاج إلى التحقق">À vérifier</button>
       <button type="button" data-filter="category:administrateur_echelle_11" data-i18n="competitionAdmin">{t.competitionAdmin}</button>
       <button type="button" data-filter="category:irat" data-i18n="competitionIrat">{t.competitionIrat}</button>
       <button type="button" data-filter="category:commissaire_dgsn" data-i18n="competitionDgsn">{t.competitionDgsn}</button>
     </div>
-    <p class="competition-count" id="competition-count">{competitions.length} / {officialNotices.length} annonce(s) qualifiée(s) / officielle(s)</p>
+    <p class="competition-count" id="competition-count">{competitions.length} / {officialNotices.length} annonce(s) affichée(s) / officielle(s)</p>
     {unclassifiedNotices.length > 0 && (
       <p class="competition-data-warning" role="status">
         <strong data-fr="Qualification indisponible" data-ar="بيانات التأهيل غير مكتملة">Qualification indisponible</strong>
@@ -156,7 +152,9 @@ function categoryLabel(category: string): { fr: string; ar: string } {
       const searchable = [item.titre_original, c.administration, c.grade, c.diploma, c.specialty, c.conditions, c.age, c.code, c.posts, c.deadline, c.exam_date, c.published_date, categoryFr, categoryAr].filter(Boolean).join(' ').toLowerCase();
       const statusLabel = match.status === 'correspondance_forte'
         ? { fr: 'Correspondance forte', ar: 'توافق قوي' }
-        : { fr: 'À vérifier', ar: 'يحتاج إلى التحقق' };
+        : match.status === 'hors_profil'
+          ? { fr: 'Hors profil', ar: 'خارج نطاق الملف' }
+          : { fr: 'À vérifier', ar: 'يحتاج إلى التحقق' };
       const deadlineLabel = deadline === 'open'
         ? { fr: t.competitionOpenLabel, ar: ta.competitionOpenLabel }
         : deadline === 'expired'

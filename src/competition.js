@@ -49,3 +49,20 @@ export function getCompetitionDeadlineStatus(rawValue, referenceDate = new Date(
 
   return deadline >= today ? "open" : "expired";
 }
+
+
+/**
+ * Summarize the public recruitment data contract without promoting unqualified
+ * notices. A record without the nested extraction/matching payload is not a
+ * negative match: it is an unavailable qualification result.
+ */
+export function getCompetitionPublicationState(items) {
+  const officialNotices = Array.isArray(items)
+    ? items.filter((item) => item?.source_id === "emploi_public_maroc" && item?.type_document === "concours")
+    : [];
+  const qualifiedNotices = officialNotices.filter(isPubliclyVisibleCompetition);
+  const unclassifiedNotices = officialNotices.filter((item) =>
+    !item?.concours || !item.concours.matching || typeof item.concours.matching.status !== "string"
+  );
+  return { officialNotices, qualifiedNotices, unclassifiedNotices };
+}

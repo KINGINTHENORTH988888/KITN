@@ -1303,7 +1303,7 @@ function renderWatchDashboard() {
     '<h3>' + (isAr ? "متابعة المستجدات وفهمها" : "Suivre les évolutions, comprendre les enjeux") + '</h3>' +
     '<p>' + (isAr ? "استكشف المحتوى المفهرس حسب المجالات. كل بطاقة تفتح notices المطابقة ويمكنك مواصلة التصفية والبحث." : "Parcourez les notices indexées par grand domaine. Chaque rubrique ouvre les contenus correspondants, avec les filtres et la recherche documentaire.") + '</p></div>' +
     '<div class="watch-total"><strong>' + watchItems.length.toLocaleString(isAr ? "ar-MA" : "fr-MA") + '</strong><span>' + (isAr ? "مادة مفهرسة" : "notices indexées") + '</span></div></div>' +
-    '<div class="watch-quality-row"><span>' + (isAr ? "تم التحقق" : "Validées") + ' <strong>' + reviewedItems.length + '</strong></span><span>' + (isAr ? "تحتاج إلى المراجعة" : "À vérifier") + ' <strong>' + reviewItems.length + '</strong></span><span>' + (isAr ? "أنواع الوثائق الأكثر حضوراً" : "Types documentaires les plus présents") + '</span>' + typeLabels + '</div>' +
+    '' +
     '<div class="watch-topic-grid">' + cards + '</div>' +
     "" +
     '</section>';
@@ -2323,7 +2323,7 @@ function render() {
         <div class="footer-column">
           <h3>${lang === "ar" ? "حول المنصة" : "À propos"}</h3>
           <a href="#portal-hub">${lang === "ar" ? "رسالة KITN" : "Notre mission"}</a>
-          <a href="#methodology">${lang === "ar" ? "المنهجية والمصادر" : "Sources & méthodologie"}</a>
+          <a href="#portal-hub">${lang === "ar" ? "رسالة KITN ومنهجيتها" : "Mission & principes éditoriaux"}</a>
           <a href="https://github.com/KINGINTHENORTH988888/KITN/issues/new" target="_blank" rel="noopener noreferrer">${lang === "ar" ? "اقتراح أو الإبلاغ عن خطأ" : "Suggestion / signaler une erreur"}</a>
         </div>
         <div class="footer-column footer-column--note">

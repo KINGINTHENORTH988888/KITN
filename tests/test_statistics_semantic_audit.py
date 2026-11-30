@@ -52,6 +52,7 @@ class StatisticsSemanticAuditTests(unittest.TestCase):
     def test_outliers_are_review_candidates_and_values_are_preserved(self):
         report = audit_statistics_semantics(sample_dataset())
         self.assertGreaterEqual(report["outlier_review"]["series_with_candidates"], 1)
+        self.assertGreaterEqual(report["outlier_review"]["candidate_observation_count"], 1)
         self.assertTrue(all(
             row["action"] == "manual_review_only"
             for row in report["outlier_review"]["series"]

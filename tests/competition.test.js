@@ -103,3 +103,24 @@ test("treats placeholder qualification values as missing metadata", () => {
   };
   assert.equal(getCompetitionDisplayNotices([notice])[0].concours.matching.status, "a_verifier");
 });
+
+
+test("never exposes an eligibility certification flag from stale source metadata", () => {
+  const notice = {
+    ...sampleNotice,
+    concours: {
+      administration: "Ministère de l'Intérieur",
+      grade: "Administrateur 2ème grade - echelle 11",
+      diploma: "Master",
+      specialty: "Marketing",
+      matching: {
+        status: "correspondance_forte",
+        categories: ["administrateur_echelle_11"],
+        eligibility_certified: true
+      }
+    }
+  };
+  const result = getCompetitionDisplayNotices([notice])[0].concours.matching;
+  assert.equal(result.status, "correspondance_forte");
+  assert.equal(result.eligibility_certified, false);
+});

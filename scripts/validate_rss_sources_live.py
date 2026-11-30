@@ -8,7 +8,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 
-USER_AGENT = "Mozilla/5.0 (compatible; KITN-RSS-Validator/1.0)"
+USER_AGENT = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 TIMEOUT_SECONDS = 15
 MAX_BYTES = 2_000_000
 
@@ -27,6 +27,7 @@ def validate_source(source: dict) -> tuple[str, bool, str]:
         headers={
             "User-Agent": USER_AGENT,
             "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml;q=0.9, */*;q=0.8",
+            "Accept-Language": "fr-FR,fr;q=0.9,ar;q=0.8,en;q=0.7",
         },
     )
     try:

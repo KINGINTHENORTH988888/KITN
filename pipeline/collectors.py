@@ -1447,6 +1447,50 @@ def _is_priority_competition_for_diploma_extraction(
     return administrator_target or irat_target or (commissaire_role and dgsn_authority)
 
 
+def _unclassified_emploi_public_item(title: str, detail_url: str, pdf_url: str | None = None) -> dict:
+    """Build a safe public notice when official detail metadata cannot be extracted."""
+    return {
+        "title": title or "Avis officiel de recrutement",
+        "abstract": (
+            "Concours de recrutement de la fonction publique au Maroc. "
+            "Avis officiel conservé pour vérification manuelle : les informations détaillées "
+            "de qualification n'ont pas pu être extraites automatiquement."
+        ),
+        "authors": [],
+        "venue": "Emploi-Public.ma",
+        "keywords": ["concours", "recrutement", "fonction publique", "Maroc", "à vérifier"],
+        "published_date": None,
+        "url": detail_url,
+        "pdf_url": pdf_url,
+        "texte_integral_disponible": bool(pdf_url),
+        "source_lang_hint": "ar" if "/ar/" in detail_url else "fr",
+        "default_doc_type": "concours",
+        "espace": "academy",
+        "concours": {
+            "administration": "",
+            "grade": "",
+            "diploma": "",
+            "diploma_source": "",
+            "diploma_evidence": "",
+            "diploma_extraction_status": "detail_unavailable",
+            "diploma_pdf_text_chars": 0,
+            "specialty": "",
+            "conditions": "",
+            "age": "",
+            "posts": None,
+            "deadline": "",
+            "deadline_date": None,
+            "exam_date": "",
+            "published_date": "",
+            "published_date_raw": "",
+            "published_date_iso": None,
+            "code": "",
+            "detail_url": detail_url,
+            "document_url": pdf_url or "",
+        },
+    }
+
+
 def collect_emploi_public(source: dict) -> list[dict]:
     """Read official competition listings, then enrich from each official detail page."""
     listing_urls = source.get("listing_urls") or [source.get("url") or "https://www.emploi-public.ma/fr/concours-liste?page=1"]
@@ -1486,6 +1530,9 @@ def collect_emploi_public(source: dict) -> list[dict]:
             parser = _PageMetadataExtractor()
             parser.feed(_fetch_text(detail_url))
         except Exception:
+            # Keep the official listing visible when its detail page is temporarily
+            # unavailable. Missing metadata is a review state, never an exclusion.
+            items.append(_unclassified_emploi_public_item(listing_title, detail_url))
             continue
         body = clean_text(" ".join(parser.text_parts))
         fields_section = re.search(r"(?:معلومات عن المباراة|Description)\s*", body, re.I)
@@ -1503,9 +1550,6 @@ def collect_emploi_public(source: dict) -> list[dict]:
         age_m = re.search(r"(?:\bAge\b|\bÂge\b|السن|العمر)\s*(?:maximum)?\s*:?\s*(.{1,100}?)(?=\s*(?:\bDélai\b|آخر أجل|\bDate du concours\b|تاريخ إجراء المباراة|\bDate de publication\b|تاريخ النشر|Téléchargement|تحميل الملفات|Description|$))", fields_body, re.I)
         administration = clean_text(admin_m.group(1)) if admin_m else ""
         grade = clean_text(grade_m.group(1)) if grade_m else ""
-        # Only official detail pages with administration and grade are indexed.
-        if not administration or not grade:
-            continue
         deadline = clean_text(deadline_m.group(1)) if deadline_m else ""
         exam_date = clean_text(exam_m.group(1)) if exam_m else ""
         published_raw = clean_text(published_m.group(1)) if published_m else ""
@@ -1527,6 +1571,21 @@ def collect_emploi_public(source: dict) -> list[dict]:
             ):
                 pdf_candidates.append(candidate)
         pdf_url = pdf_candidates[0] if pdf_candidates else None
+        if not administration or not grade:
+            # The official notice is still useful to visitors, even if the page
+            # markup changed and qualification fields could not be extracted.
+            fallback = _unclassified_emploi_public_item(listing_title, detail_url, pdf_url)
+            if administration:
+                fallback["concours"]["administration"] = administration
+            if grade:
+                fallback["concours"]["grade"] = grade
+            if deadline:
+                fallback["concours"]["deadline"] = deadline
+                fallback["concours"]["deadline_date"] = _emploi_date(deadline)
+            if exam_date:
+                fallback["concours"]["exam_date"] = exam_date
+            items.append(fallback)
+            continue
         if diploma:
             pdf_diploma = {
                 "diploma_extraction_status": "extracted_from_official_detail",

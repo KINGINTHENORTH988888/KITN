@@ -5,7 +5,7 @@ import { safeExternalUrl } from "./url-safety.js";
 import { matchesSearchQuery, normalizeSearchText, getSearchResultWindow } from "./search.js";
 import { getHomeFeaturedItems } from "./home-discovery.js";
 import { getPageSlice } from "./pagination.js";
-import { getCompetitionDeadlineStatus, getCompetitionPublicationState, isPubliclyVisibleCompetition } from "./competition.js";
+import { getCompetitionDeadlineStatus, getCompetitionDisplayNotices, getCompetitionPublicationState, isPubliclyVisibleCompetition } from "./competition.js";
 import { getEffectiveSourceStatus, getSourceHealthFreshness, reconcileSourceHealth } from "./source-health.js";
 import configuredSources from "../data/sources.json";
 import { getLibraryQualitySummary } from "./library-quality.js";
@@ -1135,7 +1135,7 @@ function renderCompetitionNotices(copy) {
     : { all: "Toutes", strong: "Correspondance forte", review: "À vérifier", open: "Candidatures ouvertes", empty: "Aucune annonce à correspondance forte pour le moment. Les avis ambigus restent en vérification.", browse: "Consulter tous les avis officiels sur Emploi Public", source: "Avis officiel", diploma: "Diplôme demandé", specialty: "Spécialité", conditions: "Conditions supplémentaires", age: "Âge maximum", deadline: "Date limite", exam: "Date du concours", posts: "Nombre de postes", code: "Code du concours", grade: "Grade / cadre", strongTag: "Correspondance forte", reviewTag: "À vérifier", notCertified: "Cette correspondance est un premier tri, pas une certification juridique d’éligibilité.", detected: "Détecté le", published: "Publication officielle" };
   const publicationState = getCompetitionPublicationState(indexItems);
   const officialCount = publicationState.officialNotices.filter((item) => !isFutureDate(item)).length;
-  const notices = publicationState.qualifiedNotices.filter((item) => !isFutureDate(item));
+  const notices = getCompetitionDisplayNotices(indexItems).filter((item) => !isFutureDate(item));
   const unclassifiedCount = publicationState.unclassifiedNotices.filter((item) => !isFutureDate(item)).length;
   const dataWarning = unclassifiedCount
     ? '<div class="competition-data-warning" role="status"><strong>'
@@ -1184,7 +1184,7 @@ function renderCompetitionNotices(copy) {
     const deadlineStatus = getCompetitionDeadlineStatus(c.deadline_date || c.deadline);
     const deadlineLabel = deadlineStatus === "open" ? (isAr ? "الترشيح مفتوح" : "Candidature ouverte") : deadlineStatus === "expired" ? (isAr ? "انتهى الأجل" : "Délai expiré") : (isAr ? "الأجل غير مؤكد" : "Échéance à vérifier");
     return '<article class="competition-card">'
-      + '<div class="competition-card-top"><span class="competition-status ' + (match.status === "correspondance_forte" ? "is-strong" : "is-review") + '">' + (match.status === "correspondance_forte" ? labels.strongTag : labels.reviewTag) + '</span><span class="competition-category">' + escapeHtml(category) + '</span><span class="competition-deadline ' + deadlineStatus + '">' + deadlineLabel + '</span></div>'
+      + '<div class="competition-card-top"><span class="competition-status ' + (match.status === "correspondance_forte" ? "is-strong" : "is-review") + '">' + (match.status === "correspondance_forte" ? labels.strongTag : match.status === "hors_profil" ? (isAr ? "خارج نطاق الملف" : "Hors profil") : labels.reviewTag) + '</span><span class="competition-category">' + escapeHtml(category) + '</span><span class="competition-deadline ' + deadlineStatus + '">' + deadlineLabel + '</span></div>'
       + '<h3>' + escapeHtml(item.titre_original || c.grade || "Concours de recrutement") + '</h3>'
       + '<p class="competition-administration">' + escapeHtml(c.administration || "") + '</p>'
       + '<dl class="competition-fields">' + field(labels.grade, c.grade) + field(labels.posts, c.posts) + field(labels.code, c.code) + field(labels.diploma, c.diploma ? c.diploma + (c.diploma_source === "pdf_officiel" ? (isAr ? " — مستخرج من PDF رسمي" : " — extrait du PDF officiel") : "") : "") + field(labels.specialty, c.specialty) + field(labels.conditions, c.conditions) + field(labels.age, c.age) + field(labels.deadline, c.deadline) + field(labels.exam, c.exam_date) + field(labels.published, c.published_date) + '</dl>'
@@ -1222,7 +1222,9 @@ function renderGlobalSearchOverview() {
   ];
   const visible = indexItems.filter((item) => !isFutureDate(item));
   const cards = spaces.map((space) => {
-    const count = visible.filter((item) => matchesSpace(item,space.id) && (space.id !== "academy" || isPubliclyVisibleCompetition(item))).length;
+    const count = space.id === "academy"
+      ? getCompetitionPublicationState(visible).officialNotices.length
+      : visible.filter((item) => matchesSpace(item,space.id)).length;
     return '<button type="button" class="global-search-space" data-space-id="' + space.id + '"><strong>' + count.toLocaleString(isAr ? "ar-MA" : "fr-MA") + '</strong><span>' + escapeHtml(space.label) + '</span></button>';
   }).join("");
   return '<section class="global-search-overview"><div class="global-search-copy"><span class="mini-label">' + (isAr ? "بحث موحد" : "EXPLORATION TRANSVERSALE") + '</span><h3>' + (isAr ? "ابحث عبر جميع مجالات KITN" : "Une recherche à travers tout KITN") + '</h3><p>' + (isAr ? "ابحث في العناوين والملخصات والمؤلفين والمؤسسات والكلمات المفتاحية والمراجع. يمكنك تضييق النتائج حسب المجال." : "Interrogez les titres, résumés, auteurs, institutions, mots-clés et références, puis affinez par espace.") + '</p></div><div class="global-search-spaces">' + cards + '</div><p class="global-search-note">' + (isAr ? "الأعداد تخص المواد المفهرسة والمتاحة حالياً، قبل تطبيق كلمات البحث." : "Volumes des notices actuellement indexées et non exclues, avant application de votre recherche.") + '</p></section>';

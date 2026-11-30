@@ -47,6 +47,17 @@ test("PDF diploma extraction uncertainty is visible in both recruitment interfac
   assert.match(astroCompetitionSource, /competition-pdf-review-note/);
 });
 
+test("statistics show observation periods instead of confusing collection and generation dates", () => {
+  assert.match(source, /Dernière année d’observation disponible/);
+  assert.doesNotMatch(source, /Fichier statistique généré le/);
+  assert.match(source, /Dernière période disponible/);
+  assert.doesNotMatch(source, /Dernière collecte réussie/);
+  assert.match(source, /stats-methodology-details/);
+  assert.match(source, /regional-methodology-details/);
+  assert.match(source, /const latestObservationYear = observationPeriods/);
+  assert.match(source, /model\.latestPeriod/);
+});
+
 test("public recruitment feed displays all official notices and flags missing qualification metadata", () => {
   assert.match(source, /getCompetitionDisplayNotices\(indexItems\)/);
   assert.match(source, /a_verifier/);

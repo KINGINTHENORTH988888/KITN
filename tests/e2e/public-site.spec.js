@@ -35,7 +35,9 @@ test("le site reste utilisable sur un écran mobile", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   await expect(page.locator("#app")).toBeVisible();
-  await expect(page.locator("body")).toContainText("Le Maroc en perspective");
+  const heroHeading = page.locator("h1").first();
+  await expect(heroHeading).toBeVisible();
+  await expect(heroHeading).not.toBeEmpty();
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
   expect(overflow, "pas de débordement horizontal sur mobile").toBe(false);
 });

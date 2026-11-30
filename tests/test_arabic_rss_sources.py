@@ -88,6 +88,19 @@ class TestArabicPressSources(unittest.TestCase):
         self.assertIn("تدخل أمني", items[0]["abstract"])
 
 
+    def test_hespress_fr_is_preserved_but_suspended_while_official_feed_returns_403(self):
+        config_path = Path(__file__).resolve().parents[1] / "data" / "sources.json"
+        sources = json.loads(config_path.read_text(encoding="utf-8"))
+        source = next(item for item in sources if item.get("id") == "hespress_fr")
+
+        self.assertFalse(source["enabled"])
+        self.assertFalse(source.get("validation_candidate", False))
+        self.assertEqual(source["url"], "https://fr.hespress.com/feed")
+        self.assertEqual(source["domain"], "fr.hespress.com")
+        self.assertEqual(source["target_space"], "veille")
+        self.assertIn("gouvernement", source["include_title_tokens"])
+        self.assertIn("football", source["exclude_title_tokens"])
+
     def test_hespress_ar_uses_official_rss_and_keeps_public_affairs_filters(self):
         config_path = Path(__file__).resolve().parents[1] / "data" / "sources.json"
         sources = json.loads(config_path.read_text(encoding="utf-8"))

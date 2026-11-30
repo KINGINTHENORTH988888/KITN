@@ -32,6 +32,45 @@ class NationalStatisticsValidationTests(unittest.TestCase):
     def test_accepts_valid_annual_and_quarterly_periods(self):
         self.assertEqual(validate_statistics_dataset(sample_dataset()), [])
 
+    def test_orders_unpadded_month_periods_chronologically(self):
+        data = sample_dataset()
+        history = [
+            {"year": "2024-M1", "value": 1.0},
+            {"year": "2024-M2", "value": 2.0},
+            {"year": "2024-M10", "value": 10.0},
+        ]
+        data["indicators"][0]["history"] = history
+        data["indicators"][0]["latest"] = history[-1]
+        data["indicators"][0]["previous"] = history[-2]
+        self.assertEqual(validate_statistics_dataset(data), [])
+
+    def test_rejects_out_of_order_month_periods(self):
+        data = sample_dataset()
+        history = [
+            {"year": "2024-M1", "value": 1.0},
+            {"year": "2024-M10", "value": 10.0},
+            {"year": "2024-M2", "value": 2.0},
+        ]
+        data["indicators"][0]["history"] = history
+        data["indicators"][0]["latest"] = history[-1]
+        data["indicators"][0]["previous"] = history[-2]
+        self.assertTrue(any(
+            "not chronological" in error
+            for error in validate_statistics_dataset(data)
+        ))
+
+    def test_orders_quarters_and_calendar_dates(self):
+        for periods in (
+            ["2024-T1", "2024-T2", "2024-T4"],
+            ["2024-01-31", "2024-02-01", "2024-10-01"],
+        ):
+            data = sample_dataset()
+            history = [{"year": period, "value": index} for index, period in enumerate(periods)]
+            data["indicators"][0]["history"] = history
+            data["indicators"][0]["latest"] = history[-1]
+            data["indicators"][0]["previous"] = history[-2]
+            self.assertEqual(validate_statistics_dataset(data), [])
+
     def test_rejects_indicator_count_mismatch(self):
         data = sample_dataset()
         data["indicator_count"] = 2

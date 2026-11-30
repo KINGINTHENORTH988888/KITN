@@ -37,7 +37,7 @@ test("recruitment empty state links to the official Emploi Public listing withou
   assert.match(source, /isSafeHttpUrl\(officialSource\?\.url\)/);
   assert.match(source, /class="competition-empty"><p>' \+ labels\.empty/);
   assert.match(source, /target="_blank" rel="noopener noreferrer">' \+ labels\.browse/);
-  assert.match(source, /item\.concours\.matching\.status === "correspondance_forte"/);
+  assert.match(source, /getCompetitionDisplayNotices\(indexItems\)/);
 });
 
 test("PDF diploma extraction uncertainty is visible in both recruitment interfaces", () => {
@@ -47,10 +47,11 @@ test("PDF diploma extraction uncertainty is visible in both recruitment interfac
   assert.match(astroCompetitionSource, /competition-pdf-review-note/);
 });
 
-test("public recruitment feed only renders strong matches from the official Emploi Public source", () => {
-  assert.match(source, /isPubliclyVisibleCompetition\(item\)/);
+test("public recruitment feed displays all official notices and flags missing qualification metadata", () => {
+  assert.match(source, /getCompetitionDisplayNotices\(indexItems\)/);
   assert.match(source, /a_verifier/);
-  assert.match(source, /ne sont pas publiées/);
+  assert.match(source, /Aucun avis officiel n’est disponible/);
+  assert.doesNotMatch(source, /Les annonces incomplètes ou ambiguës restent en vérification et ne sont pas publiées/);
 });
 
 test("legacy Academy URL permanently redirects to the canonical recruitment route", () => {
@@ -192,11 +193,11 @@ test("regional HCP dashboard ranks only available regional observations for the 
   assert.ok(source.includes("model.latestPeriod"));
 });
 
-test("monitoring space exposes thematic entry points with grounded indexed counts", () => {
+test("monitoring space exposes thematic entry points without public collection diagnostics", () => {
   assert.match(source, /function renderWatchDashboard\(\)/);
   assert.match(source, /watchItems = indexItems\.filter\(\(item\) => matchesSpace\(item, "veille"\)/);
   assert.match(source, /data-pole-shortcut=/);
-  assert.match(source, /Les volumes correspondent aux notices actuellement indexées/);
+  assert.doesNotMatch(source, /Les volumes correspondent aux notices actuellement indexées/);
   assert.match(styles, /\.watch-topic-grid/);
 });
 
@@ -354,9 +355,9 @@ test("legacy quiz progress controls are not loaded into the recruitment interfac
   assert.doesNotMatch(source, /data-academy-export|data-academy-import|kitn-academy-progress|data-quiz-reset|ACADEMY_PROGRESS_KEY/);
   assert.doesNotMatch(source, /getAcademyProgressSummary|mergeAcademyProgress/);
 });
-test("homepage uses the independently tested balanced discovery selector", () => {
+test("homepage uses the independently tested balanced discovery selector and locale-safe content", () => {
   assert.match(source, /import \{ getHomeFeaturedItems \} from "\.\/home-discovery\.js"/);
-  assert.match(source, /getHomeFeaturedItems\(visibleItems\.filter\(\(it\) => resolveItemSpace\(it\) !== "academy"\), \{ getSpace: resolveItemSpace, getKey: getItemKey, limit: 5 \}\)/);
+  assert.match(source, /getHomeFeaturedItems\(visibleItems\.filter\(\(it\) => resolveItemSpace\(it\) !== "academy" && \(lang === "ar" \? it\.langue_originale === "ar" : it\.langue_originale === "fr"\)\), \{ getSpace: resolveItemSpace, getKey: getItemKey, limit: 5 \}\)/);
   assert.match(source, /spaces\.find\(\(space\) => space\.id === resolveItemSpace\(item\)\)\?\.label/);
 });
 

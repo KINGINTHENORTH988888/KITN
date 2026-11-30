@@ -42,11 +42,13 @@ test("le changement de langue adapte la navigation et la direction", async ({ pa
   await expect(page.locator("nav")).toContainText("المكتبة");
 });
 
-test("la version Astro reste utilisable sur mobile sans débordement horizontal", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/");
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
-  expect(overflow, "pas de débordement horizontal sur mobile").toBe(false);
+test("la version Astro reste utilisable sur les écrans mobiles étroits et standards", async ({ page }) => {
+  for (const width of [360, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/");
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+    expect(overflow, "pas de débordement horizontal à " + width + "px").toBe(false);
+  }
 });
 
 test("les contenus visibles respectent la langue active", async ({ page }) => {

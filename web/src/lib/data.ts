@@ -207,6 +207,65 @@ export function loadSearchIndex(): SearchIndexPayload {
   };
 }
 
+export interface RegionalStatisticPoint {
+  year: string;
+  value: number | null;
+  quality_flag?: string;
+}
+
+export interface RegionalStatisticSeries {
+  id: string;
+  series_key: string;
+  indicator_code: string;
+  label_fr: string;
+  label_ar?: string;
+  unit_fr: string;
+  unit_ar?: string;
+  frequency: string;
+  geography_level: 'region' | 'country';
+  geography_code: string;
+  geography_name_fr: string;
+  geography_name_ar?: string;
+  residence_scope?: string;
+  history: RegionalStatisticPoint[];
+  latest: RegionalStatisticPoint;
+  source_name: string;
+  source_name_ar?: string;
+  source_url: string;
+  methodology_break?: boolean;
+  methodology_note_fr?: string;
+  methodology_note_ar?: string;
+}
+
+export interface RegionalStatisticsPayload {
+  generated_at: string | null;
+  source: string;
+  series_count: number;
+  series: RegionalStatisticSeries[];
+}
+
+export function loadRegionalStatistics(): RegionalStatisticsPayload {
+  const dataRoot = resolveDataRoot();
+  const filePath = path.join(dataRoot, 'regional-statistics.json');
+  try {
+    const parsed = JSON.parse(fs.readFileSync(filePath, 'utf-8')) as Partial<RegionalStatisticsPayload>;
+    const series = Array.isArray(parsed.series)
+      ? parsed.series.filter((item): item is RegionalStatisticSeries =>
+          Boolean(item && typeof item.id === 'string' && typeof item.indicator_code === 'string' &&
+            typeof item.geography_name_fr === 'string' && item.latest && typeof item.source_url === 'string')
+        )
+      : [];
+    return {
+      generated_at: typeof parsed.generated_at === 'string' ? parsed.generated_at : null,
+      source: typeof parsed.source === 'string' ? parsed.source : 'Source non précisée',
+      series_count: series.length,
+      series
+    };
+  } catch {
+    return { generated_at: null, source: 'Source non disponible', series_count: 0, series: [] };
+  }
+}
+
 export function loadSourcesHealth(): SourceHealthSnapshot {
   const dataRoot = resolveDataRoot();
   let configuredSources: Record<string, unknown>[] = [];

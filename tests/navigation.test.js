@@ -37,7 +37,9 @@ test("recruitment empty state links to the official Emploi Public listing withou
   assert.match(source, /isSafeHttpUrl\(officialSource\?\.url\)/);
   assert.match(source, /class="competition-empty"><p>' \+ labels\.empty/);
   assert.match(source, /target="_blank" rel="noopener noreferrer">' \+ labels\.browse/);
-  assert.match(source, /item\.concours\.matching\.status === "correspondance_forte"/);
+  assert.match(source, /getCompetitionPublicationState\(indexItems\)/);
+  assert.match(source, /publicationState\.qualifiedNotices/);
+  assert.match(source, /publicationState\.unclassifiedNotices/);
 });
 
 test("PDF diploma extraction uncertainty is visible in both recruitment interfaces", () => {

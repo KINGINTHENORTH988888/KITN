@@ -166,14 +166,14 @@ KITN n'est considérée comme prête que si :
 
 ### Diagnostic vérifié de la version publique (branche de la PR #40)
 
-Les routes Astro présentes dans `web/src/pages` sont actuellement : accueil, veille, bibliothèque, concours-opportunités, favoris et fiche documentaire. La navigation globale expose Accueil, Veille, Bibliothèque, Concours et Favoris. Les espaces Statistiques et Études & recherche cités dans l'architecture cible ne disposent pas encore de routes Astro dédiées dans cette version. Ils ne doivent donc pas être ajoutés au menu sous forme de liens fictifs.
+Les routes Astro présentes dans `web/src/pages` couvrent désormais l'accueil, la veille, la bibliothèque, les concours-opportunités, les favoris, la fiche documentaire, `/etudes-recherche` et `/maroc-en-chiffres`. La navigation globale expose ces cinq espaces de contenu, avec Favoris comme accès utilitaire secondaire. Les deux nouvelles routes sont reliées au menu bilingue et aux raccourcis de l'accueil.
 
 ### Architecture de navigation cible
 
 1. **Accueil** — point d'entrée et tableau de bord éditorial : accès rapides aux espaces, sélections récentes et raccourcis utiles.
 2. **Veille** — actualités et signaux stratégiques, avec filtres thématiques et accès aux fiches.
-3. **Études & recherche** — futur espace dédié aux publications scientifiques, rapports et documents de recherche ; à ouvrir uniquement après création et validation de sa route.
-4. **Maroc en chiffres** — futur espace dédié aux indicateurs nationaux et régionaux, avec période d'observation, unité, source et méthodologie ; à ouvrir uniquement après création et validation de sa route.
+3. **Études & recherche** — espace dédié aux publications scientifiques, rapports et documents de recherche publics, affichés dans leur langue originale.
+4. **Maroc en chiffres** — espace dédié aux indicateurs régionaux HCP, avec période d'observation, unité, source et notes méthodologiques.
 5. **Bibliothèque** — catalogue documentaire transversal, organisé par pôles, avec recherche, langue originale, source et date.
 6. **Concours & opportunités** — annonces officielles, filtres de statut et échéances ; les champs inconnus restent explicitement inconnus.
 7. **Favoris** — espace personnel secondaire, accessible sans concurrencer les cinq espaces de contenu.
@@ -193,8 +193,8 @@ Les routes Astro présentes dans `web/src/pages` sont actuellement : accueil, ve
 
 **Étape 1 — sécuriser l'existant :** auditer les liens et routes, harmoniser les libellés, clarifier les priorités du menu et les accès rapides de l'accueil sans créer de liens morts.
 
-**Étape 2 — construire les espaces manquants :** routes `/etudes-recherche` et `/maroc-en-chiffres` créées sur la branche de livraison. La première expose les notices de recherche publiques dont les dates sont fiables (25 notices françaises au relevé du 30/11/2026 ; aucune notice arabe actuellement visible). La seconde exploite les 342 séries régionales HCP, regroupées en 12 indicateurs et 12 régions, avec période, unité, provenance et avertissement de rupture méthodologique pour les séries concernées. Les deux routes sont désormais reliées au menu bilingue et aux raccourcis de l'accueil ; leur recette de build et de navigation reste en attente des contrôles CI et de la preview.
+**Étape 2 — construire les espaces manquants :** routes `/etudes-recherche` et `/maroc-en-chiffres` créées sur la branche de livraison. La première expose les notices de recherche publiques dont les dates sont fiables (25 notices françaises au relevé du 30/11/2026 ; aucune notice arabe actuellement visible). La seconde s'appuie sur un jeu de 342 séries au total, dont 324 séries régionales affichées, regroupées en 13 indicateurs et 12 régions, avec période, unité, provenance et avertissement de rupture méthodologique pour les séries concernées. Les deux routes sont reliées au menu bilingue et aux raccourcis de l'accueil ; la validation finale doit couvrir build, navigation, affichage FR/AR et mobile.
 
-**Étape 3 — recette UX :** vérifier les parcours Accueil → Veille → Fiche, Accueil → Concours, Accueil → Bibliothèque → Fiche, ainsi que les futurs parcours Statistiques et Études ; tester clavier, mobile, FR et AR/RTL.
+**Étape 3 — recette UX :** vérifier les parcours Accueil → Veille → Fiche, Accueil → Concours, Accueil → Bibliothèque → Fiche, ainsi que les parcours Maroc en chiffres et Études & recherche ; tester clavier, mobile, FR et AR/RTL.
 
 Aucune modification de production n'est autorisée par ce plan. Les changements restent sur la branche de travail et doivent être validés sur preview avant toute fusion.

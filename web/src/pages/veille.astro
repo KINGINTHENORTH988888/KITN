@@ -20,7 +20,7 @@ const healthStatusLabels = {
   error: { fr: UI_TEXT.fr.healthStatusError, ar: UI_TEXT.ar.healthStatusError },
   unknown: { fr: UI_TEXT.fr.healthStatusUnknown, ar: UI_TEXT.ar.healthStatusUnknown }
 };
-const items = indexData.items.filter(isPubliclyVisibleItem);
+const items = indexData.items.filter((item) => isPubliclyVisibleItem(item));
 
 const uniqueLangs = [...new Set(items.map((i) => i.langue_originale).filter(Boolean))].sort();
 const uniqueSources = [...new Set(items.map((i) => i.source_nom).filter(Boolean))].sort();

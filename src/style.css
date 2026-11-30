@@ -3073,3 +3073,8 @@ html, body { width: 100%; min-width: 0; overflow-x: clip; }
 .result-read-more p { margin:.2rem 0 .7rem; white-space:pre-line; line-height:1.75; color:var(--text-muted,#59645d); }
 .result-keywords { display:flex; flex-wrap:wrap; gap:.35rem; margin:.55rem 0 .8rem; }
 .result-keyword { display:inline-flex; padding:.2rem .55rem; border:1px solid var(--border,#e3e7e2); border-radius:99px; color:#52685a; background:#f6f8f5; font-size:.68rem; }
+
+.result-pdf-preview { margin:.8rem 0; padding:.7rem; border:1px solid var(--border,#e3e7e2); border-radius:.8rem; background:var(--surface-soft,#f8faf7); }
+.result-pdf-preview summary { color:#315d48; font-weight:650; cursor:pointer; }
+.result-pdf-preview iframe { display:block; width:100%; height:min(72vh,680px); margin:.7rem 0; border:1px solid var(--border,#d9e0d9); border-radius:.45rem; background:#fff; }
+.result-pdf-preview a { font-size:.82rem; color:#315d48; }

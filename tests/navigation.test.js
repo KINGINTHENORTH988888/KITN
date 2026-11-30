@@ -721,3 +721,11 @@ test("header statistics shortcuts switch to the intended view and clear stale fi
   assert.match(handler, /statisticsSearch = ""/);
   assert.match(handler, /statisticsCategory = navigationState.category/);
 });
+
+test("application shell exposes a keyboard skip link and primary main landmark", () => {
+  assert.match(source, /<a class="skip-link" href="#main-content">/);
+  assert.match(source, /<main id="main-content" tabindex="-1">/);
+  assert.match(source, /<\/main>\s*<footer class="footer">/);
+  assert.match(styles, /\.skip-link:focus\s*\{/);
+  assert.match(source, /document\.documentElement\.dir = lang === "ar" \? "rtl" : "ltr"/);
+});

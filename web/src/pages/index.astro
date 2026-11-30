@@ -1,13 +1,14 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { loadSearchIndex, loadSourcesHealth } from '../lib/data';
+import { loadSearchIndex, loadSourcesHealth, isPubliclyVisibleItem } from '../lib/data';
 import { POLE_LABELS, UI_TEXT } from '../lib/i18n';
 
 const indexData = loadSearchIndex();
 const sourceHealth = loadSourcesHealth();
+const publicItems = indexData.items.filter(isPubliclyVisibleItem);
 const sourcesCount = sourceHealth.operationalCount;
 const polesEntries = Object.entries(POLE_LABELS);
-const recentItems = [...indexData.items]
+const recentItems = [...publicItems]
   .sort((a, b) => (b.score_pertinence || 0) - (a.score_pertinence || 0))
   .slice(0, 6);
 
@@ -30,7 +31,7 @@ const updatedFormatted = indexData.updated_at
 
     <div class="stats-grid">
       <div class="stat-box">
-        <strong>{indexData.total}</strong>
+        <strong>{publicItems.length}</strong>
         <span data-i18n="statTotal">{UI_TEXT.fr.statTotal}</span>
       </div>
       <div class="stat-box">
@@ -58,7 +59,7 @@ const updatedFormatted = indexData.updated_at
 
     <div class="poles-grid">
       {polesEntries.map(([key, labels]) => {
-        const count = indexData.items.filter((i) => i.pole === key).length;
+        const count = publicItems.filter((i) => i.pole === key).length;
         return (
           <a href={`/veille?pole=${encodeURIComponent(key)}`} class="card pole-card">
             <span class="pole-count">{count}</span>

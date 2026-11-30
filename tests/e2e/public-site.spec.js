@@ -56,3 +56,20 @@ test("les liens de navigation principaux ouvrent les rubriques", async ({ page }
     await expect(page).toHaveURL(new RegExp(path.replaceAll("/", "\\/") + "$"));
   }
 });
+
+test("le pied de page propose des pages d'information réelles et bilingues", async ({ page }) => {
+  await page.goto("/");
+  for (const section of ["mission", "methodologie", "conditions", "mentions", "confidentialite", "contact"]) {
+    const link = page.locator(`.footer a[href="/pages/informations.html#${section}"]`);
+    await expect(link, "lien de pied de page " + section).toBeVisible();
+    await expect(link).toHaveAttribute("href", `/pages/informations.html#${section}`);
+  }
+
+  const response = await page.goto("/pages/informations.html#methodologie");
+  expect(response?.status()).toBe(200);
+  await expect(page.locator("#methodologie")).toBeVisible();
+  await expect(page.locator("#mentions")).toContainText("KITN");
+  await page.locator("#lang").click();
+  await expect(page.locator("html")).toHaveAttribute("lang", "ar");
+  await expect(page.locator("#methodologie h2")).toContainText("المنهجية");
+});

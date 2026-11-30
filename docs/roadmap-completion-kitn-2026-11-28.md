@@ -2528,14 +2528,14 @@ Workflow tests : [Tests — run 46307231672](https://github.com/KINGINTHENORTH98
 ### Résultats mesurés
 - Identifiants et codes : 853/853 présents ; aucun code indicateur dupliqué.
 - Libellés, unités, sources, URL et historique : 853/853 renseignés. Les descriptions française et arabe sont également présentes pour 853/853 indicateurs.
-- Métadonnées méthodologiques : `methodology_note_fr` et `methodology_note_ar` absentes pour 845/853 indicateurs ; fréquence absente pour 845/853 ; `last_updated` absent pour 839/853 ; `reference_period` absent pour 837/853.
+- Métadonnées méthodologiques : `methodology_note_fr` et `methodology_note_ar` absentes pour 845/853 indicateurs ; fréquence absente pour 845/853 ; `last_updated` absent pour 839/853 ; `reference_period` absent pour 16/853.
 - Sources : BAM Données ouvertes 828 ; BAM 2 ; MEF 9 ; HCP Social 2026 8 ; Banque mondiale 6. Le poids de BAM Données ouvertes est donc de 97,1 % environ ; ce constat signale une forte concentration de provenance, pas une erreur de données en soi.
 - Pôles : économie/finances publiques 842 ; société/développement humain 11. Cette distribution très déséquilibrée mérite une décision éditoriale, sans reclasser arbitrairement les séries.
-- Unités : MDH 818 ; Nombre 18 ; % 8 ; puis 9 unités singulières (Md USD, millions, base 2015=100, milliers, milliers d'habitants, enfants par femme, décès pour 1 000 naissances vivantes, indice 0–1).
+- Unités : MDH 818 ; Nombre 18 ; % 8 ; puis 8 autres catégories d'unités (Md USD : 2 séries ; millions, base 2015=100, milliers, milliers d'habitants, enfants par femme, décès pour 1 000 naissances vivantes et indice 0–1 : 1 série chacune).
 - Historique : 80 186 observations ; 297 valeurs négatives, 864 zéros, aucune valeur nulle dans le snapshot analysé. Les valeurs négatives peuvent être légitimes (croissance, soldes, variations) et les zéros ne sont pas assimilés à des données manquantes.
 - Libellés français identiques après normalisation accents/ponctuation : 147 groupes couvrant 647 séries. Les exemples BAM (crédits, actifs, passifs, administrations centrales) montrent que ces répétitions peuvent correspondre à des institutions, périmètres ou tableaux différents ; ce sont des alertes de comparaison, jamais des suppressions automatiques.
-- Détection d'atypies : méthode exploratoire 3×IQR sur les séries ayant au moins 8 valeurs ; 129 séries produisent 662 observation(s) candidate(s) à examiner. Ce filtre ne détermine pas si une observation est fausse et ne modifie aucune valeur.
-- Périodes observées : le script distingue désormais années, mois, trimestres, dates journalières, années scolaires et formats non reconnus, sans imposer une interprétation aux formats inconnus.
+- Détection d'atypies : méthode exploratoire 3×IQR sur les séries ayant au moins 8 valeurs ; 129 séries produisent 662 observation(s) candidate(s) à examiner ; le rapport exécutable expose désormais les deux compteurs séparément. Ce filtre ne détermine pas si une observation est fausse et ne modifie aucune valeur.
+- Périodes observées : 311 annuelles, 77 843 mensuelles, 2 000 journalières, 4 trimestrielles, 14 années scolaires et 14 formats non reconnus. Le script distingue ces familles sans imposer une interprétation aux formats inconnus.
 
 ### Décisions et limites
 - Les descriptions existent : ne pas les déclarer manquantes. Le déficit concerne les notes méthodologiques, les fréquences et les dates de mise à jour/référence.

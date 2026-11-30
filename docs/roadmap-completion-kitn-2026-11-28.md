@@ -2492,3 +2492,15 @@ Workflow tests : [Tests — run 46307231672](https://github.com/KINGINTHENORTH98
 - [ ] Confirmer la cohérence des URL avec les routes finales après validation de la configuration de déploiement Cloudflare.
 
 **Dernier ajout SEO :** robots.txt et sitemap.xml créés sur la branche d'audit le 30/11/2026. Aucun résultat CI ou contrôle HTTP de preview n'est encore confirmé pour ce changement.
+
+
+## Collecte contrôlée sur la branche d'audit — 30 novembre 2026
+
+- [x] Diagnostic : le workflow exposait `workflow_dispatch`, mais le job `collect-and-update` n'autorisait une exécution manuelle que sur `main`. La branche d'audit ne pouvait donc pas actualiser son rapport consolidé via le lancement manuel.
+- [x] Correction limitée à la condition du job : autoriser le déclenchement manuel sur `main` (comportement existant) et sur `audit/kitn-quality-review-2026-11`.
+- [x] Les événements `pull_request` restent exclus du job d'écriture ; les validations PR restent en lecture seule.
+- [x] Le job conserve son `checkout` sur `github.ref_name` et ne stage que les huit snapshots JSON explicitement listés ; le push vise la même branche d'exécution (`HEAD:$GITHUB_REF_NAME`).
+- [ ] Lancer manuellement `KITN Veille Automatisée` avec la branche `audit/kitn-quality-review-2026-11` dans GitHub Actions.
+- [ ] Vérifier le résultat de la collecte, les 22 lignes de santé, les agrégats, la fraîcheur et l'égalité des miroirs public/interne ; corriger les sources en erreur avant de déclarer la couverture complète.
+
+**Important :** le changement rend la collecte de branche possible, mais aucun lancement de workflow n'a été déclenché depuis cette session. Aucun snapshot n'a été modifié et aucune publication n'a été effectuée.

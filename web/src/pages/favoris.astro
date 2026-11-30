@@ -115,7 +115,7 @@ const indexData = loadSearchIndex();
       const items = allItems.filter((item) => hasFavorite(favIds, item.id));
 
       if (items.length === 0) {
-        listEl.innerHTML = `<div class="card empty-box"><p>${escapeHtml(t.favEmpty)}</p><a href="/veille" class="btn-primary">${escapeHtml(t.ctaWatch)}</a>`;
+        listEl.innerHTML = `<div class="card empty-box"><p>${escapeHtml(t.favEmpty)}</p><a href="/veille" class="btn-primary">${escapeHtml(t.ctaWatch)}</a></div>`;
         return;
       }
 

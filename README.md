@@ -13,6 +13,12 @@ Plateforme bilingue français/arabe (avec prise en charge RTL) consacrée à la 
 
 Les six pôles de classification sont des catégories de données. Ils ne doivent pas être confondus avec les espaces de navigation de l'application.
 
+## Informations publiques et confidentialité
+
+La page bilingue `/pages/informations.html` présente la mission de KITN, sa méthode éditoriale, les sources, les conditions d'utilisation, les mentions légales, la confidentialité, les cookies/préférences et le canal de signalement. Les favoris et la langue sont stockés localement dans le navigateur ; ils ne constituent pas un compte ni une synchronisation serveur. Les coordonnées légales de l'éditeur doivent être complétées avant toute exploitation commerciale ou publicitaire.
+
+Le site publie également `/robots.txt` et `/sitemap.xml` pour faciliter l'indexation de ses espaces publics.
+
 ## Les six espaces publics
 
 1. **Accueil** — orientation vers les contenus et les espaces.

@@ -50,7 +50,8 @@ test("PDF diploma extraction uncertainty is visible in both recruitment interfac
 });
 
 test("public recruitment feed only renders strong matches from the official Emploi Public source", () => {
-  assert.match(source, /isPubliclyVisibleCompetition\(item\)/);
+  assert.match(source, /publicationState\.qualifiedNotices/);
+  assert.match(source, /getCompetitionPublicationState\(indexItems\)/);
   assert.match(source, /a_verifier/);
   assert.match(source, /ne sont pas publiées/);
 });

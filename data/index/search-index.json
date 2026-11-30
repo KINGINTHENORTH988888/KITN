@@ -1605,7 +1605,38 @@
       "texte_integral_disponible": true,
       "resume": "Concours de recrutement de la fonction publique au Maroc. Administration organisatrice: Ministère de la Santé et de la Protection sociale. Grade: Administrateur 2ème grade - echelle 11 Spécialité: - administrateur. Nombre de postes: 100. Délai de dépôt: 31 Décembre 2026 - 16:30. Date du concours: 17 Janvier 2027. Code du concours: C.",
       "analyse_strategique": "",
-      "origine": "automatique"
+      "origine": "automatique",
+      "concours": {
+        "administration": "Ministère de la Santé et de la Protection sociale",
+        "grade": "Administrateur 2ème grade - échelle 11",
+        "diploma": "Master ou master spécialisé délivré par un établissement universitaire national, ou diplôme reconnu équivalent (formulation issue de l'arrêté officiel)",
+        "diploma_source": "pdf_officiel",
+        "diploma_evidence": "Arrêté officiel, page 1 : condition de diplôme de niveau Master / Master spécialisé ou équivalent.",
+        "diploma_extraction_status": "extracted_from_official_pdf",
+        "diploma_pdf_text_chars": 0,
+        "specialty": "Sciences administratives et financières (50 postes) ; Droit du contentieux (20) ; Audit et contrôle de gestion (15) ; Logistique (7) ; Communication (8).",
+        "conditions": "Concours ouvert aux candidats de nationalité marocaine ; conditions détaillées à vérifier dans l'arrêté officiel et sur le portail de candidature.",
+        "age": "18 à 45 ans (voir règle de calcul exacte dans l'arrêté officiel)",
+        "posts": 100,
+        "deadline": "31 décembre 2026 à 16:30",
+        "deadline_date": "2026-12-31",
+        "exam_date": "17 janvier 2027",
+        "published_date": "24 novembre 2026",
+        "code": "C 44901/26",
+        "detail_url": "https://www.emploi-public.ma/fr/concours/details/452b86be-aaab-4f8d-aa06-cf054908b8ca",
+        "document_url": "https://www.emploi-public.ma/fr/concours/download/arrete/452b86be-aaab-4f8d-aa06-cf054908b8ca",
+        "matching": {
+          "status": "a_verifier",
+          "score": 20,
+          "categories": [],
+          "reasons": [
+            "L'arrêté confirme un concours d'administrateur de 2ème grade, mais la spécialité exacte du diplôme doit être confrontée aux conditions officielles.",
+            "Le Master MSMCE ne doit pas être assimilé automatiquement à l'une des spécialités ouvertes ; vérification humaine requise."
+          ],
+          "profile": "Master MSMCE + Licence en Gestion",
+          "eligibility_certified": false
+        }
+      }
     },
     {
       "id": "kitn_2e73866a1db2e0ed",

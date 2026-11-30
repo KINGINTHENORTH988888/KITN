@@ -246,7 +246,7 @@ const COPY = {
     allPolesSelect: "Tous les pôles (6)",
     academyEyebrow: "VEILLE PERSONNALISÉE · EMPLOI PUBLIC",
     academyTitle: "Les concours qui correspondent à ton profil.",
-    academyText: "KITN repère les avis officiels de recrutement et les classe selon les diplômes, spécialités et conditions réellement publiés. Les annonces incomplètes ou ambiguës restent en vérification et ne sont pas publiées. Une correspondance forte ne garantit pas juridiquement l’éligibilité.",
+    academyText: "KITN repère les avis officiels de recrutement et les classe selon les diplômes, spécialités et conditions réellement publiés. Les avis incomplets ou ambigus restent visibles avec un statut « À vérifier » et ne sont jamais présentés comme éligibles sans données suffisantes. Une correspondance forte ne garantit pas juridiquement l’éligibilité.",
     academyProfile: "Profil de référence : Master MSMCE (Marketing stratégique et Management commercial et d’entreprise) + Licence en Gestion.",
     methodEyebrow: "Notre approche",
     methodTitle: "La connaissance commence par une bonne question.",
@@ -358,7 +358,7 @@ const COPY = {
     allPolesSelect: "كل الأقطاب (6)",
     academyEyebrow: "رصد مخصص · التشغيل العمومي",
     academyTitle: "مباريات التوظيف المناسبة لملفك.",
-    academyText: "يرصد KITN إعلانات التوظيف الرسمية ويصنفها حسب الشهادات والتخصصات والشروط المنشورة. تبقى الإعلانات الناقصة أو الغامضة قيد التحقق ولا تُنشر. ولا يشكل التوافق القوي ضماناً قانونياً للأهلية.",
+    academyText: "يرصد KITN إعلانات التوظيف الرسمية ويصنفها حسب الشهادات والتخصصات والشروط المنشورة. تبقى الإعلانات الناقصة أو الغامضة ظاهرة بحالة «قيد التحقق»، ولا تُعرض على أنها مطابقة دون بيانات كافية. ولا يشكل التوافق القوي ضماناً قانونياً للأهلية.",
     academyProfile: "الملف المرجعي: ماستر التسويق الاستراتيجي والتدبير التجاري وتسيير المقاولات + الإجازة في التسيير.",
     methodEyebrow: "مقاربتنا",
     methodTitle: "المعرفة تبدأ بسؤال جيد.",
@@ -1131,8 +1131,8 @@ function renderRegionalStatisticsDashboard() {
 function renderCompetitionNotices(copy) {
   const isAr = lang === "ar";
   const labels = isAr
-    ? { all: "الكل", strong: "توافق قوي", review: "يحتاج إلى التحقق", open: "مباريات مفتوحة", empty: "لا توجد حالياً إعلانات ذات توافق قوي. الإعلانات الغامضة تبقى قيد التحقق.", browse: "تصفح جميع إعلانات التوظيف الرسمية على بوابة التشغيل العمومي", source: "الإعلان الرسمي", diploma: "الشهادة المطلوبة", specialty: "التخصص", conditions: "شروط إضافية", age: "السن الأقصى", deadline: "آخر أجل", exam: "تاريخ المباراة", posts: "عدد المناصب", code: "رمز المباراة", grade: "الإطار والدرجة", strongTag: "توافق قوي", reviewTag: "يحتاج إلى التحقق", notCertified: "التوافق مؤشر أولي وليس تأكيداً قانونياً للأهلية.", detected: "تاريخ الرصد" , published: "تاريخ نشر الإعلان" }
-    : { all: "Toutes", strong: "Correspondance forte", review: "À vérifier", open: "Candidatures ouvertes", empty: "Aucune annonce à correspondance forte pour le moment. Les avis ambigus restent en vérification.", browse: "Consulter tous les avis officiels sur Emploi Public", source: "Avis officiel", diploma: "Diplôme demandé", specialty: "Spécialité", conditions: "Conditions supplémentaires", age: "Âge maximum", deadline: "Date limite", exam: "Date du concours", posts: "Nombre de postes", code: "Code du concours", grade: "Grade / cadre", strongTag: "Correspondance forte", reviewTag: "À vérifier", notCertified: "Cette correspondance est un premier tri, pas une certification juridique d’éligibilité.", detected: "Détecté le", published: "Publication officielle" };
+    ? { all: "الكل", strong: "توافق قوي", review: "يحتاج إلى التحقق", open: "مباريات مفتوحة", empty: "لا توجد حالياً إعلانات ذات توافق قوي. الإعلانات الغامضة تبقى قيد التحقق.", browse: "تصفح جميع إعلانات التوظيف الرسمية على بوابة التشغيل العمومي", source: "الإعلان الرسمي", diploma: "الشهادة المطلوبة", specialty: "التخصص", conditions: "شروط إضافية", age: "السن الأقصى", deadline: "آخر أجل", exam: "تاريخ المباراة", posts: "عدد المناصب", code: "رمز المباراة", grade: "الإطار والدرجة", strongTag: "توافق قوي", reviewTag: "يحتاج إلى التحقق", notCertified: "التوافق القوي مؤشر أولي وليس تأكيداً قانونياً للأهلية.", unclassified: "بيانات الشهادة والتخصص غير متاحة لتصنيف هذا الإعلان.", detected: "تاريخ الرصد" , published: "تاريخ نشر الإعلان" }
+    : { all: "Toutes", strong: "Correspondance forte", review: "À vérifier", open: "Candidatures ouvertes", empty: "Aucune annonce à correspondance forte pour le moment. Les avis ambigus restent en vérification.", browse: "Consulter tous les avis officiels sur Emploi Public", source: "Avis officiel", diploma: "Diplôme demandé", specialty: "Spécialité", conditions: "Conditions supplémentaires", age: "Âge maximum", deadline: "Date limite", exam: "Date du concours", posts: "Nombre de postes", code: "Code du concours", grade: "Grade / cadre", strongTag: "Correspondance forte", reviewTag: "À vérifier", notCertified: "Une correspondance forte constitue un premier tri, pas une certification juridique d’éligibilité.", unclassified: "Les données de diplôme et de spécialité ne sont pas disponibles pour qualifier cet avis.", detected: "Détecté le", published: "Publication officielle" };
   const publicationState = getCompetitionPublicationState(indexItems);
   const officialCount = publicationState.officialNotices.filter((item) => !isFutureDate(item)).length;
   const notices = getCompetitionDisplayNotices(indexItems).filter((item) => !isFutureDate(item));
@@ -1207,7 +1207,7 @@ function renderCompetitionNotices(copy) {
     + '<button type="button" data-competition-filter="category:administrateur_echelle_11" class="' + (competitionFilter === "category:administrateur_echelle_11" ? "is-active" : "") + '">' + (isAr ? "متصرف · السلم 11" : "Administrateur · Échelle 11") + '</button>'
     + '<button type="button" data-competition-filter="category:irat" class="' + (competitionFilter === "category:irat" ? "is-active" : "") + '">' + (isAr ? "المعهد الملكي للإدارة الترابية" : "IRAT") + '</button>'
     + '<button type="button" data-competition-filter="category:commissaire_dgsn" class="' + (competitionFilter === "category:commissaire_dgsn" ? "is-active" : "") + '">' + (isAr ? "مفوض الشرطة · الأمن الوطني" : "Commissaire · DGSN") + '</button></div></div>'
-    + '<p class="competition-count">' + filtered.length + ' / ' + officialCount + ' ' + (isAr ? "إعلان مطابق" : "annonce(s) ciblée(s)") + '</p>'
+    + '<p class="competition-count">' + filtered.length + ' / ' + officialCount + ' ' + (isAr ? "إعلاناً رسمياً" : "avis officiel(s)") + '</p>'
     + '<div class="competition-list">' + (cards || '<div class="competition-empty"><p>' + labels.empty + '</p>' + (officialSourceUrl ? '<a class="btn secondary" href="' + escapeHtml(officialSourceUrl) + '" target="_blank" rel="noopener noreferrer">' + labels.browse + ' ↗</a>' : "") + '</div>') + '</div></section>';
 }
 

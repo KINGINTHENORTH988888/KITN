@@ -300,3 +300,18 @@ class TestCompetitionMatching(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+    def test_missing_official_grade_or_administration_is_review_not_out_of_profile(self):
+        for missing in ("grade", "administration"):
+            notice = {
+                "title": "Avis officiel de recrutement",
+                "grade": "Administrateur 2ème grade - échelle 11",
+                "administration": "Ministère X",
+                "diploma": "Master",
+                "specialty": "Gestion",
+            }
+            notice[missing] = ""
+            result = classify_competition_notice(notice)
+            self.assertEqual(result["status"], "a_verifier")
+            self.assertFalse(result["eligibility_certified"])

@@ -174,6 +174,7 @@ jobs:
 
   collect-and-update:
     timeout-minutes: 20
+    # Generated snapshots may only be collected/committed on main. Review branches stay read-only.
     if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') || (github.event_name == 'push' && github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
     permissions:

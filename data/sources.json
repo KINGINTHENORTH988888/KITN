@@ -402,7 +402,7 @@
     "target_space": "veille",
     "type": "rss_atom",
     "url": "https://www.hespress.com/feed",
-    "enabled": true,
+    "enabled": false,
     "lang_hint": "ar",
     "default_doc_type": "article_presse",
     "max_items": 15,
@@ -529,7 +529,8 @@
       "champions league",
       "CAF",
       "CAN"
-    ]
+    ],
+    "validation_candidate": false
   },
   {
     "id": "alalam_ar",
@@ -1400,7 +1401,7 @@
     "target_space": "veille",
     "type": "rss_atom",
     "url": "https://fr.hespress.com/feed",
-    "enabled": true,
+    "enabled": false,
     "lang_hint": "fr",
     "default_doc_type": "article_presse",
     "max_items": 12,

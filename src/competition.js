@@ -61,10 +61,14 @@ export function getCompetitionPublicationState(items) {
     ? items.filter((item) => item?.source_id === "emploi_public_maroc" && item?.type_document === "concours")
     : [];
   const qualifiedNotices = officialNotices.filter(isPubliclyVisibleCompetition);
+  const allowedStatuses = new Set(["correspondance_forte", "hors_profil", "a_verifier"]);
   const unclassifiedNotices = officialNotices.filter((item) =>
-    !item?.concours || !item.concours.matching || typeof item.concours.matching.status !== "string"
+    !item?.concours || !item.concours.matching || !allowedStatuses.has(item.concours.matching.status)
   );
-  return { officialNotices, qualifiedNotices, unclassifiedNotices };
+  const reviewNotices = officialNotices.filter((item) =>
+    unclassifiedNotices.includes(item) || item?.concours?.matching?.status === "a_verifier"
+  );
+  return { officialNotices, qualifiedNotices, unclassifiedNotices, reviewNotices };
 }
 
 
@@ -82,7 +86,7 @@ export function getCompetitionDisplayNotices(items) {
     const rawMatching = rawCompetition.matching && typeof rawCompetition.matching === "object"
       ? rawCompetition.matching
       : {};
-    const matching = typeof rawMatching.status === "string"
+    const matching = ["correspondance_forte", "hors_profil", "a_verifier"].includes(rawMatching.status)
       ? rawMatching
       : { ...rawMatching, status: "a_verifier" };
     return {

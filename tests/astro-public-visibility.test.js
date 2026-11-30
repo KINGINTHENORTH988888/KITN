@@ -27,3 +27,11 @@ test("public content handles invalid date strings without crashing", () => {
   assert.equal(isPubliclyVisibleItem({ date_publication: "date inconnue" }, today), true);
   assert.equal(isPubliclyVisibleItem({ date_publication: "2026-13-45" }, today), true);
 });
+
+test("visibility predicate is safe when used directly with Array.filter", () => {
+  const items = [
+    { id: "past", date_publication: "2025-01-01" },
+    { id: "future", date_publication: "2027-01-01" }
+  ];
+  assert.deepEqual(items.filter(isPubliclyVisibleItem).map((item) => item.id), ["past"]);
+});

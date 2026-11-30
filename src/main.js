@@ -245,7 +245,7 @@ const COPY = {
     allPoles: "Tous les pôles",
     allPolesSelect: "Tous les pôles (6)",
     academyEyebrow: "VEILLE PERSONNALISÉE · EMPLOI PUBLIC",
-    academyTitle: "Les concours qui correspondent à ton profil.",
+    academyTitle: "Avis officiels de recrutement à examiner.",
     academyText: "KITN repère les avis officiels de recrutement et les classe selon les diplômes, spécialités et conditions réellement publiés. Les avis incomplets ou ambigus restent visibles avec un statut « À vérifier » et ne sont jamais présentés comme éligibles sans données suffisantes. Une correspondance forte ne garantit pas juridiquement l’éligibilité.",
     academyProfile: "Profil de référence : Master MSMCE (Marketing stratégique et Management commercial et d’entreprise) + Licence en Gestion.",
     methodEyebrow: "Notre approche",
@@ -357,7 +357,7 @@ const COPY = {
     allPoles: "كل الأقطاب",
     allPolesSelect: "كل الأقطاب (6)",
     academyEyebrow: "رصد مخصص · التشغيل العمومي",
-    academyTitle: "مباريات التوظيف المناسبة لملفك.",
+    academyTitle: "إعلانات التوظيف الرسمية قيد الفحص.",
     academyText: "يرصد KITN إعلانات التوظيف الرسمية ويصنفها حسب الشهادات والتخصصات والشروط المنشورة. تبقى الإعلانات الناقصة أو الغامضة ظاهرة بحالة «قيد التحقق»، ولا تُعرض على أنها مطابقة دون بيانات كافية. ولا يشكل التوافق القوي ضماناً قانونياً للأهلية.",
     academyProfile: "الملف المرجعي: ماستر التسويق الاستراتيجي والتدبير التجاري وتسيير المقاولات + الإجازة في التسيير.",
     methodEyebrow: "مقاربتنا",
@@ -1190,7 +1190,7 @@ function renderCompetitionNotices(copy) {
       + '<dl class="competition-fields">' + field(labels.grade, c.grade) + field(labels.posts, c.posts) + field(labels.code, c.code) + field(labels.diploma, c.diploma ? c.diploma + (c.diploma_source === "pdf_officiel" ? (isAr ? " — مستخرج من PDF رسمي" : " — extrait du PDF officiel") : "") : "") + field(labels.specialty, c.specialty) + field(labels.conditions, c.conditions) + field(labels.age, c.age) + field(labels.deadline, c.deadline) + field(labels.exam, c.exam_date) + field(labels.published, c.published_date) + '</dl>'
       + '<p class="competition-reasons">' + reasons.map(escapeHtml).join(" · ") + '</p>'
       + (c.diploma_extraction_status === "no_degree_evidence" ? '<p class="competition-pdf-review-note">' + (isAr ? "تعذر استخراج الشهادة آلياً من الوثيقة الرسمية؛ يلزم التحقق يدوياً." : "Le diplôme n'a pas pu être extrait automatiquement du PDF officiel ; une vérification manuelle est nécessaire.") + '</p>' : "")
-      + '<p class="competition-disclaimer">' + labels.notCertified + '</p>'
+      + '<p class="competition-disclaimer">' + (match.status === "a_verifier" ? labels.unclassified : labels.notCertified) + '</p>'
       + '<div class="competition-links">' + (detailUrl ? '<a class="btn primary" href="' + escapeHtml(detailUrl) + '" target="_blank" rel="noopener noreferrer">' + labels.source + ' ↗</a>' : "") + (pdfUrl ? '<a class="btn secondary" href="' + escapeHtml(pdfUrl) + '" target="_blank" rel="noopener noreferrer">' + (isAr ? "تحميل الوثيقة الرسمية" : "Document officiel") + ' ↗</a>' : "") + '</div>'
       + '<p class="competition-source-note">' + labels.detected + ' · ' + escapeHtml(item.collecte_le || "") + '</p>'
       + '</article>';

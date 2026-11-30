@@ -225,11 +225,13 @@ class TestSourceHealthCoverage(unittest.TestCase):
 
         self.assertEqual(report["active_sources"], len(report["sources"]))
         self.assertTrue(result["declared_count_matches"])
-        self.assertEqual(
-            set(result["missing_source_ids"]),
-            {"alalam_ar", "hcp_social_indicators_2026"},
-        )
-        self.assertFalse(result["coverage_complete"])
+        self.assertEqual(result["missing_source_ids"], [])
+        self.assertEqual(result["unexpected_source_ids"], [])
+        self.assertTrue(result["coverage_complete"])
+        self.assertTrue(result["diagnostics_complete"])
+        self.assertEqual(result["health_status_counts"], {"ok": 19, "warning": 2, "error": 1})
+        self.assertEqual(report["total_fetched"], 1403)
+        self.assertEqual(report["total_accepted"], 299)
 
     def test_rejects_non_string_source_identifiers(self):
         result = compare_source_health(

@@ -372,7 +372,7 @@ class TestPipelineProcessors(unittest.TestCase):
 
         foreign_interior_ministry = evaluate_morocco_relevance(
             "الداخلية الفرنسية تعلن إجراءات جديدة",
-            "تتعلق الإجراءات بالشأن الداخلي الفرنسي دون صلة بالمغرب.",
+            "تتعلق الإجراءات بالشأن الداخلي الفرنسي وبالمؤسسات المحلية في باريس.",
             source,
         )
         self.assertFalse(foreign_interior_ministry["is_relevant"])

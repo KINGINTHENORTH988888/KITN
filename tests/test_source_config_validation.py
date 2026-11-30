@@ -10,11 +10,11 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class TestSelectActiveSources(unittest.TestCase):
-    def test_current_configuration_has_22_unique_enabled_sources(self):
+    def test_current_configuration_has_35_unique_enabled_sources(self):
         sources = json.loads((ROOT / "data" / "sources.json").read_text(encoding="utf-8"))
         active = _select_active_sources(sources)
-        self.assertEqual(len(active), 22)
-        self.assertEqual(len({source["id"] for source in active}), 22)
+        self.assertEqual(len(active), 35)
+        self.assertEqual(len({source["id"] for source in active}), 35)
 
     def test_rejects_non_boolean_enabled_flag(self):
         with self.assertRaisesRegex(ValueError, "enabled.*booléen"):

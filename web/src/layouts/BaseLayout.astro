@@ -82,7 +82,7 @@ const tAr = UI_TEXT.ar;
         <div class="footer-links">
           <a href="/veille" data-i18n="navWatch">{tFr.navWatch}</a>
           <a href="/bibliotheque" data-i18n="navLibrary">{tFr.navLibrary}</a>
-          <a href="/academy" data-i18n="navAcademy">{tFr.navAcademy}</a>
+          <a href="/concours-opportunites" data-i18n="navAcademy">{tFr.navAcademy}</a>
           <a href="/favoris" data-i18n="navFavorites">{tFr.navFavorites}</a>
         </div>
       </div>
@@ -373,4 +373,269 @@ const tAr = UI_TEXT.ar;
   .footer-links a:hover {
     color: var(--primary);
   }
+
+
+  /* KITN visual refinement — premium editorial feel with responsive navigation. */
+  body {
+    background:
+      radial-gradient(ellipse at 8% 0%, rgba(219, 234, 254, 0.72), transparent 34rem),
+      radial-gradient(ellipse at 100% 12%, rgba(204, 251, 241, 0.36), transparent 30rem),
+      var(--bg);
+  }
+
+  .site-header {
+    background: rgba(255, 255, 255, 0.88);
+    border-bottom-color: rgba(203, 213, 225, 0.72);
+    box-shadow: 0 8px 28px rgba(15, 23, 42, 0.035);
+  }
+
+  .header-inner {
+    min-height: 76px;
+    padding-block: 0.45rem;
+  }
+
+  .brand-mark {
+    width: 42px;
+    height: 42px;
+    border-radius: 13px;
+    box-shadow: 0 7px 16px rgba(29, 78, 216, 0.22);
+  }
+
+  .main-nav {
+    gap: 0.25rem;
+  }
+
+  .main-nav a {
+    border-radius: 999px;
+    padding: 0.55rem 0.9rem;
+    transition: color 160ms ease, background 160ms ease, transform 160ms ease;
+  }
+
+  .main-nav a:hover {
+    transform: translateY(-1px);
+  }
+
+  .main-nav a.active {
+    background: #eaf2ff;
+    box-shadow: inset 0 0 0 1px rgba(59, 130, 246, 0.12);
+  }
+
+  .lang-btn {
+    border-radius: 999px;
+    padding: 0.55rem 1rem;
+    transition: border-color 160ms ease, background 160ms ease, color 160ms ease;
+  }
+
+  .site-main {
+    padding-block: clamp(1.5rem, 3.5vw, 3rem) clamp(2.5rem, 5vw, 4.5rem);
+  }
+
+  .card {
+    border-color: rgba(203, 213, 225, 0.82);
+    border-radius: 20px;
+    box-shadow: 0 10px 32px rgba(15, 23, 42, 0.055);
+    transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+  }
+
+  .btn-primary,
+  .btn-secondary {
+    min-height: 44px;
+    border-radius: 999px;
+    padding-inline: 1.35rem;
+    transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease;
+  }
+
+  .btn-primary {
+    box-shadow: 0 8px 18px rgba(29, 78, 216, 0.18);
+  }
+
+  .btn-primary:hover,
+  .btn-secondary:hover {
+    transform: translateY(-2px);
+  }
+
+  .badge {
+    letter-spacing: 0.025em;
+  }
+
+  .hero.card {
+    position: relative;
+    overflow: hidden;
+    border-color: #d8e7fb;
+    border-radius: 26px;
+    background: linear-gradient(125deg, #ffffff 0%, #f1f6ff 58%, #e7f6f7 100%);
+    box-shadow: 0 18px 48px rgba(30, 64, 175, 0.085);
+  }
+
+  .hero.card::after {
+    content: '';
+    position: absolute;
+    width: 290px;
+    height: 290px;
+    inset-inline-end: -105px;
+    top: -145px;
+    border-radius: 50%;
+    border: 1px solid rgba(59, 130, 246, 0.15);
+    box-shadow: 0 0 0 28px rgba(59, 130, 246, 0.035), 0 0 0 58px rgba(59, 130, 246, 0.025);
+    pointer-events: none;
+  }
+
+  .hero h1,
+  .page-head h1 {
+    letter-spacing: -0.045em;
+    line-height: 1.12;
+  }
+
+  .hero h1 {
+    max-width: 16ch;
+    font-size: clamp(2rem, 4.2vw, 3.35rem);
+    font-weight: 800;
+  }
+
+  .hero-desc {
+    max-width: 58ch;
+    font-size: 1rem;
+    line-height: 1.75;
+  }
+
+  .stat-box {
+    border: 1px solid rgba(203, 213, 225, 0.62);
+    border-radius: 17px;
+    background: rgba(255, 255, 255, 0.76);
+    padding: 1.1rem;
+  }
+
+  .stat-box strong {
+    font-size: clamp(1.35rem, 2.5vw, 1.8rem);
+    letter-spacing: -0.04em;
+  }
+
+  .pole-card,
+  .doc-card,
+  .competition-card {
+    border-radius: 18px;
+  }
+
+  .pole-card:hover,
+  .doc-card:hover,
+  .competition-card:hover {
+    transform: translateY(-3px);
+    border-color: #bfdbfe;
+    box-shadow: 0 16px 38px rgba(15, 23, 42, 0.085);
+  }
+
+  .page-head {
+    margin-bottom: 1.5rem;
+  }
+
+  .page-head h1 {
+    font-size: clamp(1.9rem, 4vw, 2.8rem);
+    font-weight: 800;
+  }
+
+  .competition-tools {
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.92);
+  }
+
+  .competition-filters button {
+    border-radius: 999px;
+    transition: background 150ms ease, color 150ms ease, border-color 150ms ease;
+  }
+
+  .competition-list {
+    gap: 1rem;
+  }
+
+  .competition-card {
+    transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+  }
+
+  .site-footer {
+    background: rgba(255, 255, 255, 0.82);
+  }
+
+  @media (max-width: 760px) {
+    .header-inner {
+      gap: 0.65rem;
+      min-height: auto;
+      padding-block: 0.8rem;
+    }
+
+    .main-nav {
+      order: 3;
+      width: 100%;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      overscroll-behavior-inline: contain;
+      scrollbar-width: none;
+      padding-block: 0.2rem;
+    }
+
+    .main-nav::-webkit-scrollbar {
+      display: none;
+    }
+
+    .main-nav a {
+      flex: 0 0 auto;
+      font-size: 0.84rem;
+    }
+
+    .lang-btn {
+      margin-inline-start: auto;
+    }
+
+    .hero.card {
+      grid-template-columns: 1fr;
+      padding: 1.35rem;
+      border-radius: 21px;
+    }
+
+    .hero h1 {
+      max-width: 19ch;
+    }
+
+    .stats-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.65rem;
+    }
+
+    .stat-box {
+      padding: 0.85rem;
+    }
+
+    .poles-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .site-main {
+      padding-top: 1.4rem;
+    }
+  }
+
+  @media (max-width: 420px) {
+    .poles-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .footer-inner {
+      align-items: flex-start;
+    }
+
+    .footer-links {
+      gap: 0.7rem 1rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      scroll-behavior: auto !important;
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+    }
+  }
+
 </style>

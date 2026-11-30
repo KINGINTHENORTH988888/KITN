@@ -3062,3 +3062,14 @@ html, body { width: 100%; min-width: 0; overflow-x: clip; }
 .stats-source-note,.regional-methodology-note{display:none!important}
 
 .relation-label{display:inline-flex;align-items:center;padding:.2rem .55rem;border-radius:999px;background:#edf2ec;color:#47634e;font-size:.68rem;font-weight:600;white-space:nowrap}
+
+/* Editorial result cards: concise excerpt, expandable KITN summary, visible keywords. */
+.result-summary { margin:.9rem 0 .65rem; }
+.result-summary-label { display:block; margin-bottom:.35rem; color:#7b6b55; font-size:.68rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
+.result-resume { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:4; overflow:hidden; line-height:1.7; color:var(--text-muted,#59645d); }
+.result-read-more { margin-top:.35rem; }
+.result-read-more summary { display:inline-flex; color:#315d48; font-size:.82rem; font-weight:650; cursor:pointer; text-underline-offset:.2em; }
+.result-read-more[open] summary { margin-bottom:.45rem; }
+.result-read-more p { margin:.2rem 0 .7rem; white-space:pre-line; line-height:1.75; color:var(--text-muted,#59645d); }
+.result-keywords { display:flex; flex-wrap:wrap; gap:.35rem; margin:.55rem 0 .8rem; }
+.result-keyword { display:inline-flex; padding:.2rem .55rem; border:1px solid var(--border,#e3e7e2); border-radius:99px; color:#52685a; background:#f6f8f5; font-size:.68rem; }

@@ -6,7 +6,7 @@ export function isPubliclyVisibleItem(item, referenceDate) {
   if (item?.date_anomalie || item?.date_statut === "date_future_a_verifier") return false;
 
   const rawDate = String(item?.date_publication || "").trim();
-  const match = rawDate.match(/^(\\d{4})(?:-(\\d{2})(?:-(\\d{2}))?)?/);
+  const match = rawDate.match(/^(\d{4})(?:-(\d{2})(?:-(\d{2}))?)?/);
   if (!match) return true;
 
   const [, year, month, day] = match;

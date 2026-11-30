@@ -1355,6 +1355,18 @@ textarea {
 }
 
 
+.science-language-note {
+  grid-column: 1 / -1;
+  margin: 0 0 0.9rem;
+  padding: 0.8rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 0.65rem;
+  background: var(--surface-alt);
+  color: var(--muted);
+  font-size: 0.86rem;
+  line-height: 1.55;
+}
+
 .science-quality-note {
   margin: -0.25rem 0 0.9rem;
   color: var(--muted);

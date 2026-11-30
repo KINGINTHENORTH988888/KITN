@@ -59,7 +59,7 @@ test("les liens de navigation principaux ouvrent les rubriques", async ({ page }
 
 test("le pied de page propose des pages d'information réelles et bilingues", async ({ page }) => {
   await page.goto("/");
-  for (const section of ["mission", "methodologie", "conditions", "mentions", "confidentialite", "contact"]) {
+  for (const section of ["mission", "methodologie", "conditions", "mentions", "confidentialite", "cookies", "contact"]) {
     const link = page.locator(`.footer a[href="/pages/informations.html#${section}"]`);
     await expect(link, "lien de pied de page " + section).toBeVisible();
     await expect(link).toHaveAttribute("href", `/pages/informations.html#${section}`);

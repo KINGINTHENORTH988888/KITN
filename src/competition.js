@@ -136,7 +136,7 @@ export function getCompetitionDisplayNotices(items) {
       concours: {
         ...raw, administration, grade, posts, deadline, deadline_date: deadlineDate,
         exam_date: examDate, code, diploma, specialty, conditions, age,
-        matching: { categories, reasons: [], ...matching, categories },
+        matching: { categories, reasons: [], ...matching, categories, eligibility_certified: false },
         detail_url: raw.detail_url || item.url_publication || "",
         document_url: raw.document_url || item.pdf_direct || ""
       }

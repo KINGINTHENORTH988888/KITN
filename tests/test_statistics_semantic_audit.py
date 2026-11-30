@@ -81,6 +81,24 @@ class StatisticsSemanticAuditTests(unittest.TestCase):
         self.assertEqual(_period_kind("2024-T2"), "quarterly")
         self.assertEqual(_period_kind("2024-02-29"), "daily")
 
+    def test_rejects_impossible_calendar_periods(self):
+        self.assertEqual(_period_kind("2024-13"), "other")
+        self.assertEqual(_period_kind("2024-02-30"), "other")
+        self.assertEqual(_period_kind("2023-02-29"), "other")
+        self.assertEqual(_period_kind("2024/27"), "other")
+
+    def test_reports_malformed_history_rows_periods_and_values(self):
+        data = sample_dataset()
+        data["indicators"][0]["history"].extend([
+            {"year": "2024-13", "value": 1},
+            {"year": "2024-01", "value": "not-a-number"},
+            "malformed-row",
+        ])
+        report = audit_statistics_semantics(data)
+        self.assertEqual(report["observations"]["invalid_period"], 1)
+        self.assertEqual(report["observations"]["invalid_value"], 1)
+        self.assertEqual(report["observations"]["invalid_history_rows"], 1)
+
 
 if __name__ == "__main__":
     unittest.main()

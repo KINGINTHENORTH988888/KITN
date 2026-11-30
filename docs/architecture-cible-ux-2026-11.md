@@ -63,7 +63,7 @@ Les QCM, grands tableaux statistiques, filtres avancés et listes complètes res
 
 ## 7. Pages internes
 
-Chaque espace dispose de son propre titre, d'une introduction brève, de ses outils et de ses filtres. La première implémentation utilise des URL propres (`/maroc-en-chiffres`, `/veille`, `/etudes-recherche`, `/bibliotheque`, `/academy`) avec retour navigateur et fallback Cloudflare Pages. L'application reste techniquement une SPA Vite : les vues sont distinctes et adressables, mais ce ne sont pas encore des documents HTML autonomes.
+Chaque espace dispose de son propre titre, d'une introduction brève, de ses outils et de ses filtres. La première implémentation utilise des URL propres (`/maroc-en-chiffres`, `/veille`, `/etudes-recherche`, `/bibliotheque`, `/concours-opportunites`) avec retour navigateur et fallback Cloudflare Pages. L'application reste techniquement une SPA Vite : les vues sont distinctes et adressables, mais ce ne sont pas encore des documents HTML autonomes.
 
 Les publications mises en avant depuis l'accueil ouvrent désormais une page de lecture interne (`/publication/<id>`), avec métadonnées, résumé disponible, éventuelle analyse, citation et liens vers la source/DOI/PDF. Le texte intégral n'est pas inventé ni aspiré automatiquement : il ne sera reproduit que lorsque les droits ou la licence le permettent ; sinon KITN affiche une synthèse ou le résumé disponible et renvoie vers la source.
 
@@ -77,7 +77,7 @@ Ces fonctions ne sont pas des espaces publics. L'administration sert au pilotage
 2. Pages internes avec sous-navigation et filtres spécifiques.
 3. Pages de lecture des publications et règles de droits.
 4. Refonte visuelle détaillée de Maroc en chiffres.
-5. Intégration de la bibliothèque et de KITN Academy.
+5. Intégration de la bibliothèque et de Concours & opportunités.
 6. Tests desktop/mobile, français/arabe RTL, accessibilité, performance et non-régression.
 7. Publication uniquement après revue du rendu et validation des données.
 

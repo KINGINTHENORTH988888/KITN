@@ -106,7 +106,7 @@ const uniqueMonths = [
   <section class="page-head">
     <div>
       <h1 data-i18n="navWatch">{UI_TEXT.fr.navWatch}</h1>
-      <p class="muted" id="results-counter">
+      <p class="muted" id="results-counter" role="status" aria-live="polite" aria-atomic="true">
         {items.length} {UI_TEXT.fr.resultsCount}
       </p>
     </div>
@@ -115,7 +115,7 @@ const uniqueMonths = [
     </button>
   </section>
 
-  <section class="card filters-panel">
+  <section class="card filters-panel" aria-label="Filtres de recherche">
     <div class="filters-grid">
       <div class="filter-field full-span">
         <label for="f-search" data-i18n="searchPlaceholder">{UI_TEXT.fr.searchPlaceholder}</label>
@@ -207,7 +207,7 @@ const uniqueMonths = [
     </div>
   </section>
 
-  <section id="watch-list" class="results-grid"></section>
+  <section id="watch-list" class="results-grid" aria-label="Résultats de la veille" aria-live="polite"></section>
 
   <script
     is:inline
@@ -316,7 +316,7 @@ const uniqueMonths = [
       const t = uiText[lang];
       const favs = getFavs();
 
-      const q = (els.search?.value || '').trim().toLowerCase();
+      const q = (els.search?.value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
       const pole = els.pole?.value || '';
       const docType = els.type?.value || '';
       const itemLang = els.lang?.value || '';
@@ -623,11 +623,20 @@ const uniqueMonths = [
 
   .filters-panel {
     margin-bottom: 1.5rem;
+    scroll-margin-top: 1rem;
+  }
+
+  .filters-panel:focus-within {
+    border-color: color-mix(in srgb, var(--primary) 38%, var(--border));
+  }
+
+  #results-counter {
+    font-variant-numeric: tabular-nums;
   }
 
   .filters-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 1rem;
   }
 
@@ -649,6 +658,9 @@ const uniqueMonths = [
 
   .filter-field input,
   .filter-field select {
+    width: 100%;
+    min-width: 0;
+    min-height: 2.7rem;
     padding: 0.6rem 0.75rem;
     border-radius: 9px;
     border: 1px solid var(--border);
@@ -665,6 +677,7 @@ const uniqueMonths = [
   }
 
   :global(.item-card) {
+    min-width: 0;
     display: flex;
     flex-direction: column;
     gap: 0.65rem;
@@ -680,6 +693,7 @@ const uniqueMonths = [
 
   :global(.item-card h3) {
     margin: 0;
+    overflow-wrap: anywhere;
     font-size: 1.02rem;
     line-height: 1.4;
   }
@@ -691,6 +705,7 @@ const uniqueMonths = [
   :global(.item-meta),
   :global(.item-authors) {
     margin: 0;
+    overflow-wrap: anywhere;
     font-size: 0.83rem;
     color: var(--muted);
   }
@@ -723,7 +738,7 @@ const uniqueMonths = [
 
   @media (max-width: 900px) {
     .filters-grid {
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
     .results-grid {
       grid-template-columns: 1fr;
@@ -733,6 +748,23 @@ const uniqueMonths = [
   @media (max-width: 560px) {
     .filters-grid {
       grid-template-columns: 1fr;
+      gap: 0.8rem;
+    }
+
+    .health-panel,
+    .filters-panel {
+      padding: 1rem;
+    }
+
+    .page-head h1 {
+      font-size: 1.45rem;
+    }
+
+    :global(.item-actions > a),
+    :global(.item-actions > button) {
+      flex: 1 1 auto;
+      justify-content: center;
+      text-align: center;
     }
   }
 </style>

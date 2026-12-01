@@ -149,3 +149,5 @@ body:has(.editorial-themes) { background: var(--kitn-paper); }
 
 .home-search-jump { display: inline-grid; place-items: center; width: 40px; height: 40px; padding: 0; }
 .home-search-jump svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+.dossier-photo-credit { display: block; margin: 0 0 9px; color: rgba(255,255,255,.58); font-size: .67rem; }

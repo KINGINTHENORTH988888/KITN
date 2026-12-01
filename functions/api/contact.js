@@ -64,6 +64,10 @@ export async function onRequestPost({ request, env }) {
     return json({ message: "Le contenu de la demande est invalide." }, 400);
   }
 
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+    return json({ message: "Le contenu de la demande est invalide." }, 400);
+  }
+
   // Honeypot: reject automated submissions without revealing the trap.
   if (clean(payload.website, 200)) return json({ message: "Demande refusée." }, 400);
   const startedAt = Number(payload.startedAt);

@@ -46,7 +46,7 @@ test("regional statistics dashboard reports only regional series and localizes q
 
 test("global document search exposes safe, bilingual filters and verified public records", () => {
   assert.match(layout, /href="\/recherche"/);
-  assert.match(search, /fetch\\('\/data\/index\/search-index\\.json'/);
+  assert.ok(search.includes("fetch('/data/index/search-index.json'"));
   assert.match(search, /isPubliclyVisibleItem/);
   for (const id of ["global-query", "search-pole", "search-type", "search-language", "search-year", "search-sort"]) {
     assert.ok(search.includes(`id="${id}"`), `missing search control: ${id}`);

@@ -125,6 +125,7 @@ test("l’accueil minimaliste conserve les publications réelles et réduit les 
   const summaries = await page.locator(".home-featured-card > p").allTextContents();
   expect(summaries.every(summary => summary.trim().length > 0)).toBe(true);
   expect(summaries.every(summary => !/\\.{2,}$/.test(summary.trim()))).toBe(true);
+  await expect(page.locator(".home-featured-card").first().locator("> p")).toHaveText("Le président du CESE a rendu visite au président de la Chambre des représentants le 26 novembre 2026.");
   await expect(page.locator(".home-featured-all")).toBeVisible();
   await expect(page.locator(".dossier-card-content p, .dossier-meta, .dossier-photo-credit")).toHaveCount(0);
   const archTitles = await page.locator(".dossier-card-content h3").allTextContents();
@@ -186,6 +187,8 @@ test("l’accueil minimaliste conserve les publications réelles et réduit les 
   await expect(page.locator(".home-featured-card > p")).not.toContainText(/à M\.$/);
   const footerMark = page.locator(".footer-brand .brand-mark");
   await expect(footerMark).toHaveText("K");
+  await expect(page.locator(".footer-brand-name")).toHaveText("KITN");
+  await expect(page.locator(".footer-brand-name")).toBeVisible();
   await expect(footerMark).toHaveCSS("background-color", "rgb(20, 54, 43)");
   await expect(page.locator(".footer-brand .footer-independent, .footer-brand > button, .footer-brand > a:not(.brand), .footer-brand > span:not(.brand-mark)")).toHaveCount(0);
   const footerMarkSize = await footerMark.evaluate(el => ({ width: Math.round(el.getBoundingClientRect().width), height: Math.round(el.getBoundingClientRect().height) }));

@@ -2654,8 +2654,8 @@ function render() {
         time.dateTime = rawDate;
         time.textContent = rawDate;
       }
-      if (!time.textContent) time.textContent = lang === "ar" ? "تاريخ النشر قيد التحقق" : "Date à vérifier";
-      meta.append(category, time);
+      if (time.textContent) meta.append(category, time);
+      else meta.append(category);
       if (oldLabel) oldLabel.replaceWith(meta); else card.prepend(meta);
       const button = card.querySelector("[data-open-home-item]");
       const foot = document.createElement("div");

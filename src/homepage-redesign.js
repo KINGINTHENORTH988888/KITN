@@ -183,14 +183,11 @@ export function enhanceHomepage(options) {
     const rtl = getComputedStyle(track).direction === "rtl";
     const canScroll = track.scrollWidth > track.clientWidth + 4 && carouselCards.length > 1;
     controls.hidden = !canScroll;
-    const count = controls.querySelector(".editorial-carousel-count");
-    if (count) {
-      count.hidden = !canScroll;
-      count.textContent = canScroll
-        ? String(activeCardIndex + 1).padStart(2, "0") + " / " + String(carouselCards.length).padStart(2, "0")
-        : "";
+    if (!canScroll) {
+      const count = controls.querySelector(".editorial-carousel-count");
+      if (count) { count.hidden = true; count.textContent = ""; }
+      return;
     }
-    if (!canScroll) return;
     activeCardIndex = carouselCards.reduce((bestIndex, card, index) => {
       const rect = card.getBoundingClientRect();
       const distance = rtl ? Math.abs(trackRect.right - rect.right) : Math.abs(rect.left - trackRect.left);
@@ -198,6 +195,11 @@ export function enhanceHomepage(options) {
       const bestDistance = rtl ? Math.abs(trackRect.right - bestRect.right) : Math.abs(bestRect.left - trackRect.left);
       return distance < bestDistance ? index : bestIndex;
     }, 0);
+    const count = controls.querySelector(".editorial-carousel-count");
+    if (count) {
+      count.hidden = false;
+      count.textContent = String(activeCardIndex + 1).padStart(2, "0") + " / " + String(carouselCards.length).padStart(2, "0");
+    }
     const prev = controls.querySelector('[data-editorial-scroll="prev"]');
     const next = controls.querySelector('[data-editorial-scroll="next"]');
     if (prev) prev.disabled = activeCardIndex <= 0;

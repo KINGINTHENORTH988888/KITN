@@ -304,11 +304,11 @@ const uniqueMonths = [
             <article class="card item-card" data-content-lang="${escapeHtml(item.langue_originale)}">
               <div class="item-top">
                 <span class="badge">${escapeHtml(poleText)}</span>
-                <span class="badge badge-score">Score ${escapeHtml(item.score_pertinence)}</span>
+                <span class="badge badge-type">${escapeHtml(typeText)}</span>
               </div>
               <h3><a href="/fiche?id=${encodeURIComponent(item.id)}">${escapeHtml(item.titre_original)}</a></h3>
               <p class="item-meta">
-                ${escapeHtml(typeText)} • ${escapeHtml(item.source_nom)} • ${escapeHtml(item.date_publication || 'N/A')} • ${escapeHtml((item.langue_originale || '').toUpperCase())}
+                ${escapeHtml(item.source_nom || (lang === 'ar' ? 'المصدر غير محدد' : 'Source non renseignée'))} • ${escapeHtml(item.date_publication || (lang === 'ar' ? 'تاريخ غير محدد' : 'Date non précisée'))} • ${escapeHtml((item.langue_originale || '').toUpperCase())}
               </p>
               ${authorsText ? `<p class="item-authors">${escapeHtml(authorsText)}</p>` : ''}
               ${item.resume ? `<p class="item-resume">${escapeHtml(item.resume)}</p>` : ''}
@@ -535,4 +535,7 @@ const uniqueMonths = [
       text-align: center;
     }
   }
+
+  .badge-type { background:#f4f0e8; color:#705c3d; }
+
 </style>

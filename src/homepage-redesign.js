@@ -11,10 +11,18 @@ const GUIDE_ICONS = {
 };
 const dateLabel = (raw, lang) => {
   const value = String(raw || "").trim();
-  if (!/^\\d{4}-\\d{2}-\\d{2}/.test(value)) return "";
-  const date = new Date(value.slice(0, 10) + "T12:00:00Z");
-  if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== value.slice(0, 10)) return "";
-  return new Intl.DateTimeFormat(lang === "ar" ? "ar-MA" : "fr-MA", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(date);
+  const locale = lang === "ar" ? "ar-MA" : "fr-MA";
+  if (/^\\d{4}-\\d{2}-\\d{2}/.test(value)) {
+    const date = new Date(value.slice(0, 10) + "T12:00:00Z");
+    if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== value.slice(0, 10)) return "";
+    return new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(date);
+  }
+  const month = value.match(/^(\\d{4})-(\\d{2})$/);
+  if (month && Number(month[2]) >= 1 && Number(month[2]) <= 12) {
+    const date = new Date(Number(month[1]), Number(month[2]) - 1, 1, 12);
+    return new Intl.DateTimeFormat(locale, { month: "short", year: "numeric" }).format(date);
+  }
+  return /^\\d{4}$/.test(value) ? value : "";
 };
 const shortText = (value, limit = 170) => {
   const text = String(value || "").replace(/\\s+/g, " ").trim();
@@ -69,6 +77,9 @@ export function enhanceHomepage(options) {
     chapters.innerHTML = SPACE_ORDER.map((space, index) =>
       '<button type="button" data-space-id="' + space + '" class="' + (index === 0 ? "is-current" : "") + '"><span>0' + (index + 1) + '</span>' + labelFor(space) + '</button>'
     ).join("");
+    chapters.querySelectorAll("button").forEach((button) => button.addEventListener("click", () => {
+      chapters.querySelectorAll("button").forEach((entry) => entry.classList.toggle("is-current", entry === button));
+    }));
     hero.appendChild(chapters);
   }
 

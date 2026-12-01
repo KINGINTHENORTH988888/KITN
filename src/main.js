@@ -2099,7 +2099,8 @@ function render() {
         <div class="hero-art">
           <figure class="hero-photo">
             <img
-              src="https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/Bab_Bou_Jeloud_4.jpg/2560px-Bab_Bou_Jeloud_4.jpg"
+              src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b9/Bab_Bou_Jeloud_4.jpg/1600px-Bab_Bou_Jeloud_4.jpg"
+              onerror="this.onerror=null;this.src=\'https://commons.wikimedia.org/wiki/Special:FilePath/Bab_Bou_Jeloud_4.jpg?width=1600\';"
               alt="${lang === "ar" ? "باب بوجلود، أحد أشهر أبواب المدينة العتيقة بفاس" : "Bab Boujloud, porte emblématique de la médina de Fès"}"
               fetchpriority="high"
               decoding="async"
@@ -2436,16 +2437,16 @@ function render() {
         </div>
         <div class="footer-column">
           <h3>${lang === "ar" ? "حول المنصة" : "À propos"}</h3>
-          <a href="/pages/informations.html#mission">${lang === "ar" ? "رسالتنا" : "Notre mission"}</a>
-          <a href="/pages/informations.html#methodologie">${lang === "ar" ? "المصادر والمنهجية" : "Sources & méthodologie"}</a>
-          <a href="/pages/informations.html#conditions">${lang === "ar" ? "شروط الاستخدام" : "Conditions d’utilisation"}</a>
-          <a href="/pages/informations.html#mentions">${lang === "ar" ? "البيانات القانونية" : "Mentions légales"}</a>
+          <a href="/a-propos/">${lang === "ar" ? "حول KITN" : "À propos"}</a>
+          <a href="/sources-methodologie/">${lang === "ar" ? "المصادر والمنهجية" : "Sources & méthode éditoriale"}</a>
+          <a href="/conditions-utilisation/">${lang === "ar" ? "شروط الاستخدام" : "Conditions d’utilisation"}</a>
+          <a href="/mentions-legales/">${lang === "ar" ? "البيانات القانونية" : "Mentions légales"}</a>
         </div>
         <div class="footer-column">
           <h3>${lang === "ar" ? "الخصوصية والتواصل" : "Confidentialité & contact"}</h3>
-          <a href="/pages/informations.html#confidentialite">${lang === "ar" ? "الخصوصية" : "Confidentialité"}</a>
-          <a href="/pages/informations.html#cookies">${lang === "ar" ? "ملفات تعريف الارتباط" : "Cookies & préférences"}</a>
-          <a href="/pages/informations.html#contact">${lang === "ar" ? "اقتراح أو الإبلاغ عن خطأ" : "Suggestion / signaler une erreur"}</a>
+          <a href="/confidentialite/">${lang === "ar" ? "الخصوصية" : "Confidentialité"}</a>
+          <a href="/cookies/">${lang === "ar" ? "ملفات تعريف الارتباط" : "Cookies & préférences"}</a>
+          <a href="/contact/">${lang === "ar" ? "اقتراح أو الإبلاغ عن خطأ" : "Contact, suggestion ou signalement"}</a>
         </div>
         <div class="footer-column footer-column--note">
           <h3>${lang === "ar" ? "مبادئنا" : "Nos principes"}</h3>

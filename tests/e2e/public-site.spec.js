@@ -324,7 +324,7 @@ test("la prévisualisation haute fidélité KITN charge les données réelles et
 
   await page.locator('[data-filter="all"]').click();
   await page.locator("#searchInput").fill("Bank Al-Maghrib");
-  await page.locator("#searchForm button[type="submit"]').click();
+  await page.locator('#searchForm button[type="submit"]').click();
   await expect(page.locator(".feature-card").first()).toBeVisible();
 
   await page.locator("#lang").click();

@@ -9,6 +9,16 @@ const spaces = [
   { path: "/bibliotheque", heading: /bibliothèque|documents|المكتبة/i }
 ];
 
+test("les métadonnées sociales et le favicon sont servis par la build Vite", async ({ page, request }) => {
+  await page.goto("/");
+  await expect(page.locator('meta[property="og:site_name"]')).toHaveAttribute("content", "KITN");
+  await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute("content", "summary");
+  await expect(page.locator('link[rel="icon"]')).toHaveAttribute("href", "/favicon.svg");
+  const favicon = await request.get("/favicon.svg");
+  expect(favicon.status()).toBe(200);
+  expect(await favicon.text()).toContain("#174b3a");
+});
+
 test("les six espaces publics chargent une interface utile", async ({ page }) => {
   const pageErrors = [];
   page.on("pageerror", error => pageErrors.push(error.message));

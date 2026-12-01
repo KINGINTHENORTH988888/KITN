@@ -3493,3 +3493,33 @@ html, body { width: 100%; min-width: 0; overflow-x: clip; }
   .home-search-results { padding: 1rem; border-radius: .9rem; }
   .home-search-results-head { align-items: flex-start; }
 }
+
+
+.home-space-image.is-image-fallback { background:linear-gradient(135deg,#173d33 0%,#315d4d 58%,#b98243 100%); }
+.home-space-image.is-image-fallback::after {
+  content:"KITN · MAROC";
+  position:absolute;
+  inset:auto 1rem 1rem;
+  color:rgba(255,255,255,.88);
+  font-size:.7rem;
+  font-weight:850;
+  letter-spacing:.14em;
+}
+.home-space-image-credit {
+  position:absolute;
+  inset-inline-end:.65rem;
+  bottom:.55rem;
+  max-width:calc(100% - 4.5rem);
+  overflow:hidden;
+  padding:.28rem .45rem;
+  border:1px solid rgba(255,255,255,.2);
+  border-radius:.4rem;
+  background:rgba(8,22,18,.58);
+  color:rgba(255,255,255,.92);
+  font-size:.58rem;
+  line-height:1.25;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  backdrop-filter:blur(8px);
+}
+.home-space-image.is-image-fallback .home-space-image-credit { display:none; }

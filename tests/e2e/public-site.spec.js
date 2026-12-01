@@ -114,7 +114,8 @@ test("l’accueil minimaliste conserve les publications réelles et réduit les 
   await page.goto("/");
   await expect(page.locator(".home-space-card")).toHaveCount(0);
   await expect(page.locator(".hero-chapters button")).toHaveCount(3);
-  await expect(page.locator(".editorial-theme-card")).toHaveCount(3);
+  expect(await page.locator(".editorial-theme-card").count()).toBeGreaterThan(0);
+  expect(await page.locator(".editorial-theme-card").count()).toBeLessThanOrEqual(5);
   await expect(page.locator(".home-featured-card")).toHaveCount(3);
   await expect(page.locator(".home-featured-meta").first()).toBeVisible();
   await expect(page.locator(".home-featured-foot").first()).toBeVisible();

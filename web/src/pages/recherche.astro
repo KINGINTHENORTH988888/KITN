@@ -16,7 +16,7 @@ const query = Astro.url.searchParams.get('q') || '';
     <form id="global-search-form" class="search-form card" role="search">
       <label class="search-main-field" for="global-query">
         <span data-fr="Que souhaitez-vous trouver ?" data-ar="ما الذي تبحث عنه؟">Que souhaitez-vous trouver ?</span>
-        <input id="global-query" name="q" type="search" value={query} placeholder="Titre, thème, auteur, institution, mot-clé…" autocomplete="off" />
+        <input id="global-query" name="q" type="search" value={query} data-i18n-placeholder="searchPlaceholder" placeholder="Titre, thème, auteur, institution, mot-clé…" autocomplete="off" />
       </label>
       <button class="btn-primary" type="submit" data-fr="Rechercher" data-ar="بحث">Rechercher</button>
     </form>

@@ -50,6 +50,17 @@ def _norm(value: object) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
+def _has_meaningful_value(value: object) -> bool:
+    normalized = _norm(value)
+    missing_values = {
+        "n a", "na", "nd", "nc", "non renseigne", "non precise",
+        "non communique", "non disponible", "a confirmer", "a definir",
+        "inconnu", "inconnue", "غير محدد", "غير متوفر", "غير مذكور",
+        "غير معروف", "لم يحدد",
+    }
+    return bool(normalized) and normalized not in missing_values
+
+
 def _contains(text: str, tokens: tuple[str, ...]) -> list[str]:
     return [token for token in tokens if _norm(token) and re.search(r"(?<![a-z0-9\u0600-\u06FF])" + re.escape(_norm(token)) + r"(?![a-z0-9\u0600-\u06FF])", text)]
 
@@ -61,9 +72,7 @@ def classify_competition_notice(notice: dict) -> dict:
     administration = _norm(notice.get("administration"))
     diploma = _norm(notice.get("diploma"))
     specialty = _norm(notice.get("specialty"))
-    conditions = _norm(notice.get("conditions"))
     combined = " ".join((title, grade, administration))
-    full_requirements = " ".join((diploma, specialty, conditions))
 
     categories = []
     has_admin_second_grade = bool(_contains(combined, tuple(_norm(x) for x in ADMIN_GRADE_TOKENS)))
@@ -106,14 +115,17 @@ def classify_competition_notice(notice: dict) -> dict:
     specialty_hits = _contains(specialty, tuple(_norm(x) for x in PROFILE["specialities"]))
     review_specialty_hits = _contains(specialty, tuple(_norm(x) for x in REVIEW_SPECIALITIES))
     profile_match = bool(specialty_hits)
-    specialty_missing = not specialty.strip()
+    diploma_missing = not _has_meaningful_value(notice.get("diploma"))
+    specialty_missing = not _has_meaningful_value(notice.get("specialty"))
+    grade_missing = not _has_meaningful_value(notice.get("grade"))
+    administration_missing = not _has_meaningful_value(notice.get("administration"))
     reasons = []
     if categories:
         reasons.append("Catégorie ciblée : " + ", ".join(categories))
-    if not degree_present:
-        reasons.append("Niveau de diplôme requis non confirmé dans les informations extraites")
-    if not full_requirements.strip():
-        reasons.append("Diplôme et spécialité non renseignés ou non extraits")
+    if not degree_present and not diploma_missing:
+        reasons.append("Niveau de diplôme extrait non confirmé comme compatible avec le profil")
+    if diploma_missing or specialty_missing:
+        reasons.append("Diplôme et/ou spécialité non renseignés ou non extraits")
     elif profile_match:
         reasons.append("Spécialité compatible détectée : " + ", ".join(specialty_hits))
     elif review_specialty_hits:
@@ -122,14 +134,26 @@ def classify_competition_notice(notice: dict) -> dict:
         reasons.append("Aucune spécialité compatible confirmée dans le champ de spécialité officiel")
 
     priority_categories = {"administrateur_echelle_11", "irat", "commissaire_dgsn"}
-    if not priority_categories.intersection(categories):
+    # Missing evidence is not evidence of ineligibility. Route every notice with
+    # incomplete essential fields to manual review before evaluating profile fit.
+    essential_metadata_missing = (
+        grade_missing
+        or administration_missing
+        or diploma_missing
+        or specialty_missing
+    )
+    if essential_metadata_missing:
+        status = "a_verifier"
+        score = 45
+        reasons.append("Une ou plusieurs informations essentielles (grade, administration, diplôme, spécialité) sont absentes ou non extraites")
+    elif not priority_categories.intersection(categories):
         status = "hors_profil"
         score = 0
         if categories:
             reasons.append("Concours administratif générique hors des catégories prioritaires")
-    elif not full_requirements.strip() or not degree_present or specialty_missing:
-        status = "a_verifier"
-        score = 45
+    elif not degree_present:
+        status = "hors_profil"
+        score = 20
     elif profile_match:
         status = "correspondance_forte"
         score = 90 if "administrateur_echelle_11" in categories else 80

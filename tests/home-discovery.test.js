@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getHomeFeaturedItems } from "../src/home-discovery.js";
+import { countVisibleItemsForSpace, getHomeFeaturedItems } from "../src/home-discovery.js";
 
 const item = (id, space, date) => ({ id, space, date_publication: date });
 
@@ -30,4 +30,19 @@ test("fills remaining homepage slots without repeating an item or space", () => 
 test("handles empty input and invalid limits safely", () => {
   assert.deepEqual(getHomeFeaturedItems(null), []);
   assert.deepEqual(getHomeFeaturedItems([item("x", "veille", "2026-11-25")], { limit: 0 }), []);
+});
+
+test("counts homepage space totals only in the active interface language", () => {
+  const items = [
+    { id: "fr1", space: "science", lang: "fr", visible: true },
+    { id: "fr2", space: "science", lang: "fr", visible: false },
+    { id: "en1", space: "science", lang: "en", visible: true },
+    { id: "ar1", space: "science", lang: "ar", visible: true },
+    { id: "stats", space: "chiffres", lang: "fr", visible: true }
+  ];
+  const options = { space: "science", getSpace: (item) => item.space, isVisible: (item) => item.visible };
+  assert.equal(countVisibleItemsForSpace(items, { ...options, isInLanguage: (item) => item.lang === "fr" }), 1);
+  assert.equal(countVisibleItemsForSpace(items, { ...options, isInLanguage: (item) => item.lang === "ar" }), 1);
+  assert.equal(countVisibleItemsForSpace(items, { ...options, isInLanguage: (item) => item.lang === "en" }), 1);
+  assert.equal(countVisibleItemsForSpace(items, { ...options, space: "missing" }), 0);
 });

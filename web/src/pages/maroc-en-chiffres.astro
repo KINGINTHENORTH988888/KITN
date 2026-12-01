@@ -1,0 +1,140 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { loadRegionalStatistics } from '../lib/data';
+
+const dataset = loadRegionalStatistics();
+const regionalSeries = dataset.series.filter((item) => item.geography_level === 'region');
+const indicators = [...new Map(regionalSeries.map((item) => [item.indicator_code, {
+  code: item.indicator_code,
+  label_fr: item.label_fr,
+  label_ar: item.label_ar || item.label_fr,
+  unit_fr: item.unit_fr,
+  unit_ar: item.unit_ar || item.unit_fr,
+  methodology_break: Boolean(item.methodology_break),
+  methodology_note_fr: item.methodology_note_fr || '',
+  methodology_note_ar: item.methodology_note_ar || ''
+}])).values()];
+const regionsCount = new Set(regionalSeries.map((item) => item.geography_code)).size;
+const qualityLabels: Record<string, { fr: string; ar: string }> = {
+  standard: { fr: 'Standard', ar: 'عادي' },
+  medium_significance: { fr: 'Significativité moyenne', ar: 'دلالة إحصائية متوسطة' },
+  not_available: { fr: 'Non disponible', ar: 'غير متاح' },
+  insufficient_significance: { fr: 'Significativité insuffisante', ar: 'دلالة إحصائية غير كافية' }
+};
+const firstIndicator = indicators[0]?.code || '';
+const formattedDate = dataset.generated_at ? dataset.generated_at.slice(0, 10) : '—';
+---
+
+<BaseLayout title="Maroc en chiffres" activeNav="numbers" description="Indicateurs régionaux du Maroc issus des publications du Haut-Commissariat au Plan.">
+  <section class="page-head">
+    <div>
+      <span class="eyebrow" data-fr="OBSERVATOIRE STATISTIQUE" data-ar="المرصد الإحصائي">OBSERVATOIRE STATISTIQUE</span>
+      <h1 data-fr="Maroc en chiffres" data-ar="المغرب بالأرقام">Maroc en chiffres</h1>
+      <p class="muted" data-fr="Indicateurs régionaux documentés : emploi, chômage, pauvreté, vulnérabilité et fécondité." data-ar="مؤشرات جهوية موثقة: التشغيل والبطالة والفقر والهشاشة والخصوبة.">Indicateurs régionaux documentés : emploi, chômage, pauvreté, vulnérabilité et fécondité.</p>
+    </div>
+    <a class="btn-secondary" href="https://www.hcp.ma/" target="_blank" rel="noopener noreferrer">HCP · Source officielle ↗</a>
+  </section>
+
+  <section class="summary-grid">
+    <article class="card summary-card"><strong>{regionalSeries.length}</strong><span data-fr="Séries régionales" data-ar="سلسلة جهوية">Séries régionales</span></article>
+    <article class="card summary-card"><strong>{indicators.length}</strong><span data-fr="Indicateurs" data-ar="مؤشرات">Indicateurs</span></article>
+    <article class="card summary-card"><strong>{regionsCount}</strong><span data-fr="Régions couvertes" data-ar="جهة مشمولة">Régions couvertes</span></article>
+    <article class="card summary-card"><strong>{formattedDate}</strong><span data-fr="Dernière génération du jeu" data-ar="تاريخ إعداد البيانات">Dernière génération du jeu</span></article>
+  </section>
+
+  {indicators.length > 0 ? (
+    <section class="card data-panel">
+      <div class="panel-head">
+        <div>
+          <h2 data-fr="Comparer les régions" data-ar="مقارنة الجهات">Comparer les régions</h2>
+          <p class="muted" data-fr="Choisissez un indicateur pour afficher sa dernière observation disponible par région." data-ar="اختر مؤشراً لعرض آخر قيمة متاحة حسب الجهة.">Choisissez un indicateur pour afficher sa dernière observation disponible par région.</p>
+        </div>
+        <label for="indicator-select" data-fr="Indicateur" data-ar="المؤشر">Indicateur</label>
+        <select id="indicator-select">
+          {indicators.map((item) => <option value={item.code} selected={item.code === firstIndicator} data-fr={item.label_fr} data-ar={item.label_ar}>{item.label_fr}</option>)}
+        </select>
+      </div>
+
+      {indicators.map((item) => item.methodology_break ? (
+        <aside class="method-note" data-indicator-note={item.code}>
+          <strong data-fr="Note méthodologique" data-ar="ملاحظة منهجية">Note méthodologique</strong>
+          <p data-fr={item.methodology_note_fr} data-ar={item.methodology_note_ar}>{item.methodology_note_fr}</p>
+        </aside>
+      ) : null)}
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th data-fr="Région" data-ar="الجهة">Région</th>
+            <th data-fr="Valeur la plus récente" data-ar="أحدث قيمة">Valeur la plus récente</th>
+            <th data-fr="Période" data-ar="الفترة">Période</th>
+            <th data-fr="Qualité" data-ar="الجودة">Qualité</th>
+          </tr></thead>
+          <tbody>
+            {regionalSeries.map((item) => (
+              <tr data-indicator-row={item.indicator_code} hidden={item.indicator_code !== firstIndicator}>
+                <th scope="row"><span data-fr={item.geography_name_fr} data-ar={item.geography_name_ar || item.geography_name_fr}>{item.geography_name_fr}</span></th>
+                <td class="value">{item.latest.value === null ? '—' : item.latest.value.toLocaleString('fr-FR')} <small data-fr={item.unit_fr} data-ar={item.unit_ar || item.unit_fr}>{item.unit_fr}</small></td>
+                <td>{item.latest.year}</td>
+                <td data-fr={qualityLabels[item.latest.quality_flag]?.fr || item.latest.quality_flag || '—'} data-ar={qualityLabels[item.latest.quality_flag]?.ar || item.latest.quality_flag || '—'}>{qualityLabels[item.latest.quality_flag]?.fr || item.latest.quality_flag || '—'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="source-note"><span data-fr="Source des séries :" data-ar="مصدر السلاسل:">Source des séries :</span> Haut-Commissariat au Plan. <span data-fr="Chaque série conserve sa période, son unité et son lien de provenance." data-ar="تحتفظ كل سلسلة بفترتها ووحدتها ورابط مصدرها.">Chaque série conserve sa période, son unité et son lien de provenance.</span></p>
+      <div class="source-links">
+        {indicators.map((indicator) => { const source = regionalSeries.find((item) => item.indicator_code === indicator.code); return source ? <a href={source.source_url} target="_blank" rel="noopener noreferrer" data-indicator={indicator.code} hidden={indicator.code !== firstIndicator} data-fr={source.source_name} data-ar={source.source_name_ar || source.source_name}>{source.source_name} ↗</a> : null; })}
+      </div>
+    </section>
+  ) : (
+    <section class="card empty-state">
+      <h2 data-fr="Données momentanément indisponibles" data-ar="البيانات غير متاحة مؤقتاً">Données momentanément indisponibles</h2>
+      <p class="muted" data-fr="Le jeu statistique régional n’a pas pu être chargé. Aucun indicateur n’est inventé ou affiché sans source." data-ar="تعذر تحميل البيانات الإحصائية الجهوية. لن يتم عرض أي مؤشر دون مصدر موثق.">Le jeu statistique régional n’a pas pu être chargé. Aucun indicateur n’est inventé ou affiché sans source.</p>
+    </section>
+  )}
+</BaseLayout>
+
+<script>
+  const selector = document.querySelector<HTMLSelectElement>('#indicator-select');
+  const rows = [...document.querySelectorAll<HTMLTableRowElement>('[data-indicator-row]')];
+  const notes = [...document.querySelectorAll<HTMLElement>('[data-indicator-note]')];
+  const sourceLinks = document.querySelector('.source-links');
+  function updateIndicator() {
+    const selected = selector?.value || '';
+    rows.forEach((row) => { row.hidden = row.dataset.indicatorRow !== selected; });
+    notes.forEach((note) => { note.hidden = note.dataset.indicatorNote !== selected; });
+    sourceLinks?.querySelectorAll('a').forEach((link) => { (link as HTMLAnchorElement).hidden = (link as HTMLAnchorElement).dataset.indicator !== selected; });
+  }
+  selector?.addEventListener('change', updateIndicator);
+  updateIndicator();
+</script>
+
+<style>
+  .page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-bottom:1.4rem}
+  .page-head h1{margin:.2rem 0;font-size:clamp(1.65rem,3vw,2.2rem)}
+  .muted{margin:.25rem 0 0;color:var(--muted);line-height:1.6;max-width:760px}
+  .eyebrow{font-size:.72rem;font-weight:800;letter-spacing:.12em;color:var(--primary)}
+  .summary-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.8rem;margin-bottom:1.2rem}
+  .summary-card{display:flex;flex-direction:column;gap:.25rem;padding:1rem}
+  .summary-card strong{font-size:1.65rem;line-height:1.2;font-variant-numeric:tabular-nums}
+  .summary-card span{font-size:.82rem;color:var(--muted)}
+  .data-panel{padding:1.2rem;min-width:0}
+  .panel-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(100px,auto) minmax(220px,340px);align-items:end;gap:.8rem;margin-bottom:1rem}
+  .panel-head h2{margin:0;font-size:1.2rem}
+  .panel-head label{font-size:.84rem;font-weight:650}
+  .panel-head select{width:100%;min-height:44px;padding:.6rem;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text)}
+  .method-note{padding:.85rem 1rem;margin:0 0 1rem;border-inline-start:4px solid var(--primary);background:var(--surface-alt);border-radius:8px}
+  .method-note[hidden],tr[hidden]{display:none}
+  .method-note p{margin:.3rem 0 0;line-height:1.55;font-size:.88rem}
+  .table-wrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;min-width:560px}
+  th,td{text-align:start;padding:.75rem .65rem;border-bottom:1px solid var(--border);font-size:.88rem}
+  thead th{font-size:.76rem;color:var(--muted);font-weight:700}
+  .value{font-weight:750;font-variant-numeric:tabular-nums}
+  .value small{font-weight:500;color:var(--muted)}
+  .source-note{margin:1rem 0 .3rem;color:var(--muted);font-size:.82rem;line-height:1.5}
+  .source-links a{font-size:.84rem}
+  .empty-state{padding:1.3rem}
+  @media(max-width:760px){.summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.panel-head{grid-template-columns:1fr}.data-panel{padding:1rem}}
+</style>

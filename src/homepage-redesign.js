@@ -94,13 +94,13 @@ export function enhanceHomepage(options) {
     filterBar.setAttribute("role", "group");
     filterBar.setAttribute("aria-label", t("Filtrer les contenus", "تصفية المحتويات"));
     const filters = [["all",t("Tout","الكل")],["chiffres",t("Chiffres","الأرقام")],["veille",t("Veille","الرصد")],["science",t("Recherche","البحث")],["bibliotheque",t("Bibliothèque","المكتبة")],["academy",t("Concours","المباريات")]];
-    filterBar.innerHTML = filters.map((item,index) => '<button type="button" class="home-featured-filter' + (index===0?' is-active':'') + '" data-filter="' + item[0] + '" aria-pressed="' + (index===0?'true':'false') + '">' + item[1] + '</button>').join("");
+    filterBar.innerHTML = filters.map((item,index) => '<button type="button" class="home-featured-filter' + (index===0?' is-active':'') + '" data-home-feature-filter="' + item[0] + '" aria-pressed="' + (index===0?'true':'false') + '">' + item[1] + '</button>').join("");
     featuredGrid.insertAdjacentElement("beforebegin", filterBar);
     const featuredCards = Array.from(featuredGrid.querySelectorAll(".home-featured-card"));
     featuredCards.forEach((card,index) => { card.dataset.space = resolveSpace(featuredItems[index] || {}); });
-    filterBar.querySelectorAll("[data-filter]").forEach((button) => {
+    filterBar.querySelectorAll("[data-home-feature-filter]").forEach((button) => {
       button.addEventListener("click", () => {
-        const selected = button.getAttribute("data-filter") || "all";
+        const selected = button.getAttribute("data-home-feature-filter") || "all";
         filterBar.querySelectorAll("button").forEach((entry) => {
           const active = entry === button;
           entry.classList.toggle("is-active", active);

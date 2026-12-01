@@ -2629,6 +2629,7 @@ function render() {
 
   }
   if (!isDedicatedSpace && !activeArticleItem) {
+    // The homepage module assembles image-led dossiers and source-backed metadata after the core SPA render.
     enhanceHomepage({
       lang,
       searchQuery,

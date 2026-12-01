@@ -177,11 +177,12 @@ const query = Astro.url.searchParams.get('q') || '';
     for (const item of filtered.slice(0, 80)) {
       const card = document.createElement('article');
       card.className = 'card search-result-card';
-      card.dataset.contentLang = item.langue_originale || 'unknown';
+      card.dataset.sourceLanguage = item.langue_originale || 'unknown';
       const badges = document.createElement('div');
       badges.className = 'search-result-badges';
       appendText(badges, 'span', 'badge', poleLabels[item.pole]?.[getLang()] || item.pole || localized('Domaine non précisé', 'مجال غير محدد'));
       appendText(badges, 'span', 'badge badge-type', typeLabels[item.type_document]?.[getLang()] || item.type_document || localized('Type non précisé', 'نوع غير محدد'));
+      appendText(badges, 'span', 'badge badge-language', String(item.langue_originale || '').toUpperCase());
       card.append(badges);
       const title = document.createElement('h2');
       const link = document.createElement('a');
@@ -276,7 +277,7 @@ const query = Astro.url.searchParams.get('q') || '';
   .search-results { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; }
   .search-result-card { display:flex; flex-direction:column; align-items:flex-start; gap:.7rem; min-width:0; padding:1.15rem; }
   .search-result-badges { display:flex; flex-wrap:wrap; gap:.4rem; }
-  .badge-type { background:#f4f0e8; color:#705c3d; }
+  .badge-type { background:#f4f0e8; color:#705c3d; }\n  .badge-language { background:#edf2f5; color:#475569; }
   .search-result-card h2 { margin:0; font-size:1.02rem; line-height:1.5; overflow-wrap:anywhere; }
   .search-result-card h2 a:hover { color:#315d48; }
   .search-result-meta { margin:0; color:var(--muted); font-size:.78rem; }

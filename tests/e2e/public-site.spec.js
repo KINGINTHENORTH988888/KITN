@@ -92,6 +92,7 @@ test("les liens de navigation principaux ouvrent réellement les rubriques", asy
     await expect(page).toHaveURL(new RegExp(path.replaceAll("/", "\\/") + "$"));
     await expect(page.locator("#app")).not.toBeEmpty();
   }
+  await page.goto("/");
   await expect(page.locator(".home-search-strip")).toBeVisible();
   await expect(page.locator("#home-search-form")).toBeVisible();
   await expect(page.locator(".hero #home-search-form")).toHaveCount(0);

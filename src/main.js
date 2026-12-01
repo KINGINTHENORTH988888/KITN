@@ -1881,18 +1881,18 @@ const SPACE_VISUALS = {
     url: "https://www.pexels.com/photo/hassan-tower-in-rabat-morocco-with-architectural-details-35839272/"
   },
   science: {
-    src: "https://images.pexels.com/photos/6550123/pexels-photo-6550123.jpeg?auto=compress&cs=tinysrgb&w=1200",
-    altFr: "Étudiant consultant des ouvrages et travaillant sur ordinateur dans une bibliothèque",
-    altAr: "طالب يطالع الكتب ويعمل على الحاسوب داخل مكتبة",
-    credit: "Tima Miroshnichenko · Pexels",
-    url: "https://www.pexels.com/photo/a-man-reading-a-book-in-the-library-6550123/"
+    src: "https://images.pexels.com/photos/16049500/pexels-photo-16049500.jpeg?auto=compress&cs=tinysrgb&w=3840",
+    altFr: "Cour intérieure de l’université Al Quaraouiyine à Fès, patrimoine universitaire marocain",
+    altAr: "ساحة جامعة القرويين بفاس، من التراث الجامعي المغربي",
+    credit: "Laura Colli · Pexels",
+    url: "https://www.pexels.com/photo/university-of-al-qarawiyyin-in-fez-morocco-16049500/"
   },
   bibliotheque: {
-    src: "https://images.pexels.com/photos/17428653/pexels-photo-17428653/free-photo-of-reading-room-in-library.jpeg?auto=compress&cs=tinysrgb&w=1200",
-    altFr: "Salle de lecture avec tables en bois et rayonnages",
-    altAr: "قاعة مطالعة تضم طاولات خشبية ورفوفاً للكتب",
-    credit: "Titchenko Valeria · Pexels",
-    url: "https://www.pexels.com/photo/reading-room-in-library-17428653/"
+    src: "https://images.pexels.com/photos/30752163/pexels-photo-30752163.jpeg?auto=compress&cs=tinysrgb&w=3840",
+    altFr: "Rayonnages de livres dans une bibliothèque à Fès, Maroc",
+    altAr: "رفوف كتب داخل مكتبة بمدينة فاس في المغرب",
+    credit: "Moussa Idrissi · Pexels · 4800 × 3200 px",
+    url: "https://www.pexels.com/photo/colorful-library-bookshelf-in-fes-library-30752163/"
   },
   academy: {
     src: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/88/Moroccan_Parliament_Building.jpg/1280px-Moroccan_Parliament_Building.jpg",

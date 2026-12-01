@@ -3142,3 +3142,9 @@ html, body { width: 100%; min-width: 0; overflow-x: clip; }
     transition-duration: .01ms !important;
   }
 }
+
+/* Keep the skip-link destination visibly focused after keyboard navigation. */
+#main-content:focus-visible {
+  outline: 3px solid #d8a35e;
+  outline-offset: 4px;
+}

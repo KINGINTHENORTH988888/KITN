@@ -44,18 +44,20 @@ test("le site reste utilisable sur les écrans mobiles étroits et standards", a
   }
 });
 
-test("les liens de navigation principaux ouvrent les rubriques", async ({ page }) => {
+test("les liens de navigation principaux ouvrent réellement les rubriques", async ({ page }) => {
   await page.goto("/");
   for (const [label, path] of [
-    ["Actualité & veille", "/veille"],
+    ["Veille", "/veille"],
     ["Études & recherche", "/etudes-recherche"],
     ["Maroc en chiffres", "/maroc-en-chiffres"],
-    ["Concours & opportunités", "/concours-opportunites"],
+    ["Concours", "/concours-opportunites"],
     ["Bibliothèque", "/bibliotheque"]
   ]) {
-    await page.goto(path);
-    await expect(page.locator("#app")).not.toBeEmpty();
+    const link = page.locator(`#main-nav a[href="${path}"]`).first();
+    await expect(link, "lien de navigation visible : " + label).toBeVisible();
+    await link.click();
     await expect(page).toHaveURL(new RegExp(path.replaceAll("/", "\\/") + "$"));
+    await expect(page.locator("#app")).not.toBeEmpty();
   }
 });
 

@@ -2622,48 +2622,7 @@ function render() {
         if (card) cardGrid.appendChild(card);
       });
     }
-    // Make date, category and institution visible before a reader opens a featured item.
-    app.querySelectorAll(".home-featured-card").forEach((card, index) => {
-      const item = homeFeaturedItems[index];
-      if (!item || card.querySelector(".home-featured-meta")) return;
-      const oldLabel = card.querySelector(".mini-label");
-      const meta = document.createElement("div");
-      meta.className = "home-featured-meta";
-      const category = document.createElement("span");
-      category.className = "home-featured-category";
-      category.textContent = oldLabel?.textContent || (lang === "ar" ? "منشور" : "Publication");
-      const time = document.createElement("time");
-      const rawDate = String(item.date_publication || "").trim();
-      const fullDate = rawDate.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-      const monthDate = rawDate.match(/^(\d{4})-(\d{2})$/);
-      const yearDate = rawDate.match(/^(\d{4})$/);
-      const locale = lang === "ar" ? "ar-MA" : "fr-MA";
-      if (fullDate) {
-        const date = new Date(Number(fullDate[1]), Number(fullDate[2]) - 1, Number(fullDate[3]), 12);
-        if (!Number.isNaN(date.getTime()) && date.getFullYear() === Number(fullDate[1]) && date.getMonth() === Number(fullDate[2]) - 1 && date.getDate() === Number(fullDate[3])) {
-          time.dateTime = rawDate;
-          time.textContent = new Intl.DateTimeFormat(locale, { day: "2-digit", month: "short", year: "numeric" }).format(date);
-        }
-      } else if (monthDate && Number(monthDate[2]) >= 1 && Number(monthDate[2]) <= 12) {
-        const date = new Date(Number(monthDate[1]), Number(monthDate[2]) - 1, 1, 12);
-        time.dateTime = rawDate;
-        time.textContent = new Intl.DateTimeFormat(locale, { month: "short", year: "numeric" }).format(date);
-      } else if (yearDate) {
-        time.dateTime = rawDate;
-        time.textContent = rawDate;
-      }
-      if (time.textContent) meta.append(category, time);
-      else meta.append(category);
-      if (oldLabel) oldLabel.replaceWith(meta); else card.prepend(meta);
-      const button = card.querySelector("[data-open-home-item]");
-      const foot = document.createElement("div");
-      foot.className = "home-featured-foot";
-      const source = document.createElement("span");
-      source.textContent = item.source_nom || item.revue_ou_institution || (lang === "ar" ? "المصدر غير محدد" : "Source non précisée");
-      if (button) { button.textContent = (lang === "ar" ? "عرض المزيد" : "Afficher la suite") + " →"; foot.append(source, button); }
-      else foot.append(source);
-      card.appendChild(foot);
-    });
+
   }
   if (!isDedicatedSpace && !activeArticleItem) {
     enhanceHomepage({

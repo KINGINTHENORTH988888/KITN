@@ -128,7 +128,22 @@ test("l’accueil minimaliste conserve les publications réelles et réduit les 
   await expect(page.locator(".home-featured-all")).toBeVisible();
   await expect(page.locator(".dossier-card-content p, .dossier-meta, .dossier-photo-credit")).toHaveCount(0);
   const archTitles = await page.locator(".dossier-card-content h3").allTextContents();
-  expect(archTitles.every(title => title.trim().length > 0)).toBe(true);
+  expect(archTitles).toEqual(["L’actualité à comprendre", "Les chiffres du Maroc", "Études & perspectives", "Les ressources de référence", "Concours & opportunités"].slice(0, archTitles.length));
+  expect(archTitles.every(title => title.trim().length > 0 && !/…|\\.{3}$/.test(title))).toBe(true);
+  const archTrack = page.locator(".editorial-theme-grid");
+  const archFrame = await archTrack.evaluate(el => {
+    const frame = el.getBoundingClientRect();
+    const visible = [...el.querySelectorAll(".editorial-theme-card")].filter(card => {
+      const rect = card.getBoundingClientRect();
+      return rect.right > frame.left + 2 && rect.left < frame.right - 2;
+    });
+    return { frameLeft: frame.left, frameRight: frame.right, visible: visible.map(card => {
+      const rect = card.getBoundingClientRect();
+      return { left: rect.left, right: rect.right };
+    }) };
+  });
+  expect(archFrame.visible.length).toBeGreaterThan(0);
+  expect(archFrame.visible.every(card => card.left >= archFrame.frameLeft - 1 && card.right <= archFrame.frameRight + 1)).toBe(true);
   const archTitleStyle = await page.locator(".dossier-card-content h3").first().evaluate(el => {
     const style = getComputedStyle(el);
     return { wordBreak: style.wordBreak, overflowWrap: style.overflowWrap, hyphens: style.hyphens };
@@ -148,10 +163,19 @@ test("l’accueil minimaliste conserve les publications réelles et réduit les 
     expect(positions.sourceLeft).toBeGreaterThanOrEqual(positions.footerLeft - 1);
     expect(positions.actionRight).toBeLessThanOrEqual(positions.footerRight + 1);
   }
+  const featuredStyles = await featuredCards.evaluateAll(cards => cards.map(card => {
+    const style = getComputedStyle(card);
+    return { borderColor: style.borderTopColor, borderWidth: style.borderTopWidth, background: style.backgroundColor };
+  }));
+  expect(new Set(featuredStyles.map(style => JSON.stringify(style))).size).toBe(1);
   const footerMark = page.locator(".footer-brand .brand-mark");
   await expect(footerMark).toHaveText("K");
   const footerMarkSize = await footerMark.evaluate(el => ({ width: Math.round(el.getBoundingClientRect().width), height: Math.round(el.getBoundingClientRect().height) }));
-  expect(footerMarkSize).toEqual({ width: 32, height: 32 });
+  expect(footerMarkSize).toEqual({ width: 37, height: 37 });
+  await expect(page.locator(".footer-independent")).toHaveCount(0);
+  const headerMark = page.locator(".topbar .brand-mark");
+  const headerMarkSize = await headerMark.evaluate(el => ({ width: Math.round(el.getBoundingClientRect().width), height: Math.round(el.getBoundingClientRect().height) }));
+  expect(footerMarkSize).toEqual(headerMarkSize);
 });
 
 test("l’accueil expose un carrousel en arche, trois chapitres et quatre repères minimalistes", async ({ page }) => {

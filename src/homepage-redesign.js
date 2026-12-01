@@ -1,3 +1,5 @@
+import "./homepage-minimal.css";
+
 const SPACE_ORDER = ["chiffres", "veille", "science", "bibliotheque", "academy"];
 const SPACE_LABELS = {
   fr: { chiffres: "Maroc en chiffres", veille: "Actualité & veille", science: "Études & recherche", bibliotheque: "Bibliothèque", academy: "Concours & opportunités" },
@@ -19,8 +21,7 @@ const dateLabel = (raw, lang) => {
   }
   const month = value.match(/^(\d{4})-(\d{2})$/);
   if (month && Number(month[2]) >= 1 && Number(month[2]) <= 12) {
-    const date = new Date(Number(month[1]), Number(month[2]) - 1, 1, 12);
-    return new Intl.DateTimeFormat(locale, { month: "short", year: "numeric" }).format(date);
+    return new Intl.DateTimeFormat(locale, { month: "short", year: "numeric" }).format(new Date(Number(month[1]), Number(month[2]) - 1, 1, 12));
   }
   return /^\d{4}$/.test(value) ? value : "";
 };
@@ -35,7 +36,7 @@ const itemSource = (item) => String(item?.source_nom || item?.revue_ou_instituti
 const itemDate = (item, lang) => dateLabel(item?.date_publication, lang);
 
 export function enhanceHomepage(options) {
-  const { lang = "fr", spaces = [], visuals = {}, featuredItems = [], resolveSpace = () => "veille", formatDocType = (value) => value || "", formatPole = (value) => value || "" } = options || {};
+  const { lang = "fr", spaces = [], visuals = {}, featuredItems = [], resolveSpace = () => "veille", getKey = (item) => item.id || item.titre_original } = options || {};
   const main = document.querySelector("#main-content");
   const hero = main?.querySelector(".hero");
   if (!main || !hero || main.querySelector(".editorial-themes")) return;
@@ -43,11 +44,9 @@ export function enhanceHomepage(options) {
   const t = (fr, ar) => isAr ? ar : fr;
   const labelFor = (space) => SPACE_LABELS[lang]?.[space] || spaces.find((entry) => entry.id === space)?.label || "";
 
-  // Remove the older dashboard-like hub and generic theme tiles from the landing page.
   main.querySelector("#portal-hub")?.remove();
   main.querySelector("#themes")?.remove();
 
-  // Search remains the real KITN global search. This section only gives it a better frame.
   const searchForm = main.querySelector("#home-search-form");
   if (searchForm) {
     searchForm.setAttribute("aria-label", t("Recherche dans KITN", "البحث في KITN"));
@@ -58,67 +57,65 @@ export function enhanceHomepage(options) {
     const submit = searchForm.querySelector("button[type=submit]");
     if (submit) submit.textContent = t("Rechercher ↗", "بحث ↗");
   }
-  const headerActions = document.querySelector(".topbar-actions");
-  if (headerActions && !headerActions.querySelector("[data-home-search-jump]")) {
-    const jump = document.createElement("button");
-    jump.type = "button";
-    jump.className = "lang home-search-jump";
-    jump.dataset.homeSearchJump = "true";
-    jump.textContent = t("Recherche", "بحث");
-    jump.addEventListener("click", () => searchForm?.scrollIntoView({ behavior: "smooth", block: "center" }));
-    headerActions.insertBefore(jump, headerActions.firstChild);
-  }
 
-  // The hero keeps its real Bab Boujloud photograph and source credit; chapter links are functional.
-  if (!hero.querySelector(".hero-chapters")) {
-    const chapters = document.createElement("nav");
-    chapters.className = "hero-chapters";
-    chapters.setAttribute("aria-label", t("Explorer les espaces KITN", "استكشف فضاءات KITN"));
-    chapters.innerHTML = SPACE_ORDER.map((space, index) =>
-      '<button type="button" data-space-id="' + space + '" class="' + (index === 0 ? "is-current" : "") + '"><span>0' + (index + 1) + '</span>' + labelFor(space) + '</button>'
+  // Three editorial chapters update the actual hero copy, image, and destination.
+  const heroContent = hero.querySelector(":scope > div:not(.hero-art):not(.hero-orb)");
+  const heroHeading = heroContent?.querySelector("h1");
+  const heroEyebrow = heroContent?.querySelector(".eyebrow");
+  const heroIntro = heroContent?.querySelector(".hero-intro");
+  const heroPrimary = heroContent?.querySelector(".hero-actions [data-space-id]");
+  const heroSecondary = heroContent?.querySelector(".hero-actions .text-link");
+  const heroImage = hero.querySelector(".hero-photo img");
+  const heroCaption = hero.querySelector(".hero-photo figcaption span");
+  const chaptersData = [
+    { id: "vision", num: "01", label: t("Vision & savoir", "الرؤية والمعرفة"), eyebrow: t("VEILLE · DONNÉES · RECHERCHE", "الرصد · البيانات · البحث"), title: t("Comprendre le Maroc.\nAnticiper.", "فهم المغرب.\nواستشراف المستقبل."), intro: t("Les repères essentiels pour lire les évolutions du pays et éclairer les décisions.", "مفاتيح أساسية لفهم تحولات البلاد واستشراف القرارات."), space: "veille", visual: visuals.veille, caption: t("Veille institutionnelle · Maroc", "الرصد المؤسساتي · المغرب") },
+    { id: "chiffres", num: "02", label: t("Maroc en chiffres", "المغرب بالأرقام"), eyebrow: t("INDICATEURS · TERRITOIRES · TEMPS", "المؤشرات · المجالات · الزمن"), title: t("Lire les chiffres.\nComprendre les écarts.", "قراءة الأرقام.\nوفهم الفوارق."), intro: t("Des séries officielles pour suivre les tendances nationales et comparer les territoires.", "سلاسل رسمية لتتبع الاتجاهات الوطنية ومقارنة المجالات."), space: "chiffres", visual: visuals.chiffres, caption: t("Données publiques · Maroc", "البيانات العمومية · المغرب") },
+    { id: "recherche", num: "03", label: t("Études & veille", "الدراسات والرصد"), eyebrow: t("ÉTUDES · SOURCES · PERSPECTIVES", "الدراسات · المصادر · الآفاق"), title: t("Explorer les idées.\nRelier les savoirs.", "استكشاف الأفكار.\nوربط المعارف."), intro: t("Études scientifiques, rapports et ressources documentaires réunis avec leurs sources.", "دراسات علمية وتقارير وموارد وثائقية موثقة بمصادرها."), space: "science", visual: visuals.science, caption: t("Recherche & documentation · Maroc", "البحث والتوثيق · المغرب") }
+  ];
+  let activeChapter = 0;
+  if (heroContent && !hero.querySelector(".hero-chapters")) {
+    const nav = document.createElement("nav");
+    nav.className = "hero-chapters";
+    nav.setAttribute("aria-label", t("Chapitres KITN", "أقسام KITN"));
+    const bottom = document.createElement("div");
+    bottom.className = "hero-chapters-row";
+    nav.innerHTML = chaptersData.map((chapter, index) =>
+      '<button type="button" data-hero-chapter="' + index + '" class="' + (index === 0 ? "is-current" : "") + '" aria-pressed="' + (index === 0) + '"><span>' + chapter.num + '</span>' + chapter.label + '</button>'
     ).join("");
-    chapters.querySelectorAll("button").forEach((button) => button.addEventListener("click", () => {
-      chapters.querySelectorAll("button").forEach((entry) => entry.classList.toggle("is-current", entry === button));
-    }));
-    hero.appendChild(chapters);
-  }
-
-  // Five image-led spaces: shared image ratio, visible credit below the image, aligned action.
-  const spaceSection = main.querySelector(".home-spaces");
-  if (spaceSection) {
-    const grid = spaceSection.querySelector(".home-space-grid");
-    const cards = Array.from(spaceSection.querySelectorAll(".home-space-card"));
-    cards.sort((a, b) => SPACE_ORDER.indexOf(a.dataset.spaceId) - SPACE_ORDER.indexOf(b.dataset.spaceId));
-    cards.forEach((card, index) => {
-      const id = card.dataset.spaceId;
-      const visual = visuals[id];
-      card.style.order = String(index);
-      const image = card.querySelector(".home-space-image");
-      const credit = card.querySelector(".home-space-image-credit");
-      if (credit) {
-        const caption = document.createElement("small");
-        caption.className = "home-space-credit";
-        caption.textContent = credit.textContent.trim();
-        credit.remove();
-        image?.insertAdjacentElement("afterend", caption);
+    bottom.appendChild(nav);
+    const heroNote = hero.querySelector(".hero-note");
+    (heroNote || hero).insertAdjacentElement("afterend", bottom);
+    const activate = (index) => {
+      const chapter = chaptersData[index];
+      if (!chapter) return;
+      activeChapter = index;
+      hero.classList.add("is-transitioning");
+      nav.querySelectorAll("button").forEach((button, i) => {
+        button.classList.toggle("is-current", i === index);
+        button.setAttribute("aria-pressed", String(i === index));
+      });
+      if (heroEyebrow) heroEyebrow.lastChild.textContent = chapter.eyebrow;
+      if (heroHeading) heroHeading.textContent = chapter.title;
+      if (heroIntro) heroIntro.textContent = chapter.intro;
+      if (heroPrimary) {
+        heroPrimary.dataset.spaceId = chapter.space;
+        heroPrimary.textContent = t("Explorer cet espace ↗", "اكتشف هذا الفضاء ←");
       }
-      if (image) image.setAttribute("aria-label", visual?.altFr || labelFor(id));
-      const title = card.querySelector("strong");
-      const description = card.querySelector("p");
-      const action = card.querySelector(":scope > span:last-child");
-      if (title) title.textContent = labelFor(id);
-      if (description) description.textContent = shortText(description.textContent, 132);
-      if (action) action.className = "home-space-action";
-      card.setAttribute("aria-label", t("Explorer ", "استكشف ") + labelFor(id));
-    });
-    cards.forEach((card) => grid?.appendChild(card));
-    const heading = spaceSection.querySelector(".section-head h2");
-    const intro = spaceSection.querySelector(".section-head p");
-    if (heading) heading.textContent = t("Cinq espaces pour comprendre le Maroc", "خمسة فضاءات لفهم المغرب");
-    if (intro) intro.textContent = t("Des données à la veille, des études aux ressources et aux opportunités publiques.", "من البيانات إلى الرصد، ومن الدراسات إلى الوثائق وفرص التوظيف العمومي.");
+      if (heroSecondary) heroSecondary.textContent = t("Bien utiliser KITN →", "كيفية استخدام KITN ←");
+      if (chapter.visual?.src && heroImage) {
+        heroImage.src = chapter.visual.src;
+        heroImage.alt = isAr ? (chapter.visual.altAr || chapter.label) : (chapter.visual.altFr || chapter.label);
+        if (heroCaption) heroCaption.textContent = chapter.caption;
+      }
+      window.setTimeout(() => hero.classList.remove("is-transitioning"), 260);
+    };
+    nav.querySelectorAll("button").forEach((button) => button.addEventListener("click", () => activate(Number(button.dataset.heroChapter))));
+    if (heroSecondary) heroSecondary.addEventListener("click", () => document.querySelector(".home-guides")?.scrollIntoView({ behavior: "smooth", block: "center" }));
+    activate(0);
   }
 
-  // Editorial dossier cards are generated exclusively from actual indexed publications.
+  // The five space tiles are replaced by one editorial arch carousel: no duplicate grid.
+  main.querySelector(".home-spaces")?.remove();
   const uniqueBySpace = [];
   const seen = new Set();
   for (const item of featuredItems) {
@@ -126,130 +123,139 @@ export function enhanceHomepage(options) {
     if (!SPACE_ORDER.includes(space) || seen.has(space) || !String(item?.titre_original || "").trim()) continue;
     seen.add(space);
     uniqueBySpace.push({ item, space });
-    if (uniqueBySpace.length === 3) break;
+    if (uniqueBySpace.length === 5) break;
   }
   const dossier = document.createElement("section");
   dossier.className = "section editorial-themes";
-  dossier.innerHTML =
-    '<div class="section-head"><div><span class="eyebrow">' + t("DOSSIERS & PUBLICATIONS", "ملفات ومنشورات") + '</span><h2>' + t("Des lectures pour prendre du recul", "قراءات لفهم أعمق") + '</h2></div><p>' + t("Une sélection issue des ressources réellement référencées dans KITN.", "مختارات من الموارد المنشورة والمفهرسة فعلياً في KITN.") + '</p></div>';
-  const dossierTrack = document.createElement("div");
-  dossierTrack.className = "editorial-theme-grid";
+  dossier.setAttribute("aria-label", t("Explorer les dossiers KITN", "استكشاف ملفات KITN"));
+  const heading = document.createElement("div");
+  heading.className = "section-head";
+  heading.innerHTML = '<div><span class="eyebrow">' + t("EXPLORER KITN", "استكشف KITN") + '</span><h2>' + t("Entrer dans les sujets", "اكتشف المواضيع") + '</h2></div><p>' + t("Cinq portes d’entrée, un seul fil de lecture.", "خمسة مداخل ضمن تجربة قراءة واحدة.") + '</p>';
+  const controls = document.createElement("div");
+  controls.className = "editorial-carousel-controls";
+  controls.innerHTML = '<button type="button" data-editorial-scroll="prev" aria-label="' + t("Précédent", "السابق") + '" disabled>←</button><span class="editorial-carousel-count" aria-live="polite">01 / 01</span><button type="button" data-editorial-scroll="next" aria-label="' + t("Suivant", "التالي") + '" disabled>→</button>';
+  heading.appendChild(controls);
+  const track = document.createElement("div");
+  track.className = "editorial-theme-grid";
+  track.setAttribute("aria-live", "polite");
   uniqueBySpace.forEach(({ item, space }, index) => {
     const card = document.createElement("article");
     card.className = "editorial-theme-card editorial-theme-card--" + space;
+    card.dataset.carouselIndex = String(index);
     const visual = visuals[space] || visuals.veille;
     if (visual?.src) card.style.setProperty("--dossier-image", 'url("' + visual.src.replace(/["\\]/g, "") + '")');
     const top = document.createElement("div"); top.className = "dossier-card-top";
     const category = document.createElement("span"); category.className = "dossier-category"; category.textContent = labelFor(space);
-    const number = document.createElement("span"); number.className = "dossier-number"; number.textContent = "0" + (index + 1);
+    const number = document.createElement("span"); number.className = "dossier-number"; number.textContent = String(index + 1).padStart(2, "0");
     top.append(category, number);
-    const content = document.createElement("div"); content.className = "dossier-card-content";
-    const title = document.createElement("h3"); title.textContent = shortText(item.titre_original, 100);
-    content.appendChild(title);
-    const summaryText = shortText(item.resume, 150);
-    if (summaryText) { const summary = document.createElement("p"); summary.textContent = summaryText; content.appendChild(summary); }
-    const photoCredit = document.createElement("small");
-    photoCredit.className = "dossier-photo-credit";
-    if (visual?.credit) photoCredit.textContent = t("Photo : ", "الصورة: ") + visual.credit;
-    const metadata = document.createElement("div"); metadata.className = "dossier-meta";
+    const body = document.createElement("div"); body.className = "dossier-card-content";
+    const title = document.createElement("h3"); title.textContent = shortText(item.titre_original, 96);
+    body.appendChild(title);
+    const summary = shortText(item.resume, 118);
+    if (summary) { const p = document.createElement("p"); p.textContent = summary; body.appendChild(p); }
+    const meta = document.createElement("div"); meta.className = "dossier-meta";
     const source = itemSource(item);
-    if (source) { const sourceEl = document.createElement("span"); sourceEl.textContent = source; metadata.appendChild(sourceEl); }
+    if (source) { const s = document.createElement("span"); s.textContent = source; meta.appendChild(s); }
     const date = itemDate(item, lang);
-    if (date) { const dateEl = document.createElement("time"); dateEl.dateTime = String(item.date_publication).slice(0,10); dateEl.textContent = date; metadata.appendChild(dateEl); }
-    const action = document.createElement("button"); action.type = "button"; action.className = "dossier-open"; action.dataset.openHomeItem = options.getKey?.(item) || item.id || item.titre_original; action.textContent = t("Ouvrir le dossier →", "فتح الملف ←");
-    if (photoCredit.textContent) content.appendChild(photoCredit);
-    content.append(metadata, action);
-    card.append(top, content);
-    dossierTrack.appendChild(card);
+    if (date) { const time = document.createElement("time"); time.textContent = date; time.dateTime = String(item.date_publication).slice(0, 10); meta.appendChild(time); }
+    const action = document.createElement("button"); action.type = "button"; action.className = "dossier-open"; action.dataset.openHomeItem = getKey(item); action.textContent = t("Ouvrir le dossier →", "فتح الملف ←");
+    body.append(meta, action);
+    card.append(top, body);
+    track.appendChild(card);
   });
-  if (uniqueBySpace.length) {
-    dossier.appendChild(dossierTrack);
-    const controls = document.createElement("div"); controls.className = "editorial-carousel-controls";
-    controls.innerHTML = '<button type="button" data-editorial-scroll="prev" aria-label="' + t("Précédent", "السابق") + '">←</button><button type="button" data-editorial-scroll="next" aria-label="' + t("Suivant", "التالي") + '">→</button>';
-    dossier.querySelector(".section-head").appendChild(controls);
-    controls.querySelectorAll("button").forEach((button) => button.addEventListener("click", () => {
-      dossierTrack.scrollBy({ left: (button.dataset.editorialScroll === "next" ? 1 : -1) * dossierTrack.clientWidth * (isAr ? -0.82 : 0.82), behavior: "smooth" });
-    }));
-    spaceSection?.insertAdjacentElement("afterend", dossier);
-  }
+  dossier.append(heading, track);
+  const searchStrip = main.querySelector(".home-search-strip");
+  (searchStrip || hero).insertAdjacentElement("afterend", dossier);
 
-  // The selection grid uses real item metadata: no fabricated date, institution or filler summary.
+  const updateCarousel = () => {
+    const max = Math.max(0, track.scrollWidth - track.clientWidth);
+    const rtl = getComputedStyle(track).direction === "rtl";
+    const offset = Math.abs(track.scrollLeft);
+    const current = Math.min(uniqueBySpace.length, Math.max(1, Math.round(offset / Math.max(1, track.clientWidth * 0.78)) + 1));
+    const prev = controls.querySelector('[data-editorial-scroll="prev"]');
+    const next = controls.querySelector('[data-editorial-scroll="next"]');
+    if (prev) prev.disabled = offset <= 2;
+    if (next) next.disabled = offset >= max - 2;
+    const count = controls.querySelector(".editorial-carousel-count");
+    if (count) count.textContent = String(current).padStart(2, "0") + " / " + String(Math.max(1, uniqueBySpace.length)).padStart(2, "0");
+  };
+  controls.querySelectorAll("button").forEach((button) => button.addEventListener("click", () => {
+    const card = track.querySelector(".editorial-theme-card");
+    const step = card ? card.getBoundingClientRect().width + 18 : track.clientWidth * 0.8;
+    track.scrollBy({ left: (button.dataset.editorialScroll === "next" ? 1 : -1) * step * (isAr ? -1 : 1), behavior: "smooth" });
+  }));
+  track.addEventListener("scroll", updateCarousel, { passive: true });
+  window.addEventListener("resize", updateCarousel);
+  requestAnimationFrame(updateCarousel);
+
+  // Keep exactly three real publications; no decorative tags or empty metadata.
   const featuredGrid = main.querySelector(".home-featured-grid");
-  if (featuredGrid) {
+  const discovery = main.querySelector(".home-discovery");
+  if (featuredGrid && discovery) {
     const cards = Array.from(featuredGrid.querySelectorAll(".home-featured-card"));
     cards.forEach((card, index) => {
+      if (index >= 3) { card.remove(); return; }
       const item = featuredItems[index];
       if (!item) return;
       const space = resolveSpace(item);
       card.dataset.space = space;
-      const oldLabel = card.querySelector(".mini-label");
-      oldLabel?.remove();
+      card.querySelector(".mini-label")?.remove();
       const meta = document.createElement("div"); meta.className = "home-featured-meta";
-      const category = document.createElement("span"); category.className = "featured-category"; category.textContent = labelFor(space);
+      const category = document.createElement("span"); category.textContent = labelFor(space);
       meta.appendChild(category);
       const date = itemDate(item, lang);
-      if (date) { const time = document.createElement("time"); time.dateTime = String(item.date_publication).slice(0,10); time.textContent = date; meta.appendChild(time); }
+      if (date) { const time = document.createElement("time"); time.dateTime = String(item.date_publication).slice(0, 10); time.textContent = date; meta.appendChild(time); }
       card.prepend(meta);
-      const paragraph = card.querySelector("p");
-      if (paragraph && !paragraph.textContent.trim()) paragraph.remove();
-      const source = itemSource(item);
-      const type = formatDocType(item.type_document);
-      const pole = formatPole(item.pole);
-      const tags = [type, item.doi ? "DOI " + shortText(item.doi, 25) : "", pole && pole !== labelFor(space) ? pole : ""].filter(Boolean).slice(0,2);
-      const footer = document.createElement("div"); footer.className = "home-featured-foot home-featured-footer";
-      const sourceEl = document.createElement("span"); sourceEl.className = "home-featured-source"; sourceEl.textContent = source;
-      const action = card.querySelector(".link-btn");
-      const footerMeta = document.createElement("div"); footerMeta.className = "home-featured-tags";
-      tags.forEach((tag) => { const chip = document.createElement("span"); chip.textContent = tag; footerMeta.appendChild(chip); });
-      if (source) footer.appendChild(sourceEl);
-      if (action) footer.appendChild(action);
-      if (!source && !action) footer.appendChild(footerMeta);
-      card.appendChild(footer);
-      if (tags.length) card.insertBefore(footerMeta, footer);
       const heading = card.querySelector("h3");
-      if (heading) heading.textContent = shortText(item.titre_original, 118);
-      if (paragraph) paragraph.textContent = shortText(item.resume, 190);
+      if (heading) heading.textContent = shortText(item.titre_original, 100);
+      const paragraph = card.querySelector("p");
+      if (paragraph) {
+        const summary = shortText(item.resume, 150);
+        if (summary) paragraph.textContent = summary; else paragraph.remove();
+      }
+      const oldAction = card.querySelector(".link-btn");
+      const source = itemSource(item);
+      const footer = document.createElement("div"); footer.className = "home-featured-foot";
+      if (source) { const sourceEl = document.createElement("span"); sourceEl.className = "home-featured-source"; sourceEl.textContent = source; footer.appendChild(sourceEl); }
+      if (oldAction) { oldAction.textContent = t("Lire", "اقرأ") + " →"; footer.appendChild(oldAction); }
+      card.appendChild(footer);
     });
-    const filterBar = document.createElement("div");
-    filterBar.className = "home-featured-filters";
-    filterBar.setAttribute("role", "group");
-    filterBar.setAttribute("aria-label", t("Filtrer les contenus", "تصفية المحتويات"));
-    const filters = [["all",t("Tout","الكل")],["chiffres",labelFor("chiffres")],["veille",t("Veille","الرصد")],["science",labelFor("science")],["bibliotheque",labelFor("bibliotheque")],["academy",t("Concours","المباريات")]];
-    filterBar.innerHTML = filters.map((item, index) => '<button type="button" class="home-featured-filter' + (index === 0 ? ' is-active' : '') + '" data-home-feature-filter="' + item[0] + '" aria-pressed="' + (index === 0 ? 'true' : 'false') + '">' + item[1] + '</button>').join("");
-    featuredGrid.insertAdjacentElement("beforebegin", filterBar);
-    filterBar.querySelectorAll("[data-home-feature-filter]").forEach((button) => button.addEventListener("click", () => {
-      const selected = button.dataset.homeFeatureFilter || "all";
-      filterBar.querySelectorAll("button").forEach((entry) => {
-        const active = entry === button; entry.classList.toggle("is-active", active); entry.setAttribute("aria-pressed", String(active));
+    const head = discovery.querySelector(".section-head");
+    if (head && !head.querySelector(".home-featured-all")) {
+      const all = document.createElement("button");
+      all.type = "button";
+      all.className = "home-featured-all";
+      all.textContent = t("Voir toutes les publications →", "عرض جميع المنشورات ←");
+      all.addEventListener("click", () => {
+        const input = document.querySelector("#search-input");
+        const results = document.querySelector("#home-search-results");
+        if (input) { input.value = ""; input.dispatchEvent(new Event("input", { bubbles: true })); }
+        if (results) { results.hidden = false; results.scrollIntoView({ behavior: "smooth", block: "start" }); }
       });
-      cards.forEach((card) => { card.hidden = selected !== "all" && card.dataset.space !== selected; });
-      let empty = featuredGrid.querySelector(".home-featured-empty");
-      if (!cards.some((card) => !card.hidden)) {
-        if (!empty) { empty = document.createElement("p"); empty.className = "home-featured-empty"; empty.textContent = t("Aucune publication dans cette rubrique pour le moment.", "لا توجد منشورات في هذا القسم حالياً."); featuredGrid.appendChild(empty); }
-      } else empty?.remove();
-    }));
+      head.appendChild(all);
+    }
+    const filters = discovery.querySelector(".home-featured-filters");
+    filters?.remove();
   }
 
-  // Four practical guides with lightweight line icons, placed after the publication selection.
+  // Compact method strip: icon, title and one useful destination only.
   const guides = document.createElement("section");
   guides.className = "section home-guides";
-  guides.innerHTML = '<div class="section-head"><div><span class="eyebrow">' + t("BIEN UTILISER KITN", "استخدام KITN") + '</span><h2>' + t("Des repères pour mieux lire l’information", "إرشادات لفهم المعلومات") + '</h2></div><p>' + t("Sources, séries statistiques, index documentaire et règles de veille : les clés pour explorer avec méthode.", "المصادر والسلاسل الإحصائية والفهرس الوثائقي وقواعد الرصد.") + '</p></div><div class="home-guide-grid"></div>';
+  guides.innerHTML = '<div class="section-head"><div><span class="eyebrow">' + t("MÉTHODE", "المنهجية") + '</span><h2>' + t("Bien utiliser KITN.", "استخدام KITN.") + '</h2></div><p>' + t("Quatre repères pour lire les sources avec discernement.", "أربع إرشادات لقراءة المصادر بوعي.") + '</p></div><div class="home-guide-grid"></div>';
   const guideItems = [
-    ["source",t("Fiabilité & sources","الموثوقية والمصادر"),t("Identifier l’origine d’une information, sa date et son niveau de vérification.","تحديد مصدر المعلومة وتاريخها ومستوى التحقق منها."),t("Voir la charte →","اقرأ الميثاق ←"),"/sources-methodologie/"],
-    ["data",t("Données & indicateurs","البيانات والمؤشرات"),t("Lire une série avec son unité, sa période et son organisme producteur.","قراءة السلاسل بوحداتها وفتراتها والجهة المنتجة لها."),t("Comprendre les séries →","فهم السلاسل ←"),"/maroc-en-chiffres/"],
-    ["archive",t("Études & archives","الدراسات والأرشيف"),t("Retrouver les rapports, études et documents conservés dans l’index.","العثور على التقارير والدراسات والوثائق في الفهرس."),t("Explorer l’index →","استكشف الفهرس ←"),"/bibliotheque/"],
-    ["calendar",t("Concours & échéances","المباريات والآجال"),t("Consulter les avis officiels et vérifier les conditions auprès de l’organisateur.","الاطلاع على الإعلانات الرسمية والتحقق من الشروط لدى الجهة المنظمة."),t("Règles de veille →","قواعد الرصد ←"),"/concours-opportunites/"]
+    ["source", t("Fiabilité & sources", "الموثوقية والمصادر"), t("La charte →", "الميثاق ←"), "/sources-methodologie/"],
+    ["data", t("Données & indicateurs", "البيانات والمؤشرات"), t("Lire les séries →", "قراءة السلاسل ←"), "/maroc-en-chiffres/"],
+    ["archive", t("Études & archives", "الدراسات والأرشيف"), t("Explorer l’index →", "استكشاف الفهرس ←"), "/bibliotheque/"],
+    ["calendar", t("Concours & échéances", "المباريات والآجال"), t("Règles de veille →", "قواعد الرصد ←"), "/concours-opportunites/"]
   ];
   const guideGrid = guides.querySelector(".home-guide-grid");
-  guideItems.forEach(([icon,title,desc,link,href]) => {
-    const article = document.createElement("article"); article.className = "home-guide-card";
+  guideItems.forEach(([icon, title, link, href]) => {
+    const item = document.createElement("a"); item.className = "home-guide-item"; item.href = href;
     const iconBox = document.createElement("span"); iconBox.className = "home-guide-icon"; iconBox.innerHTML = GUIDE_ICONS[icon];
-    const h = document.createElement("h3"); h.textContent = title;
-    const p = document.createElement("p"); p.textContent = desc;
-    const a = document.createElement("a"); a.href = href; a.textContent = link;
-    article.append(iconBox,h,p,a); guideGrid.appendChild(article);
+    const label = document.createElement("strong"); label.textContent = title;
+    const action = document.createElement("span"); action.textContent = link;
+    item.append(iconBox, label, action); guideGrid.appendChild(item);
   });
-  const discovery = main.querySelector(".home-discovery");
-  if (discovery) discovery.insertAdjacentElement("afterend", guides);
-  else main.appendChild(guides);
+  const discoveryEnd = discovery || dossier;
+  discoveryEnd.insertAdjacentElement("afterend", guides);
 }

@@ -1,75 +1,50 @@
 export function enhanceHomepage(options) {
   const {
-    lang = "fr", spaces = [], visuals = {}, descriptions = {}, featuredItems = [],
-    resolveSpace = () => "veille", escapeHtml = (value) => String(value ?? ""),
-    formatDocType = () => "", formatPole = () => ""
+    lang = "fr", spaces = [], visuals = {}, featuredItems = [],
+    resolveSpace = () => "veille"
   } = options || {};
   const main = document.querySelector("#main-content");
   const hero = main?.querySelector(".hero");
-  if (!main || !hero || main.querySelector("#home-search")) return;
+  if (!main || !hero || main.querySelector(".editorial-themes")) return;
   const isAr = lang === "ar";
   const t = (fr, ar) => isAr ? ar : fr;
 
-  const search = document.createElement("section");
-  search.className = "home-search section";
-  search.id = "home-search";
-  search.setAttribute("aria-label", t("Recherche globale", "بحث موحد"));
-  search.innerHTML =
-    '<div class="home-search-panel">' +
-      '<div class="home-search-heading"><span class="mini-label">' + t("EXPLORER KITN", "استكشف KITN") + '</span>' +
-      '<h2>' + t("Que souhaitez-vous explorer ?", "ما الذي ترغب في استكشافه؟") + '</h2>' +
-      '<p>' + t("Une recherche transversale dans les données, la veille, les études, les documents et les concours.", "بحث موحد في البيانات والأخبار والدراسات والوثائق ومباريات التوظيف.") + '</p></div>' +
-      '<label class="home-search-field"><span class="home-search-icon" aria-hidden="true">⌕</span>' +
-      '<input type="search" id="search-input" placeholder="' + t("Rechercher une institution, un indicateur, un sujet…", "ابحث عن مؤسسة أو مؤشر أو موضوع أو مباراة…") + '" autocomplete="off" />' +
-      '<span class="home-search-hint">' + t("Recherche directe", "بحث مباشر") + '</span></label>' +
-      '<div class="home-search-suggestions" aria-label="' + t("Suggestions", "اقتراحات") + '">' +
-        (isAr ? [["HCP","المندوبية السامية للتخطيط"],["Bank Al-Maghrib","بنك المغرب"],["CESE","المجلس الاقتصادي والاجتماعي"],["Concours","مباريات التوظيف"],["Politiques publiques","السياسات العمومية"]] : [["HCP","HCP"],["Bank Al-Maghrib","Bank Al-Maghrib"],["CESE","CESE"],["Concours","Concours"],["Politiques publiques","Politiques publiques"]]).map((item) =>
-          '<button type="button" data-home-query="' + escapeHtml(item[0]) + '">' + escapeHtml(item[1]) + '</button>'
-        ).join("") +
-      '</div>' +
-    '</div>' +
-    '<div class="home-search-results" id="home-search-results">' +
-      '<div class="home-search-results-heading"><span class="mini-label">' + t("RÉSULTATS", "نتائج البحث") + '</span><strong id="index-count"></strong></div>' +
-      '<div id="active-pole-banner" class="pole-banner" style="display:none"></div>' +
-      '<div id="results-grid" class="results-grid"></div>' +
-    '</div>';
-  hero.insertAdjacentElement("afterend", search);
-
-  const searchInput = search.querySelector("#search-input");
-  const results = search.querySelector("#home-search-results");
-  if (searchInput) {
-    searchInput.value = String(options.searchQuery || "");
-    if (searchInput.value.trim()) results.classList.add("is-active");
-    searchInput.addEventListener("input", () => results.classList.toggle("is-active", Boolean(searchInput.value.trim())));
+  // Keep the search form and suggestions already wired to KITN's global search engine.
+  // Only add a compact header shortcut; never create a second search input or result grid.
+  const headerActions = document.querySelector(".topbar-actions");
+  if (headerActions && !headerActions.querySelector("[data-home-search-jump]")) {
+    const jump = document.createElement("button");
+    jump.type = "button";
+    jump.className = "lang home-search-jump";
+    jump.setAttribute("data-home-search-jump", "true");
+    jump.textContent = t("Recherche", "بحث");
+    jump.addEventListener("click", () => document.querySelector("#home-search-form")?.scrollIntoView({ behavior: "smooth", block: "center" }));
+    headerActions.insertBefore(jump, headerActions.firstChild);
   }
-  search.querySelectorAll("[data-home-query]").forEach((button) => {
-    button.addEventListener("click", () => {
-      if (!searchInput) return;
-      searchInput.value = button.getAttribute("data-home-query") || "";
-      searchInput.dispatchEvent(new Event("input", { bubbles: true }));
-      searchInput.focus();
-    });
-  });
 
   const spaceSection = main.querySelector(".home-spaces");
   if (spaceSection) {
     const order = ["chiffres", "veille", "science", "bibliotheque", "academy"];
+    const grid = spaceSection.querySelector(".home-space-grid");
     const cards = Array.from(spaceSection.querySelectorAll(".home-space-card"));
     cards.forEach((card) => {
       const id = card.getAttribute("data-space-id");
       const visual = visuals[id];
-      if (!visual) return;
-      const credit = document.createElement("small");
-      credit.className = "home-space-credit";
-      credit.textContent = t("Photo : ", "الصورة: ") + (visual.credit || "");
-      card.appendChild(credit);
-      card.setAttribute("aria-label", t("Explorer ", "استكشف ") + (spaces.find((item) => item.id === id)?.label || id));
+      const imageCredit = card.querySelector(".home-space-image-credit");
+      const creditText = visual?.credit || imageCredit?.textContent || "";
+      imageCredit?.remove();
+      if (creditText && !card.querySelector(".home-space-credit")) {
+        const credit = document.createElement("small");
+        credit.className = "home-space-credit";
+        credit.textContent = t("Photo : ", "الصورة: ") + creditText;
+        card.appendChild(credit);
+      }
       card.style.order = String(Math.max(0, order.indexOf(id)));
+      card.setAttribute("aria-label", t("Explorer ", "استكشف ") + (spaces.find((item) => item.id === id)?.label || id));
     });
-    const grid = spaceSection.querySelector(".home-space-grid");
     if (grid) {
-      const sorted = cards.sort((a,b) => order.indexOf(a.dataset.spaceId || a.getAttribute("data-space-id")) - order.indexOf(b.dataset.spaceId || b.getAttribute("data-space-id")));
-      sorted.forEach((card) => grid.appendChild(card));
+      cards.sort((a,b) => order.indexOf(a.getAttribute("data-space-id")) - order.indexOf(b.getAttribute("data-space-id")));
+      cards.forEach((card) => grid.appendChild(card));
     }
   }
 
@@ -97,7 +72,7 @@ export function enhanceHomepage(options) {
     });
   }
   if (spaceSection) spaceSection.insertAdjacentElement("afterend", editorial);
-  else search.insertAdjacentElement("afterend", editorial);
+  else hero.insertAdjacentElement("afterend", editorial);
 
   const guides = document.createElement("section");
   guides.className = "section home-guides";
@@ -119,44 +94,19 @@ export function enhanceHomepage(options) {
     filterBar.setAttribute("role", "group");
     filterBar.setAttribute("aria-label", t("Filtrer les contenus", "تصفية المحتويات"));
     const filters = [["all",t("Tout","الكل")],["chiffres",t("Chiffres","الأرقام")],["veille",t("Veille","الرصد")],["science",t("Recherche","البحث")],["bibliotheque",t("Bibliothèque","المكتبة")],["academy",t("Concours","المباريات")]];
-    filterBar.innerHTML = filters.map((item,index) => '<button type="button" class="home-featured-filter' + (index===0?' is-active':'') + '" data-home-feature-filter="' + item[0] + '" aria-pressed="' + (index===0?'true':'false') + '">' + item[1] + '</button>').join("");
+    filterBar.innerHTML = filters.map((item,index) => '<button type="button" class="home-featured-filter' + (index===0?' is-active':'') + '" data-filter="' + item[0] + '" aria-pressed="' + (index===0?'true':'false') + '">' + item[1] + '</button>').join("");
     featuredGrid.insertAdjacentElement("beforebegin", filterBar);
     const featuredCards = Array.from(featuredGrid.querySelectorAll(".home-featured-card"));
-    featuredCards.forEach((card,index) => {
-      const item = featuredItems[index] || {};
-      const space = resolveSpace(item);
-      card.dataset.space = space;
-      const meta = card.querySelector(".mini-label");
-      if (meta) {
-        const row = document.createElement("div");
-        row.className = "home-featured-meta";
-        meta.replaceWith(row);
-        row.appendChild(meta);
-        if (item.date_publication) {
-          const time = document.createElement("time");
-          time.dateTime = String(item.date_publication);
-          time.textContent = String(item.date_publication);
-          row.appendChild(time);
-        }
-      }
-      if (item.source_nom || item.source_name) {
-        const source = document.createElement("p");
-        source.className = "home-featured-source";
-        source.textContent = item.source_nom || item.source_name;
-        card.querySelector("h3")?.insertAdjacentElement("afterend", source);
-      }
-    });
-    filterBar.querySelectorAll("[data-home-feature-filter]").forEach((button) => {
+    featuredCards.forEach((card,index) => { card.dataset.space = resolveSpace(featuredItems[index] || {}); });
+    filterBar.querySelectorAll("[data-filter]").forEach((button) => {
       button.addEventListener("click", () => {
-        const selected = button.getAttribute("data-home-feature-filter") || "all";
+        const selected = button.getAttribute("data-filter") || "all";
         filterBar.querySelectorAll("button").forEach((entry) => {
           const active = entry === button;
           entry.classList.toggle("is-active", active);
           entry.setAttribute("aria-pressed", String(active));
         });
-        featuredCards.forEach((card) => {
-          card.hidden = selected !== "all" && card.dataset.space !== selected;
-        });
+        featuredCards.forEach((card) => { card.hidden = selected !== "all" && card.dataset.space !== selected; });
         let empty = featuredGrid.querySelector(".home-featured-empty");
         if (!featuredCards.some((card) => !card.hidden)) {
           if (!empty) {
@@ -168,16 +118,5 @@ export function enhanceHomepage(options) {
         } else if (empty) empty.remove();
       });
     });
-  }
-
-  const headerActions = document.querySelector(".topbar-actions");
-  if (headerActions && !headerActions.querySelector("[data-home-search-jump]")) {
-    const jump = document.createElement("button");
-    jump.type = "button";
-    jump.className = "lang home-search-jump";
-    jump.setAttribute("data-home-search-jump", "true");
-    jump.textContent = t("Recherche", "بحث");
-    jump.addEventListener("click", () => document.querySelector("#home-search")?.scrollIntoView({ behavior: "smooth", block: "center" }));
-    headerActions.insertBefore(jump, headerActions.firstChild);
   }
 }

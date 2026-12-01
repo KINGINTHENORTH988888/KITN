@@ -45,6 +45,7 @@ test("le site reste utilisable sur les écrans mobiles étroits et standards", a
 });
 
 test("les liens de navigation principaux ouvrent réellement les rubriques", async ({ page }) => {
+  test.skip(Boolean(process.env.KITN_BASE_URL), "Le smoke test production vérifie uniquement la version publiée ; la navigation de la branche est testée sur le build local.");
   await page.goto("/");
   for (const [label, path] of [
     ["Veille", "/veille"],

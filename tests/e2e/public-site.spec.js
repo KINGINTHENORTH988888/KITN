@@ -133,12 +133,14 @@ test("les pages institutionnelles restent sans débordement en mobile et en arab
     await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
     const arabicOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
     expect(arabicOverflow, path + " : aucun débordement en arabe").toBe(false);
+    await page.locator("#lang-toggle").click();
+    await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
   }
 });
 
 test("la photo de Bab Boujloud affiche un état de repli si les deux sources échouent", async ({ page }) => {
   test.skip(Boolean(process.env.KITN_BASE_URL), "La production reste inchangée jusqu’à validation de la PR.");
-  await page.route("https://upload.wikimedia.org/**", (route) => route.abort());
+  await page.route("https://thumb.wikimedia.org/**", (route) => route.abort());
   await page.route("https://commons.wikimedia.org/wiki/Special:FilePath/**", (route) => route.abort());
   await page.goto("/");
   await expect(page.locator(".hero-photo")).toHaveClass(/is-image-fallback/);
@@ -182,7 +184,7 @@ test("la photographie principale de Bab Boujloud dispose d’une source Wikimedi
   test.skip(Boolean(process.env.KITN_BASE_URL), "La production reste inchangée jusqu’à validation de la PR.");
   await page.goto("/");
   const image = page.locator(".hero-photo img");
-  await expect(image).toHaveAttribute("src", /upload\.wikimedia\.org\/wikipedia\/commons\/thumb/);
+  await expect(image).toHaveAttribute("src", /thumb\.wikimedia\.org\/wikipedia\/commons\/thumb/);
   await expect.poll(() => image.evaluate((node) => node.complete && node.naturalWidth > 0), { timeout: 20000 }).toBe(true);
 });
 

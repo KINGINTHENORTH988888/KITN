@@ -2521,7 +2521,6 @@ function render() {
         <div class="footer-brand">
           <a class="brand" href="/" data-space-id="all" aria-label="KITN"><span class="brand-mark" aria-hidden="true">K</span><span class="footer-brand-name">KITN</span></a>
           <p>${lang === "ar" ? "منصة مستقلة تجمع الأخبار والبيانات والدراسات والموارد لفهم القضايا المعاصرة." : "Une plateforme indépendante qui rassemble actualité, données, études et ressources pour mieux comprendre les enjeux contemporains."}</p>
-          <span class="footer-independent">${lang === "ar" ? "مشروع مستقل" : "Projet indépendant"}</span>
         </div>
         <div class="footer-column">
           <h3>${lang === "ar" ? "استكشف KITN" : "Explorer KITN"}</h3>

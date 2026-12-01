@@ -34,6 +34,21 @@ const recentItems = [...publicItems]
     <div class="home-hero-caption">FÈS · BAB BOUJLOUD <span data-fr="Maroc" data-ar="المغرب">Maroc</span></div>
   </section>
 
+  <section class="home-proof-strip" aria-label="Repères KITN">
+    <div class="home-proof-intro">
+      <span class="home-section-kicker" data-fr="UNE BASE DOCUMENTAIRE EN ÉVOLUTION" data-ar="قاعدة وثائقية متجددة">UNE BASE DOCUMENTAIRE EN ÉVOLUTION</span>
+      <p data-fr="Accédez directement aux cinq espaces de contenu et explorez une sélection de ressources publiques documentées." data-ar="يمكنكم الوصول مباشرة إلى فضاءات المحتوى الخمسة واستكشاف موارد عامة موثقة.">Accédez directement aux cinq espaces de contenu et explorez une sélection de ressources publiques documentées.</p>
+    </div>
+    <div class="home-proof-metric">
+      <strong>{publicItems.length.toLocaleString('fr-FR')}</strong>
+      <span data-fr="documents publics indexés" data-ar="وثيقة عامة مفهرسة">documents publics indexés</span>
+    </div>
+    <div class="home-proof-metric">
+      <strong>05</strong>
+      <span data-fr="espaces thématiques" data-ar="فضاءات موضوعاتية">espaces thématiques</span>
+    </div>
+  </section>
+
   <section class="section explore-section home-spaces" aria-labelledby="explore-title">
     <div class="section-head">
       <div>
@@ -429,5 +444,26 @@ const recentItems = [...publicItems]
     .home-space-card > p { min-height:0; }
   }
   @media(prefers-reduced-motion:reduce) { .home-space-card,.home-space-image img,.home-btn-primary,.home-btn-secondary { transition:none; } }
+
+
+  .home-proof-strip {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto auto;
+    align-items:center;
+    gap:clamp(1.5rem,4vw,4rem);
+    max-width:1240px;
+    margin:0 auto 4rem;
+    padding:1.5rem clamp(1.1rem,3vw,2rem);
+    border-bottom:1px solid #e3e8e1;
+  }
+  .home-proof-intro { max-width:55ch; }
+  .home-proof-intro p { margin:.5rem 0 0; color:var(--muted); font-size:.9rem; line-height:1.7; }
+  .home-proof-metric { display:flex; flex-direction:column; gap:.2rem; min-width:135px; }
+  .home-proof-metric strong { color:#294c39; font-size:clamp(1.8rem,3vw,2.5rem); font-weight:850; letter-spacing:-.05em; line-height:1; font-variant-numeric:tabular-nums; }
+  .home-proof-metric span { color:var(--muted); font-size:.75rem; }
+  @media(max-width:700px) {
+    .home-proof-strip { grid-template-columns:1fr 1fr; gap:1.25rem; margin-bottom:2.5rem; }
+    .home-proof-intro { grid-column:1/-1; }
+  }
 
 </style>

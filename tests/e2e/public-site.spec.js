@@ -131,6 +131,25 @@ test("les cinq espaces suivent l’ordre éditorial et les cartes À la une expo
   expect(descriptions.every(description => !description.includes(".."))).toBe(true);
 });
 
+test("la direction artistique de l’accueil expose les dossiers, les repères et les chapitres", async ({ page }) => {
+  test.skip(Boolean(process.env.KITN_BASE_URL), "Contrôle visuel réservé à la prévisualisation de la branche.");
+  await page.goto("/");
+  await expect(page.locator(".hero-chapters button")).toHaveCount(5);
+  await expect(page.locator(".home-space-card")).toHaveCount(5);
+  await expect(page.locator(".home-space-credit")).toHaveCount(5);
+  await expect(page.locator(".home-guide-card")).toHaveCount(4);
+  await expect(page.locator(".home-featured-filters button")).toHaveCount(6);
+  await expect(page.locator(".home-search-suggestion")).toHaveCount(5);
+  expect(await page.locator(".editorial-theme-card").count()).toBeGreaterThan(0);
+  const pageText = await page.locator("main").innerText();
+  expect(pageText).not.toMatch(/Résumé éditorial concis|Photographie du Maroc|Nouvelle section visuelle|Date non précisée|Date à vérifier/);
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await page.locator("#lang-toggle").click();
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});
+
 test("les sept rubriques institutionnelles disposent chacune de leur propre page", async ({ page }) => {
   test.skip(Boolean(process.env.KITN_BASE_URL), "La production reste inchangée jusqu’à validation de la PR.");
   await page.goto("/");

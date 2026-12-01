@@ -198,7 +198,7 @@ test("la photographie principale de Bab Boujloud dispose d’une source Wikimedi
   test.skip(Boolean(process.env.KITN_BASE_URL), "La production reste inchangée jusqu’à validation de la PR.");
   await page.goto("/");
   const image = page.locator(".hero-photo img");
-  await expect(image).toHaveAttribute("src", /upload\\.wikimedia\\.org\\/wikipedia\\/commons\\/b\\/b9\\/Bab_Bou_Jeloud_4\\.jpg/);
+  await expect(image).toHaveAttribute("src", "https://upload.wikimedia.org/wikipedia/commons/b/b9/Bab_Bou_Jeloud_4.jpg");
   await expect.poll(() => image.evaluate((node) => node.complete && node.naturalWidth > 0), { timeout: 20000 }).toBe(true);
 });
 

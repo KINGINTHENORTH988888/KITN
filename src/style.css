@@ -4099,3 +4099,10 @@ body { background: var(--bg); color: var(--text); }
 .editorial-theme-grid { grid-auto-columns: minmax(320px,42%); }
 @media (max-width: 820px) { .editorial-theme-grid { grid-auto-columns: minmax(270px,72%); } }
 @media (max-width: 560px) { .editorial-theme-grid { grid-auto-columns: 90%; } }
+
+
+.home-space-card:focus-visible, .editorial-theme-card:focus-visible, .home-guide-card:focus-visible {
+  outline: 3px solid rgba(196,139,63,.72); outline-offset: 4px;
+}
+.home-space-card:focus-visible { transform: translateY(-2px); }
+.home-guide-card:hover { border-color: #CFC4B5; box-shadow: 0 10px 24px rgba(23,25,24,.07); }

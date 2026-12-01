@@ -2041,7 +2041,7 @@ function render() {
       </a>
       <nav class="nav ${mobileMenuOpen ? "is-open" : ""}" id="main-nav" aria-label="${lang === "ar" ? "التنقل الرئيسي" : "Navigation principale"}">
         <a class="nav-link ${activeSpace === "all" ? "is-active" : ""}" href="/" data-space-id="all">${lang === "ar" ? "الرئيسية" : "Accueil"}</a>
-        <a class="nav-link nav-search-link" href="/#home-search-form" data-space-id="all" data-home-search-link>\${lang === "ar" ? "بحث شامل" : "Recherche globale"}</a>
+        <a class="nav-link nav-search-link" href="/#home-search-form" data-space-id="all" data-home-search-link>${lang === "ar" ? "بحث شامل" : "Recherche globale"}</a>
         <div class="nav-group ${mobileOpenSubmenu === "chiffres" ? "is-open" : ""}">
           <div class="nav-group-header">
             <a class="nav-link nav-parent ${activeSpace === "chiffres" ? "is-active" : ""}" href="/maroc-en-chiffres" data-space-id="chiffres">${lang === "ar" ? "المغرب بالأرقام" : "Maroc en chiffres"}</a>
@@ -2099,10 +2099,10 @@ function render() {
             <button type="button" class="text-link" data-space-id="veille">${c.heroSecondary}</button>
           </div>
           <form class="hero-search-form" id="home-search-form" role="search">
-            <label class="hero-search-label" for="search-input">\${lang === "ar" ? "ابحث في جميع موارد KITN" : "Rechercher dans toutes les ressources KITN"}</label>
+            <label class="hero-search-label" for="search-input">${lang === "ar" ? "ابحث في جميع موارد KITN" : "Rechercher dans toutes les ressources KITN"}</label>
             <div class="hero-search-control">
-              <input type="search" id="search-input" value="\${escapeHtml(searchQuery)}" placeholder="\${escapeHtml(c.searchPlaceholder)}" autocomplete="off" />
-              <button type="submit" class="hero-search-submit">\${lang === "ar" ? "بحث" : "Rechercher"} <span aria-hidden="true">↗</span></button>
+              <input type="search" id="search-input" value="${escapeHtml(searchQuery)}" placeholder="${escapeHtml(c.searchPlaceholder)}" autocomplete="off" />
+              <button type="submit" class="hero-search-submit">${lang === "ar" ? "بحث" : "Rechercher"} <span aria-hidden="true">↗</span></button>
             </div>
           </form>
           <div class="hero-note">
@@ -2231,63 +2231,63 @@ function render() {
       </section>
     ` : ""}
 
-    \${activeSpace === "all" ? \`
-      <section class="section home-search-results" id="home-search-results" \${searchQuery.trim() ? "" : "hidden"}>
+    ${activeSpace === "all" ? `
+      <section class="section home-search-results" id="home-search-results" ${searchQuery.trim() ? "" : "hidden"}>
         <div class="home-search-results-head">
           <div>
-            <span class="eyebrow">\${lang === "ar" ? "بحث موحد في موارد KITN" : "EXPLORATION TRANSVERSALE"}</span>
-            <h2>\${lang === "ar" ? "نتائج البحث في جميع المجالات" : "Résultats dans l’ensemble de KITN"}</h2>
-            <p>\${lang === "ar" ? "يمكنك تضييق النتائج حسب المجال والنوع واللغة والفترة." : "Affinez les résultats par domaine, type de document, langue et période."}</p>
+            <span class="eyebrow">${lang === "ar" ? "بحث موحد في موارد KITN" : "EXPLORATION TRANSVERSALE"}</span>
+            <h2>${lang === "ar" ? "نتائج البحث في جميع المجالات" : "Résultats dans l’ensemble de KITN"}</h2>
+            <p>${lang === "ar" ? "يمكنك تضييق النتائج حسب المجال والنوع واللغة والفترة." : "Affinez les résultats par domaine, type de document, langue et période."}</p>
           </div>
           <span class="space-cover-count" id="index-count">0</span>
         </div>
         <div id="active-pole-banner" class="pole-banner" style="display:none;"></div>
         <div class="filters-bar home-search-filters">
           <label class="date-range-field">
-            <span>\${escapeHtml(c.dateFromLabel)}</span>
-            <input type="date" id="date-from-input" value="\${escapeHtml(dateFromFilter)}" />
+            <span>${escapeHtml(c.dateFromLabel)}</span>
+            <input type="date" id="date-from-input" value="${escapeHtml(dateFromFilter)}" />
           </label>
           <label class="date-range-field">
-            <span>\${escapeHtml(c.dateToLabel)}</span>
-            <input type="date" id="date-to-input" value="\${escapeHtml(dateToFilter)}" />
+            <span>${escapeHtml(c.dateToLabel)}</span>
+            <input type="date" id="date-to-input" value="${escapeHtml(dateToFilter)}" />
           </label>
           <select id="pole-select">
-            <option value="">\${escapeHtml(c.allPolesSelect)}</option>
-            \${allPoleKeys.map((pk) => \`<option value="\${pk}" \${selectedSinglePoleFilter === pk ? "selected" : ""}>\${escapeHtml(formatPole(pk))}</option>\`).join("")}
+            <option value="">${escapeHtml(c.allPolesSelect)}</option>
+            ${allPoleKeys.map((pk) => `<option value="${pk}" ${selectedSinglePoleFilter === pk ? "selected" : ""}>${escapeHtml(formatPole(pk))}</option>`).join("")}
           </select>
           <select id="type-select">
-            <option value="">\${escapeHtml(c.allTypes)}</option>
-            \${availableTypes.map((dt) => \`<option value="\${dt}" \${selectedTypeFilter === dt ? "selected" : ""}>\${escapeHtml(formatDocType(dt))}</option>\`).join("")}
+            <option value="">${escapeHtml(c.allTypes)}</option>
+            ${availableTypes.map((dt) => `<option value="${dt}" ${selectedTypeFilter === dt ? "selected" : ""}>${escapeHtml(formatDocType(dt))}</option>`).join("")}
           </select>
           <select id="conf-select">
-            <option value="">\${escapeHtml(c.allConfidence)}</option>
-            \${availableConfidence.map((cf) => \`<option value="\${cf}" \${selectedConfidenceFilter === cf ? "selected" : ""}>\${escapeHtml(formatConfidence(cf))}</option>\`).join("")}
+            <option value="">${escapeHtml(c.allConfidence)}</option>
+            ${availableConfidence.map((cf) => `<option value="${cf}" ${selectedConfidenceFilter === cf ? "selected" : ""}>${escapeHtml(formatConfidence(cf))}</option>`).join("")}
           </select>
           <select id="lang-doc-select">
-            <option value="">\${escapeHtml(c.allDocLangs)}</option>
-            \${availableDocLangs.map((dl) => \`<option value="\${dl}" \${selectedDocLangFilter === dl ? "selected" : ""}>\${escapeHtml(formatDocLang(dl))}</option>\`).join("")}
+            <option value="">${escapeHtml(c.allDocLangs)}</option>
+            ${availableDocLangs.map((dl) => `<option value="${dl}" ${selectedDocLangFilter === dl ? "selected" : ""}>${escapeHtml(formatDocLang(dl))}</option>`).join("")}
           </select>
           <select id="sort-select">
-            <option value="newest" \${sortOrder === "newest" ? "selected" : ""}>\${escapeHtml(c.sortNewest)}</option>
-            <option value="oldest" \${sortOrder === "oldest" ? "selected" : ""}>\${escapeHtml(c.sortOldest)}</option>
-            <option value="score" \${sortOrder === "score" ? "selected" : ""}>\${escapeHtml(c.sortScore)}</option>
+            <option value="newest" ${sortOrder === "newest" ? "selected" : ""}>${escapeHtml(c.sortNewest)}</option>
+            <option value="oldest" ${sortOrder === "oldest" ? "selected" : ""}>${escapeHtml(c.sortOldest)}</option>
+            <option value="score" ${sortOrder === "score" ? "selected" : ""}>${escapeHtml(c.sortScore)}</option>
           </select>
         </div>
         <div class="filters-secondary">
           <label class="check-pill">
-            <input type="checkbox" id="fav-only" \${favoritesOnly ? "checked" : ""} />
-            <span>\${escapeHtml(c.savedOnly)} (\${favorites.length})</span>
+            <input type="checkbox" id="fav-only" ${favoritesOnly ? "checked" : ""} />
+            <span>${escapeHtml(c.savedOnly)} (${favorites.length})</span>
           </label>
           <label class="check-pill">
-            <input type="checkbox" id="future-only" \${futureDatesOnly ? "checked" : ""} />
-            <span>\${escapeHtml(c.futureOnly)}</span>
+            <input type="checkbox" id="future-only" ${futureDatesOnly ? "checked" : ""} />
+            <span>${escapeHtml(c.futureOnly)}</span>
           </label>
-          <button type="button" class="link-btn" id="reset-filters">\${escapeHtml(c.resetFilters)}</button>
-          <button type="button" class="link-btn" id="export-json">\${escapeHtml(c.exportJson)}</button>
+          <button type="button" class="link-btn" id="reset-filters">${escapeHtml(c.resetFilters)}</button>
+          <button type="button" class="link-btn" id="export-json">${escapeHtml(c.exportJson)}</button>
         </div>
         <div id="results-grid" class="results-grid"></div>
       </section>
-    \` : ""}
+    ` : ""}
     ${activeSpace === "academy" ? renderSectionSafely("academy", () => renderCompetitionNotices(c)) : ""}
     ${false ? `
       <section class="section" id="method">

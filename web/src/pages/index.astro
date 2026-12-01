@@ -5,253 +5,486 @@ import { POLE_LABELS, UI_TEXT } from '../lib/i18n';
 
 const indexData = loadSearchIndex();
 const sourceHealth = loadSourcesHealth();
-const sourcesCount = sourceHealth.operationalCount;
 const polesEntries = Object.entries(POLE_LABELS);
 const recentItems = [...indexData.items]
   .sort((a, b) => (b.score_pertinence || 0) - (a.score_pertinence || 0))
-  .slice(0, 6);
-
-const updatedFormatted = indexData.updated_at
-  ? indexData.updated_at.slice(0, 10)
-  : '—';
+  .slice(0, 5);
+const updatedFormatted = indexData.updated_at ? indexData.updated_at.slice(0, 10) : '—';
+const formatCount = (value: number) => value.toLocaleString('fr-MA');
+const editorialCards = [
+  {
+    number: '01',
+    title: 'Institutions & gouvernance',
+    arabic: 'المؤسسات والحكامة',
+    description: 'Comprendre les politiques publiques, les institutions et les grandes réformes.',
+    descriptionAr: 'فهم السياسات العمومية والمؤسسات والإصلاحات الكبرى.',
+    href: '/veille?pole=institutions_gouvernance',
+    image: 'governance'
+  },
+  {
+    number: '02',
+    title: 'Économie & société',
+    arabic: 'الاقتصاد والمجتمع',
+    description: 'Lire les indicateurs, les dynamiques économiques et les transformations sociales.',
+    descriptionAr: 'قراءة المؤشرات والديناميات الاقتصادية والتحولات الاجتماعية.',
+    href: '/veille?pole=economie_finances_publiques',
+    image: 'economy'
+  },
+  {
+    number: '03',
+    title: 'Territoires & géopolitique',
+    arabic: 'المجالات والجيوسياسة',
+    description: 'Explorer les territoires, les enjeux stratégiques et les relations internationales.',
+    descriptionAr: 'استكشاف المجالات والقضايا الاستراتيجية والعلاقات الدولية.',
+    href: '/veille?pole=relations_internationales_geopolitique',
+    image: 'territories'
+  }
+];
 ---
 
 <BaseLayout title="Accueil" activeNav="home">
-  <section class="hero card">
-    <div>
-      <span class="badge" data-i18n="heroBadge">{UI_TEXT.fr.heroBadge}</span>
-      <h1 data-i18n="heroTitle">{UI_TEXT.fr.heroTitle}</h1>
-      <p class="hero-desc" data-i18n="heroDesc">{UI_TEXT.fr.heroDesc}</p>
-      <div class="hero-actions">
-        <a href="/veille" class="btn-primary" data-i18n="ctaWatch">{UI_TEXT.fr.ctaWatch}</a>
-        <a href="/concours-opportunites" class="btn-secondary" data-i18n="ctaAcademy">{UI_TEXT.fr.ctaAcademy}</a>
-      </div>
-    </div>
+  <a class="skip-link" href="#main-content">Aller au contenu</a>
 
-    <div class="stats-grid">
-      <div class="stat-box">
-        <strong>{indexData.total}</strong>
-        <span data-i18n="statTotal">{UI_TEXT.fr.statTotal}</span>
+  <div id="main-content" class="immersive-home">
+    <section class="immersive-hero" aria-labelledby="hero-title">
+      <div class="hero-image" aria-hidden="true"></div>
+      <div class="hero-shade" aria-hidden="true"></div>
+      <div class="hero-topline">
+        <span class="hero-kicker"><span class="live-dot"></span> Observatoire du Maroc · Édition 2026</span>
+        <span class="hero-coordinate">31°37′ N&nbsp; 7°59′ O</span>
       </div>
-      <div class="stat-box">
-        <strong>6</strong>
-        <span data-i18n="statPoles">{UI_TEXT.fr.statPoles}</span>
-      </div>
-      <div class="stat-box">
-        <strong>{sourcesCount}</strong>
-        <span data-i18n="statSources">{UI_TEXT.fr.statSources}</span>
-      </div>
-      <div class="stat-box">
-        <strong>{updatedFormatted}</strong>
-        <span data-i18n="statUpdated">{UI_TEXT.fr.statUpdated}</span>
-      </div>
-    </div>
-  </section>
-
-  <section class="section">
-    <div class="section-head">
-      <div>
-        <h2 data-i18n="polesTitle">{UI_TEXT.fr.polesTitle}</h2>
-        <p class="muted" data-i18n="polesSubtitle">{UI_TEXT.fr.polesSubtitle}</p>
-      </div>
-    </div>
-
-    <div class="poles-grid">
-      {polesEntries.map(([key, labels]) => {
-        const count = indexData.items.filter((i) => i.pole === key).length;
-        return (
-          <a href={`/veille?pole=${encodeURIComponent(key)}`} class="card pole-card">
-            <span class="pole-count">{count}</span>
-            <h3 data-fr={labels.fr} data-ar={labels.ar}>{labels.fr}</h3>
+      <div class="hero-content">
+        <p class="hero-overline" data-fr="REGARDER LE MAROC AUTREMENT" data-ar="اكتشف المغرب من منظور مختلف">REGARDER LE MAROC AUTREMENT</p>
+        <h1 id="hero-title">
+          <span data-fr="Le Maroc," data-ar="المغرب،">Le Maroc,</span><br />
+          <em data-fr="en profondeur." data-ar="من منظور أعمق.">en profondeur.</em>
+        </h1>
+        <p class="hero-description"
+          data-fr="Une plateforme pour explorer les idées, les données et les transformations qui façonnent le Royaume."
+          data-ar="منصة لاستكشاف الأفكار والبيانات والتحولات التي تشكل المملكة.">
+          Une plateforme pour explorer les idées, les données et les transformations qui façonnent le Royaume.
+        </p>
+        <div class="hero-actions">
+          <a href="/veille" class="hero-button hero-button-light">
+            <span data-fr="Explorer les analyses" data-ar="اكتشف التحليلات">Explorer les analyses</span>
+            <span aria-hidden="true">↗</span>
           </a>
-        );
-      })}
-    </div>
-  </section>
+          <a href="/concours-opportunites" class="hero-text-link">
+            <span data-fr="Concours & opportunités" data-ar="المباريات والفرص">Concours & opportunités</span>
+            <span aria-hidden="true">→</span>
+          </a>
+        </div>
+      </div>
+      <div class="hero-bottomline">
+        <span data-fr="INFORMATION · ANALYSE · PERSPECTIVE" data-ar="معلومة · تحليل · رؤية">INFORMATION · ANALYSE · PERSPECTIVE</span>
+        <a href="#explore" aria-label="Défiler vers les rubriques">DÉFILER <span aria-hidden="true">↓</span></a>
+      </div>
+    </section>
 
-  <section class="section">
-    <div class="section-head">
-      <h2 data-i18n="recentTitle">{UI_TEXT.fr.recentTitle}</h2>
-      <a href="/bibliotheque" class="btn-secondary" data-i18n="viewAll">{UI_TEXT.fr.viewAll}</a>
-    </div>
+    <section class="metrics-ribbon" aria-label="KITN en chiffres">
+      <div class="metric-intro">
+        <span class="section-eyebrow" data-fr="LE PORTAIL EN UN COUP D’ŒIL" data-ar="لمحة عن المنصة">LE PORTAIL EN UN COUP D’ŒIL</span>
+        <span class="metric-intro-note" data-fr="Des repères issus du catalogue KITN" data-ar="مؤشرات مستمدة من فهرس KITN">Des repères issus du catalogue KITN</span>
+      </div>
+      <div class="metric-item">
+        <strong>{formatCount(indexData.total)}</strong>
+        <span data-fr="Publications indexées" data-ar="منشورات مفهرسة">Publications indexées</span>
+      </div>
+      <div class="metric-item">
+        <strong>{polesEntries.length.toString().padStart(2, '0')}</strong>
+        <span data-fr="Pôles thématiques" data-ar="أقطاب موضوعاتية">Pôles thématiques</span>
+      </div>
+      <div class="metric-item">
+        <strong>{formatCount(sourceHealth.operationalCount)}</strong>
+        <span data-fr="Sources opérationnelles" data-ar="مصادر عاملة">Sources opérationnelles</span>
+      </div>
+      <div class="metric-item metric-updated">
+        <strong>{updatedFormatted}</strong>
+        <span data-fr="Dernière mise à jour" data-ar="آخر تحديث">Dernière mise à jour</span>
+      </div>
+    </section>
 
-    <div class="docs-grid">
-      {recentItems.map((item) => (
-        <article class="card doc-card">
-          <div class="doc-meta">
-            <span class="badge" data-fr={POLE_LABELS[item.pole]?.fr || item.pole} data-ar={POLE_LABELS[item.pole]?.ar || item.pole}>
-              {POLE_LABELS[item.pole]?.fr || item.pole}
-            </span>
-            <span class="badge badge-score">Score {item.score_pertinence}</span>
+    <section id="explore" class="editorial-section explore-section">
+      <div class="section-heading">
+        <div>
+          <span class="section-eyebrow" data-fr="UN PAYS, PLUSIEURS LECTURES" data-ar="بلد، وزوايا متعددة">UN PAYS, PLUSIEURS LECTURES</span>
+          <h2 data-fr="Explorer le Maroc." data-ar="اكتشف المغرب.">Explorer le Maroc.</h2>
+        </div>
+        <p data-fr="Des clés de lecture pour saisir les enjeux, relier les faits et aller au-delà des titres."
+          data-ar="مفاتيح لفهم القضايا وربط الوقائع وتجاوز العناوين.">
+          Des clés de lecture pour saisir les enjeux, relier les faits et aller au-delà des titres.
+        </p>
+      </div>
+
+      <div class="story-grid">
+        {editorialCards.map((card) => (
+          <a class="story-card" href={card.href}>
+            <div class:list={['story-photo', `story-photo-${card.image}`]} aria-hidden="true">
+              <span class="story-number">{card.number} / 03</span>
+              <span class="story-arrow" aria-hidden="true">↗</span>
+            </div>
+            <div class="story-copy">
+              <h3 data-fr={card.title} data-ar={card.arabic}>{card.title}</h3>
+              <p data-fr={card.description} data-ar={card.descriptionAr}>{card.description}</p>
+            </div>
+          </a>
+        ))}
+      </div>
+      <div class="explore-footer">
+        <span data-fr="Six pôles structurent notre regard sur le Royaume." data-ar="ستة أقطاب تنظم قراءتنا للمملكة.">Six pôles structurent notre regard sur le Royaume.</span>
+        <a href="/veille" class="underlined-link"><span data-fr="Voir les six pôles" data-ar="اكتشف الأقطاب الستة">Voir les six pôles</span> ↗</a>
+      </div>
+    </section>
+
+    <section class="editorial-section signal-section">
+      <div class="signal-heading">
+        <div>
+          <span class="section-eyebrow" data-fr="À LA UNE · SÉLECTION KITN" data-ar="في الواجهة · اختيار KITN">À LA UNE · SÉLECTION KITN</span>
+          <h2 data-fr="Ce qu’il faut comprendre." data-ar="ما يستحق الفهم.">Ce qu’il faut comprendre.</h2>
+        </div>
+        <a href="/bibliotheque" class="underlined-link"><span data-fr="Toute la bibliothèque" data-ar="كل المكتبة">Toute la bibliothèque</span> ↗</a>
+      </div>
+
+      {recentItems.length > 0 ? (
+        <div class="featured-layout">
+          <article class="featured-lead">
+            <div class="featured-image" aria-hidden="true">
+              <span class="image-caption" data-fr="DOSSIER · REPÈRES & ANALYSES" data-ar="ملف · مؤشرات وتحليلات">DOSSIER · REPÈRES & ANALYSES</span>
+            </div>
+            <div class="featured-lead-copy">
+              <span class="article-index">À DÉCOUVRIR <span>— 01</span></span>
+              <h3><a href={`/fiche?id=${encodeURIComponent(recentItems[0].id)}`}>{recentItems[0].titre_original}</a></h3>
+              <p>{recentItems[0].source_nom} <span>·</span> {recentItems[0].date_publication || 'Date non précisée'}</p>
+            </div>
+          </article>
+          <div class="featured-list">
+            {recentItems.slice(1).map((item, index) => (
+              <article class="featured-row">
+                <span class="featured-row-number">{String(index + 2).padStart(2, '0')}</span>
+                <div>
+                  <span class="featured-row-meta">{item.source_nom} · {item.date_publication || '—'}</span>
+                  <h3><a href={`/fiche?id=${encodeURIComponent(item.id)}`}>{item.titre_original}</a></h3>
+                  <span class="featured-row-pole">{POLE_LABELS[item.pole]?.fr || item.pole}</span>
+                </div>
+                <span class="featured-row-arrow" aria-hidden="true">↗</span>
+              </article>
+            ))}
           </div>
-          <h3>
-            <a href={`/fiche?id=${encodeURIComponent(item.id)}`}>{item.titre_original}</a>
-          </h3>
-          <p class="doc-sub">
-            {item.source_nom} • {item.date_publication || 'N/A'} • {item.langue_originale.toUpperCase()}
+        </div>
+      ) : (
+        <div class="empty-editorial">
+          <p data-fr="Le catalogue est en cours d’alimentation. Retrouvez bientôt ici les dernières publications." data-ar="الفهرس قيد التحديث. ستجد هنا قريباً أحدث المنشورات.">
+            Le catalogue est en cours d’alimentation. Retrouvez bientôt ici les dernières publications.
           </p>
-        </article>
-      ))}
-    </div>
-  </section>
+          <a href="/veille" class="underlined-link">Accéder à la veille ↗</a>
+        </div>
+      )}
+    </section>
+
+    <section class="academy-banner">
+      <div class="academy-art" aria-hidden="true">
+        <span class="academy-art-line"></span>
+        <span class="academy-art-mark">K.</span>
+        <span class="academy-art-caption">OPPORTUNITÉS · MAROC</span>
+      </div>
+      <div class="academy-copy">
+        <span class="section-eyebrow" data-fr="AVANCER AVEC LES BONNES INFORMATIONS" data-ar="تقدم بالمعلومات الصحيحة">AVANCER AVEC LES BONNES INFORMATIONS</span>
+        <h2 data-fr="Votre prochaine opportunité commence ici." data-ar="فرصتك القادمة تبدأ من هنا.">Votre prochaine opportunité commence ici.</h2>
+        <p data-fr="Retrouvez les concours publics, leurs conditions et leurs échéances dans un espace conçu pour faciliter votre recherche."
+          data-ar="اكتشف مباريات التوظيف العمومي وشروطها وآجالها في فضاء يسهل عملية البحث.">
+          Retrouvez les concours publics, leurs conditions et leurs échéances dans un espace conçu pour faciliter votre recherche.
+        </p>
+        <a href="/concours-opportunites" class="hero-button hero-button-dark">
+          <span data-fr="Explorer les opportunités" data-ar="استكشف الفرص">Explorer les opportunités</span> <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="editorial-section library-strip">
+      <div>
+        <span class="section-eyebrow" data-fr="GARDER UNE LONGUEUR D’AVANCE" data-ar="ابق على اطلاع">GARDER UNE LONGUEUR D’AVANCE</span>
+        <h2 data-fr="La connaissance, à portée de recherche." data-ar="المعرفة، في متناول بحثك.">La connaissance, à portée de recherche.</h2>
+        <p data-fr="Retrouvez les sources, les études et les documents de référence qui éclairent les grandes questions du Maroc."
+          data-ar="اعثر على المصادر والدراسات والوثائق المرجعية التي توضح القضايا الكبرى للمغرب.">
+          Retrouvez les sources, les études et les documents de référence qui éclairent les grandes questions du Maroc.
+        </p>
+      </div>
+      <a href="/bibliotheque" class="library-link">
+        <span class="library-link-icon" aria-hidden="true">↗</span>
+        <span data-fr="Entrer dans la bibliothèque" data-ar="الدخول إلى المكتبة">Entrer dans la bibliothèque</span>
+      </a>
+    </section>
+  </div>
 </BaseLayout>
 
-<style>
-  .hero {
-    display: grid;
-    grid-template-columns: 1.4fr 1fr;
-    gap: 1.8rem;
-    align-items: center;
-    padding: 2rem;
+<style is:global>
+  :root {
+    --kitn-ink: #172b25;
+    --kitn-green: #173d32;
+    --kitn-green-deep: #102b24;
+    --kitn-gold: #c69a58;
+    --kitn-paper: #f7f5ef;
+    --kitn-muted: #74786f;
+    --kitn-line: rgba(32, 53, 44, 0.14);
   }
 
-  .hero h1 {
-    margin: 0.75rem 0 0.6rem;
-    font-size: clamp(1.75rem, 3vw, 2.5rem);
-    line-height: 1.18;
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--kitn-paper) !important;
+    color: var(--kitn-ink);
+    font-family: 'Plus Jakarta Sans', 'Cairo', sans-serif;
   }
-
-  .hero-desc {
-    color: var(--muted);
-    margin: 0 0 1.35rem;
-    max-width: 60ch;
+  .site-header {
+    background: rgba(247, 245, 239, 0.96) !important;
+    border-bottom: 1px solid rgba(32, 53, 44, 0.12) !important;
+    box-shadow: none !important;
+    backdrop-filter: blur(18px);
   }
-
-  .hero-actions {
-    display: flex;
-    gap: 0.8rem;
-    flex-wrap: wrap;
+  .header-inner { min-height: 82px !important; max-width: 1440px; }
+  .brand-mark {
+    background: var(--kitn-green) !important;
+    border-radius: 2px !important;
+    box-shadow: none !important;
+    width: 42px !important;
+    height: 42px !important;
+    font-family: Georgia, serif;
+    font-size: 1.45rem !important;
   }
-
-  .stats-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 0.9rem;
+  .brand-text strong { color: var(--kitn-ink); letter-spacing: .16em; }
+  .brand-text small { color: #77786f; font-size: .68rem; letter-spacing: .025em; }
+  .main-nav a { border-radius: 2px !important; color: #4d5b53 !important; font-size: .83rem !important; }
+  .main-nav a:hover, .main-nav a.active {
+    background: transparent !important;
+    color: var(--kitn-green) !important;
+    box-shadow: inset 0 -2px 0 var(--kitn-gold) !important;
   }
+  .lang-btn {
+    border: 1px solid rgba(23, 61, 50, .24) !important;
+    border-radius: 2px !important;
+    color: var(--kitn-green) !important;
+    background: transparent !important;
+  }
+  .site-main { padding: 0 0 4rem !important; min-height: 70vh; }
+  .site-footer {
+    background: var(--kitn-green-deep) !important;
+    color: rgba(255,255,255,.72) !important;
+    border: 0 !important;
+    padding: 2.2rem 0 !important;
+  }
+  .site-footer strong { color: #fff; letter-spacing: .18em; }
+  .footer-links a:hover { color: #e3c28d !important; }
+  .immersive-home { overflow: clip; }
+  .skip-link {
+    position: absolute; left: -9999px; top: auto; z-index: 100;
+    padding: .8rem 1rem; background: #fff; color: #102b24;
+  }
+  .skip-link:focus { left: 1rem; top: 1rem; }
 
-  .stat-box {
-    background: var(--surface-alt);
-    border-radius: 12px;
-    padding: 1rem;
+  .immersive-hero {
+    min-height: min(760px, calc(100svh - 82px));
+    min-height: clamp(590px, 74vw, 790px);
+    position: relative;
     display: flex;
     flex-direction: column;
-    gap: 0.25rem;
-  }
-
-  .stat-box strong {
-    font-size: 1.35rem;
-    color: var(--primary-dark);
-  }
-
-  .stat-box span {
-    font-size: 0.82rem;
-    color: var(--muted);
-  }
-
-  .section {
-    margin-top: 2.5rem;
-  }
-
-  .section-head {
-    display: flex;
-    align-items: center;
     justify-content: space-between;
-    gap: 1rem;
-    margin-bottom: 1.1rem;
-    flex-wrap: wrap;
+    overflow: hidden;
+    color: #fff;
+    background: #263d34;
+    padding: clamp(1.5rem, 4.4vw, 4.4rem) max(6.2vw, calc((100vw - 1320px) / 2));
+    isolation: isolate;
   }
-
-  .section-head h2 {
-    margin: 0;
-    font-size: 1.35rem;
+  .hero-image, .hero-shade { position: absolute; inset: 0; z-index: -1; }
+  .hero-image {
+    background-image: url('https://images.unsplash.com/photo-1539020140153-e479b8c22e70?auto=format&fit=crop&w=2400&q=88');
+    background-position: center 48%;
+    background-size: cover;
+    transform: scale(1.015);
+    animation: hero-settle 1.4s cubic-bezier(.2,.7,.2,1) both;
   }
-
-  .muted {
-    margin: 0.25rem 0 0;
-    color: var(--muted);
-    font-size: 0.92rem;
+  .hero-shade {
+    background:
+      linear-gradient(90deg, rgba(8, 26, 21, .78) 0%, rgba(8, 26, 21, .57) 44%, rgba(8, 26, 21, .12) 100%),
+      linear-gradient(0deg, rgba(8, 26, 21, .48), transparent 36%, rgba(8, 26, 21, .18));
   }
-
-  .poles-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 1rem;
+  .hero-topline, .hero-bottomline {
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    color: rgba(255,255,255,.82); font-size: .68rem; letter-spacing: .16em; text-transform: uppercase;
   }
-
-  .pole-card {
-    display: flex;
-    flex-direction: column;
-    gap: 0.6rem;
-    transition: transform 0.15s ease, border-color 0.15s ease;
+  .hero-kicker { display: inline-flex; align-items: center; gap: .65rem; }
+  .live-dot { width: 7px; height: 7px; border-radius: 50%; background: #d6b174; box-shadow: 0 0 0 5px rgba(214,177,116,.18); }
+  .hero-coordinate { font-variant-numeric: tabular-nums; }
+  .hero-content { width: min(760px, 78vw); padding: 4rem 0 5.5rem; }
+  .hero-overline, .section-eyebrow {
+    display: block; color: var(--kitn-gold); font-size: .68rem; font-weight: 700;
+    letter-spacing: .19em; line-height: 1.5; text-transform: uppercase;
   }
-
-  .pole-card:hover {
-    transform: translateY(-2px);
-    border-color: var(--primary);
+  .hero-content h1 {
+    margin: 1.15rem 0 1.2rem; color: #fff; font-family: Georgia, 'Times New Roman', serif;
+    font-size: clamp(4.2rem, 8.6vw, 8.6rem); font-weight: 400; letter-spacing: -.065em;
+    line-height: .92; max-width: 9ch;
   }
-
-  .pole-count {
-    font-weight: 800;
-    font-size: 1.2rem;
-    color: var(--primary);
+  .hero-content h1 em { color: #e4c58f; font-weight: 400; }
+  .hero-description { max-width: 520px; color: rgba(255,255,255,.85); font-size: clamp(.98rem, 1.35vw, 1.12rem); line-height: 1.85; }
+  .hero-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 1.5rem; margin-top: 2rem; }
+  .hero-button {
+    min-height: 52px; display: inline-flex; align-items: center; justify-content: center; gap: 1.3rem;
+    padding: .85rem 1.25rem; text-decoration: none; font-size: .84rem; font-weight: 700;
+    transition: transform .22s ease, background .22s ease, color .22s ease;
   }
+  .hero-button:hover { transform: translateY(-3px); }
+  .hero-button-light { background: #f7f5ef; color: var(--kitn-green-deep); }
+  .hero-button-light:hover { background: #e7d2ae; }
+  .hero-text-link { display: inline-flex; gap: .8rem; align-items: center; color: #fff; font-size: .84rem; text-decoration: none; border-bottom: 1px solid rgba(255,255,255,.5); padding: .7rem 0; }
+  .hero-bottomline { font-size: .62rem; letter-spacing: .2em; }
+  .hero-bottomline a { color: #fff; text-decoration: none; }
+  .hero-bottomline a span { color: #e4c58f; font-size: 1rem; margin-left: .45rem; }
 
-  .pole-card h3 {
-    margin: 0;
-    font-size: 1rem;
+  .metrics-ribbon {
+    display: grid; grid-template-columns: 1.45fr repeat(4, 1fr); align-items: center;
+    gap: 1.4rem; padding: 2.2rem max(6.2vw, calc((100vw - 1320px) / 2));
+    background: #fff; border-bottom: 1px solid var(--kitn-line);
   }
+  .metric-intro { display: flex; flex-direction: column; gap: .4rem; }
+  .metric-intro .section-eyebrow { color: #9b7847; }
+  .metric-intro-note { color: var(--kitn-muted); font-size: .75rem; }
+  .metric-item { min-width: 0; display: flex; flex-direction: column; gap: .35rem; border-left: 1px solid var(--kitn-line); padding-left: 1.3rem; }
+  .metric-item strong { color: var(--kitn-green); font-family: Georgia, serif; font-size: clamp(1.7rem, 2.6vw, 2.45rem); font-weight: 400; letter-spacing: -.045em; }
+  .metric-item span { color: var(--kitn-muted); font-size: .73rem; line-height: 1.45; }
+  .metric-updated strong { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 1.2rem; letter-spacing: -.03em; padding-top: .4rem; }
 
-  .docs-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 1rem;
+  .editorial-section { width: min(1320px, 87.6%); margin: 0 auto; padding: clamp(4.5rem, 8vw, 7.5rem) 0; }
+  .section-heading, .signal-heading { display: flex; align-items: end; justify-content: space-between; gap: 2rem; margin-bottom: 2.2rem; }
+  .section-heading h2, .signal-heading h2, .academy-copy h2, .library-strip h2 {
+    margin: .65rem 0 0; color: var(--kitn-ink); font-family: Georgia, 'Times New Roman', serif;
+    font-size: clamp(2.3rem, 4.2vw, 4.1rem); font-weight: 400; letter-spacing: -.055em; line-height: 1.06;
   }
-
-  .doc-card {
-    display: flex;
-    flex-direction: column;
-    gap: 0.65rem;
+  .section-heading > p { max-width: 390px; margin: 0 0 .25rem; color: var(--kitn-muted); font-size: .92rem; line-height: 1.8; }
+  .story-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2rem; }
+  .story-card { min-width: 0; display: block; color: inherit; text-decoration: none; }
+  .story-photo {
+    height: clamp(220px, 26vw, 360px); position: relative; overflow: hidden; background: #d9d5c9;
   }
-
-  .doc-meta {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-    flex-wrap: wrap;
+  .story-photo::before {
+    content: ''; position: absolute; inset: 0; background-size: cover; background-position: center;
+    transition: transform .7s cubic-bezier(.2,.7,.2,1), filter .5s ease;
   }
+  .story-photo-governance::before { background-image: linear-gradient(0deg,rgba(12,31,25,.22),transparent 45%),url('https://images.unsplash.com/photo-1489749798305-4fea3ae63d43?auto=format&fit=crop&w=1000&q=82'); }
+  .story-photo-economy::before { background-image: linear-gradient(0deg,rgba(12,31,25,.22),transparent 45%),url('https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=1000&q=82'); }
+  .story-photo-territories::before { background-image: linear-gradient(0deg,rgba(12,31,25,.22),transparent 45%),url('https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1000&q=82'); }
+  .story-card:hover .story-photo::before { transform: scale(1.055); filter: saturate(1.08); }
+  .story-number { position: absolute; left: 1.1rem; top: 1.1rem; color: #fff; font-size: .65rem; letter-spacing: .16em; text-shadow: 0 1px 8px rgba(0,0,0,.45); }
+  .story-arrow { position: absolute; right: 1rem; bottom: 1rem; display: grid; place-items: center; width: 42px; height: 42px; color: var(--kitn-green); background: #f7f5ef; font-size: 1.1rem; transition: background .2s ease, transform .2s ease; }
+  .story-card:hover .story-arrow { background: #e4c58f; transform: translate(2px,-2px); }
+  .story-copy { padding: 1.15rem .1rem .2rem; }
+  .story-copy h3 { margin: 0 0 .5rem; color: var(--kitn-ink); font-family: Georgia, serif; font-size: clamp(1.35rem, 2vw, 1.75rem); font-weight: 400; letter-spacing: -.025em; }
+  .story-copy p { margin: 0; max-width: 38ch; color: var(--kitn-muted); font-size: .82rem; line-height: 1.75; }
+  .explore-footer { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-top: 2.1rem; padding-top: 1.1rem; border-top: 1px solid var(--kitn-line); color: var(--kitn-muted); font-size: .78rem; }
+  .underlined-link { color: var(--kitn-green); font-size: .78rem; font-weight: 700; text-decoration: none; border-bottom: 1px solid var(--kitn-gold); padding-bottom: .35rem; white-space: nowrap; }
 
-  .doc-card h3 {
-    margin: 0;
-    font-size: 1rem;
-    line-height: 1.4;
+  .signal-section { padding-top: 1rem; }
+  .signal-heading { margin-bottom: 2rem; }
+  .featured-layout { display: grid; grid-template-columns: 1.05fr .95fr; gap: clamp(2rem, 5vw, 5rem); align-items: start; }
+  .featured-lead { min-width: 0; }
+  .featured-image {
+    min-height: 370px; position: relative; display: flex; align-items: end; padding: 1.2rem;
+    background: linear-gradient(0deg,rgba(12,31,25,.48),transparent 52%),url('https://images.unsplash.com/photo-1539020140153-e479b8c22e70?auto=format&fit=crop&w=1200&q=82') center/cover;
   }
+  .image-caption { color: #fff; font-size: .62rem; letter-spacing: .17em; }
+  .featured-lead-copy { padding: 1.25rem .1rem 0; }
+  .article-index { color: #987445; font-size: .64rem; font-weight: 700; letter-spacing: .16em; }
+  .article-index span { color: #a4a39a; }
+  .featured-lead-copy h3 { margin: .8rem 0 .6rem; font-family: Georgia, serif; font-size: clamp(1.45rem, 2.5vw, 2.15rem); font-weight: 400; line-height: 1.2; letter-spacing: -.035em; }
+  .featured-lead-copy h3 a, .featured-row h3 a { color: inherit; text-decoration: none; }
+  .featured-lead-copy h3 a:hover, .featured-row h3 a:hover { color: #9a7442; }
+  .featured-lead-copy p { color: var(--kitn-muted); font-size: .75rem; }
+  .featured-lead-copy p span { color: var(--kitn-gold); padding: 0 .35rem; }
+  .featured-list { border-top: 1px solid var(--kitn-line); }
+  .featured-row { display: grid; grid-template-columns: 35px minmax(0,1fr) 18px; gap: .8rem; padding: 1.35rem 0; border-bottom: 1px solid var(--kitn-line); }
+  .featured-row-number { color: #a47e4b; font-family: Georgia, serif; font-size: 1.2rem; }
+  .featured-row-meta { color: var(--kitn-muted); font-size: .66rem; }
+  .featured-row h3 { margin: .5rem 0 .65rem; font-family: Georgia, serif; font-size: 1.15rem; font-weight: 400; line-height: 1.35; }
+  .featured-row-pole { color: #8b754f; font-size: .63rem; }
+  .featured-row-arrow { color: #9c794a; }
+  .empty-editorial { padding: 2rem; background: #fff; border: 1px solid var(--kitn-line); }
+  .empty-editorial p { color: var(--kitn-muted); }
 
-  .doc-card h3 a:hover {
-    color: var(--primary);
+  .academy-banner {
+    display: grid; grid-template-columns: .85fr 1.15fr; min-height: 400px;
+    background: #e9e4d8; margin: 0 auto; width: min(1440px, 100%);
   }
-
-  .doc-sub {
-    margin: 0;
-    font-size: 0.84rem;
-    color: var(--muted);
+  .academy-art {
+    position: relative; min-height: 340px; overflow: hidden; display: flex; align-items: center; justify-content: center;
+    color: rgba(255,255,255,.9);
+    background: linear-gradient(145deg,rgba(14,45,36,.25),rgba(14,45,36,.88)),url('https://images.unsplash.com/photo-1518005020951-eccb494ad742?auto=format&fit=crop&w=1100&q=82') center/cover;
   }
+  .academy-art-line { position: absolute; width: 62%; aspect-ratio: 1; border: 1px solid rgba(255,255,255,.45); border-radius: 50%; box-shadow: 0 0 0 34px rgba(255,255,255,.06),0 0 0 70px rgba(255,255,255,.04); }
+  .academy-art-mark { font-family: Georgia,serif; font-size: clamp(5rem,10vw,9rem); font-weight: 400; color: rgba(255,255,255,.88); }
+  .academy-art-caption { position: absolute; bottom: 1.5rem; left: 1.5rem; font-size: .62rem; letter-spacing: .2em; }
+  .academy-copy { align-self: center; padding: clamp(2.2rem,6vw,5.8rem); }
+  .academy-copy h2 { max-width: 620px; font-size: clamp(2.2rem,4vw,3.7rem); }
+  .academy-copy p, .library-strip p { max-width: 560px; color: #69736b; font-size: .88rem; line-height: 1.85; margin: 1.1rem 0 1.6rem; }
+  .hero-button-dark { background: var(--kitn-green); color: #fff; }
+  .hero-button-dark:hover { background: #244f40; }
 
-  @media (max-width: 900px) {
-    .hero {
-      grid-template-columns: 1fr;
-    }
-    .poles-grid {
-      grid-template-columns: repeat(2, 1fr);
-    }
-    .docs-grid {
-      grid-template-columns: 1fr;
-    }
+  .library-strip { display: flex; justify-content: space-between; align-items: center; gap: 3rem; padding-top: 5rem; padding-bottom: 5rem; }
+  .library-strip h2 { max-width: 670px; }
+  .library-strip p { margin-bottom: 0; }
+  .library-link { display: flex; align-items: center; gap: 1rem; min-width: 240px; color: var(--kitn-green); font-size: .8rem; font-weight: 700; text-decoration: none; }
+  .library-link-icon { display: grid; place-items: center; flex: 0 0 52px; height: 52px; border: 1px solid rgba(23,61,50,.28); border-radius: 50%; font-size: 1.2rem; transition: background .2s ease,color .2s ease; }
+  .library-link:hover .library-link-icon { background: var(--kitn-green); color: #fff; }
+
+  html[dir='rtl'] .immersive-home { direction: rtl; }
+  html[dir='rtl'] .hero-coordinate { direction: ltr; }
+  html[dir='rtl'] .metric-item { border-left: 0; border-right: 1px solid var(--kitn-line); padding-left: 0; padding-right: 1.3rem; }
+  html[dir='rtl'] .story-number { left: auto; right: 1.1rem; }
+  html[dir='rtl'] .story-arrow { right: auto; left: 1rem; }
+  html[dir='rtl'] .featured-row { grid-template-columns: 35px minmax(0,1fr) 18px; }
+  html[dir='rtl'] .academy-art-caption { left: auto; right: 1.5rem; }
+
+  @keyframes hero-settle { from { transform: scale(1.07); opacity: .72; } to { transform: scale(1.015); opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
   }
-
-  @media (max-width: 560px) {
-    .poles-grid {
-      grid-template-columns: 1fr;
-    }
+  @media (max-width: 980px) {
+    .metrics-ribbon { grid-template-columns: repeat(4,1fr); }
+    .metric-intro { grid-column: 1 / -1; }
+    .story-grid { gap: .8rem; }
+    .featured-layout { grid-template-columns: 1fr 1fr; gap: 2rem; }
+    .main-nav { gap: 0 !important; }
+    .main-nav a { padding-inline: .55rem !important; font-size: .76rem !important; }
+  }
+  @media (max-width: 700px) {
+    .header-inner { padding-block: .75rem; }
+    .main-nav { order: 3; width: 100%; overflow-x: auto; flex-wrap: nowrap !important; padding: .25rem 0 .4rem; }
+    .main-nav a { white-space: nowrap; }
+    .immersive-hero { min-height: 680px; padding: 1.5rem 6%; }
+    .hero-coordinate { display: none; }
+    .hero-content { width: 100%; padding: 3rem 0; }
+    .hero-content h1 { font-size: clamp(4rem, 17vw, 6.4rem); }
+    .hero-shade { background: linear-gradient(90deg,rgba(8,26,21,.76),rgba(8,26,21,.32)),linear-gradient(0deg,rgba(8,26,21,.52),transparent 45%); }
+    .hero-bottomline { font-size: .52rem; }
+    .metrics-ribbon { grid-template-columns: repeat(2,1fr); gap: 1.4rem 1rem; padding: 2rem 6%; }
+    .metric-intro { grid-column: 1 / -1; }
+    .metric-item { padding-left: .9rem; }
+    .metric-updated strong { font-size: 1rem; }
+    .editorial-section { width: 88%; padding: 4.2rem 0; }
+    .section-heading, .signal-heading { display: block; }
+    .section-heading > p { margin-top: 1rem; }
+    .story-grid { grid-template-columns: 1fr; gap: 2rem; }
+    .story-photo { height: 300px; }
+    .explore-footer { align-items: flex-start; flex-direction: column; }
+    .featured-layout { grid-template-columns: 1fr; gap: 2rem; }
+    .featured-image { min-height: 280px; }
+    .academy-banner { grid-template-columns: 1fr; }
+    .academy-art { min-height: 240px; }
+    .academy-copy { padding: 2.4rem 6%; }
+    .library-strip { display: block; }
+    .library-link { margin-top: 2rem; }
+    .signal-heading .underlined-link { display: inline-block; margin-top: 1.2rem; }
+  }
+  @media (max-width: 380px) {
+    .hero-actions { align-items: flex-start; flex-direction: column; gap: .8rem; }
+    .hero-bottomline > span { max-width: 20ch; line-height: 1.6; }
+    .metric-item strong { font-size: 1.55rem; }
   }
 </style>

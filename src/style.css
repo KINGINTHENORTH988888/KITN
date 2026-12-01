@@ -3148,3 +3148,8 @@ html, body { width: 100%; min-width: 0; overflow-x: clip; }
   outline: 3px solid #d8a35e;
   outline-offset: 4px;
 }
+
+/* Graceful fallback when the featured Bab Boujloud photograph is unavailable. */
+.hero-photo.is-image-fallback { background: linear-gradient(135deg, #173d33 0%, #315d4d 55%, #b98243 100%); }
+.hero-photo.is-image-fallback::before { position:absolute; inset:0; content:"FÈS · BAB BOUJLOUD"; display:grid; place-items:center; color:rgba(255,255,255,.78); font-size:clamp(1.1rem,3vw,2rem); font-weight:800; letter-spacing:.14em; }
+.hero-photo.is-image-fallback img { display:none; }

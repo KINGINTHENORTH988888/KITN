@@ -28,9 +28,10 @@ const dateLabel = (raw, lang) => {
 const completeExcerpt = (value, limit = 220) => {
   const text = String(value || "").replace(/\s+/g, " ").trim();
   if (!text) return "";
-  const sentences = text.match(/[^.!?]+[.!?]+(?:["'»)]*)/gu) || [];
-  const firstComplete = sentences.map(sentence => sentence.trim()).find(sentence => sentence.length <= limit);
-  return firstComplete || "";
+  const sentences = "Segmenter" in Intl
+    ? Array.from(new Intl.Segmenter("fr", { granularity: "sentence" }).segment(text), part => part.segment.trim())
+    : (text.match(/(?:[^.!?]|(?<!\\bM)(?<!\\bMme)(?<!\\bDr))[.!?]+(?:["'»)]*)|[^.!?]+$/gu) || []).map(sentence => sentence.trim());
+  return sentences.find(sentence => sentence.length > 0 && sentence.length <= limit) || "";
 };
 const ARCH_TITLES = {
   chiffres: "Les chiffres du Maroc",

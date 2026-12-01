@@ -28,7 +28,7 @@ body:has(.editorial-themes) { background: var(--kitn-paper); }
   background: linear-gradient(90deg, rgba(10,31,24,.98) 0%, rgba(10,31,24,.91) 34%, rgba(10,31,24,.48) 66%, rgba(10,31,24,.16) 100%);
   pointer-events: none;
 }
-.hero > div:not(.hero-art):not(.hero-orb) { position: relative; z-index: 2; max-width: 600px; }
+.hero > div:not(.hero-art):not(.hero-orb) { position: static; z-index: 2; max-width: 600px; }
 .hero h1 { white-space: pre-line; max-width: 10ch; font-size: clamp(2.8rem, 5.4vw, 5.25rem); line-height: .99; letter-spacing: -.045em; }
 .hero .eyebrow { color: #e8c18d; }
 .hero .hero-intro { max-width: 48ch; color: rgba(255,255,255,.84); font-size: clamp(1rem, 1.3vw, 1.15rem); line-height: 1.75; }

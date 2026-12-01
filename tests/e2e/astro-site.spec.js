@@ -2,6 +2,16 @@ import { test, expect } from "@playwright/test";
 
 const pages = ["/", "/veille", "/bibliotheque", "/concours-opportunites", "/favoris"];
 
+test("les métadonnées sociales et le favicon sont servis par la build Astro", async ({ page, request }) => {
+  await page.goto("/");
+  await expect(page.locator('meta[property="og:site_name"]')).toHaveAttribute("content", "KITN");
+  await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute("content", "summary");
+  await expect(page.locator('link[rel="icon"]')).toHaveAttribute("href", "/favicon.svg");
+  const favicon = await request.get("/favicon.svg");
+  expect(favicon.status()).toBe(200);
+  expect(await favicon.text()).toContain("#174b3a");
+});
+
 test("les cinq pages publiques Astro répondent et affichent un contenu principal", async ({ page }) => {
   const pageErrors = [];
   page.on("pageerror", error => pageErrors.push(error.message));

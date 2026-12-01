@@ -35,6 +35,7 @@
     .lang{border:0;background:transparent;color:#fff;font-size:11px;letter-spacing:.1em;cursor:pointer}
     .nav-cta{padding:12px 18px;border:1px solid rgba(255,255,255,.55);font-size:10px;letter-spacing:.12em;text-transform:uppercase;transition:.25s}
     .nav-cta:hover{background:#fff;color:var(--forest)}
+    .lang-toggle{border:1px solid rgba(255,255,255,.45);background:transparent;color:#fff;padding:9px 12px;font-size:11px;cursor:pointer;transition:.25s}.lang-toggle:hover{background:rgba(255,255,255,.12)}
     .menu-toggle{display:none;background:none;border:1px solid rgba(255,255,255,.5);color:#fff;padding:10px 12px}
     .hero{position:relative;min-height:760px;height:min(940px,100svh);max-height:1000px;background:var(--forest);color:#fff;overflow:hidden;isolation:isolate}
     .hero-slides,.hero-slide,.hero-shade{position:absolute;inset:0}
@@ -176,6 +177,7 @@
       .footer-top{grid-template-columns:1fr 1fr;gap:38px}.footer-top>div:first-child{grid-column:span 2}
     }
     @media(max-width:640px){
+      .lang-toggle{padding:8px 10px}.nav-actions{gap:9px}
       .shell{width:calc(100% - 36px)}
       .brand{min-width:0}.brand-mark{width:30px;height:30px}.brand-word{font-size:15px}
       .nav{height:68px}.nav-links{display:none;position:fixed;inset:68px 0 0;background:rgba(12,29,23,.98);padding:40px 28px;flex-direction:column;align-items:flex-start;gap:28px}
@@ -211,6 +213,7 @@
       .footer{padding:55px 0 25px}.footer-top{grid-template-columns:1fr 1fr;gap:28px}.footer-top>div:first-child{grid-column:span 2}
       .footer-bottom{flex-direction:column;gap:10px}
     }
+    html[dir="rtl"] body{font-family:Tahoma,Arial,sans-serif}html[dir="rtl"] .eyebrow{letter-spacing:0;text-transform:none}html[dir="rtl"] .eyebrow:before{display:none}html[dir="rtl"] .eyebrow:after{content:"";width:28px;height:1px;background:var(--gold)}html[dir="rtl"] .hero-shade{background:linear-gradient(270deg,rgba(8,22,17,.79) 0%,rgba(8,22,17,.42) 45%,rgba(8,22,17,.08) 100%),linear-gradient(0deg,rgba(8,22,17,.62) 0%,transparent 45%,rgba(8,22,17,.22) 100%)}html[dir="rtl"] .hero-content,html[dir="rtl"] .intro,html[dir="rtl"] .section-head,html[dir="rtl"] .latest-grid,html[dir="rtl"] .footer-top{text-align:right}html[dir="rtl"] .hero-actions{flex-direction:row-reverse;justify-content:flex-start}html[dir="rtl"] .hero-bottom{direction:rtl}html[dir="rtl"] .signals,html[dir="rtl"] .trust-strip,html[dir="rtl"] .theme-grid,html[dir="rtl"] .space-access{direction:rtl}html[dir="rtl"] .theme-number,html[dir="rtl"] .slide-count,html[dir="rtl"] .footer-bottom{direction:ltr}html[dir="rtl"] .story-meta{direction:rtl}html[dir="rtl"] .story-meta span{unicode-bidi:plaintext}html[dir="rtl"] .theme-arrow{right:auto;left:24px}html[dir="rtl"] .space-access a i{transform:scaleX(-1)}html[dir="rtl"] .footer-col{text-align:right}
     @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.reveal{opacity:1;transform:none}}
   </style>
 </head>
@@ -225,6 +228,7 @@
       </nav>
       <div class="nav-actions">
         <a class="nav-cta" href="/">Portail actuel ↗</a>
+        <button class="lang-toggle" id="lang-toggle" type="button" lang="ar" aria-label="Switch to Arabic">العربية</button>
         <button class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="nav-links">Menu</button>
       </div>
     </div>
@@ -366,23 +370,22 @@
       const count = document.getElementById("slide-count");
       const hero=document.querySelector(".hero");
       const chapters = [
-        {k:"Un regard documenté sur le Royaume",t:"Le Maroc,<br><em>autrement.</em>",c:"Un territoire, des dynamiques, des idées. KITN rassemble les signaux essentiels pour explorer, comprendre et mettre en perspective les transformations du Maroc.",label:"01 / Marrakech — lumière et territoire"},
-        {k:"Comprendre les dynamiques territoriales",t:"Des territoires,<br><em>des trajectoires.</em>",c:"Lire les évolutions économiques, sociales et environnementales à partir d’indicateurs publics et de sources identifiées.",label:"02 / Territoires — ressources et développement"},
-        {k:"Institutions, recherche et mémoire",t:"Relier le passé<br><em>au présent.</em>",c:"Suivre les politiques publiques, les travaux de recherche et les dynamiques qui éclairent les choix collectifs.",label:"03 / Fès — patrimoine et continuités"},
-        {k:"Mettre les faits en perspective",t:"Le Maroc,<br><em>en perspective.</em>",c:"Croiser les sources, replacer les événements dans leur contexte et retrouver les documents qui aident à comprendre les enjeux.",label:"04 / Territoires — mutations et ouverture"}
+        {k:"Un regard documenté sur le Royaume",t:"Le Maroc,<br><em>autrement.</em>",c:"Un territoire, des dynamiques, des idées. KITN rassemble les signaux essentiels pour explorer, comprendre et mettre en perspective les transformations du Maroc.",label:"01 / Marrakech — lumière et territoire",kAr:"قراءة موثقة للمملكة",tAr:"المغرب،<br><em>بمنظور مختلف.</em>",cAr:"مجال واحد، ديناميات متعددة وأفكار متجددة. تجمع KITN المؤشرات الأساسية لفهم تحولات المغرب ووضعها في سياقها.",labelAr:"01 / مراكش — المجال والتحولات"},
+        {k:"Comprendre les dynamiques territoriales",t:"Des territoires,<br><em>des trajectoires.</em>",c:"Lire les évolutions économiques, sociales et environnementales à partir d’indicateurs publics et de sources identifiées.",label:"02 / Territoires — ressources et développement",kAr:"فهم الديناميات الترابية",tAr:"مجالات متعددة،<br><em>ومسارات متباينة.</em>",cAr:"قراءة التحولات الاقتصادية والاجتماعية والبيئية انطلاقاً من مؤشرات عمومية ومصادر محددة.",labelAr:"02 / المجالات — الموارد والتنمية"},
+        {k:"Institutions, recherche et mémoire",t:"Relier le passé<br><em>au présent.</em>",c:"Suivre les politiques publiques, les travaux de recherche et les dynamiques qui éclairent les choix collectifs.",label:"03 / Fès — patrimoine et continuités",kAr:"المؤسسات والبحث والذاكرة",tAr:"ربط الماضي<br><em>بالحاضر.</em>",cAr:"تتبع السياسات العمومية والأبحاث والديناميات التي تساعد على فهم الاختيارات الجماعية.",labelAr:"03 / فاس — التراث والاستمرارية"},
+        {k:"Mettre les faits en perspective",t:"Le Maroc,<br><em>en perspective.</em>",c:"Croiser les sources, replacer les événements dans leur contexte et retrouver les documents qui aident à comprendre les enjeux.",label:"04 / Territoires — mutations et ouverture",kAr:"وضع الوقائع في سياقها",tAr:"المغرب،<br><em>في سياقه.</em>",cAr:"مقارنة المصادر، ووضع الأحداث في سياقها، واستعادة الوثائق التي تساعد على فهم القضايا.",labelAr:"04 / المجالات — التحولات والانفتاح"}
       ];
       let active=0, timer=null;
       const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       function showSlide(index){
         const next=(index+slides.length)%slides.length;
-        if(next===active && slides[active].classList.contains("active"))return;
         hero.classList.add("is-changing");
         window.setTimeout(()=>{
           active=next;
           slides.forEach((slide,i)=>slide.classList.toggle("active",i===active));
           dots.forEach((dot,i)=>{dot.classList.toggle("active",i===active);dot.setAttribute("aria-pressed",i===active?"true":"false")});
-          const item=chapters[active];
-          title.innerHTML=item.t;kicker.textContent=item.k;copy.textContent=item.c;caption.textContent=item.label;
+          const item=chapters[active], ar=window.kitnLanguage==="ar";
+          title.innerHTML=ar?item.tAr:item.t;kicker.textContent=ar?item.kAr:item.k;copy.textContent=ar?item.cAr:item.c;caption.textContent=ar?item.labelAr:item.label;
           count.innerHTML=String(active+1).padStart(2,"0")+" <span>/ 04</span>";
           hero.classList.remove("is-changing");
         },reduced?0:180);
@@ -422,7 +425,7 @@
         if(!value)return "—";
         const d=new Date(value);
         if(Number.isNaN(d.getTime()))return "—";
-        return new Intl.DateTimeFormat("fr-FR",{day:"2-digit",month:"short",year:"numeric",timeZone:"Africa/Casablanca"}).format(d);
+        return new Intl.DateTimeFormat(window.kitnLanguage==="ar"?"ar-MA":"fr-FR",{day:"2-digit",month:"short",year:"numeric",timeZone:"Africa/Casablanca"}).format(d);
       }
       fetch("/data/sources-health.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw new Error("health unavailable");return r.json()}).then(data=>{
         document.getElementById("stat-sources").textContent=Number(data.active_sources||0).toLocaleString("fr-FR");
@@ -451,7 +454,7 @@
         document.getElementById("stat-accepted").textContent=verified.length.toLocaleString("fr-FR");
         const items=verified.sort((a,b)=>String(b.date_publication).localeCompare(String(a.date_publication))).slice(0,3);
         if(!items.length){
-          showStoryMessage("Aucune notice validée et datée ne peut être affichée pour le moment. Consultez directement les espaces documentaires pour accéder au catalogue.");
+          showStoryMessage(window.kitnText("storiesEmpty"));
           return;
         }
         const fragment=document.createDocumentFragment();
@@ -468,31 +471,166 @@
           const separator=document.createElement("span");
           separator.textContent="·";
           const source=document.createElement("span");
-          source.textContent=String(item.source_nom||"Source documentaire");
+          source.textContent=String(item.source_nom||window.kitnText("source"));
           meta.append(date,separator,source);
           const link=document.createElement("a");
           link.href=url.href;
           link.target="_blank";
           link.rel="noopener noreferrer";
           const heading=document.createElement("h3");
-          heading.textContent=String(item.titre_original||"Publication sans titre").replace(/\bmedecin\b/gi,"médecin").replace(/\bechelle\b/gi,"échelle");
+          heading.textContent=String(item.titre_original||window.kitnText("noTitle")).replace(/\bmedecin\b/gi,"médecin").replace(/\bechelle\b/gi,"échelle");
           link.append(heading);
           const status=document.createElement("div");
           status.className="story-source";
           const poleLabels={institutions_gouvernance:"Institutions & gouvernance",economie_finances_publiques:"Économie & finances publiques",societe_developpement_humain:"Société & développement humain",relations_internationales_geopolitique:"Relations internationales & géopolitique",securite_affaires_interieures:"Sécurité & affaires intérieures",recherche_scientifique:"Recherche scientifique"};
-          status.textContent=(poleLabels[item.pole]||"Ressource KITN")+" · Notice validée";
+          status.textContent=(poleLabels[item.pole]||"Ressource KITN")+" · "+window.kitnText("valid");
           article.append(meta,link,status);
           fragment.append(article);
         });
         if(!fragment.childNodes.length){
-          showStoryMessage("Aucune notice validée et datée avec une adresse HTTPS exploitable n’est disponible.");
+          showStoryMessage(window.kitnText("storiesInvalid"));
           return;
         }
         list.replaceChildren(fragment);
       }).catch(()=>{
-        showStoryMessage("Le catalogue documentaire n’est pas accessible depuis cette prévisualisation. Retrouvez les notices directement dans l’espace Veille.");
+        showStoryMessage(window.kitnText("storiesUnavailable"));
       });
     })();
   </script>
-<!-- Fin du laboratoire KITN — direction Morocco Observatory -->\n</body>
+<!-- Fin du laboratoire KITN — direction Morocco Observatory -->\n
+  <script>
+    (function(){
+      const translations = {
+        fr: {
+          nav:["Les six pôles","Les espaces","Le fil documentaire","Sources & données","Recherche"],
+          navCta:"Portail actuel ↗",menu:"Menu",close:"Fermer",heroAria:"Découvrir le Maroc",
+          heroKicker:"Un regard documenté sur le Royaume",
+          heroAction:"Explorer les ressources KITN ↗",heroSecondary:"Parcourir les six pôles",
+          slideLabel:"Choisir un chapitre",prev:"Chapitre précédent",next:"Chapitre suivant",scroll:"Faire défiler",
+          introEyebrow:"Observatoire documentaire du Maroc",introTitle:"Le Maroc est une histoire qui <em>continue.</em>",
+          introP1:"KITN est un observatoire documentaire consacré au Maroc. Il relie l’actualité institutionnelle, les travaux de recherche, les indicateurs publics et les ressources de référence dans une même expérience de connaissance.",
+          introP2:"Au-delà du flux d’informations, l’ambition est de donner du contexte, de la structure et des repères fiables pour mieux comprendre les transformations du Royaume.",
+          introLink:"Lancer une recherche transversale ↗",trustAria:"Principes documentaires de KITN",
+          trust:["Sources traçables","Origine et lien de référence","Notices qualifiées","Validation et classification","Données datées","Repères temporels vérifiables"],
+          stats:["Sources actives dans le dispositif de veille","Notices validées et datées dans l’index","Pôles thématiques de classification","Dernière actualisation des sources"],
+          themesEyebrow:"Six angles pour comprendre",themesTitle:"Explorer les enjeux du Maroc.",
+          themesIntro:"Des thématiques qui traversent les institutions, l’économie, la société et les grands enjeux stratégiques du pays.",
+          poles:[
+            ["Institutions & gouvernance","Politiques publiques, administration, réformes et action institutionnelle."],
+            ["Économie & finances publiques","Indicateurs, politiques économiques, budget et dynamiques productives."],
+            ["Société & développement humain","Emploi, éducation, santé, territoires et transformations sociales."],
+            ["Relations internationales & géopolitique","Diplomatie, partenariats, positionnement régional et enjeux mondiaux."],
+            ["Sécurité & affaires intérieures","Sécurité publique, prévention, protection et affaires intérieures."],
+            ["Recherche scientifique","Publications académiques, études, données et analyses approfondies."]
+          ],
+          spacesEyebrow:"Accès direct",spacesTitle:"Les espaces KITN.",
+          spacesIntro:"Cinq portes d’entrée. Une navigation immédiate vers les ressources du portail.",
+          spaces:[["01 · Suivre","Veille & actualité"],["02 · Mesurer","Maroc en chiffres"],["03 · Comprendre","Études & recherche"],["04 · Agir","Concours & opportunités"],["05 · Consulter","Bibliothèque"]],
+          latestEyebrow:"Le fil documentaire",latestTitle:"Les idées, les faits et les sources.",
+          latestIntro:"Retrouvez les publications et informations réellement indexées par KITN. Les notices dont la date est future ou qui nécessitent une vérification ne sont pas présentées comme des publications confirmées.",
+          latestLink:"Explorer toute la veille ↗",loading:"Chargement des dernières notices vérifiées…",
+          footerNote:"Un observatoire documentaire du Maroc. Veille stratégique, recherche scientifique, données publiques et ressources de référence.",
+          footerExplore:"Explorer",footerAccess:"Accès rapides",footerLinks:["Veille & actualité","Maroc en chiffres","Études & recherche","Bibliothèque","Concours & opportunités","Les six pôles","Portail KITN actuel"],
+          footerBottom:["© KITN — LABORATOIRE DE DIRECTION ARTISTIQUE","MAROC · VEILLE · CONNAISSANCE"],
+          storiesEmpty:"Aucune notice validée et datée ne peut être affichée pour le moment. Consultez directement les espaces documentaires pour accéder au catalogue.",
+          storiesUnavailable:"Le catalogue documentaire n’est pas accessible depuis cette prévisualisation. Retrouvez les notices directement dans l’espace Veille.",
+          storiesInvalid:"Aucune notice validée et datée avec une adresse HTTPS exploitable n’est disponible.",
+          valid:"Notice validée",source:"Source documentaire",noTitle:"Publication sans titre"
+        },
+        ar: {
+          nav:["المحاور الستة","فضاءات KITN","الخيط الوثائقي","المصادر والبيانات","البحث"],
+          navCta:"البوابة الحالية ↗",menu:"القائمة",close:"إغلاق",heroAria:"اكتشف المغرب",
+          heroKicker:"قراءة موثقة للمملكة",
+          heroAction:"استكشف موارد KITN ↗",heroSecondary:"تصفح المحاور الستة",
+          slideLabel:"اختر فصلاً",prev:"الفصل السابق",next:"الفصل التالي",scroll:"اكتشف المزيد",
+          introEyebrow:"مرصد وثائقي للمغرب",introTitle:"المغرب حكاية <em>متواصلة.</em>",
+          introP1:"KITN مرصد وثائقي مخصص للمغرب، يربط المستجدات المؤسساتية والأبحاث ومؤشرات القطاع العام والموارد المرجعية ضمن تجربة معرفية موحدة.",
+          introP2:"لا تقتصر الغاية على تدفق الأخبار، بل تتمثل في توفير السياق والبنية والمؤشرات الموثوقة لفهم تحولات المملكة بشكل أفضل.",
+          introLink:"إطلاق بحث متعدد المحاور ↗",trustAria:"المبادئ الوثائقية لمنصة KITN",
+          trust:["مصادر قابلة للتتبع","الأصل والرابط المرجعي","مواد موثقة ومؤهلة","التحقق والتصنيف","بيانات مؤرخة","مؤشرات زمنية قابلة للتحقق"],
+          stats:["المصادر النشطة ضمن منظومة الرصد","المواد الموثقة والمؤرخة في الفهرس","محاور التصنيف الموضوعي","آخر تحديث للمصادر"],
+          themesEyebrow:"ست زوايا للفهم",themesTitle:"استكشاف قضايا المغرب.",
+          themesIntro:"محاور تشمل المؤسسات والاقتصاد والمجتمع وأبرز القضايا الاستراتيجية للبلاد.",
+          poles:[
+            ["المؤسسات والحكامة","السياسات العمومية والإدارة والإصلاحات والعمل المؤسساتي."],
+            ["الاقتصاد والمالية العمومية","المؤشرات والسياسات الاقتصادية والميزانية وديناميات الإنتاج."],
+            ["المجتمع والتنمية البشرية","التشغيل والتعليم والصحة والمجالات والتحولات الاجتماعية."],
+            ["العلاقات الدولية والجيوسياسة","الدبلوماسية والشراكات والتموقع الإقليمي والقضايا العالمية."],
+            ["الأمن والشؤون الداخلية","الأمن العام والوقاية والحماية والشؤون الداخلية."],
+            ["البحث العلمي","المنشورات الأكاديمية والدراسات والبيانات والتحليلات المعمقة."]
+          ],
+          spacesEyebrow:"ولوج مباشر",spacesTitle:"فضاءات KITN.",
+          spacesIntro:"خمسة مداخل للوصول المباشر إلى موارد البوابة.",
+          spaces:[["01 · تتبع","الرصد والمستجدات"],["02 · قياس","المغرب بالأرقام"],["03 · فهم","الدراسات والبحث"],["04 · مبادرة","المباريات والفرص"],["05 · اطلاع","المكتبة"]],
+          latestEyebrow:"الخيط الوثائقي",latestTitle:"أفكار ووقائع ومصادر.",
+          latestIntro:"اكتشف المنشورات والمعلومات المفهرسة فعلياً في KITN. لا تُعرض المواد ذات التواريخ المستقبلية أو التي تتطلب التحقق باعتبارها منشورات مؤكدة.",
+          latestLink:"استكشف كامل الرصد ↗",loading:"جارٍ تحميل أحدث المواد التي تم التحقق منها…",
+          footerNote:"مرصد وثائقي للمغرب. رصد استراتيجي وبحث علمي وبيانات عمومية وموارد مرجعية.",
+          footerExplore:"استكشف",footerAccess:"روابط سريعة",footerLinks:["الرصد والمستجدات","المغرب بالأرقام","الدراسات والبحث","المكتبة","المباريات والفرص","المحاور الستة","بوابة KITN الحالية"],
+          footerBottom:["© KITN — مختبر التوجه الفني","المغرب · الرصد · المعرفة"],
+          storiesEmpty:"لا تتوفر حالياً مواد موثقة ومؤرخة للعرض. يرجى زيارة الفضاءات الوثائقية للاطلاع على الفهرس.",
+          storiesUnavailable:"الفهرس الوثائقي غير متاح من هذه المعاينة. يمكن الاطلاع على المواد مباشرة في فضاء الرصد.",
+          storiesInvalid:"لا تتوفر مواد موثقة ومؤرخة تتضمن رابط HTTPS صالحاً.",
+          valid:"مادة موثقة",source:"مصدر وثائقي",noTitle:"منشور بدون عنوان"
+        }
+      };
+      window.kitnLanguage="fr";
+      const $=s=>Array.from(document.querySelectorAll(s));
+      function applyLanguage(lang){
+        const t=translations[lang]; if(!t)return;
+        window.kitnLanguage=lang;
+        document.documentElement.lang=lang;
+        document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+        document.title=lang==="ar"?"KITN — مرصد المغرب":"KITN — Morocco, beyond the ordinary";
+        const set=(selector,values)=>$(selector).forEach((el,i)=>{if(values[i]!==undefined)el.innerHTML=values[i]});
+        set(".nav-links a",t.nav);
+        $(".nav-cta").forEach(el=>el.textContent=t.navCta);
+        const menu=document.getElementById("menu-toggle");
+        if(menu)menu.textContent=document.body.classList.contains("menu-open")?t.close:t.menu;
+        const langButton=document.getElementById("lang-toggle");
+        langButton.textContent=lang==="ar"?"Français":"العربية";
+        langButton.setAttribute("aria-label",lang==="ar"?"التبديل إلى الفرنسية":"Switch to Arabic");
+        langButton.setAttribute("lang",lang==="ar"?"fr":"ar");
+        document.querySelector(".hero").setAttribute("aria-label",t.heroAria);
+        set(".hero-actions a",[t.heroAction,t.heroSecondary]);
+        document.getElementById("slide-dots").setAttribute("aria-label",t.slideLabel);
+        document.getElementById("slide-prev").setAttribute("aria-label",t.prev);
+        document.getElementById("slide-next").setAttribute("aria-label",t.next);
+        document.querySelector(".hero-scroll").textContent=t.scroll;
+        set(".intro .eyebrow",[t.introEyebrow]);
+        set(".intro h2",[t.introTitle]);
+        set(".intro-copy p",[t.introP1,t.introP2]);
+        set(".intro-copy .inline-link",[t.introLink]);
+        document.querySelector(".trust-strip").setAttribute("aria-label",t.trustAria);
+        const trust=$(".trust-strip div");
+        trust.forEach((el,i)=>{el.querySelector("strong").textContent=t.trust[i*2];el.querySelector("small").textContent=t.trust[i*2+1]});
+        set(".signal span",t.stats);
+        set("#themes .section-head .eyebrow",[t.themesEyebrow]);
+        set("#themes .section-head h2",[t.themesTitle]);
+        set("#themes .section-head p",[t.themesIntro]);
+        $("#themes .theme-card").forEach((el,i)=>{el.querySelector("h3").textContent=t.poles[i][0];el.querySelector("p").textContent=t.poles[i][1];el.setAttribute("aria-label",t.poles[i][0])});
+        set("#spaces .section-head .eyebrow",[t.spacesEyebrow]);
+        set("#spaces .section-head h2",[t.spacesTitle]);
+        set("#spaces .section-head p",[t.spacesIntro]);
+        $("#spaces .space-access a").forEach((el,i)=>{el.querySelector("small").textContent=t.spaces[i][0];el.querySelector("strong").textContent=t.spaces[i][1]});
+        set("#latest .eyebrow",[t.latestEyebrow]);
+        set("#latest .latest-title",[t.latestTitle]);
+        set("#latest .latest-intro",[t.latestIntro]);
+        set("#latest .inline-link",[t.latestLink]);
+        if(document.querySelector(".story-empty"))document.querySelector(".story-empty").textContent=t.loading;
+        set(".footer-note",[t.footerNote]);
+        set(".footer-col h4",[t.footerExplore,t.footerAccess]);
+        $(".footer-col").forEach((el,i)=>el.querySelectorAll("a").forEach((a,j)=>{const idx=i===0?j:j+4;if(t.footerLinks[idx])a.textContent=t.footerLinks[idx]}));
+        set(".footer-bottom span",t.footerBottom);
+        document.querySelectorAll(".slide-dot").forEach((d,i)=>d.setAttribute("aria-label",(lang==="ar"?"الفصل ":"Chapitre ")+(i+1)));
+        const activeDot=document.querySelector(".slide-dot.active");
+        if(activeDot)activeDot.click();
+      }
+      document.getElementById("lang-toggle").addEventListener("click",()=>applyLanguage(window.kitnLanguage==="fr"?"ar":"fr"));
+      window.kitnText=key=>translations[window.kitnLanguage]?.[key]||translations.fr[key]||key;
+      applyLanguage("fr");
+    })();
+  </script>
+
+</body>
 </html>

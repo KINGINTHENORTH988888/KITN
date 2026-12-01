@@ -2487,9 +2487,7 @@ function render() {
       </div>
       <div class="home-featured-grid">
         ${homeFeaturedItems.map((item) => {
-          const summary = (getLocalizedSummary(item).trim() || (lang === "ar"
-            ? "بطاقة مرجعية تتيح الوصول إلى بيانات الوثيقة ومصدرها الأصلي."
-            : "Notice documentaire : consultez la fiche pour retrouver les références et la source du document."))
+          const summary = getLocalizedSummary(item).trim()
             .replace(/\s*\.{2,}\s*$/u, "")
             .trim();
           const excerptLimit = 180;
@@ -2504,7 +2502,7 @@ function render() {
           <article class="home-featured-card">
             <span class="mini-label">${escapeHtml([spaces.find((space) => space.id === resolveItemSpace(item))?.label, formatDocType(item.type_document) || formatPole(item.pole)].filter(Boolean).join(" · ") || (lang === "ar" ? "منشور" : "Publication"))}</span>
             <h3>${escapeHtml(item.titre_original || "")}</h3>
-            <p>${escapeHtml(excerpt)}</p>
+            ${excerpt ? `<p>${escapeHtml(excerpt)}</p>` : ""}
             <button type="button" class="link-btn" data-open-home-item="${escapeHtml(getItemKey(item))}">${lang === "ar" ? "عرض المزيد" : "Afficher la suite"} →</button>
           </article>`;
         }).join("")}
@@ -2678,7 +2676,8 @@ function render() {
       resolveSpace: resolveItemSpace,
       escapeHtml,
       formatDocType,
-      formatPole
+      formatPole,
+      getKey: getItemKey
     });
   }
   document.body.classList.toggle("is-article-view", Boolean(activeArticleItem));

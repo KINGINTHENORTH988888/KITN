@@ -3094,3 +3094,35 @@ html, body { width: 100%; min-width: 0; overflow-x: clip; }
 .stats-source-note,.regional-legend,.regional-methodology-note { margin:.65rem 0 .1rem; color:var(--text-muted,#59645d); font-size:.78rem; line-height:1.7; }
 
 .footer-brand .brand{gap:.55rem}.footer-brand-name{letter-spacing:.04em}
+
+
+/* Desktop header: keep the complete primary navigation on one predictable row. */
+@media (min-width: 1181px) {
+  .topbar { gap: .65rem; }
+  .brand, .topbar-actions { flex: 0 0 auto; }
+  .nav {
+    flex: 1 1 auto;
+    min-width: 0;
+    flex-wrap: nowrap;
+    justify-content: center;
+    gap: 0;
+  }
+  .nav-link {
+    font-size: .78rem;
+    padding: .5rem .38rem;
+  }
+}
+
+/* On medium screens, give navigation its own row instead of allowing dropdowns
+   to overlap links wrapped onto a second line. */
+@media (min-width: 821px) and (max-width: 1180px) {
+  .topbar { flex-wrap: wrap; gap: .55rem 1rem; }
+  .nav {
+    order: 3;
+    flex: 1 0 100%;
+    width: 100%;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .topbar-actions { margin-inline-start: auto; }
+}

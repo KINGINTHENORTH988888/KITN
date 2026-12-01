@@ -131,7 +131,20 @@ test("les pages institutionnelles restent sans débordement en mobile et en arab
     expect(frenchOverflow, path + " : aucun débordement en français").toBe(false);
     await page.locator("#lang-toggle").click();
     await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
-    const arabicOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+    const overflowDetails = await page.evaluate(() => {
+      const items = [...document.querySelectorAll("body *")].map((el) => {
+        const rect = el.getBoundingClientRect();
+        return {
+          tag: el.tagName, id: el.id, className: typeof el.className === "string" ? el.className : "",
+          text: (el.textContent || "").trim().slice(0, 70),
+          left: Math.round(rect.left), right: Math.round(rect.right),
+          width: Math.round(rect.width), scrollWidth: el.scrollWidth, clientWidth: el.clientWidth
+        };
+      }).filter((item) => item.right > window.innerWidth + 1 || item.left < -1 || item.scrollWidth > item.clientWidth + 1);
+      return { viewport: window.innerWidth, document: document.documentElement.scrollWidth, items: items.slice(0, 15) };
+    });
+    const arabicOverflow = overflowDetails.document > overflowDetails.viewport + 1;
+    if (arabicOverflow) console.log("KITN Arabic mobile overflow " + path + ": " + JSON.stringify(overflowDetails));
     expect(arabicOverflow, path + " : aucun débordement en arabe").toBe(false);
     await page.locator("#lang-toggle").click();
     await expect(page.locator("html")).toHaveAttribute("dir", "ltr");

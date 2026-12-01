@@ -516,6 +516,7 @@ let selectedPolesFilter = null;
 let activePoleLabel = "";
 let selectedSinglePoleFilter = "";
 let selectedTypeFilter = "";
+let selectedSourceFilter = "";
 let selectedConfidenceFilter = "";
 let selectedDocLangFilter = "";
 let dateFromFilter = "";
@@ -775,6 +776,7 @@ function resetAllFilters() {
   activePoleLabel = "";
   selectedSinglePoleFilter = "";
   selectedTypeFilter = "";
+  selectedSourceFilter = "";
   selectedConfidenceFilter = "";
   selectedDocLangFilter = "";
   dateFromFilter = "";
@@ -812,6 +814,7 @@ function getFilteredItems() {
     if (!matchesThemePoles) return false;
     if (selectedSinglePoleFilter && item.pole !== selectedSinglePoleFilter) return false;
     if (selectedTypeFilter && item.type_document !== selectedTypeFilter) return false;
+    if (selectedSourceFilter && item.source_nom !== selectedSourceFilter) return false;
     if (selectedConfidenceFilter && item.confiance_classification !== selectedConfidenceFilter) return false;
     if (selectedDocLangFilter && item.langue_originale !== selectedDocLangFilter) return false;
     if (!matchesDateRange(item)) return false;
@@ -1703,7 +1706,7 @@ function renderResults() {
 
   const filterKey = JSON.stringify([
     activeSpace, searchQuery, selectedPolesFilter, selectedSinglePoleFilter,
-    selectedTypeFilter, selectedConfidenceFilter, selectedDocLangFilter,
+    selectedTypeFilter, selectedSourceFilter, selectedConfidenceFilter, selectedDocLangFilter,
     dateFromFilter, dateToFilter, sortOrder, futureDatesOnly, favoritesOnly,
     favoritesOnly ? favorites : []
   ]);
@@ -1996,6 +1999,7 @@ function render() {
   const isDedicatedSpace = activeSpace !== "all";
   const allPoleKeys = Object.keys(POLE_LABELS[lang]);
   const availableTypes = [...new Set(indexItems.map((it) => it.type_document).filter(Boolean))];
+  const availableSources = [...new Set(indexItems.map((it) => it.source_nom).filter(Boolean))].sort((a, b) => String(a).localeCompare(String(b), lang));
   const availableConfidence = [...new Set(indexItems.map((it) => it.confiance_classification).filter(Boolean))];
   const availableDocLangs = [...new Set(indexItems.map((it) => it.langue_originale).filter(Boolean))];
   const scienceItems = indexItems.filter((it) => resolveItemSpace(it) === "science" && isInInterfaceLanguage(it));
@@ -2260,6 +2264,10 @@ function render() {
             <option value="">${escapeHtml(c.allTypes)}</option>
             ${availableTypes.map((dt) => `<option value="${dt}" ${selectedTypeFilter === dt ? "selected" : ""}>${escapeHtml(formatDocType(dt))}</option>`).join("")}
           </select>
+          <select id="source-select">
+            <option value="">${lang === "ar" ? "جميع الإدارات والمصادر" : "Toutes les administrations et sources"}</option>
+            ${availableSources.map((source) => `<option value="${escapeHtml(source)}" ${selectedSourceFilter === source ? "selected" : ""}>${escapeHtml(source)}</option>`).join("")}
+          </select>
           <select id="conf-select">
             <option value="">${escapeHtml(c.allConfidence)}</option>
             ${availableConfidence.map((cf) => `<option value="${cf}" ${selectedConfidenceFilter === cf ? "selected" : ""}>${escapeHtml(formatConfidence(cf))}</option>`).join("")}
@@ -2442,6 +2450,10 @@ function render() {
         <select id="type-select">
           <option value="">${escapeHtml(c.allTypes)}</option>
           ${availableTypes.map((dt) => `<option value="${dt}" ${selectedTypeFilter === dt ? "selected" : ""}>${escapeHtml(formatDocType(dt))}</option>`).join("")}
+        </select>
+        <select id="source-select">
+          <option value="">${lang === "ar" ? "جميع الإدارات والمصادر" : "Toutes les administrations et sources"}</option>
+          ${availableSources.map((source) => `<option value="${escapeHtml(source)}" ${selectedSourceFilter === source ? "selected" : ""}>${escapeHtml(source)}</option>`).join("")}
         </select>
         <select id="conf-select">
           <option value="">${escapeHtml(c.allConfidence)}</option>
@@ -2867,6 +2879,10 @@ function render() {
 
   document.getElementById("type-select")?.addEventListener("change", (e) => {
     selectedTypeFilter = e.target.value || "";
+    renderResults();
+  });
+  document.getElementById("source-select")?.addEventListener("change", (e) => {
+    selectedSourceFilter = e.target.value || "";
     renderResults();
   });
 

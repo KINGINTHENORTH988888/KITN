@@ -122,6 +122,29 @@ test("les sept rubriques institutionnelles disposent chacune de leur propre page
   await expect(page.locator("main h1")).toContainText("ملفات تعريف الارتباط");
 });
 
+test("les pages institutionnelles restent sans débordement en mobile et en arabe", async ({ page }) => {
+  test.skip(Boolean(process.env.KITN_BASE_URL), "La production reste inchangée jusqu’à validation de la PR.");
+  await page.setViewportSize({ width: 360, height: 800 });
+  for (const path of ["/a-propos/", "/confidentialite/", "/cookies/", "/conditions-utilisation/", "/mentions-legales/", "/sources-methodologie/", "/contact/"]) {
+    await page.goto(path);
+    const frenchOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+    expect(frenchOverflow, path + " : aucun débordement en français").toBe(false);
+    await page.locator("#lang-toggle").click();
+    await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+    const arabicOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+    expect(arabicOverflow, path + " : aucun débordement en arabe").toBe(false);
+  }
+});
+
+test("la photo de Bab Boujloud affiche un état de repli si les deux sources échouent", async ({ page }) => {
+  test.skip(Boolean(process.env.KITN_BASE_URL), "La production reste inchangée jusqu’à validation de la PR.");
+  await page.route("https://upload.wikimedia.org/**", (route) => route.abort());
+  await page.route("https://commons.wikimedia.org/wiki/Special:FilePath/**", (route) => route.abort());
+  await page.goto("/");
+  await expect(page.locator(".hero-photo")).toHaveClass(/is-image-fallback/);
+  await expect(page.locator(".hero-photo img")).toBeHidden();
+});
+
 test("le formulaire KITN confirme uniquement un envoi accepté par le serveur", async ({ page }) => {
   test.skip(Boolean(process.env.KITN_BASE_URL), "La production reste inchangée jusqu’à validation de la PR.");
   await page.goto("/contact/");

@@ -97,8 +97,15 @@ test("les liens de navigation principaux ouvrent réellement les rubriques", asy
   await expect(page.locator("#home-search-form")).toBeVisible();
   await expect(page.locator(".hero #home-search-form")).toHaveCount(0);
   await expect(page.locator(".home-search-suggestion")).toHaveCount(5);
-  await page.locator("#search-input").fill("budget");
+  await expect(page.locator("#search-input")).toHaveAttribute("placeholder", "Rechercher par titre, mot-clé ou institution…");
+  const hcp = page.locator('.home-search-suggestion[data-search-suggestion="HCP"]');
+  await hcp.click();
+  await expect(hcp).toHaveAttribute("aria-pressed", "true");
+  await expect(hcp).toHaveClass(/is-active/);
+  await expect(page.locator("#search-input")).toHaveValue("HCP");
   await expect(page.locator("#home-search-results")).toBeVisible();
+  await page.locator("#search-input").fill("budget");
+  await expect(hcp).toHaveAttribute("aria-pressed", "false");
 });
 
 
@@ -110,6 +117,13 @@ test("les cinq espaces suivent l’ordre éditorial et les cartes À la une expo
   await expect(page.locator(".home-featured-card").first()).toBeVisible({ timeout: 15000 });
   await expect(page.locator(".home-featured-card .home-featured-meta").first()).toBeVisible();
   await expect(page.locator(".home-featured-card .home-featured-foot").first()).toBeVisible();
+  const dates = await page.locator(".home-featured-card time").allTextContents();
+  expect(dates.length).toBeGreaterThan(0);
+  expect(dates.every(date => date.trim() && !/Date non précisée|Date à vérifier/.test(date))).toBe(true);
+  const summaries = await page.locator(".home-featured-card > p").allTextContents();
+  expect(summaries.every(summary => summary.trim().length > 0)).toBe(true);
+  const descriptions = await page.locator(".home-space-card > p").allTextContents();
+  expect(descriptions.every(description => !description.includes(".."))).toBe(true);
 });
 
 test("les sept rubriques institutionnelles disposent chacune de leur propre page", async ({ page }) => {

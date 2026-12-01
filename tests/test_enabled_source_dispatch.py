@@ -35,7 +35,7 @@ class TestEnabledSourceDispatch(unittest.TestCase):
             source for source in sources
             if isinstance(source, dict) and source.get("enabled", True) is not False
         ]
-        self.assertEqual(len(active_sources), 22)
+        self.assertEqual(len(active_sources), 33)
 
         configured_types = {source.get("type") for source in active_sources}
         self.assertEqual(configured_types, set(COLLECTOR_BY_TYPE))

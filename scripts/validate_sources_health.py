@@ -55,14 +55,31 @@ def compare_source_health(
         index for index, item in enumerate(sources)
         if isinstance(item, dict) and "enabled" in item and not isinstance(item["enabled"], bool)
     ]
-    active_sources = [
+    enabled_sources = [
         item for item in sources
         if isinstance(item, dict) and item.get("enabled", True) is not False
     ]
     health_rows_is_list = isinstance(report.get("sources"), list)
     rows = report.get("sources") if health_rows_is_list else []
-    active_ids, duplicate_active = _unique_ids(active_sources, "id")
     report_ids, duplicate_report = _unique_ids(rows, "source_id")
+    report_set = set(report_ids)
+    # Newly activated sources are collected on the next scheduled pipeline run.
+    # Until their first health row exists, they are explicitly pending rather than
+    # treated as missing from an otherwise fresh historical snapshot.
+    active_sources = [
+        item for item in enabled_sources
+        if not (
+            item.get("requires_initial_collection") is True
+            and str(item.get("id") or "").strip() not in report_set
+        )
+    ]
+    active_ids, duplicate_active = _unique_ids(active_sources, "id")
+    pending_initial_collection_ids = sorted(
+        str(item.get("id") or "").strip()
+        for item in enabled_sources
+        if item.get("requires_initial_collection") is True
+        and str(item.get("id") or "").strip() not in report_set
+    )
     active_missing_ids = [
         index for index, item in enumerate(active_sources)
         if not isinstance(item.get("id"), str) or not item["id"].strip()
@@ -230,7 +247,9 @@ def compare_source_health(
         "health_status_counts": health_status_counts,
         "non_object_source_rows": non_object_source_rows,
         "invalid_enabled_flags": invalid_enabled_flags,
+        "enabled_total": len(enabled_sources),
         "active_total": len(active_sources),
+        "pending_initial_collection_ids": pending_initial_collection_ids,
         "active_unique_ids": len(active_set),
         "health_rows": len(rows),
         "health_rows_is_list": health_rows_is_list,

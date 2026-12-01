@@ -1,0 +1,141 @@
+name: Browser E2E
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "functions/**"
+      - "public/**"
+      - "index.html"
+      - "tests/e2e/**"
+      - "web/**"
+      - "playwright.astro.config.js"
+      - "playwright.config.js"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/e2e.yml"
+  push:
+    branches: ["feat/kitn-public-final-2026-11-30"]
+    paths:
+      - "src/**"
+      - "functions/**"
+      - "public/**"
+      - "index.html"
+      - "tests/e2e/**"
+      - "web/**"
+      - "playwright.astro.config.js"
+      - "playwright.config.js"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/e2e.yml"
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: "URL du déploiement KITN à tester (laisser vide pour tester le build local)"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  browser-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+      - name: Set up Node.js
+        uses: actions/setup-node@v7.1.0
+        with:
+          node-version: "20"
+          cache: npm
+      - name: Install frontend dependencies
+        run: npm ci
+      - name: Build KITN
+        run: npm run build
+      - name: Verify Cloudflare Pages deployment artifacts
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import { readFileSync, statSync } from 'node:fs';
+
+          const headersPath = 'dist/_headers';
+          const faviconPath = 'dist/favicon.svg';
+          const headers = readFileSync(headersPath, 'utf8');
+          assert.ok(statSync(faviconPath).size > 0, 'favicon.svg must be present in the deployable build');
+          for (const rule of [
+            'X-Content-Type-Options: nosniff',
+            'Referrer-Policy: strict-origin-when-cross-origin',
+            'X-Frame-Options: DENY',
+            'Permissions-Policy: camera=(), microphone=(), geolocation=()',
+            'Strict-Transport-Security: max-age=31536000',
+            '/assets/*',
+            'Cache-Control: public, max-age=31536000, immutable',
+            '/data/*',
+            'Cache-Control: public, max-age=300, stale-while-revalidate=600',
+          ]) assert.ok(headers.includes(rule), `missing Cloudflare Pages rule: ${rule}`);
+          console.log('Cloudflare Pages artifact check: _headers and favicon are present; security/cache rules verified.');
+          NODE
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save --package-lock=false @playwright/test
+          npx playwright install --with-deps chromium
+      - name: Test the requested deployment or local production build
+        env:
+          KITN_BASE_URL: ${{ inputs.base_url }}
+          CI: true
+        run: npx playwright test
+      - name: Set up Node.js 22 for Astro
+        uses: actions/setup-node@v7.1.0
+        with:
+          node-version: "22"
+      - name: Build the production Astro site
+        run: |
+          npm --prefix web install --no-package-lock
+          npm --prefix web run build
+      - name: Verify Astro Cloudflare Pages deployment artifacts
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import { readFileSync, statSync } from 'node:fs';
+
+          const headersPath = 'web/dist/_headers';
+          const faviconPath = 'web/dist/favicon.svg';
+          const headers = readFileSync(headersPath, 'utf8');
+          assert.ok(statSync(faviconPath).size > 0, 'Astro favicon.svg must be present in the deployable build');
+          for (const rule of [
+            'X-Content-Type-Options: nosniff',
+            'Referrer-Policy: strict-origin-when-cross-origin',
+            'X-Frame-Options: DENY',
+            'Permissions-Policy: camera=(), microphone=(), geolocation=()',
+            'Strict-Transport-Security: max-age=31536000',
+            'Cache-Control: public, max-age=0, must-revalidate',
+            '/_astro/*',
+            'Cache-Control: public, max-age=31536000, immutable',
+            '/data/*',
+            'Cache-Control: public, max-age=300, stale-while-revalidate=600',
+          ]) assert.ok(headers.includes(rule), `missing Astro Cloudflare Pages rule: ${rule}`);
+          console.log('Astro Cloudflare Pages artifact check: _headers and favicon are present; security/cache rules verified.');
+          NODE
+      - name: Test the production Astro site in a real browser
+        env:
+          CI: true
+        run: npx playwright test --config=playwright.astro.config.js
+      - name: Smoke-test the currently deployed public site
+        env:
+          KITN_BASE_URL: https://kitn.pages.dev
+          CI: true
+        run: npx playwright test
+
+      - name: Upload browser diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v6
+        with:
+          name: kitn-playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore
+          retention-days: 7

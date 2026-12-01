@@ -1,50 +1,98 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { loadSearchIndex, loadSourcesHealth } from '../lib/data';
-import { POLE_LABELS, UI_TEXT } from '../lib/i18n';
+import { loadSearchIndex, isPubliclyVisibleItem } from '../lib/data';
+import { DOC_TYPE_LABELS, POLE_LABELS, UI_TEXT } from '../lib/i18n';
 
 const indexData = loadSearchIndex();
-const sourceHealth = loadSourcesHealth();
-const sourcesCount = sourceHealth.operationalCount;
+const publicItems = indexData.items.filter((item) => isPubliclyVisibleItem(item));
 const polesEntries = Object.entries(POLE_LABELS);
-const recentItems = [...indexData.items]
-  .sort((a, b) => (b.score_pertinence || 0) - (a.score_pertinence || 0))
+const recentItems = [...publicItems]
+  .sort((a, b) => String(b.date_publication || '').localeCompare(String(a.date_publication || '')) || (b.score_pertinence || 0) - (a.score_pertinence || 0))
   .slice(0, 6);
 
-const updatedFormatted = indexData.updated_at
-  ? indexData.updated_at.slice(0, 10)
-  : '—';
 ---
 
 <BaseLayout title="Accueil" activeNav="home">
-  <section class="hero card">
-    <div>
-      <span class="badge" data-i18n="heroBadge">{UI_TEXT.fr.heroBadge}</span>
-      <h1 data-i18n="heroTitle">{UI_TEXT.fr.heroTitle}</h1>
-      <p class="hero-desc" data-i18n="heroDesc">{UI_TEXT.fr.heroDesc}</p>
-      <div class="hero-actions">
-        <a href="/veille" class="btn-primary" data-i18n="ctaWatch">{UI_TEXT.fr.ctaWatch}</a>
-        <a href="/concours-opportunites" class="btn-secondary" data-i18n="ctaAcademy">{UI_TEXT.fr.ctaAcademy}</a>
+  <section class="hero home-hero" aria-labelledby="home-hero-title">
+    <div class="home-hero-photo" aria-hidden="true">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/b/b9/Bab_Bou_Jeloud_4.jpg" alt="" fetchpriority="high" decoding="async" />
+    </div>
+    <div class="home-hero-content">
+      <span class="home-kicker" data-fr="LE MAROC, COMPRENDRE · DOCUMENTER · ANTICIPER" data-ar="المغرب، فهم · توثيق · استشراف">LE MAROC, COMPRENDRE · DOCUMENTER · ANTICIPER</span>
+      <h1 id="home-hero-title" data-fr="Les clés pour comprendre le Maroc d’aujourd’hui." data-ar="مفاتيح فهم مغرب اليوم.">Les clés pour comprendre le Maroc d’aujourd’hui.</h1>
+      <p class="home-hero-desc" data-fr="Une plateforme indépendante de veille, de recherche et de ressources documentaires pour suivre les politiques publiques, les évolutions économiques et les grands enjeux du Royaume." data-ar="منصة مستقلة للرصد والبحث والموارد الوثائقية لمتابعة السياسات العمومية والتطورات الاقتصادية والقضايا الكبرى للمملكة.">Une plateforme indépendante de veille, de recherche et de ressources documentaires pour suivre les politiques publiques, les évolutions économiques et les grands enjeux du Royaume.</p>
+      <div class="home-hero-actions">
+        <a href="/veille" class="home-btn-primary" data-fr="Explorer la veille" data-ar="استكشف الرصد">Explorer la veille</a>
+        <a href="/concours-opportunites" class="home-btn-secondary" data-fr="Voir les concours" data-ar="اطلع على المباريات">Voir les concours</a>
+      </div>
+      <form action="/recherche" method="get" class="home-hero-search" role="search">
+        <label class="sr-only" for="home-query" data-fr="Rechercher dans KITN" data-ar="ابحث في KITN">Rechercher dans KITN</label>
+        <input id="home-query" type="search" name="q" data-i18n-placeholder="searchPlaceholder" placeholder={UI_TEXT.fr.searchPlaceholder} />
+        <button type="submit" aria-label="Rechercher" data-fr="Rechercher" data-ar="بحث">Rechercher</button>
+      </form>
+      <div class="home-hero-proof">
+        <span data-fr="Sources identifiées" data-ar="مصادر محددة">Sources identifiées</span>
+        <span data-fr="Données contextualisées" data-ar="بيانات موضوعة في سياقها">Données contextualisées</span>
+        <span data-fr="Accès libre" data-ar="ولوج مجاني">Accès libre</span>
       </div>
     </div>
+    <div class="home-hero-caption">FÈS · BAB BOUJLOUD <span data-fr="Maroc" data-ar="المغرب">Maroc</span></div>
+  </section>
 
-    <div class="stats-grid">
-      <div class="stat-box">
-        <strong>{indexData.total}</strong>
-        <span data-i18n="statTotal">{UI_TEXT.fr.statTotal}</span>
+  <section class="home-proof-strip" aria-label="Repères KITN">
+    <div class="home-proof-intro">
+      <span class="home-section-kicker" data-fr="UNE BASE DOCUMENTAIRE EN ÉVOLUTION" data-ar="قاعدة وثائقية متجددة">UNE BASE DOCUMENTAIRE EN ÉVOLUTION</span>
+      <p data-fr="Accédez directement aux cinq espaces de contenu et explorez une sélection de ressources publiques documentées." data-ar="يمكنكم الوصول مباشرة إلى فضاءات المحتوى الخمسة واستكشاف موارد عامة موثقة.">Accédez directement aux cinq espaces de contenu et explorez une sélection de ressources publiques documentées.</p>
+    </div>
+    <div class="home-proof-metric">
+      <strong>{publicItems.length.toLocaleString('fr-FR')}</strong>
+      <span data-fr="documents publics indexés" data-ar="وثيقة عامة مفهرسة">documents publics indexés</span>
+    </div>
+    <div class="home-proof-metric">
+      <strong>05</strong>
+      <span data-fr="espaces thématiques" data-ar="فضاءات موضوعاتية">espaces thématiques</span>
+    </div>
+  </section>
+
+  <section class="section explore-section home-spaces" aria-labelledby="explore-title">
+    <div class="section-head">
+      <div>
+        <span class="home-section-kicker" data-fr="NAVIGUER DANS KITN" data-ar="اكتشف KITN">NAVIGUER DANS KITN</span>
+        <h2 id="explore-title" data-fr="Explorer les ressources" data-ar="استكشف الموارد">Explorer les ressources</h2>
+        <p class="muted" data-fr="Cinq espaces complémentaires pour passer de l’actualité à la connaissance." data-ar="خمسة فضاءات متكاملة للانتقال من الخبر إلى المعرفة.">Cinq espaces complémentaires pour passer de l’actualité à la connaissance.</p>
       </div>
-      <div class="stat-box">
-        <strong>6</strong>
-        <span data-i18n="statPoles">{UI_TEXT.fr.statPoles}</span>
-      </div>
-      <div class="stat-box">
-        <strong>{sourcesCount}</strong>
-        <span data-i18n="statSources">{UI_TEXT.fr.statSources}</span>
-      </div>
-      <div class="stat-box">
-        <strong>{updatedFormatted}</strong>
-        <span data-i18n="statUpdated">{UI_TEXT.fr.statUpdated}</span>
-      </div>
+    </div>
+    <div class="explore-grid home-space-grid">
+      <a href="/veille" class="card explore-card home-space-card">
+        <span class="home-space-image"><img src="https://images.unsplash.com/photo-1597212618440-806262de4f6b?auto=format&fit=crop&w=900&q=80" alt="Panorama de Fès et de sa médina" loading="lazy" decoding="async" /><span class="home-space-image-index">01</span></span>
+        <strong data-fr="Veille stratégique" data-ar="الرصد الاستراتيجي">Veille stratégique</strong>
+        <p data-fr="Actualités, analyses et signaux pour suivre les transformations du Maroc." data-ar="أخبار وتحليلات ومؤشرات لمتابعة تحولات المغرب.">Actualités, analyses et signaux pour suivre les transformations du Maroc.</p>
+        <span class="home-space-link" data-fr="Explorer la veille ↗" data-ar="استكشف الرصد ↗">Explorer la veille ↗</span>
+      </a>
+      <a href="/bibliotheque" class="card explore-card home-space-card">
+        <span class="home-space-image"><img src="https://res.cloudinary.com/drstfu5yr/image/upload/v1772593659/interior_of_ancient_Moroccan_library_bco8wq.png" alt="Architecture intérieure d’une bibliothèque historique marocaine" loading="lazy" decoding="async" /><span class="home-space-image-index">02</span></span>
+        <strong data-fr="Bibliothèque" data-ar="المكتبة">Bibliothèque</strong>
+        <p data-fr="Rapports, textes officiels, études et publications réunis au même endroit." data-ar="تقارير ونصوص رسمية ودراسات ومنشورات في مكان واحد.">Rapports, textes officiels, études et publications réunis au même endroit.</p>
+        <span class="home-space-link" data-fr="Consulter les documents ↗" data-ar="تصفح الوثائق ↗">Consulter les documents ↗</span>
+      </a>
+      <a href="/etudes-recherche" class="card explore-card home-space-card">
+        <span class="home-space-image"><img src="https://www.pjd.ma/static/uploads/2024/01/%D9%83%D9%84%D9%8A%D8%A9-%D8%A7%D9%84%D8%B9%D9%84%D9%88%D9%85-%D8%A8%D9%81%D8%A7%D8%B3.png" alt="Entrée de la Faculté des sciences de Fès" loading="lazy" decoding="async" /><span class="home-space-image-index">03</span></span>
+        <strong data-fr="Études & recherche" data-ar="الدراسات والبحث">Études & recherche</strong>
+        <p data-fr="Travaux scientifiques et éclairages documentés sur les enjeux nationaux." data-ar="أبحاث علمية وإضاءات موثقة حول القضايا الوطنية.">Travaux scientifiques et éclairages documentés sur les enjeux nationaux.</p>
+        <span class="home-space-link" data-fr="Découvrir les études ↗" data-ar="اكتشف الدراسات ↗">Découvrir les études ↗</span>
+      </a>
+      <a href="/maroc-en-chiffres" class="card explore-card home-space-card">
+        <span class="home-space-image"><img src="https://images.musement.com/cover/0160/53/thumb_15952839_cover_header.jpg" alt="Paysage du Haut Atlas marocain" loading="lazy" decoding="async" /><span class="home-space-image-index">04</span></span>
+        <strong data-fr="Maroc en chiffres" data-ar="المغرب بالأرقام">Maroc en chiffres</strong>
+        <p data-fr="Indicateurs et statistiques pour lire les réalités territoriales et économiques." data-ar="مؤشرات وإحصائيات لفهم الواقع الترابي والاقتصادي.">Indicateurs et statistiques pour lire les réalités territoriales et économiques.</p>
+        <span class="home-space-link" data-fr="Explorer les données ↗" data-ar="استكشف البيانات ↗">Explorer les données ↗</span>
+      </a>
+      <a href="/concours-opportunites" class="card explore-card home-space-card">
+        <span class="home-space-image"><img src="https://cloudfront-eu-central-1.images.arcpublishing.com/le360/RMGQEYXXNJHTBKX75EWCIHWKEU.jpg" alt="Bâtiment institutionnel marocain à Rabat" loading="lazy" decoding="async" /><span class="home-space-image-index">05</span></span>
+        <strong data-fr="Concours & opportunités" data-ar="المباريات والفرص">Concours & opportunités</strong>
+        <p data-fr="Avis officiels, conditions de candidature et échéances à suivre." data-ar="إعلانات رسمية وشروط الترشيح وآجال التقديم.">Avis officiels, conditions de candidature et échéances à suivre.</p>
+        <span class="home-space-link" data-fr="Voir les opportunités ↗" data-ar="اكتشف الفرص ↗">Voir les opportunités ↗</span>
+      </a>
     </div>
   </section>
 
@@ -58,10 +106,11 @@ const updatedFormatted = indexData.updated_at
 
     <div class="poles-grid">
       {polesEntries.map(([key, labels]) => {
-        const count = indexData.items.filter((i) => i.pole === key).length;
+        const countFr = publicItems.filter((i) => i.pole === key && i.langue_originale === 'fr').length;
+        const countAr = publicItems.filter((i) => i.pole === key && i.langue_originale === 'ar').length;
         return (
           <a href={`/veille?pole=${encodeURIComponent(key)}`} class="card pole-card">
-            <span class="pole-count">{count}</span>
+            <span class="pole-count" data-fr={countFr} data-ar={countAr}>{countFr}</span>
             <h3 data-fr={labels.fr} data-ar={labels.ar}>{labels.fr}</h3>
           </a>
         );
@@ -77,24 +126,46 @@ const updatedFormatted = indexData.updated_at
 
     <div class="docs-grid">
       {recentItems.map((item) => (
-        <article class="card doc-card">
+        <article class="card doc-card" data-content-lang={item.langue_originale || "unknown"}>
           <div class="doc-meta">
             <span class="badge" data-fr={POLE_LABELS[item.pole]?.fr || item.pole} data-ar={POLE_LABELS[item.pole]?.ar || item.pole}>
               {POLE_LABELS[item.pole]?.fr || item.pole}
             </span>
-            <span class="badge badge-score">Score {item.score_pertinence}</span>
+            <span class="badge badge-type" data-fr={DOC_TYPE_LABELS[item.type_document]?.fr || item.type_document} data-ar={DOC_TYPE_LABELS[item.type_document]?.ar || item.type_document}>
+              {DOC_TYPE_LABELS[item.type_document]?.fr || item.type_document}
+            </span>
           </div>
           <h3>
             <a href={`/fiche?id=${encodeURIComponent(item.id)}`}>{item.titre_original}</a>
           </h3>
+          {item.resume ? <p class="doc-summary">{item.resume.slice(0, 220)}{item.resume.length > 220 ? '…' : ''}</p> : null}
           <p class="doc-sub">
-            {item.source_nom} • {item.date_publication || 'N/A'} • {item.langue_originale.toUpperCase()}
+            {item.source_nom || 'Source non renseignée'} • {item.date_publication || 'Date non précisée'}
           </p>
+          <a class="doc-open" href={`/fiche?id=${encodeURIComponent(item.id)}`} data-fr="Lire la fiche ↗" data-ar="اقرأ البطاقة ↗">Lire la fiche ↗</a>
         </article>
       ))}
     </div>
   </section>
 </BaseLayout>
+
+
+<script>
+  document.querySelectorAll('.home-space-image img').forEach((image) => {
+    image.addEventListener('error', () => {
+      const frame = image.closest('.home-space-image');
+      frame?.classList.add('image-failed');
+      image.remove();
+    }, { once: true });
+  });
+  const heroImage = document.querySelector('.home-hero-photo img');
+  heroImage?.addEventListener('error', () => {
+    document.querySelector('.home-hero')?.classList.add('hero-image-failed');
+    heroImage.remove();
+  }, { once: true });
+</script>
+
+
 
 <style>
   .hero {
@@ -254,4 +325,186 @@ const updatedFormatted = indexData.updated_at
       grid-template-columns: 1fr;
     }
   }
+
+  .explore-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .explore-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.9rem;
+    min-height: 126px;
+    padding: 1.2rem;
+    transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+  }
+
+  .explore-card:hover {
+    transform: translateY(-3px);
+    border-color: #bfdbfe;
+    box-shadow: 0 16px 34px rgba(15, 23, 42, 0.075);
+  }
+
+  .explore-icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 42px;
+    width: 42px;
+    height: 42px;
+    border-radius: 13px;
+    color: var(--primary);
+    background: #eff6ff;
+    font-size: 1.35rem;
+    font-weight: 800;
+  }
+
+  .explore-copy {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+
+  .explore-copy strong {
+    line-height: 1.35;
+  }
+
+  .explore-copy span {
+    color: var(--muted);
+    font-size: 0.86rem;
+    line-height: 1.55;
+  }
+
+  .explore-arrow {
+    color: var(--primary);
+    font-weight: 800;
+  }
+
+  .explore-card:focus-visible {
+    outline: 3px solid rgba(37, 99, 235, 0.42);
+    outline-offset: 3px;
+  }
+
+  html[dir='rtl'] .explore-arrow {
+    transform: scaleX(-1);
+  }
+
+  @media (max-width: 900px) {
+    .explore-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .explore-card {
+      min-height: auto;
+    }
+  }
+
+
+  /* Real homepage redesign: styles live with the Astro homepage, not the legacy app. */
+  .home-hero {
+    position: relative;
+    isolation: isolate;
+    display: flex !important;
+    align-items: center !important;
+    min-height: clamp(560px, 76vh, 760px) !important;
+    width: 100vw;
+    max-width: none !important;
+    margin: 0 calc(50% - 50vw) 3.5rem !important;
+    padding: clamp(4rem, 8vw, 7rem) max(clamp(1.25rem, 8vw, 8rem), calc((100vw - 1240px) / 2)) !important;
+    overflow: hidden;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: #132b23 !important;
+    color: #fff !important;
+  }
+  .home-hero-photo { position:absolute; inset:0; z-index:-1; }
+  .home-hero-photo::after {
+    position:absolute; inset:0; content:"";
+    background:linear-gradient(90deg,rgba(8,24,18,.9) 0%,rgba(8,24,18,.7) 42%,rgba(8,24,18,.15) 100%),linear-gradient(0deg,rgba(8,24,18,.48),transparent 65%);
+  }
+  .home-hero-photo img { width:100%; height:100%; object-fit:cover; object-position:center 48%; }
+  .home-hero-content { position:relative; z-index:1; max-width:780px; }
+  .home-kicker,.home-section-kicker { display:block; color:#e7bd82; font-size:.72rem; font-weight:800; letter-spacing:.16em; text-transform:uppercase; }
+  .home-hero h1 { max-width:13ch; margin:1.1rem 0 1.2rem; color:#fff; font-size:clamp(3rem,7vw,6.3rem); line-height:1.01; letter-spacing:-.06em; text-wrap:balance; }
+  .home-hero-desc { max-width:58ch; margin:0 0 1.8rem; color:rgba(255,255,255,.88); font-size:clamp(1rem,1.35vw,1.2rem); line-height:1.8; }
+  .home-hero-actions { display:flex; flex-wrap:wrap; gap:.8rem; }
+  .home-btn-primary,.home-btn-secondary { display:inline-flex; align-items:center; justify-content:center; min-height:3.2rem; padding:.75rem 1.35rem; border:1px solid #e7bd82; border-radius:999px; font-weight:750; text-decoration:none; transition:transform .18s ease,background .18s ease; }
+  .home-btn-primary { background:#e7bd82; color:#1c3027; }
+  .home-btn-secondary { background:rgba(255,255,255,.08); color:#fff; border-color:rgba(255,255,255,.58); backdrop-filter:blur(8px); }
+  .home-btn-primary:hover,.home-btn-secondary:hover { transform:translateY(-2px); }
+  .home-hero-proof { display:flex; flex-wrap:wrap; gap:.7rem 1.4rem; margin-top:2rem; color:rgba(255,255,255,.78); font-size:.76rem; }
+  .home-hero-proof span::before { content:"✓"; margin-inline-end:.45rem; color:#e7bd82; font-weight:800; }
+  .home-hero-caption { position:absolute; right:clamp(1rem,4vw,4rem); bottom:1.2rem; padding:.55rem .8rem; border:1px solid rgba(255,255,255,.22); border-radius:.55rem; background:rgba(8,22,18,.45); color:#fff; font-size:.68rem; letter-spacing:.08em; backdrop-filter:blur(10px); }
+  .home-hero-caption span { margin-inline-start:.5rem; color:rgba(255,255,255,.7); }
+  .home-spaces { max-width:1320px; margin:0 auto 3rem; padding:0 clamp(1rem,3vw,2rem); }
+  .home-spaces .section-head { margin-bottom:1.5rem; }
+  .home-spaces .section-head h2 { margin:.35rem 0 .2rem; font-size:clamp(1.8rem,3vw,2.7rem); letter-spacing:-.045em; }
+  .home-spaces .home-section-kicker { color:#8a704f; }
+  .home-space-grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:1rem; }
+  .home-space-card { display:flex; flex-direction:column; gap:.65rem; min-width:0; padding:0 0 1.15rem !important; overflow:hidden; border:1px solid #e4e8e1 !important; border-radius:1rem !important; background:#fff; color:var(--text); text-decoration:none; box-shadow:0 5px 18px rgba(27,47,35,.05); transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease; }
+  .home-space-card:hover { transform:translateY(-5px); border-color:#c8d4c8 !important; box-shadow:0 18px 34px rgba(27,47,35,.12); }
+  .home-space-image { position:relative; display:block; height:clamp(125px,14vw,190px); overflow:hidden; background:#e7ebe5; }
+  .home-space-image img { width:100%; height:100%; object-fit:cover; transition:transform .45s ease; }
+  .home-space-card:hover .home-space-image img { transform:scale(1.05); }
+  .home-space-image-index { position:absolute; top:.7rem; left:.7rem; display:grid; place-items:center; width:2rem; height:2rem; border-radius:50%; background:rgba(18,42,31,.84); color:#fff; font-size:.7rem; font-weight:800; }
+  .home-space-card > strong,.home-space-card > p,.home-space-link { margin-inline:1rem; }
+  .home-space-card > strong { font-size:.98rem; line-height:1.35; }
+  .home-space-card > p { min-height:5.2em; margin-block:.1rem .2rem; color:var(--muted); font-size:.78rem; line-height:1.65; }
+  .home-space-link { margin-top:auto; color:#315d48; font-size:.78rem; font-weight:800; }
+  .home-space-card:focus-visible { outline:3px solid #d8a35e; outline-offset:3px; }
+  @media(max-width:1100px) { .home-space-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+  @media(max-width:820px) {
+    .home-hero { min-height:650px !important; margin-bottom:2.5rem !important; padding:4rem 1.5rem !important; }
+    .home-hero h1 { font-size:clamp(3rem,10vw,5rem); }
+    .home-hero-photo img { object-position:58% center; }
+    .home-hero-photo::after { background:linear-gradient(90deg,rgba(8,24,18,.82),rgba(8,24,18,.3)),linear-gradient(0deg,rgba(8,24,18,.78),transparent 72%); }
+    .home-space-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  }
+  @media(max-width:560px) {
+    .home-hero { min-height:620px !important; padding:3.25rem 1.1rem 4rem !important; }
+    .home-hero h1 { max-width:11ch; font-size:clamp(2.7rem,12vw,3.8rem); }
+    .home-hero-caption { right:.8rem; bottom:.7rem; }
+    .home-space-grid { gap:.7rem; }
+    .home-space-image { height:125px; }
+    .home-space-card > p { min-height:0; }
+  }
+  @media(prefers-reduced-motion:reduce) { .home-space-card,.home-space-image img,.home-btn-primary,.home-btn-secondary { transition:none; } }
+
+
+  .home-proof-strip {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto auto;
+    align-items:center;
+    gap:clamp(1.5rem,4vw,4rem);
+    max-width:1240px;
+    margin:0 auto 4rem;
+    padding:1.5rem clamp(1.1rem,3vw,2rem);
+    border-bottom:1px solid #e3e8e1;
+  }
+  .home-proof-intro { max-width:55ch; }
+  .home-proof-intro p { margin:.5rem 0 0; color:var(--muted); font-size:.9rem; line-height:1.7; }
+  .home-proof-metric { display:flex; flex-direction:column; gap:.2rem; min-width:135px; }
+  .home-proof-metric strong { color:#294c39; font-size:clamp(1.8rem,3vw,2.5rem); font-weight:850; letter-spacing:-.05em; line-height:1; font-variant-numeric:tabular-nums; }
+  .home-proof-metric span { color:var(--muted); font-size:.75rem; }
+  @media(max-width:700px) {
+    .home-proof-strip { grid-template-columns:1fr 1fr; gap:1.25rem; margin-bottom:2.5rem; }
+    .home-proof-intro { grid-column:1/-1; }
+  }
+
+
+  .home-space-image.image-failed { background:linear-gradient(135deg,#244a38,#9a805c); }
+  .home-space-image.image-failed::after { content:"KITN · MAROC"; position:absolute; inset:auto 1rem 1rem; color:rgba(255,255,255,.9); font-size:.68rem; font-weight:800; letter-spacing:.16em; }
+  .home-hero.hero-image-failed { background-image:radial-gradient(ellipse at 78% 28%,rgba(189,151,103,.3),transparent 32%),linear-gradient(115deg,#10291f,#345b45); }
+
+
+  .home-hero-search { display:flex; align-items:center; gap:.35rem; width:min(100%,560px); margin-top:1.15rem; padding:.35rem; border:1px solid rgba(255,255,255,.32); border-radius:999px; background:rgba(255,255,255,.96); box-shadow:0 12px 32px rgba(0,0,0,.16); }
+  .home-hero-search input { flex:1; min-width:0; min-height:44px; padding:.6rem 1rem; border:0; outline:0; background:transparent; color:#1b3026; font:inherit; font-size:.88rem; }
+  .home-hero-search input::placeholder { color:#6b7280; }
+  .home-hero-search button { min-height:44px; padding:.55rem 1.2rem; border:0; border-radius:999px; background:#315d48; color:#fff; font:inherit; font-size:.84rem; font-weight:800; cursor:pointer; }
+  .home-hero-search button:hover { background:#244735; }
+  .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+  @media(max-width:420px) { .home-hero-search button { padding-inline:.85rem; } }
+
 </style>

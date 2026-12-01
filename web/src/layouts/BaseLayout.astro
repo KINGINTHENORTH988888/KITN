@@ -4,7 +4,7 @@ import { UI_TEXT, type Lang } from '../lib/i18n';
 interface Props {
   title: string;
   description?: string;
-  activeNav?: 'home' | 'watch' | 'library' | 'academy' | 'favorites';
+  activeNav?: 'home' | 'watch' | 'library' | 'studies' | 'numbers' | 'academy' | 'favorites' | 'search';
 }
 
 const {
@@ -23,6 +23,15 @@ const tAr = UI_TEXT.ar;
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="KITN" />
+    <meta property="og:title" content={`${title} | KITN`} />
+    <meta property="og:description" content={description} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={`${title} | KITN`} />
+    <meta name="twitter:description" content={description} />
+    <meta name="theme-color" content="#174b3a" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>{title} | KITN</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -46,6 +55,7 @@ const tAr = UI_TEXT.ar;
     </script>
   </head>
   <body>
+    <a class="skip-link" href="#main-content" data-fr="Passer au contenu principal" data-ar="الانتقال إلى المحتوى الرئيسي">Passer au contenu principal</a>
     <header class="site-header">
       <div class="container header-inner">
         <a href="/" class="brand">
@@ -56,12 +66,15 @@ const tAr = UI_TEXT.ar;
           </span>
         </a>
 
-        <nav class="main-nav" aria-label="Navigation principale">
-          <a href="/" class={activeNav === 'home' ? 'active' : ''} data-i18n="navHome">{tFr.navHome}</a>
-          <a href="/veille" class={activeNav === 'watch' ? 'active' : ''} data-i18n="navWatch">{tFr.navWatch}</a>
-          <a href="/bibliotheque" class={activeNav === 'library' ? 'active' : ''} data-i18n="navLibrary">{tFr.navLibrary}</a>
-          <a href="/concours-opportunites" class={activeNav === 'academy' ? 'active' : ''} data-i18n="navAcademy">{tFr.navAcademy}</a>
-          <a href="/favoris" class={activeNav === 'favorites' ? 'active' : ''} data-i18n="navFavorites">{tFr.navFavorites}</a>
+        <nav class="main-nav" aria-label="Navigation principale" data-fr-label="Navigation principale" data-ar-label="التنقل الرئيسي">
+          <a href="/" class={activeNav === 'home' ? 'active' : ''} aria-current={activeNav === 'home' ? 'page' : undefined} data-i18n="navHome">{tFr.navHome}</a>
+          <a href="/veille" class={activeNav === 'watch' ? 'active' : ''} aria-current={activeNav === 'watch' ? 'page' : undefined} data-i18n="navWatch">{tFr.navWatch}</a>
+          <a href="/bibliotheque" class={activeNav === 'library' ? 'active' : ''} aria-current={activeNav === 'library' ? 'page' : undefined} data-i18n="navLibrary">{tFr.navLibrary}</a>
+          <a href="/etudes-recherche" class={activeNav === 'studies' ? 'active' : ''} aria-current={activeNav === 'studies' ? 'page' : undefined} data-i18n="navStudies">{tFr.navStudies}</a>
+          <a href="/maroc-en-chiffres" class={activeNav === 'numbers' ? 'active' : ''} aria-current={activeNav === 'numbers' ? 'page' : undefined} data-i18n="navNumbers">{tFr.navNumbers}</a>
+          <a href="/concours-opportunites" class={activeNav === 'academy' ? 'active' : ''} aria-current={activeNav === 'academy' ? 'page' : undefined} data-i18n="navAcademy">{tFr.navAcademy}</a>
+          <a href="/recherche" class:list={[activeNav === 'search' && 'active', 'nav-search']} aria-current={activeNav === 'search' ? 'page' : undefined} data-fr="Recherche" data-ar="بحث">Recherche</a>
+          <a href="/favoris" class:list={ [activeNav === 'favorites' && 'active', 'nav-utility'] } aria-current={activeNav === 'favorites' ? 'page' : undefined} data-i18n="navFavorites">{tFr.navFavorites}</a>
         </nav>
 
         <button type="button" id="lang-toggle" class="lang-btn" aria-label="Changer de langue / تغيير اللغة">
@@ -70,7 +83,7 @@ const tAr = UI_TEXT.ar;
       </div>
     </header>
 
-    <main class="site-main">
+    <main id="main-content" class="site-main" tabindex="-1">
       <slot />
     </main>
 
@@ -82,7 +95,10 @@ const tAr = UI_TEXT.ar;
         <div class="footer-links">
           <a href="/veille" data-i18n="navWatch">{tFr.navWatch}</a>
           <a href="/bibliotheque" data-i18n="navLibrary">{tFr.navLibrary}</a>
+          <a href="/etudes-recherche" data-i18n="navStudies">{tFr.navStudies}</a>
+          <a href="/maroc-en-chiffres" data-i18n="navNumbers">{tFr.navNumbers}</a>
           <a href="/concours-opportunites" data-i18n="navAcademy">{tFr.navAcademy}</a>
+          <a href="/recherche" data-fr="Recherche" data-ar="بحث">Recherche</a>
           <a href="/favoris" data-i18n="navFavorites">{tFr.navFavorites}</a>
         </div>
       </div>
@@ -163,6 +179,12 @@ const tAr = UI_TEXT.ar;
 
   * {
     box-sizing: border-box;
+  }
+
+  /* Never present a source-language title or abstract as if it were translated. */
+  html[data-lang='fr'] [data-content-lang]:not([data-content-lang='fr']),
+  html[data-lang='ar'] [data-content-lang]:not([data-content-lang='ar']) {
+    display: none !important;
   }
 
   html,
@@ -637,5 +659,94 @@ const tAr = UI_TEXT.ar;
       animation-iteration-count: 1 !important;
     }
   }
+
+
+  /* Navigation hierarchy: content spaces first, personal utilities second. */
+
+  .skip-link {
+    position: absolute;
+    inset-block-start: 0.5rem;
+    inset-inline-start: 0.5rem;
+    z-index: 100;
+    transform: translateY(-180%);
+    padding: 0.7rem 1rem;
+    border-radius: 0.6rem;
+    background: #174b3a;
+    color: #fff;
+    font-weight: 700;
+  }
+
+  .skip-link:focus {
+    transform: translateY(0);
+    outline: 3px solid #d8a35e;
+    outline-offset: 3px;
+  }
+
+  #main-content:focus-visible {
+    outline: 3px solid #d8a35e;
+    outline-offset: 4px;
+  }
+
+  .main-nav a[aria-current='page'] {
+    color: var(--primary-dark);
+    background: #eaf2ff;
+    box-shadow: inset 0 0 0 1px rgba(59, 130, 246, 0.16);
+  }
+
+  .main-nav a.nav-utility {
+    margin-inline-start: 0.35rem;
+    border: 1px solid var(--border);
+    background: rgba(248, 250, 252, 0.78);
+  }
+
+  .main-nav a.nav-utility[aria-current='page'] {
+    border-color: rgba(59, 130, 246, 0.28);
+    background: #eaf2ff;
+  }
+
+  .main-nav a:focus-visible,
+  .lang-btn:focus-visible,
+  .footer-links a:focus-visible {
+    outline: 3px solid rgba(37, 99, 235, 0.42);
+    outline-offset: 3px;
+  }
+
+  @media (max-width: 760px) {
+    .main-nav {
+      gap: 0.35rem;
+      scroll-padding-inline: 0.5rem;
+      scroll-snap-type: inline proximity;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .main-nav a {
+      scroll-snap-align: start;
+      white-space: nowrap;
+      min-height: 42px;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .main-nav a.nav-utility {
+      margin-inline-start: 0.15rem;
+    }
+  }
+
+  @media (max-width: 420px) {
+    .brand-text small {
+      max-width: 12rem;
+      line-height: 1.25;
+    }
+
+    .main-nav a {
+      padding-inline: 0.78rem;
+    }
+  }
+
+
+  .main-nav a.nav-search { border:1px solid rgba(49,93,72,.22); color:#315d48; background:#f4f7f2; font-weight:700; }
+  .main-nav a.nav-search:hover,.main-nav a.nav-search.active { color:#fff; background:#315d48; border-color:#315d48; }
+  .main-nav a.nav-search::before { content:"⌕"; margin-inline-end:.35rem; font-size:1.1em; }
+  @media(max-width:760px) { .main-nav a.nav-search { margin-inline-start:.2rem; } }
 
 </style>

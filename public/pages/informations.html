@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="fr">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,follow"><title>Informations KITN — redirection</title></head>
+<body>
+<p>Cette ancienne page a été réorganisée. Choisissez une rubrique :
+<a href="/a-propos/">À propos</a> · <a href="/confidentialite/">Confidentialité</a> · <a href="/cookies/">Cookies</a> · <a href="/conditions-utilisation/">Conditions d’utilisation</a> · <a href="/mentions-legales/">Mentions légales</a> · <a href="/sources-methodologie/">Sources et méthode éditoriale</a> · <a href="/contact/">Contact</a>.</p>
+<script>
+(() => {
+  const routes = {
+    mission: "/a-propos/",
+    methodologie: "/sources-methodologie/",
+    conditions: "/conditions-utilisation/",
+    mentions: "/mentions-legales/",
+    confidentialite: "/confidentialite/",
+    cookies: "/cookies/",
+    contact: "/contact/"
+  };
+  const section = decodeURIComponent(location.hash.slice(1)).toLowerCase();
+  location.replace(routes[section] || "/a-propos/");
+})();
+</script>
+</body></html>

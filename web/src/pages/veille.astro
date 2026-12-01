@@ -1,26 +1,10 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { loadSearchIndex, loadSourcesHealth } from '../lib/data';
+import { loadSearchIndex, isPubliclyVisibleItem } from '../lib/data';
 import { DOC_TYPE_LABELS, POLE_LABELS, UI_TEXT } from '../lib/i18n';
 
 const indexData = loadSearchIndex();
-const sourceHealth = loadSourcesHealth();
-const healthAttentionCount = sourceHealth.warningCount + sourceHealth.errorCount + sourceHealth.unverifiedCount;
-const healthUpdatedAt = sourceHealth.updatedAt
-  ? sourceHealth.updatedAt.slice(0, 19).replace('T', ' ') + ' UTC'
-  : '—';
-const healthFreshnessLabel = {
-  fresh: { fr: UI_TEXT.fr.healthReportFresh, ar: UI_TEXT.ar.healthReportFresh },
-  stale: { fr: UI_TEXT.fr.healthReportStale, ar: UI_TEXT.ar.healthReportStale },
-  unknown: { fr: UI_TEXT.fr.healthReportUnknown, ar: UI_TEXT.ar.healthReportUnknown }
-}[sourceHealth.freshness];
-const healthStatusLabels = {
-  ok: { fr: UI_TEXT.fr.healthStatusOk, ar: UI_TEXT.ar.healthStatusOk },
-  warning: { fr: UI_TEXT.fr.healthStatusWarning, ar: UI_TEXT.ar.healthStatusWarning },
-  error: { fr: UI_TEXT.fr.healthStatusError, ar: UI_TEXT.ar.healthStatusError },
-  unknown: { fr: UI_TEXT.fr.healthStatusUnknown, ar: UI_TEXT.ar.healthStatusUnknown }
-};
-const items = indexData.items;
+const items = indexData.items.filter((item) => isPubliclyVisibleItem(item));
 
 const uniqueLangs = [...new Set(items.map((i) => i.langue_originale).filter(Boolean))].sort();
 const uniqueSources = [...new Set(items.map((i) => i.source_nom).filter(Boolean))].sort();
@@ -36,77 +20,10 @@ const uniqueMonths = [
 ---
 
 <BaseLayout title="Veille" activeNav="watch">
-  <section class="health-panel card" aria-labelledby="source-health-title">
-    <div class="health-heading">
-      <div>
-        <h2 id="source-health-title" data-i18n="healthTitle">{UI_TEXT.fr.healthTitle}</h2>
-        <p class="muted" data-i18n="healthDesc">{UI_TEXT.fr.healthDesc}</p>
-      </div>
-      <span
-        class={`health-freshness freshness-${sourceHealth.freshness}`}
-        data-fr={healthFreshnessLabel.fr}
-        data-ar={healthFreshnessLabel.ar}
-      >{healthFreshnessLabel.fr}</span>
-    </div>
-
-    <div class="health-metrics">
-      <div class="health-metric">
-        <strong>{sourceHealth.activeCount}</strong>
-        <span data-i18n="healthActive">{UI_TEXT.fr.healthActive}</span>
-      </div>
-      <div class="health-metric">
-        <strong>{sourceHealth.operationalCount}</strong>
-        <span data-i18n="healthOperational">{UI_TEXT.fr.healthOperational}</span>
-      </div>
-      <div class="health-metric">
-        <strong>{healthAttentionCount}</strong>
-        <span data-i18n="healthAttention">{UI_TEXT.fr.healthAttention}</span>
-      </div>
-      <div class="health-metric">
-        <strong>{sourceHealth.unverifiedCount}</strong>
-        <span data-i18n="healthUnverified">{UI_TEXT.fr.healthUnverified}</span>
-      </div>
-    </div>
-
-    <div class="health-meta">
-      <span><strong data-i18n="healthReportDate">{UI_TEXT.fr.healthReportDate}</strong> : {healthUpdatedAt}</span>
-      <span>
-        <span data-i18n="healthFetched">{UI_TEXT.fr.healthFetched}</span> : {sourceHealth.totalFetched.toLocaleString('fr-MA')}
-        · <span data-i18n="healthAccepted">{UI_TEXT.fr.healthAccepted}</span> : {sourceHealth.totalAccepted.toLocaleString('fr-MA')}
-      </span>
-    </div>
-
-    <details class="health-details">
-      <summary data-i18n="healthShowSources">{UI_TEXT.fr.healthShowSources}</summary>
-      <ul class="health-source-list">
-        {sourceHealth.sources.map((source) => {
-          const labels = healthStatusLabels[source.status] || healthStatusLabels.unknown;
-          return (
-            <li class={`health-source-row status-${source.status}`}>
-              <div class="health-source-heading">
-                <strong>{source.source_name}</strong>
-                <span class="health-status" data-fr={labels.fr} data-ar={labels.ar}>{labels.fr}</span>
-              </div>
-              {source.status === 'unknown' ? (
-                <p class="health-source-detail" data-i18n="healthNoReportDetail">{UI_TEXT.fr.healthNoReportDetail}</p>
-              ) : source.error ? (
-                <p class="health-source-detail">{source.error}</p>
-              ) : null}
-              <div class="health-source-counts">
-                <span><span data-i18n="healthFetched">{UI_TEXT.fr.healthFetched}</span> : {source.fetched}</span>
-                <span><span data-i18n="healthAccepted">{UI_TEXT.fr.healthAccepted}</span> : {source.accepted}</span>
-              </div>
-            </li>
-          );
-        })}
-      </ul>
-    </details>
-  </section>
-
   <section class="page-head">
     <div>
       <h1 data-i18n="navWatch">{UI_TEXT.fr.navWatch}</h1>
-      <p class="muted" id="results-counter">
+      <p class="muted" id="results-counter" role="status" aria-live="polite" aria-atomic="true">
         {items.length} {UI_TEXT.fr.resultsCount}
       </p>
     </div>
@@ -115,7 +32,7 @@ const uniqueMonths = [
     </button>
   </section>
 
-  <section class="card filters-panel">
+  <section class="card filters-panel" aria-label="Filtres de recherche">
     <div class="filters-grid">
       <div class="filter-field full-span">
         <label for="f-search" data-i18n="searchPlaceholder">{UI_TEXT.fr.searchPlaceholder}</label>
@@ -207,7 +124,7 @@ const uniqueMonths = [
     </div>
   </section>
 
-  <section id="watch-list" class="results-grid"></section>
+  <section id="watch-list" class="results-grid" aria-label="Résultats de la veille" aria-live="polite"></section>
 
   <script
     is:inline
@@ -316,7 +233,7 @@ const uniqueMonths = [
       const t = uiText[lang];
       const favs = getFavs();
 
-      const q = (els.search?.value || '').trim().toLowerCase();
+      const q = (els.search?.value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
       const pole = els.pole?.value || '';
       const docType = els.type?.value || '';
       const itemLang = els.lang?.value || '';
@@ -327,6 +244,7 @@ const uniqueMonths = [
       const sort = els.sort?.value || 'relevance';
 
       let filtered = allItems.filter((item) => {
+        if (item.langue_originale !== lang) return false;
         if (pole && item.pole !== pole) return false;
         if (docType && item.type_document !== docType) return false;
         if (itemLang && item.langue_originale !== itemLang) return false;
@@ -383,14 +301,14 @@ const uniqueMonths = [
               : '';
 
           return `
-            <article class="card item-card">
+            <article class="card item-card" data-content-lang="${escapeHtml(item.langue_originale)}">
               <div class="item-top">
                 <span class="badge">${escapeHtml(poleText)}</span>
-                <span class="badge badge-score">Score ${escapeHtml(item.score_pertinence)}</span>
+                <span class="badge badge-type">${escapeHtml(typeText)}</span>
               </div>
               <h3><a href="/fiche?id=${encodeURIComponent(item.id)}">${escapeHtml(item.titre_original)}</a></h3>
               <p class="item-meta">
-                ${escapeHtml(typeText)} • ${escapeHtml(item.source_nom)} • ${escapeHtml(item.date_publication || 'N/A')} • ${escapeHtml((item.langue_originale || '').toUpperCase())}
+                ${escapeHtml(item.source_nom || (lang === 'ar' ? 'المصدر غير محدد' : 'Source non renseignée'))} • ${escapeHtml(item.date_publication || (lang === 'ar' ? 'تاريخ غير محدد' : 'Date non précisée'))} • ${escapeHtml((item.langue_originale || '').toUpperCase())}
               </p>
               ${authorsText ? `<p class="item-authors">${escapeHtml(authorsText)}</p>` : ''}
               ${item.resume ? `<p class="item-resume">${escapeHtml(item.resume)}</p>` : ''}
@@ -452,154 +370,6 @@ const uniqueMonths = [
 </BaseLayout>
 
 <style>
-  .health-panel {
-    margin-bottom: 1.5rem;
-  }
-
-  .health-heading {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 1rem;
-    flex-wrap: wrap;
-    margin-bottom: 1rem;
-  }
-
-  .health-heading h2 {
-    margin: 0;
-    font-size: 1.2rem;
-  }
-
-  .health-freshness,
-  .health-status {
-    display: inline-flex;
-    align-items: center;
-    border-radius: 999px;
-    padding: 0.22rem 0.65rem;
-    font-size: 0.75rem;
-    font-weight: 700;
-    background: #eff6ff;
-    color: #1e40af;
-    white-space: nowrap;
-  }
-
-  .freshness-stale,
-  .status-warning {
-    background: #fff7ed;
-    color: #9a3412;
-  }
-
-  .freshness-unknown,
-  .status-unknown {
-    background: #f1f5f9;
-    color: #475569;
-  }
-
-  .status-error {
-    background: #fef2f2;
-    color: #991b1b;
-  }
-
-  .health-metrics {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 0.75rem;
-  }
-
-  .health-metric {
-    display: flex;
-    flex-direction: column;
-    gap: 0.15rem;
-    border-radius: 10px;
-    background: var(--surface-alt);
-    padding: 0.85rem;
-  }
-
-  .health-metric strong {
-    font-size: 1.35rem;
-    line-height: 1.2;
-  }
-
-  .health-metric span {
-    color: var(--muted);
-    font-size: 0.8rem;
-  }
-
-  .health-meta {
-    display: flex;
-    justify-content: space-between;
-    gap: 0.5rem 1rem;
-    flex-wrap: wrap;
-    margin-top: 0.9rem;
-    color: var(--muted);
-    font-size: 0.8rem;
-  }
-
-  .health-details {
-    margin-top: 1rem;
-    border-top: 1px solid var(--border);
-    padding-top: 0.8rem;
-  }
-
-  .health-details summary {
-    cursor: pointer;
-    font-size: 0.88rem;
-    font-weight: 700;
-  }
-
-  .health-source-list {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.65rem;
-    list-style: none;
-    margin: 0.9rem 0 0;
-    padding: 0;
-  }
-
-  .health-source-row {
-    min-width: 0;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 0.75rem;
-  }
-
-  .health-source-heading {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 0.5rem;
-  }
-
-  .health-source-heading strong {
-    font-size: 0.84rem;
-    overflow-wrap: anywhere;
-  }
-
-  .health-source-detail {
-    margin: 0.45rem 0 0;
-    color: var(--muted);
-    font-size: 0.78rem;
-    overflow-wrap: anywhere;
-  }
-
-  .health-source-counts {
-    display: flex;
-    gap: 0.75rem;
-    flex-wrap: wrap;
-    margin-top: 0.5rem;
-    color: var(--muted);
-    font-size: 0.74rem;
-  }
-
-  @media (max-width: 700px) {
-    .health-metrics {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-    .health-source-list {
-      grid-template-columns: 1fr;
-    }
-  }
-
   .page-head {
     display: flex;
     align-items: center;
@@ -622,11 +392,20 @@ const uniqueMonths = [
 
   .filters-panel {
     margin-bottom: 1.5rem;
+    scroll-margin-top: 1rem;
+  }
+
+  .filters-panel:focus-within {
+    border-color: color-mix(in srgb, var(--primary) 38%, var(--border));
+  }
+
+  #results-counter {
+    font-variant-numeric: tabular-nums;
   }
 
   .filters-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 1rem;
   }
 
@@ -648,6 +427,9 @@ const uniqueMonths = [
 
   .filter-field input,
   .filter-field select {
+    width: 100%;
+    min-width: 0;
+    min-height: 2.7rem;
     padding: 0.6rem 0.75rem;
     border-radius: 9px;
     border: 1px solid var(--border);
@@ -664,6 +446,7 @@ const uniqueMonths = [
   }
 
   :global(.item-card) {
+    min-width: 0;
     display: flex;
     flex-direction: column;
     gap: 0.65rem;
@@ -679,6 +462,7 @@ const uniqueMonths = [
 
   :global(.item-card h3) {
     margin: 0;
+    overflow-wrap: anywhere;
     font-size: 1.02rem;
     line-height: 1.4;
   }
@@ -690,6 +474,7 @@ const uniqueMonths = [
   :global(.item-meta),
   :global(.item-authors) {
     margin: 0;
+    overflow-wrap: anywhere;
     font-size: 0.83rem;
     color: var(--muted);
   }
@@ -722,7 +507,7 @@ const uniqueMonths = [
 
   @media (max-width: 900px) {
     .filters-grid {
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
     .results-grid {
       grid-template-columns: 1fr;
@@ -732,6 +517,25 @@ const uniqueMonths = [
   @media (max-width: 560px) {
     .filters-grid {
       grid-template-columns: 1fr;
+      gap: 0.8rem;
+    }
+
+    .filters-panel {
+      padding: 1rem;
+    }
+
+    .page-head h1 {
+      font-size: 1.45rem;
+    }
+
+    :global(.item-actions > a),
+    :global(.item-actions > button) {
+      flex: 1 1 auto;
+      justify-content: center;
+      text-align: center;
     }
   }
+
+  .badge-type { background:#f4f0e8; color:#705c3d; }
+
 </style>

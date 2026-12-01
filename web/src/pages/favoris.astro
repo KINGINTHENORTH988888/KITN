@@ -15,7 +15,7 @@ const indexData = loadSearchIndex();
     <a href="/veille" class="btn-primary" data-i18n="ctaWatch">{UI_TEXT.fr.ctaWatch}</a>
   </section>
 
-  <section id="fav-list" class="fav-grid"></section>
+  <section id="fav-list" class="fav-grid" aria-label="Documents favoris" aria-live="polite"></section>
 
   <script
     is:inline
@@ -115,7 +115,7 @@ const indexData = loadSearchIndex();
       const items = allItems.filter((item) => hasFavorite(favIds, item.id));
 
       if (items.length === 0) {
-        listEl.innerHTML = `<div class="card empty-box">${escapeHtml(t.favEmpty)}</div>`;
+        listEl.innerHTML = `<div class="card empty-box"><p>${escapeHtml(t.favEmpty)}</p><a href="/veille" class="btn-primary">${escapeHtml(t.ctaWatch)}</a></div>`;
         return;
       }
 
@@ -180,7 +180,7 @@ const indexData = loadSearchIndex();
 
   .fav-grid {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1rem;
   }
 
@@ -200,10 +200,13 @@ const indexData = loadSearchIndex();
   :global(.fav-card h3) {
     margin: 0;
     font-size: 1rem;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
   }
 
   :global(.fav-meta) {
     margin: 0;
+    overflow-wrap: anywhere;
     font-size: 0.83rem;
     color: var(--muted);
   }
@@ -217,6 +220,9 @@ const indexData = loadSearchIndex();
 
   :global(.empty-box) {
     grid-column: 1 / -1;
+    display: grid;
+    justify-items: center;
+    gap: .8rem;
     text-align: center;
     color: var(--muted);
     padding: 2rem;

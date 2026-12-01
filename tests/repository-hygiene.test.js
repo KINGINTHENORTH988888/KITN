@@ -1,0 +1,54 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+
+const rootHtml = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+const astroLayout = readFileSync(new URL("../web/src/layouts/BaseLayout.astro", import.meta.url), "utf8");
+const ignore = readFileSync(new URL("../.gitignore", import.meta.url), "utf8");
+const rootCss = readFileSync(new URL("../src/style.css", import.meta.url), "utf8");
+
+test("Vite entry point exposes browser, favicon and social-sharing metadata", () => {
+  for (const token of [
+    'name="description"',
+    'property="og:title"',
+    'property="og:description"',
+    'property="og:site_name"',
+    'property="og:url"',
+    'name="twitter:card"',
+    'name="theme-color"',
+    'rel="icon"',
+  ]) assert.ok(rootHtml.includes(token), `missing root metadata: ${token}`);
+});
+
+test("Astro pages expose page-specific Open Graph and Twitter metadata", () => {
+  for (const token of [
+    'property="og:title" content={`${title} | KITN`}',
+    'property="og:description" content={description}',
+    'name="twitter:card"',
+    'name="theme-color"',
+    'rel="icon"',
+  ]) assert.ok(astroLayout.includes(token), `missing Astro metadata: ${token}`);
+});
+
+test("global reduced-motion preferences suppress long animations and smooth scrolling", () => {
+  assert.match(rootCss, /@media\s*\(prefers-reduced-motion:\s*reduce\)/);
+  assert.match(rootCss, /animation-duration:\s*\.01ms\s*!important/);
+  assert.match(rootCss, /transition-duration:\s*\.01ms\s*!important/);
+  assert.match(rootCss, /scroll-behavior:\s*auto\s*!important/);
+});
+
+test("interactive controls retain a visible keyboard focus indicator", () => {
+  assert.match(rootCss, /:where\(a, button, input, select, textarea, summary, \[tabindex\]\):focus-visible/);
+  assert.match(rootCss, /outline:\s*3px solid #d8a35e/);
+});
+
+test("Python bytecode and cache folders are ignored and never committed", () => {
+  assert.match(ignore, /__pycache__\//);
+  assert.match(ignore, /\*\.py\[cod\]/);
+  const tracked = execFileSync("git", ["ls-files", "-z"], { encoding: "utf8" })
+    .split("\0")
+    .filter(Boolean);
+  const artifacts = tracked.filter((file) => /(^|\/)__pycache__(\/|$)|\.py[co]$/.test(file));
+  assert.deepEqual(artifacts, [], `compiled Python artifacts must not be tracked: ${artifacts.join(", ")}`);
+});

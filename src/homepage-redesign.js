@@ -278,7 +278,7 @@ export function enhanceHomepage(options) {
   // Remove legacy or empty footer controls from older markup; keep only the identity and intro.
   const footerBrand = document.querySelector(".footer-brand");
   if (footerBrand) {
-    footerBrand.querySelectorAll(".footer-independent, button, a:not(.brand), span:not(.brand-mark)").forEach((node) => node.remove());
+    footerBrand.querySelectorAll(".footer-independent, button, a:not(.brand), :scope > span:not(.brand-mark)").forEach((node) => node.remove());
     footerBrand.querySelectorAll(":scope > :empty:not(.brand)").forEach((node) => node.remove());
   }
 

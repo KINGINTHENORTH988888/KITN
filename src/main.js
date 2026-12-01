@@ -732,7 +732,8 @@ function getFilteredItems() {
     }
     const matchesThemePoles = !selectedPolesFilter || selectedPolesFilter.includes(item.pole);
     if (!matchesThemePoles) return false;
-    if (selectedSinglePoleFilter && item.pole !== selectedSinglePoleFilter) return false;
+    if (selectedSinglePoleFilter && item.pole !== selectedSinglePoleFilter
+      && !(Array.isArray(item.poles_secondaires) && item.poles_secondaires.includes(selectedSinglePoleFilter))) return false;
     if (selectedTypeFilter && item.type_document !== selectedTypeFilter) return false;
     if (selectedConfidenceFilter && item.confiance_classification !== selectedConfidenceFilter) return false;
     if (selectedDocLangFilter && item.langue_originale !== selectedDocLangFilter) return false;
@@ -1632,14 +1633,16 @@ function renderResults() {
   countBadge.textContent = `${combinedCount}${suffix}`;
 
   if (poleBanner) {
-    if (selectedPolesFilter && activePoleLabel) {
+    if ((selectedPolesFilter && activePoleLabel) || selectedSinglePoleFilter) {
+      const displayedPoleLabel = activePoleLabel || POLE_LABELS[lang]?.[selectedSinglePoleFilter] || selectedSinglePoleFilter;
       poleBanner.innerHTML = `
-        <span>${escapeHtml(COPY[lang].activePoleBanner)} <strong>${escapeHtml(activePoleLabel)}</strong></span>
+        <span>${escapeHtml(COPY[lang].activePoleBanner)} <strong>${escapeHtml(displayedPoleLabel)}</strong></span>
         <button type="button" class="link-btn" id="clear-pole-inline">${escapeHtml(COPY[lang].allPoles)} ✕</button>
       `;
       poleBanner.style.display = "flex";
       document.getElementById("clear-pole-inline")?.addEventListener("click", () => {
         selectedPolesFilter = null;
+        selectedSinglePoleFilter = "";
         activePoleLabel = "";
         renderResults();
       });
@@ -2808,6 +2811,12 @@ function getSpaceFromLocation() {
 }
 activeSpace = getSpaceFromLocation();
 activeArticleId = getArticleIdFromLocation();
+// The thematic landing cards can deep-link into the unified index with ?pole=<id>.
+const requestedPole = new URLSearchParams(window.location.search).get("pole") || "";
+if (requestedPole && Object.prototype.hasOwnProperty.call(POLE_LABELS.fr, requestedPole)) {
+  activeSpace = "all";
+  selectedSinglePoleFilter = requestedPole;
+}
 const initialStatisticsNavigation = getStatisticsNavigationState(window.location.search);
 statisticsCategory = initialStatisticsNavigation.category;
 statisticsView = initialStatisticsNavigation.view;
@@ -3019,6 +3028,9 @@ document.addEventListener("click", (event) => {
   window.scrollTo({ top: 0, behavior: "smooth" });
 });
 render();
+if (requestedPole && selectedSinglePoleFilter) {
+  requestAnimationFrame(() => document.getElementById("research")?.scrollIntoView({ behavior: "smooth", block: "start" }));
+}
 initSourceHealth();
 // Legacy Academy catalogue is retained in the repository but is no longer loaded in the public UI.
 initIndex();

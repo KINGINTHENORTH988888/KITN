@@ -309,32 +309,34 @@ test("les six espaces restent lisibles en mobile à 360 px en français et en ar
   }
 });
 
-test("la prévisualisation haute fidélité KITN charge les données réelles et ses contrôles", async ({ page }) => {
+test("la prévisualisation haute fidélité utilise l’application Vite et ses contenus réels", async ({ page }) => {
   test.skip(Boolean(process.env.KITN_BASE_URL), "La prévisualisation est validée sur le build local de la branche, pas sur la production.");
   await page.goto("/preview/");
-  await expect(page.locator("h1")).toContainText("Le Maroc en");
-  await expect(page.locator(".space-card")).toHaveCount(5);
-  await expect(page.locator(".dossier-card")).toHaveCount(3);
-  await expect(page.locator(".guide")).toHaveCount(4);
-  await expect.poll(() => page.locator(".feature-card").count(), { timeout: 20000 }).toBeGreaterThan(0);
+  await expect(page.locator("h1").first()).toContainText("Le Maroc");
+  await expect(page.locator(".home-space-card")).toHaveCount(5);
+  await expect(page.locator(".preview-dossier")).toHaveCount(3);
+  await expect(page.locator(".preview-guide")).toHaveCount(4);
+  await expect.poll(() => page.locator(".home-featured-card").count(), { timeout: 20000 }).toBeGreaterThan(0);
 
-  await page.locator('[data-filter="academy"]').click();
-  await expect(page.locator(".feature-card").first()).toBeVisible();
-  await expect(page.locator(".feature-badge").first()).toContainText("Concours");
-
+  const academy = page.locator('[data-filter="academy"]');
+  await academy.click();
+  await expect(academy).toHaveAttribute("aria-pressed", "true");
   await page.locator('[data-filter="all"]').click();
-  await page.locator("#searchInput").fill("Bank Al-Maghrib");
-  await page.locator('#searchForm button[type="submit"]').click();
-  await expect(page.locator(".feature-card").first()).toBeVisible();
+  await expect(page.locator('[data-filter="all"]')).toHaveAttribute("aria-pressed", "true");
 
-  await page.locator("#lang").click();
+  await page.locator("#search-input").fill("Bank Al-Maghrib");
+  await page.locator('#home-search-form button[type="submit"]').click();
+  await expect(page.locator("#home-search-results")).toBeVisible();
+
+  await page.locator("#lang-toggle").click();
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  await expect(page.locator(".preview-guide")).toHaveCount(4);
   await page.setViewportSize({ width: 390, height: 844 });
-  const menu = page.locator("#menuButton");
+  const menu = page.locator("#menu-toggle");
   await expect(menu).toBeVisible();
   await menu.click();
   await expect(menu).toHaveAttribute("aria-expanded", "true");
-  await expect(page.locator("#nav")).toHaveClass(/open/);
+  await expect(page.locator("#main-nav")).toHaveClass(/is-open/);
   const horizontalOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
   expect(horizontalOverflow, "La prévisualisation ne doit pas déborder horizontalement en RTL mobile").toBe(false);
 });

@@ -25,13 +25,25 @@ const dateLabel = (raw, lang) => {
   }
   return /^\d{4}$/.test(value) ? value : "";
 };
-const shortText = (value, limit = 170) => {
+const completeExcerpt = (value, limit = 190) => {
   const text = String(value || "").replace(/\s+/g, " ").trim();
   if (text.length <= limit) return text;
-  const cut = text.slice(0, limit);
-  const boundary = cut.lastIndexOf(" ");
-  if (boundary < 1) return text;
-  return cut.slice(0, boundary).replace(/[\s.,;:!?…-]+$/u, "") + "…";
+  const sentences = text.match(/[^.!?]+[.!?]+(?:["'»)]*)|[^.!?]+$/gu) || [text];
+  let excerpt = "";
+  for (const sentence of sentences) {
+    const candidate = (excerpt + " " + sentence).trim();
+    if (!excerpt && sentence.length > limit) return sentence.trim();
+    if (candidate.length > limit) break;
+    excerpt = candidate;
+  }
+  return excerpt || text;
+};
+const ARCH_TITLES = {
+  chiffres: "Les chiffres du Maroc",
+  veille: "L’actualité à comprendre",
+  science: "Études & perspectives",
+  bibliotheque: "Les ressources de référence",
+  academy: "Concours & opportunités"
 };
 const itemSource = (item) => String(item?.source_nom || item?.revue_ou_institution || "").trim();
 const itemDate = (item, lang) => dateLabel(item?.date_publication, lang);
@@ -165,7 +177,7 @@ export function enhanceHomepage(options) {
     const number = document.createElement("span"); number.className = "dossier-number"; number.textContent = String(index + 1).padStart(2, "0");
     top.append(category, number);
     const body = document.createElement("div"); body.className = "dossier-card-content";
-    const title = document.createElement("h3"); title.textContent = shortText(item.titre_original, 96);
+    const title = document.createElement("h3"); title.textContent = ARCH_TITLES[space] || labelFor(space);
     body.appendChild(title);
     const action = document.createElement("button"); action.type = "button"; action.className = "dossier-open"; action.dataset.openHomeItem = getKey(item); action.textContent = t("Explorer →", "اكتشف ←");
     body.appendChild(action);
@@ -237,7 +249,7 @@ export function enhanceHomepage(options) {
       if (heading) heading.textContent = item.titre_original || "";
       const paragraph = card.querySelector("p");
       if (paragraph) {
-        const summary = shortText(item.resume, 150);
+        const summary = completeExcerpt(item.resume, 190);
         if (summary) paragraph.textContent = summary; else paragraph.remove();
       }
       const oldAction = card.querySelector(".link-btn");

@@ -147,12 +147,16 @@ export function enhanceHomepage(options) {
     const title = document.createElement("h3"); title.textContent = shortText(item.titre_original, 100);
     const summaryText = shortText(item.resume, 150);
     if (summaryText) { const summary = document.createElement("p"); summary.textContent = summaryText; content.appendChild(summary); }
+    const photoCredit = document.createElement("small");
+    photoCredit.className = "dossier-photo-credit";
+    if (visual?.credit) photoCredit.textContent = t("Photo : ", "الصورة: ") + visual.credit;
     const metadata = document.createElement("div"); metadata.className = "dossier-meta";
     const source = itemSource(item);
     if (source) { const sourceEl = document.createElement("span"); sourceEl.textContent = source; metadata.appendChild(sourceEl); }
     const date = itemDate(item, lang);
     if (date) { const dateEl = document.createElement("time"); dateEl.dateTime = String(item.date_publication).slice(0,10); dateEl.textContent = date; metadata.appendChild(dateEl); }
     const action = document.createElement("button"); action.type = "button"; action.className = "dossier-open"; action.dataset.openHomeItem = options.getKey?.(item) || item.id || item.titre_original; action.textContent = t("Ouvrir le dossier →", "فتح الملف ←");
+    if (photoCredit.textContent) content.appendChild(photoCredit);
     content.append(title, metadata, action);
     card.append(top, content);
     dossierTrack.appendChild(card);

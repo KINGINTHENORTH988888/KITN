@@ -478,10 +478,10 @@
           link.target="_blank";
           link.rel="noopener noreferrer";
           const heading=document.createElement("h3");
-          heading.textContent=String(item.titre_original||window.kitnText("noTitle")).replace(/^[\\s\\-–—:：؛،|·]+/u,"").replace(/\\s*[-–—]\\s*[:：]\\s*/gu," — ").replace(/\\bmedecin\\b/gi,"médecin").replace(/\\bechelle\\b/gi,"échelle").trim();heading.setAttribute("dir","auto");heading.style.unicodeBidi="plaintext";
+          heading.textContent=String(item.titre_original||window.kitnText("noTitle")).replace(/^[\s\-–—:：؛،|·]+/u,"").replace(/\s*[-–—]\s*[:：]\s*/gu," — ").replace(/\bmedecin\b/gi,"médecin").replace(/\bechelle\b/gi,"échelle").trim();heading.setAttribute("dir","auto");heading.style.unicodeBidi="plaintext";
           link.append(heading);
           const status=document.createElement("div");
-          status.className="story-source";
+          status.className="story-source";status.dataset.pole=item.pole||"";
           const poleLabels=window.kitnLanguage==="ar"?{institutions_gouvernance:"المؤسسات والحكامة",economie_finances_publiques:"الاقتصاد والمالية العمومية",societe_developpement_humain:"المجتمع والتنمية البشرية",relations_internationales_geopolitique:"العلاقات الدولية والجيوسياسة",securite_affaires_interieures:"الأمن والشؤون الداخلية",recherche_scientifique:"البحث العلمي"}:{institutions_gouvernance:"Institutions & gouvernance",economie_finances_publiques:"Économie & finances publiques",societe_developpement_humain:"Société & développement humain",relations_internationales_geopolitique:"Relations internationales & géopolitique",securite_affaires_interieures:"Sécurité & affaires intérieures",recherche_scientifique:"Recherche scientifique"};
           status.textContent=(poleLabels[item.pole]||(window.kitnLanguage==="ar"?"مورد KITN":"Ressource KITN"))+" · "+window.kitnText("valid");
           article.append(meta,link,status);
@@ -624,6 +624,7 @@
         set(".footer-col h4",[t.footerExplore,t.footerAccess]);
         $(".footer-col").forEach((el,i)=>el.querySelectorAll("a").forEach((a,j)=>{const idx=i===0?j:j+4;if(t.footerLinks[idx])a.textContent=t.footerLinks[idx]}));
         set(".footer-bottom span",t.footerBottom);
+        document.querySelectorAll(".story-source").forEach(el=>{const labels=lang==="ar"?{institutions_gouvernance:"المؤسسات والحكامة",economie_finances_publiques:"الاقتصاد والمالية العمومية",societe_developpement_humain:"المجتمع والتنمية البشرية",relations_internationales_geopolitique:"العلاقات الدولية والجيوسياسة",securite_affaires_interieures:"الأمن والشؤون الداخلية",recherche_scientifique:"البحث العلمي"}:{institutions_gouvernance:"Institutions & gouvernance",economie_finances_publiques:"Économie & finances publiques",societe_developpement_humain:"Société & développement humain",relations_internationales_geopolitique:"Relations internationales & géopolitique",securite_affaires_interieures:"Sécurité & affaires intérieures",recherche_scientifique:"Recherche scientifique"};el.textContent=(labels[el.dataset.pole]||(lang==="ar"?"مورد KITN":"Ressource KITN"))+" · "+t.valid});
         document.querySelectorAll(".slide-dot").forEach((d,i)=>d.setAttribute("aria-label",(lang==="ar"?"الفصل ":"Chapitre ")+(i+1)));
         const activeDot=document.querySelector(".slide-dot.active");
         if(activeDot)activeDot.click();

@@ -330,6 +330,11 @@ test("la prévisualisation haute fidélité KITN charge les données réelles et
   await page.locator("#lang").click();
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
   await page.setViewportSize({ width: 390, height: 844 });
+  const menu = page.locator("#menuButton");
+  await expect(menu).toBeVisible();
+  await menu.click();
+  await expect(menu).toHaveAttribute("aria-expanded", "true");
+  await expect(page.locator("#nav")).toHaveClass(/open/);
   const horizontalOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
   expect(horizontalOverflow, "La prévisualisation ne doit pas déborder horizontalement en RTL mobile").toBe(false);
 });

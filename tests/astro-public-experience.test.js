@@ -8,7 +8,9 @@ const [home, watch, research, regional, search, layout] = await Promise.all([
   read("../web/src/pages/index.astro"),
   read("../web/src/pages/veille.astro"),
   read("../web/src/pages/etudes-recherche.astro"),
-  read("../web/src/pages/maroc-en-chiffres.astro")
+  read("../web/src/pages/maroc-en-chiffres.astro"),
+  read("../web/src/pages/recherche.astro"),
+  read("../web/src/layouts/BaseLayout.astro")
 ]);
 
 test("public homepage keeps content metrics and removes internal collection telemetry", () => {
@@ -43,7 +45,7 @@ test("regional statistics dashboard reports only regional series and localizes q
 });
 
 test("global document search exposes safe, bilingual filters and verified public records", () => {
-  assert.match(layout, /href="\\/recherche"/);
+  assert.match(layout, /href="\/recherche"/);
   assert.match(search, /fetch\\('\/data\/index\/search-index\\.json'/);
   assert.match(search, /isPubliclyVisibleItem/);
   for (const id of ["global-query", "search-pole", "search-type", "search-language", "search-year", "search-sort"]) {

@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "src/**"
+      - "functions/**"
       - "public/**"
       - "index.html"
       - "tests/e2e/**"
@@ -18,6 +19,7 @@ on:
     branches: ["feat/kitn-public-final-2026-11-30"]
     paths:
       - "src/**"
+      - "functions/**"
       - "public/**"
       - "index.html"
       - "tests/e2e/**"

@@ -52,11 +52,11 @@ const SPACES = {
 
 const SPACE_DESCRIPTIONS = {
   fr: {
-    chiffres: "Explorer les indicateurs nationaux, suivre leur évolution et comparer les régions à partir de données documentées.",
-    veille: "Suivre les actualités et les institutions, repérer les évolutions importantes et contrôler la fraîcheur des sources.",
-    science: "Retrouver des publications, consulter leurs résumés et DOI, puis explorer les travaux par thème et discipline.",
-    bibliotheque: "Consulter rapports, études et documents de référence avec des repères sur leur date, leur source et leur qualité.",
-    academy: "Consulter les concours et recrutements publics officiels, leurs conditions, leurs échéances et leurs liens directs."
+    chiffres: "Lire les indicateurs nationaux, suivre leur évolution et comparer les territoires.",
+    veille: "Suivre l’actualité publique et repérer les évolutions qui comptent au Maroc.",
+    science: "Explorer les publications scientifiques, leurs résumés et les travaux par discipline.",
+    bibliotheque: "Consulter rapports et documents de référence, avec leurs dates et leurs sources.",
+    academy: "Repérer les concours publics, vérifier les conditions et suivre les échéances."
   },
   ar: {
     chiffres: "استكشاف المؤشرات الوطنية وتتبع تطورها ومقارنة الجهات انطلاقاً من بيانات موثقة.",
@@ -2096,9 +2096,9 @@ function render() {
             <button type="button" class="text-link" data-space-id="veille">${c.heroSecondary}</button>
           </div>
           <form class="hero-search-form" id="home-search-form" role="search">
-            <label class="hero-search-label" for="search-input">${lang === "ar" ? "ابحث في جميع موارد KITN" : "Rechercher dans toutes les ressources KITN"}</label>
+            <label class="hero-search-label" for="search-input">${lang === "ar" ? "بحث شامل" : "Recherche globale"}</label>
             <div class="hero-search-control">
-              <input type="search" id="search-input" value="${escapeHtml(searchQuery)}" placeholder="${escapeHtml(c.searchPlaceholder)}" autocomplete="off" />
+              <input type="search" id="search-input" value="${escapeHtml(searchQuery)}" placeholder="${escapeHtml(lang === "ar" ? "ابحث بالعنوان أو الكلمة المفتاحية أو المؤسسة…" : "Rechercher par titre, mot-clé ou institution…")}" autocomplete="off" />
               <button type="submit" class="hero-search-submit">${lang === "ar" ? "بحث" : "Rechercher"} <span aria-hidden="true">↗</span></button>
             </div>
           </form>
@@ -2577,16 +2577,25 @@ function render() {
         });
         searchForm.appendChild(suggestions);
       }
-      searchForm.querySelectorAll("[data-search-suggestion]").forEach((button) => {
+      const searchInput = searchForm.querySelector("#search-input");
+      const suggestionButtons = [...searchForm.querySelectorAll("[data-search-suggestion]")];
+      searchInput?.addEventListener("input", () => {
+        suggestionButtons.forEach((button) => {
+          const active = searchInput.value.trim().toLocaleLowerCase() === String(button.dataset.searchSuggestion || "").toLocaleLowerCase();
+          button.classList.toggle("is-active", active);
+          button.setAttribute("aria-pressed", String(active));
+        });
+      });
+      suggestionButtons.forEach((button) => {
+        button.setAttribute("aria-pressed", "false");
         button.addEventListener("click", () => {
-          const input = searchForm.querySelector("#search-input");
-          if (!input) return;
-          input.value = button.dataset.searchSuggestion || "";
-          input.dispatchEvent(new Event("input", { bubbles: true }));
+          if (!searchInput) return;
+          searchInput.value = button.dataset.searchSuggestion || "";
+          searchInput.dispatchEvent(new Event("input", { bubbles: true }));
           const results = app.querySelector("#home-search-results");
           if (results) results.hidden = false;
           results?.scrollIntoView({ behavior: "smooth", block: "start" });
-          input.focus({ preventScroll: true });
+          searchInput.focus({ preventScroll: true });
         });
       });
     }
@@ -2611,13 +2620,26 @@ function render() {
       category.className = "home-featured-category";
       category.textContent = oldLabel?.textContent || (lang === "ar" ? "منشور" : "Publication");
       const time = document.createElement("time");
-      const rawDate = String(item.date_publication || "").slice(0, 10);
-      if (/^\d{4}-\\d{2}-\\d{2}$/.test(rawDate)) time.dateTime = rawDate;
-      if (/^\d{4}$/.test(String(item.date_publication || ""))) time.textContent = String(item.date_publication);
-      else if (time.dateTime) {
-        const date = new Date(time.dateTime + "T12:00:00");
-        time.textContent = Number.isNaN(date.getTime()) ? rawDate : new Intl.DateTimeFormat(lang === "ar" ? "ar-MA" : "fr-MA", { day: "2-digit", month: "short", year: "numeric" }).format(date);
-      } else time.textContent = lang === "ar" ? "التاريخ غير محدد" : "Date non précisée";
+      const rawDate = String(item.date_publication || "").trim();
+      const fullDate = rawDate.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      const monthDate = rawDate.match(/^(\d{4})-(\d{2})$/);
+      const yearDate = rawDate.match(/^(\d{4})$/);
+      const locale = lang === "ar" ? "ar-MA" : "fr-MA";
+      if (fullDate) {
+        const date = new Date(Number(fullDate[1]), Number(fullDate[2]) - 1, Number(fullDate[3]), 12);
+        if (!Number.isNaN(date.getTime()) && date.getFullYear() === Number(fullDate[1]) && date.getMonth() === Number(fullDate[2]) - 1 && date.getDate() === Number(fullDate[3])) {
+          time.dateTime = rawDate;
+          time.textContent = new Intl.DateTimeFormat(locale, { day: "2-digit", month: "short", year: "numeric" }).format(date);
+        }
+      } else if (monthDate && Number(monthDate[2]) >= 1 && Number(monthDate[2]) <= 12) {
+        const date = new Date(Number(monthDate[1]), Number(monthDate[2]) - 1, 1, 12);
+        time.dateTime = rawDate;
+        time.textContent = new Intl.DateTimeFormat(locale, { month: "short", year: "numeric" }).format(date);
+      } else if (yearDate) {
+        time.dateTime = rawDate;
+        time.textContent = rawDate;
+      }
+      if (!time.textContent) time.textContent = lang === "ar" ? "تاريخ النشر قيد التحقق" : "Date à vérifier";
       meta.append(category, time);
       if (oldLabel) oldLabel.replaceWith(meta); else card.prepend(meta);
       const button = card.querySelector("[data-open-home-item]");

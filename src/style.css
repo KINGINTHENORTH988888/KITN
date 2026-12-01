@@ -4433,3 +4433,9 @@ body { background: var(--kitn-paper); color: var(--kitn-ink); }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+
+.home-search-suggestions::before { content: none !important; }
+.home-search-suggestions > span:first-child { color: var(--kitn-stone); font-size: .76rem; font-weight: 700; }
+.home-space-credit { overflow-wrap: anywhere; }
+.home-featured-card h3, .dossier-card-content h3 { overflow-wrap: anywhere; }

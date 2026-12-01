@@ -4106,3 +4106,10 @@ body { background: var(--bg); color: var(--text); }
 }
 .home-space-card:focus-visible { transform: translateY(-2px); }
 .home-guide-card:hover { border-color: #CFC4B5; box-shadow: 0 10px 24px rgba(23,25,24,.07); }
+
+/* The existing search results panel is revealed by the native hidden attribute. */
+.home-search-results { display: block !important; }
+.home-search-results[hidden] { display: none !important; }
+.home-search-strip { margin-top: -2rem; }
+.home-search-form { border-radius: 7px; }
+.home-search-suggestion.is-active { background: #14362B; border-color: #14362B; color: #fff; }

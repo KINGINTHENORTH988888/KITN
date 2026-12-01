@@ -3,6 +3,7 @@ import { test, expect } from "@playwright/test";
 const pages = ["/", "/veille", "/bibliotheque", "/concours-opportunites", "/favoris"];
 
 test("les métadonnées sociales et le favicon sont servis par la build Astro", async ({ page, request }) => {
+  test.skip(Boolean(process.env.KITN_BASE_URL), "La production reste volontairement inchangée ; vérifier les métadonnées sur la build Astro de la branche.");
   await page.goto("/");
   await expect(page.locator('meta[property="og:site_name"]')).toHaveAttribute("content", "KITN");
   await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute("content", "summary");
@@ -13,6 +14,7 @@ test("les métadonnées sociales et le favicon sont servis par la build Astro", 
 });
 
 test("le lien d'évitement Astro fonctionne au clavier", async ({ page }) => {
+  test.skip(Boolean(process.env.KITN_BASE_URL), "La production reste volontairement inchangée ; vérifier le lien d'évitement sur la build Astro de la branche.");
   await page.goto("/");
   const skip = page.locator(".skip-link");
   await page.keyboard.press("Tab");

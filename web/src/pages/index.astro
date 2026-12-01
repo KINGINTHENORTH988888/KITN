@@ -145,7 +145,7 @@ const editorialCards = [
         <a href="/bibliotheque" class="underlined-link"><span data-fr="Toute la bibliothèque" data-ar="كل المكتبة">Toute la bibliothèque</span> ↗</a>
       </div>
 
-      {#if recentItems.length > 0}
+      {recentItems.length > 0 ? (
         <div class="featured-layout">
           <article class="featured-lead">
             <div class="featured-image" aria-hidden="true">
@@ -171,14 +171,14 @@ const editorialCards = [
             ))}
           </div>
         </div>
-      {:else}
+      ) : (
         <div class="empty-editorial">
           <p data-fr="Le catalogue est en cours d’alimentation. Retrouvez bientôt ici les dernières publications." data-ar="الفهرس قيد التحديث. ستجد هنا قريباً أحدث المنشورات.">
             Le catalogue est en cours d’alimentation. Retrouvez bientôt ici les dernières publications.
           </p>
           <a href="/veille" class="underlined-link">Accéder à la veille ↗</a>
         </div>
-      {/if}
+      )}
     </section>
 
     <section class="academy-banner">

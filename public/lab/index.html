@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10271f">
+  <meta name="description" content="KITN — Un observatoire du Maroc. Veille stratégique, recherche, données publiques et opportunités.">
+  <title>KITN — Morocco, beyond the ordinary</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{--forest:#10271f;--forest-2:#19392d;--forest-3:#294d3c;--ivory:#f3f0e8;--paper:#e9e5da;--ink:#18251f;--muted:#68736b;--gold:#c5a46d;--line:rgba(24,37,31,.14);--serif:"Cormorant Garamond",Georgia,serif;--sans:"DM Sans",Arial,sans-serif;--wrap:1320px}
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth;scroll-padding-top:90px}
+    body{margin:0;background:var(--ivory);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+    body.menu-open{overflow:hidden}
+    a{color:inherit;text-decoration:none}
+    button{font:inherit}
+    .shell{width:min(var(--wrap),calc(100% - 64px));margin:auto}
+    .eyebrow{display:flex;align-items:center;gap:12px;font-size:10px;font-weight:700;letter-spacing:.19em;text-transform:uppercase}
+    .eyebrow:before{content:"";width:28px;height:1px;background:var(--gold)}
+    .serif{font-family:var(--serif);font-weight:500;letter-spacing:-.035em}
+    .topbar{position:fixed;z-index:30;inset:0 0 auto;color:#fff;transition:background .45s ease,backdrop-filter .45s ease,border-color .45s ease;border-bottom:1px solid transparent}
+    .topbar.scrolled{background:rgba(16,39,31,.94);backdrop-filter:blur(18px);border-color:rgba(255,255,255,.1)}
+    .nav{height:84px;display:flex;align-items:center;justify-content:space-between;gap:30px}
+    .brand{display:flex;align-items:center;gap:12px;min-width:160px}
+    .brand-mark{width:34px;height:34px;border:1px solid rgba(255,255,255,.65);display:grid;place-items:center;font-family:var(--serif);font-size:24px;line-height:1}
+    .brand-word{font-size:18px;letter-spacing:.24em;font-weight:700}
+    .brand-sub{display:block;margin-top:3px;font-size:8px;letter-spacing:.2em;opacity:.65;text-transform:uppercase}
+    .nav-links{display:flex;align-items:center;gap:34px}
+    .nav-links a{font-size:11px;letter-spacing:.08em;color:rgba(255,255,255,.84);transition:color .2s}
+    .nav-links a:hover{color:#fff}
+    .nav-actions{display:flex;align-items:center;gap:16px}
+    .lang{border:0;background:transparent;color:#fff;font-size:11px;letter-spacing:.1em;cursor:pointer}
+    .nav-cta{padding:12px 18px;border:1px solid rgba(255,255,255,.55);font-size:10px;letter-spacing:.12em;text-transform:uppercase;transition:.25s}
+    .nav-cta:hover{background:#fff;color:var(--forest)}
+    .menu-toggle{display:none;background:none;border:1px solid rgba(255,255,255,.5);color:#fff;padding:10px 12px}
+    .hero{position:relative;min-height:760px;height:min(940px,100svh);max-height:1000px;background:var(--forest);color:#fff;overflow:hidden;isolation:isolate}
+    .hero-slides,.hero-slide,.hero-shade{position:absolute;inset:0}
+    .hero-slide{opacity:0;transition:opacity 1.35s ease;z-index:0}
+    .hero-slide.active{opacity:1}
+    .hero-slide img{width:100%;height:100%;object-fit:cover;object-position:center 48%;transform:scale(1.045);transition:transform 8s linear}
+    .hero-slide.active img{transform:scale(1)}
+    .hero-shade{z-index:1;background:linear-gradient(90deg,rgba(8,22,17,.79) 0%,rgba(8,22,17,.42) 45%,rgba(8,22,17,.08) 100%),linear-gradient(0deg,rgba(8,22,17,.62) 0%,transparent 45%,rgba(8,22,17,.22) 100%)}
+    .hero-content{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;justify-content:center;padding-top:90px;max-width:var(--wrap)}
+    .hero-kicker{display:flex;align-items:center;gap:14px;margin-bottom:28px;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:rgba(255,255,255,.78)}
+    .live-dot{width:6px;height:6px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 5px rgba(197,164,109,.18)}
+    .hero h1{max-width:880px;margin:0;font-family:var(--serif);font-size:clamp(68px,9.2vw,142px);font-weight:400;line-height:.82;letter-spacing:-.055em}
+    .hero h1 em{font-weight:400;color:#e1c796}
+    .hero-copy{max-width:480px;margin:34px 0 0;font-size:14px;line-height:1.9;color:rgba(255,255,255,.82)}
+    .hero-actions{display:flex;align-items:center;gap:26px;margin-top:38px}
+    .button-light{display:inline-flex;align-items:center;gap:20px;padding:17px 22px;background:var(--ivory);color:var(--forest);font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;transition:transform .25s,background .25s}
+    .button-light:hover{transform:translateY(-3px);background:#fff}
+    .text-link{font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:rgba(255,255,255,.88);border-bottom:1px solid rgba(255,255,255,.5);padding:0 0 8px}
+    .hero-bottom{position:absolute;z-index:3;bottom:34px;left:0;right:0;display:flex;align-items:end;justify-content:space-between}
+    .hero-caption{font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.72)}
+    .slide-controls{display:flex;align-items:center;gap:14px}
+    .slide-count{font-size:10px;letter-spacing:.12em;color:#fff;min-width:48px}
+    .slide-count span{color:rgba(255,255,255,.45)}
+    .slide-dots{display:flex;gap:7px}
+    .slide-dot{width:28px;height:2px;border:0;padding:0;background:rgba(255,255,255,.35);cursor:pointer;position:relative;overflow:hidden}
+    .slide-dot:after{content:"";position:absolute;inset:0;background:var(--gold);transform:scaleX(0);transform-origin:left}
+    .slide-dot.active:after{animation:fillbar 6.8s linear forwards}
+    @keyframes fillbar{to{transform:scaleX(1)}}
+    .hero-scroll{position:absolute;right:0;bottom:36px;display:flex;align-items:center;gap:14px;font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.72);writing-mode:vertical-rl}
+    .hero-scroll:after{content:"";width:1px;height:44px;background:rgba(255,255,255,.55)}
+    .intro{padding:126px 0 116px;display:grid;grid-template-columns:1fr 1.1fr;gap:11%;align-items:start}
+    .intro .eyebrow{color:var(--muted)}
+    .intro h2{margin:24px 0 0;font-size:clamp(44px,5.5vw,76px);line-height:.98}
+    .intro-copy{padding-top:46px;max-width:550px}
+    .intro-copy p{margin:0 0 24px;font-size:15px;line-height:1.95;color:#5e6961}
+    .inline-link{display:inline-flex;gap:18px;align-items:center;padding-bottom:9px;border-bottom:1px solid var(--gold);font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+    .signal-band{background:var(--forest);color:#fff;padding:48px 0}
+    .signals{display:grid;grid-template-columns:repeat(4,1fr);gap:30px}
+    .signal{padding-left:24px;border-left:1px solid rgba(255,255,255,.2)}
+    .signal:first-child{padding-left:0;border-left:0}
+    .signal strong{display:block;font-family:var(--serif);font-size:48px;font-weight:500;line-height:1;color:#e2c99c}
+    .signal span{display:block;margin-top:12px;font-size:10px;line-height:1.6;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.65)}
+    .section{padding:120px 0}
+    .section-head{display:flex;align-items:end;justify-content:space-between;gap:30px;margin-bottom:54px}
+    .section-head .eyebrow{color:var(--muted)}
+    .section-head h2{margin:18px 0 0;font-size:clamp(44px,5vw,68px);line-height:.94}
+    .section-head p{max-width:360px;margin:0;color:var(--muted);font-size:13px;line-height:1.8}
+    .themes{background:#e9e6dc}
+    .theme-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}
+    .theme-card{position:relative;min-height:320px;overflow:hidden;background:var(--forest);color:#fff;isolation:isolate}
+    .theme-card:nth-child(1),.theme-card:nth-child(4){grid-column:span 7}
+    .theme-card:nth-child(2),.theme-card:nth-child(3){grid-column:span 5}
+    .theme-card:nth-child(5),.theme-card:nth-child(6){grid-column:span 6}
+    .theme-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.72;transition:transform .8s cubic-bezier(.2,.7,.2,1),opacity .5s}
+    .theme-card:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(8,22,17,.86),rgba(8,22,17,.08) 76%)}
+    .theme-card:hover img{transform:scale(1.055);opacity:.9}
+    .theme-number{position:absolute;z-index:2;top:24px;left:26px;font-size:10px;letter-spacing:.15em;color:rgba(255,255,255,.78)}
+    .theme-content{position:absolute;z-index:2;left:28px;right:28px;bottom:26px}
+    .theme-content h3{max-width:530px;margin:0;font-family:var(--serif);font-size:clamp(30px,3.3vw,48px);font-weight:500;line-height:.95}
+    .theme-content p{max-width:440px;margin:12px 0 0;font-size:11px;line-height:1.7;color:rgba(255,255,255,.76)}
+    .theme-arrow{position:absolute;z-index:2;right:28px;bottom:29px;width:38px;height:38px;border:1px solid rgba(255,255,255,.55);display:grid;place-items:center;transition:background .25s,color .25s}
+    .theme-card:hover .theme-arrow{background:var(--ivory);color:var(--forest)}
+    .spaces{background:var(--ivory)}
+    .space-list{border-top:1px solid var(--line)}
+    .space-row{display:grid;grid-template-columns:70px 1fr 1.1fr 44px;align-items:center;gap:26px;padding:26px 0;border-bottom:1px solid var(--line);transition:padding .25s}
+    .space-row:hover{padding-left:12px;padding-right:12px}
+    .space-num{font-family:var(--serif);font-size:25px;color:#a68b5f}
+    .space-row h3{margin:0;font-family:var(--serif);font-size:30px;font-weight:500}
+    .space-row p{max-width:460px;margin:0;font-size:12px;line-height:1.75;color:var(--muted)}
+    .space-go{width:38px;height:38px;border:1px solid var(--line);display:grid;place-items:center;font-size:18px;transition:all .25s}
+    .space-row:hover .space-go{background:var(--forest);border-color:var(--forest);color:#fff}
+    .feature{background:var(--forest);color:#fff;padding:112px 0}
+    .feature-grid{display:grid;grid-template-columns:1fr 1fr;gap:9%;align-items:center}
+    .feature-visual{position:relative;min-height:490px}
+    .feature-visual img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+    .feature-visual:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(7,19,14,.5),transparent 55%)}
+    .feature-stamp{position:absolute;z-index:2;bottom:24px;left:24px;padding:13px 16px;border:1px solid rgba(255,255,255,.5);font-size:9px;letter-spacing:.16em;text-transform:uppercase}
+    .feature-copy .eyebrow{color:rgba(255,255,255,.65)}
+    .feature-copy h2{margin:24px 0;font-size:clamp(46px,5.2vw,72px);line-height:.94}
+    .feature-copy p{max-width:480px;font-size:14px;line-height:1.9;color:rgba(255,255,255,.68)}
+    .feature-copy .inline-link{margin-top:20px;color:#fff}
+    .latest{padding:110px 0 120px}
+    .latest-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:70px}
+    .latest-title{margin:18px 0 0;font-size:clamp(42px,5vw,66px);line-height:.94}
+    .latest-intro{max-width:470px;margin-top:25px;color:var(--muted);font-size:13px;line-height:1.85}
+    .story-list{border-top:1px solid var(--line)}
+    .story{padding:22px 0;border-bottom:1px solid var(--line)}
+    .story-meta{display:flex;gap:12px;align-items:center;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:#8b806c}
+    .story h3{margin:9px 0 8px;font-family:var(--serif);font-size:25px;font-weight:500;line-height:1.08}
+    .story a:hover h3{color:#927548}
+    .story-source{font-size:10px;color:var(--muted)}
+    .story-empty{padding:26px 0;color:var(--muted);font-size:12px;line-height:1.8}
+    .opportunity{background:#e9e6dc;padding:100px 0}
+    .opportunity-grid{display:grid;grid-template-columns:1fr 1fr;gap:10%;align-items:center}
+    .opportunity-image{height:390px;position:relative;overflow:hidden}
+    .opportunity-image img{width:100%;height:100%;object-fit:cover}
+    .opportunity-copy h2{margin:20px 0;font-size:clamp(42px,5vw,64px);line-height:.94}
+    .opportunity-copy p{max-width:500px;font-size:13px;line-height:1.9;color:var(--muted)}
+    .footer{background:#0c1d17;color:#fff;padding:68px 0 30px}
+    .footer-top{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:60px;padding-bottom:56px}
+    .footer-brand{font-family:var(--serif);font-size:44px;letter-spacing:.08em}
+    .footer-note{max-width:310px;margin-top:15px;color:rgba(255,255,255,.5);font-size:11px;line-height:1.8}
+    .footer-col h4{margin:6px 0 20px;font-size:9px;letter-spacing:.17em;text-transform:uppercase;color:#c9ad7b}
+    .footer-col a{display:block;margin:11px 0;font-size:11px;color:rgba(255,255,255,.68)}
+    .footer-col a:hover{color:#fff}
+    .footer-bottom{border-top:1px solid rgba(255,255,255,.14);padding-top:22px;display:flex;justify-content:space-between;gap:20px;color:rgba(255,255,255,.42);font-size:9px;letter-spacing:.08em}
+    .credits{margin-top:14px;color:rgba(255,255,255,.35);font-size:9px;line-height:1.7}
+    .reveal{opacity:0;transform:translateY(24px);transition:opacity .8s ease,transform .8s ease}
+    .reveal.visible{opacity:1;transform:none}
+    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+    @media(max-width:900px){
+      .shell{width:min(100% - 40px,var(--wrap))}
+      .nav{height:72px}.nav-links{gap:18px}.nav-links a{font-size:10px}
+      .hero{min-height:720px;height:88svh}.hero h1{font-size:clamp(64px,12vw,108px)}
+      .intro{grid-template-columns:1fr;gap:15px;padding:90px 0}
+      .intro-copy{padding-top:0;max-width:650px}
+      .signals{grid-template-columns:repeat(2,1fr);row-gap:34px}
+      .signal:nth-child(3){padding-left:0;border-left:0}
+      .section{padding:90px 0}
+      .feature-grid,.latest-grid,.opportunity-grid{grid-template-columns:1fr;gap:42px}
+      .feature-visual{min-height:420px;order:2}
+      .latest-grid{gap:36px}
+      .footer-top{grid-template-columns:1fr 1fr;gap:38px}.footer-top>div:first-child{grid-column:span 2}
+    }
+    @media(max-width:640px){
+      .shell{width:calc(100% - 36px)}
+      .brand{min-width:0}.brand-mark{width:30px;height:30px}.brand-word{font-size:15px}
+      .nav{height:68px}.nav-links{display:none;position:fixed;inset:68px 0 0;background:rgba(12,29,23,.98);padding:40px 28px;flex-direction:column;align-items:flex-start;gap:28px}
+      .menu-open .nav-links{display:flex}.nav-links a{font-size:16px}
+      .nav-cta{display:none}.menu-toggle{display:block}
+      .hero{height:88svh;min-height:660px;max-height:850px}
+      .hero-content{padding-top:70px}
+      .hero-kicker{font-size:8px;letter-spacing:.15em}
+      .hero h1{font-size:clamp(58px,16vw,88px);line-height:.88}
+      .hero-copy{font-size:12px;max-width:340px;margin-top:25px}
+      .hero-actions{align-items:flex-start;flex-direction:column;gap:18px;margin-top:28px}
+      .button-light{padding:15px 18px}
+      .hero-bottom{bottom:24px;align-items:center}.hero-caption{max-width:130px;line-height:1.6;font-size:8px}
+      .hero-scroll{display:none}
+      .intro{padding:76px 0}.intro h2{font-size:50px}.intro-copy p{font-size:13px}
+      .signals{gap:26px 16px}.signal{padding-left:14px}.signal strong{font-size:39px}.signal span{font-size:8px}
+      .section{padding:76px 0}.section-head{display:block;margin-bottom:34px}.section-head h2{font-size:48px}.section-head p{margin-top:18px}
+      .theme-grid{display:block}.theme-card{min-height:310px;margin-bottom:12px}.theme-card:nth-child(n){min-height:300px}
+      .theme-content{left:22px;right:22px;bottom:24px}.theme-content h3{font-size:37px}.theme-content p{max-width:280px}
+      .theme-arrow{right:20px;bottom:22px}
+      .space-row{grid-template-columns:36px 1fr 34px;gap:12px;padding:22px 0}
+      .space-row h3{font-size:24px}.space-row p{grid-column:2;grid-row:2;font-size:11px}.space-go{grid-column:3;grid-row:1/3}
+      .feature{padding:76px 0}.feature-copy h2{font-size:52px}.feature-visual{min-height:300px}
+      .latest{padding:76px 0}.latest-title{font-size:49px}.story h3{font-size:23px}
+      .opportunity{padding:76px 0}.opportunity-image{height:280px}.opportunity-copy h2{font-size:49px}
+      .footer{padding:55px 0 25px}.footer-top{grid-template-columns:1fr 1fr;gap:28px}.footer-top>div:first-child{grid-column:span 2}
+      .footer-bottom{flex-direction:column;gap:10px}
+    }
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.reveal{opacity:1;transform:none}}
+  </style>
+</head>
+<body>
+  <header class="topbar" id="topbar">
+    <div class="shell nav">
+      <a class="brand" href="/lab/" aria-label="KITN, accueil du laboratoire">
+        <span class="brand-mark">K</span><span><span class="brand-word">KITN</span><span class="brand-sub">Morocco observatory</span></span>
+      </a>
+      <nav class="nav-links" id="nav-links" aria-label="Navigation principale">
+        <a href="#vision">La vision</a><a href="#themes">Explorer le Maroc</a><a href="#spaces">Les espaces</a><a href="#signals">Données & sources</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="nav-cta" href="/">Portail actuel ↗</a>
+        <button class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="nav-links">Menu</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" aria-label="Découvrir le Maroc">
+      <div class="hero-slides" aria-hidden="true">
+        <div class="hero-slide active"><img src="https://images.unsplash.com/photo-1750981087973-e925e6e32350?auto=format&fit=crop&w=2600&q=88" alt="" fetchpriority="high"></div>
+        <div class="hero-slide"><img src="https://images.unsplash.com/photo-1683138158840-b9988d9fe42e?auto=format&fit=crop&w=2600&q=88" alt="" loading="lazy"></div>
+        <div class="hero-slide"><img src="https://images.unsplash.com/photo-1738616470145-efc6ebe1009a?auto=format&fit=crop&w=2600&q=88" alt="" loading="lazy"></div>
+        <div class="hero-slide"><img src="https://images.unsplash.com/photo-1775663684330-b9765375f1ff?auto=format&fit=crop&w=2600&q=88" alt="" loading="lazy"></div>
+      </div>
+      <div class="hero-shade"></div>
+      <div class="shell hero-content">
+        <div class="hero-kicker"><span class="live-dot"></span><span id="hero-kicker">Un regard documenté sur le Royaume</span></div>
+        <h1 id="hero-title">Le Maroc,<br><em>autrement.</em></h1>
+        <p class="hero-copy" id="hero-copy">Un territoire, des dynamiques, des idées. KITN rassemble les signaux essentiels pour explorer, comprendre et mettre en perspective les transformations du Maroc.</p>
+        <div class="hero-actions"><a class="button-light" href="#themes">Explorer le Maroc <span>↗</span></a><a class="text-link" href="#spaces">Découvrir les espaces</a></div>
+      </div>
+      <div class="shell hero-bottom">
+        <div class="hero-caption" id="hero-caption">01 / Marrakech — lumière et territoire</div>
+        <div class="slide-controls">
+          <div class="slide-count" id="slide-count">01 <span>/ 04</span></div>
+          <div class="slide-dots" id="slide-dots" aria-label="Choisir un chapitre">
+            <button class="slide-dot active" aria-label="Chapitre 1" data-slide="0"></button>
+            <button class="slide-dot" aria-label="Chapitre 2" data-slide="1"></button>
+            <button class="slide-dot" aria-label="Chapitre 3" data-slide="2"></button>
+            <button class="slide-dot" aria-label="Chapitre 4" data-slide="3"></button>
+          </div>
+        </div>
+        <div class="hero-scroll">Faire défiler</div>
+      </div>
+    </section>
+
+    <section class="shell intro reveal" id="vision">
+      <div>
+        <div class="eyebrow">Une nouvelle manière de regarder</div>
+        <h2 class="serif">Le Maroc est une histoire qui <em>continue.</em></h2>
+      </div>
+      <div class="intro-copy">
+        <p>KITN est un observatoire documentaire consacré au Maroc. Il relie l’actualité institutionnelle, les travaux de recherche, les indicateurs publics et les ressources de référence dans une même expérience de connaissance.</p>
+        <p>Au-delà du flux d’informations, l’ambition est de donner du contexte, de la structure et des repères fiables pour mieux comprendre les transformations du Royaume.</p>
+        <a class="inline-link" href="/veille">Entrer dans l'observatoire <span>↗</span></a>
+      </div>
+    </section>
+
+    <section class="signal-band" id="signals">
+      <div class="shell signals">
+        <div class="signal"><strong id="stat-sources">—</strong><span>Sources suivies dans la dernière collecte</span></div>
+        <div class="signal"><strong id="stat-accepted">—</strong><span>Notices acceptées lors de la dernière collecte</span></div>
+        <div class="signal"><strong>06</strong><span>Pôles thématiques de classification</span></div>
+        <div class="signal"><strong id="stat-date">—</strong><span>Date de la dernière collecte connue</span></div>
+      </div>
+    </section>
+
+    <section class="themes section" id="themes">
+      <div class="shell">
+        <div class="section-head reveal">
+          <div><div class="eyebrow">Six angles pour comprendre</div><h2 class="serif">Explorer le Maroc.</h2></div>
+          <p>Des thématiques qui traversent les institutions, l’économie, la société et les grands enjeux stratégiques du pays.</p>
+        </div>
+        <div class="theme-grid">
+          <a class="theme-card reveal" href="/veille"><img src="https://images.unsplash.com/photo-1771363671294-2864f1131b14?auto=format&fit=crop&w=1500&q=86" alt="Mosquée Hassan II à Casablanca" loading="lazy"><span class="theme-number">01 / INSTITUTIONS</span><div class="theme-content"><h3>Institutions & gouvernance</h3><p>Politiques publiques, administration, réformes et action institutionnelle.</p></div><span class="theme-arrow">↗</span></a>
+          <a class="theme-card reveal" href="/maroc-en-chiffres"><img src="https://images.unsplash.com/photo-1738616470145-efc6ebe1009a?auto=format&fit=crop&w=1300&q=86" alt="Vue aérienne de la médina de Fès" loading="lazy"><span class="theme-number">02 / ÉCONOMIE</span><div class="theme-content"><h3>Économie & finances publiques</h3><p>Indicateurs, politiques économiques, budget et dynamiques productives.</p></div><span class="theme-arrow">↗</span></a>
+          <a class="theme-card reveal" href="/veille"><img src="https://images.unsplash.com/photo-1775663684330-b9765375f1ff?auto=format&fit=crop&w=1300&q=86" alt="Chefchaouen et son paysage montagneux" loading="lazy"><span class="theme-number">03 / SOCIÉTÉ</span><div class="theme-content"><h3>Société & développement humain</h3><p>Emploi, éducation, santé, territoires et transformations sociales.</p></div><span class="theme-arrow">↗</span></a>
+          <a class="theme-card reveal" href="/veille"><img src="https://images.unsplash.com/photo-1750981087973-e925e6e32350?auto=format&fit=crop&w=1500&q=86" alt="Paysage urbain marocain" loading="lazy"><span class="theme-number">04 / INTERNATIONAL</span><div class="theme-content"><h3>Relations internationales & géopolitique</h3><p>Diplomatie, partenariats, positionnement régional et enjeux mondiaux.</p></div><span class="theme-arrow">↗</span></a>
+          <a class="theme-card reveal" href="/veille"><img src="https://images.unsplash.com/photo-1720719625641-eb8f8ab57989?auto=format&fit=crop&w=1300&q=86" alt="Paysage désertique du Sahara marocain" loading="lazy"><span class="theme-number">05 / SÉCURITÉ</span><div class="theme-content"><h3>Sécurité & affaires intérieures</h3><p>Sécurité publique, prévention, protection et affaires intérieures.</p></div><span class="theme-arrow">↗</span></a>
+          <a class="theme-card reveal" href="/etudes-recherche"><img src="https://images.unsplash.com/photo-1748214032552-91b090cd3d80?auto=format&fit=crop&w=1300&q=86" alt="Architecture ancienne de la médina de Fès" loading="lazy"><span class="theme-number">06 / CONNAISSANCE</span><div class="theme-content"><h3>Recherche scientifique</h3><p>Publications académiques, études, données et analyses approfondies.</p></div><span class="theme-arrow">↗</span></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="spaces section" id="spaces">
+      <div class="shell">
+        <div class="section-head reveal">
+          <div><div class="eyebrow">Un portail, plusieurs portes d'entrée</div><h2 class="serif">Les espaces KITN.</h2></div>
+          <p>Chaque espace conserve sa mission et ses outils. Cette expérience expérimentale renouvelle la manière de les découvrir.</p>
+        </div>
+        <div class="space-list">
+          <a class="space-row reveal" href="/veille"><span class="space-num">01</span><h3>Veille & actualité</h3><p>Suivre les publications institutionnelles, les signaux importants et l'évolution des sources.</p><span class="space-go">↗</span></a>
+          <a class="space-row reveal" href="/maroc-en-chiffres"><span class="space-num">02</span><h3>Maroc en chiffres</h3><p>Explorer les indicateurs nationaux, les séries historiques et les comparaisons régionales.</p><span class="space-go">↗</span></a>
+          <a class="space-row reveal" href="/etudes-recherche"><span class="space-num">03</span><h3>Études & recherche</h3><p>Retrouver les publications scientifiques, leurs auteurs, résumés et références.</p><span class="space-go">↗</span></a>
+          <a class="space-row reveal" href="/concours-opportunites"><span class="space-num">04</span><h3>Concours & opportunités</h3><p>Repérer les avis officiels, les conditions publiées et les échéances de recrutement.</p><span class="space-go">↗</span></a>
+          <a class="space-row reveal" href="/bibliotheque"><span class="space-num">05</span><h3>Bibliothèque</h3><p>Consulter les rapports, études et documents de référence dans un espace documentaire.</p><span class="space-go">↗</span></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="feature">
+      <div class="shell feature-grid">
+        <div class="feature-visual reveal"><img src="https://images.unsplash.com/photo-1683138158840-b9988d9fe42e?auto=format&fit=crop&w=1800&q=88" alt="Dunes du Sahara à Merzouga" loading="lazy"><span class="feature-stamp">Le Maroc — une lecture en profondeur</span></div>
+        <div class="feature-copy reveal">
+          <div class="eyebrow">De l'information à la maîtrise</div>
+          <h2 class="serif">Voir les faits.<br><em>Comprendre</em> les liens.</h2>
+          <p>Une donnée prend du sens lorsqu’elle est replacée dans son contexte. Une publication devient utile lorsqu’on peut la retrouver, l’évaluer et la relier à d’autres travaux.</p>
+          <p>KITN met l’accent sur la traçabilité des sources, la qualification documentaire et la distinction entre faits vérifiés, éléments à contrôler et données indisponibles.</p>
+          <a class="inline-link" href="/veille">Découvrir la méthode <span>↗</span></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="latest">
+      <div class="shell latest-grid">
+        <div class="reveal">
+          <div class="eyebrow">Le fil documentaire</div>
+          <h2 class="latest-title serif">Les idées, les faits et les sources.</h2>
+          <p class="latest-intro">Retrouvez les publications et informations réellement indexées par KITN. Les notices dont la date est future ou qui nécessitent une vérification ne sont pas présentées comme des publications confirmées.</p>
+          <a class="inline-link" href="/veille">Explorer toute la veille <span>↗</span></a>
+        </div>
+        <div class="story-list reveal" id="latest-stories" aria-live="polite">
+          <div class="story-empty">Chargement des dernières notices vérifiées…</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="opportunity">
+      <div class="shell opportunity-grid">
+        <div class="opportunity-image reveal"><img src="https://images.unsplash.com/photo-1771363671294-2864f1131b14?auto=format&fit=crop&w=1500&q=86" alt="Architecture monumentale marocaine" loading="lazy"></div>
+        <div class="opportunity-copy reveal">
+          <div class="eyebrow">Service de veille dédié</div>
+          <h2 class="serif">Les opportunités du Royaume.</h2>
+          <p>Concours de recrutement, avis officiels et opportunités : un espace distinct, pensé pour repérer les annonces, comprendre les conditions et retrouver les liens de candidature.</p>
+          <a class="inline-link" href="/concours-opportunites">Accéder aux concours <span>↗</span></a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="shell">
+      <div class="footer-top">
+        <div><div class="footer-brand">KITN</div><p class="footer-note">Un observatoire documentaire du Maroc. Veille stratégique, recherche scientifique, données publiques et ressources de référence.</p></div>
+        <div class="footer-col"><h4>Explorer</h4><a href="/veille">Veille & actualité</a><a href="/maroc-en-chiffres">Maroc en chiffres</a><a href="/etudes-recherche">Études & recherche</a><a href="/bibliotheque">Bibliothèque</a></div>
+        <div class="footer-col"><h4>Accès rapides</h4><a href="/concours-opportunites">Concours & opportunités</a><a href="#themes">Les six pôles</a><a href="/">Portail KITN actuel</a></div>
+      </div>
+      <div class="footer-bottom"><span>© KITN — LABORATOIRE DE DIRECTION ARTISTIQUE</span><span>MAROC · VEILLE · CONNAISSANCE</span></div>
+      <div class="credits">Photographies : Matthew Stephenson, Marco D’Abramo, Micah Lindley, Henry Ren, Youssef Mubarak, Mehdi El Marouazi et Val Vesa — Unsplash. Visuels utilisés sous la licence Unsplash.</div>
+    </div>
+  </footer>
+
+  <script>
+    (function(){
+      const slides = Array.from(document.querySelectorAll(".hero-slide"));
+      const dots = Array.from(document.querySelectorAll(".slide-dot"));
+      const title = document.getElementById("hero-title");
+      const kicker = document.getElementById("hero-kicker");
+      const copy = document.getElementById("hero-copy");
+      const caption = document.getElementById("hero-caption");
+      const count = document.getElementById("slide-count");
+      const chapters = [
+        {k:"Un regard documenté sur le Royaume",t:"Le Maroc,<br><em>autrement.</em>",c:"Un territoire, des dynamiques, des idées. KITN rassemble les signaux essentiels pour explorer, comprendre et mettre en perspective les transformations du Maroc.",label:"01 / Marrakech — lumière et territoire"},
+        {k:"Au-delà des horizons",t:"Des paysages,<br><em>des trajectoires.</em>",c:"Du Sahara aux montagnes de l’Atlas, les territoires racontent aussi les mutations économiques, sociales et environnementales du Royaume.",label:"02 / Merzouga — l'horizon du Sud"},
+        {k:"La mémoire comme repère",t:"Lire le passé.<br><em>Comprendre le présent.</em>",c:"Les villes, les institutions et les patrimoines sont autant de clés pour saisir les continuités et les transformations du Maroc.",label:"03 / Fès — la ville comme archive"},
+        {k:"Un pays en mouvement",t:"Le Maroc,<br><em>en perspective.</em>",c:"Une plateforme pour relier les faits, les données et les analyses — et mieux comprendre les enjeux qui façonnent demain.",label:"04 / Chefchaouen — territoires vivants"}
+      ];
+      let active=0, timer=null;
+      const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      function showSlide(index){
+        active=(index+slides.length)%slides.length;
+        slides.forEach((s,i)=>s.classList.toggle("active",i===active));
+        dots.forEach((d,i)=>{d.classList.toggle("active",i===active);d.setAttribute("aria-pressed",i===active?"true":"false")});
+        const item=chapters[active];
+        title.innerHTML=item.t;kicker.textContent=item.k;copy.textContent=item.c;caption.textContent=item.label;
+        count.innerHTML=String(active+1).padStart(2,"0")+" <span>/ 04</span>";
+      }
+      function start(){if(reduced)return;stop();timer=setInterval(()=>showSlide(active+1),6800)}
+      function stop(){if(timer){clearInterval(timer);timer=null}}
+      dots.forEach(d=>d.addEventListener("click",()=>{showSlide(Number(d.dataset.slide));start()}));
+      const hero=document.querySelector(".hero");
+      hero.addEventListener("mouseenter",stop);hero.addEventListener("mouseleave",start);
+      hero.addEventListener("focusin",stop);hero.addEventListener("focusout",start);
+      document.addEventListener("visibilitychange",()=>document.hidden?stop():start());
+      showSlide(0);start();
+
+      const topbar=document.getElementById("topbar");
+      function scrollNav(){topbar.classList.toggle("scrolled",window.scrollY>36)}
+      window.addEventListener("scroll",scrollNav,{passive:true});scrollNav();
+      const toggle=document.getElementById("menu-toggle");
+      toggle.addEventListener("click",()=>{
+        const open=document.body.classList.toggle("menu-open");
+        toggle.setAttribute("aria-expanded",open?"true":"false");
+        toggle.textContent=open?"Fermer":"Menu";
+      });
+      document.querySelectorAll(".nav-links a").forEach(a=>a.addEventListener("click",()=>{
+        document.body.classList.remove("menu-open");toggle.setAttribute("aria-expanded","false");toggle.textContent="Menu";
+      }));
+
+      const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{
+        if(entry.isIntersecting){entry.target.classList.add("visible");observer.unobserve(entry.target)}
+      }),{threshold:.12});
+      document.querySelectorAll(".reveal").forEach(el=>observer.observe(el));
+
+      function formatDate(value){
+        if(!value)return "—";
+        const d=new Date(value);
+        if(Number.isNaN(d.getTime()))return "—";
+        return new Intl.DateTimeFormat("fr-FR",{day:"2-digit",month:"short",year:"numeric",timeZone:"Africa/Casablanca"}).format(d);
+      }
+      fetch("/data/sources-health.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw new Error("health unavailable");return r.json()}).then(data=>{
+        document.getElementById("stat-sources").textContent=Number(data.active_sources||0).toLocaleString("fr-FR");
+        document.getElementById("stat-accepted").textContent=Number(data.total_accepted||0).toLocaleString("fr-FR");
+        document.getElementById("stat-date").textContent=formatDate(data.updated_at);
+      }).catch(()=>{
+        document.getElementById("stat-sources").textContent="—";
+        document.getElementById("stat-accepted").textContent="—";
+        document.getElementById("stat-date").textContent="À actualiser";
+      });
+
+      const list=document.getElementById("latest-stories");
+      const indexUrl="https://raw.githubusercontent.com/KINGINTHENORTH988888/KITN/main/data/index/search-index.json";
+      fetch(indexUrl,{cache:"no-store"}).then(r=>{if(!r.ok)throw new Error("index unavailable");return r.json()}).then(data=>{
+        const today=new Date().toISOString().slice(0,10);
+        const items=(Array.isArray(data.items)?data.items:[]).filter(item=>{
+          return item && item.statut_validation==="valide" && item.date_publication && item.date_publication<=today && item.url_publication && /^https:\/\//i.test(item.url_publication);
+        }).sort((a,b)=>String(b.date_publication).localeCompare(String(a.date_publication))).slice(0,3);
+        if(!items.length){list.innerHTML='<div class="story-empty">Aucune notice validée et datée ne peut être affichée pour le moment. Consultez directement les espaces documentaires pour accéder au catalogue.</div>';return}
+        list.innerHTML=items.map((item,i)=>{
+          const date=formatDate(item.date_publication);
+          const source=String(item.source_nom||"Source documentaire").replace(/[<>]/g,"");
+          const titleText=String(item.titre_original||"Publication sans titre").replace(/[<>]/g,"");
+          return '<article class="story"><div class="story-meta"><span>'+date+'</span><span>·</span><span>'+source+'</span></div><a href="'+item.url_publication.replace(/"/g,"%22")+'" target="_blank" rel="noopener noreferrer"><h3>'+titleText+'</h3></a><div class="story-source">'+(i===0?"Notice récente vérifiée":"Publication indexée")+'</div></article>';
+        }).join("");
+      }).catch(()=>{
+        list.innerHTML='<div class="story-empty">Le catalogue documentaire n’est pas accessible depuis cette prévisualisation. Retrouvez les notices directement dans <a class="inline-link" href="/veille">l’espace Veille ↗</a>.</div>';
+      });
+    })();
+  </script>
+</body>
+</html>

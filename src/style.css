@@ -3724,3 +3724,13 @@ a, .link-btn { text-underline-offset:.2em; }
 @media (prefers-reduced-motion:reduce) {
   .home-space-card,.home-featured-card { transition:none !important; }
 }
+
+
+/* Restore useful faceted controls inside the dedicated homepage search results panel. */
+.home-search-results .filters-bar > * { display:block !important; }
+.home-search-results .filters-bar .date-range-field { display:flex !important; }
+.home-search-results .filters-bar { display:flex !important; flex-wrap:wrap; gap:.65rem; }
+.home-search-results .filters-bar select,
+.home-search-results .filters-bar input { min-height:2.7rem; max-width:100%; border:1px solid #D8D1C7; border-radius:.55rem; background:#fff; color:#171918; padding:.45rem .65rem; }
+.home-search-results .filters-secondary { display:flex !important; flex-wrap:wrap; align-items:center; gap:.75rem; }
+.home-search-results .filters-secondary .check-pill { display:inline-flex !important; }

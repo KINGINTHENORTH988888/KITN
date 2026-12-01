@@ -173,7 +173,9 @@ export function enhanceHomepage(options) {
     const max = Math.max(0, track.scrollWidth - track.clientWidth);
     const rtl = getComputedStyle(track).direction === "rtl";
     const offset = Math.abs(track.scrollLeft);
-    const current = Math.min(uniqueBySpace.length, Math.max(1, Math.round(offset / Math.max(1, track.clientWidth * 0.78)) + 1));
+    const firstCard = track.querySelector(".editorial-theme-card");
+    const step = firstCard ? firstCard.getBoundingClientRect().width + parseFloat(getComputedStyle(track).columnGap || "0") : track.clientWidth;
+    const current = Math.min(uniqueBySpace.length, Math.max(1, Math.round(offset / Math.max(1, step)) + 1));
     const prev = controls.querySelector('[data-editorial-scroll="prev"]');
     const next = controls.querySelector('[data-editorial-scroll="next"]');
     if (prev) prev.disabled = offset <= 2;

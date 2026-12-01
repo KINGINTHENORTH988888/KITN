@@ -1141,13 +1141,45 @@ function renderCompetitionNotices(copy) {
   const officialSource = configuredSources.find((source) => source.id === "emploi_public_maroc");
   const officialSourceUrl = isSafeHttpUrl(officialSource?.url) ? officialSource.url : "";
   const normalizedQuery = normalizeSearchText(competitionSearch);
+  const deadlineDate = (rawValue) => {
+    const raw = String(rawValue || "").trim();
+    let match = raw.match(/^(\\d{4})-(\\d{2})-(\\d{2})(?:$|T)/);
+    if (match) return new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])));
+    match = raw.match(/^(\\d{1,2})[\\/. -](\\d{1,2})[\\/. -](\\d{4})$/);
+    if (!match) return null;
+    const date = new Date(Date.UTC(Number(match[3]), Number(match[2]) - 1, Number(match[1])));
+    return date.getUTCFullYear() === Number(match[3]) && date.getUTCMonth() === Number(match[2]) - 1 && date.getUTCDate() === Number(match[1]) ? date : null;
+  };
+  const todayParts = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Casablanca", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date());
+  const todayValues = Object.fromEntries(todayParts.map((part) => [part.type, part.value]));
+  const todayUtc = Date.UTC(Number(todayValues.year), Number(todayValues.month) - 1, Number(todayValues.day));
+  const daysUntilDeadline = (item) => {
+    const date = deadlineDate(item.concours.deadline_date || item.concours.deadline);
+    return date ? Math.round((date.getTime() - todayUtc) / 86400000) : null;
+  };
+  const openNotices = notices.filter((item) => getCompetitionDeadlineStatus(item.concours.deadline_date || item.concours.deadline) === "open");
+  const expiringSoon = openNotices.filter((item) => {
+    const days = daysUntilDeadline(item);
+    return days !== null && days <= 14;
+  }).length;
   const filtered = notices.filter((item) => {
     const match = item.concours.matching;
-    if (competitionFilter === "open" && getCompetitionDeadlineStatus(item.concours.deadline_date || item.concours.deadline) !== "open") return false;
+    const deadlineStatus = getCompetitionDeadlineStatus(item.concours.deadline_date || item.concours.deadline);
+    if (competitionFilter === "open" && deadlineStatus !== "open") return false;
+    if (competitionFilter === "deadline_soon") {
+      const days = daysUntilDeadline(item);
+      if (deadlineStatus !== "open" || days === null || days > 14) return false;
+    }
     if (competitionFilter.startsWith("category:") && !(match.categories || []).includes(competitionFilter.slice(9))) return false;
     const c = item.concours;
     const haystack = normalizeSearchText([item.titre_original, c.administration, c.grade, c.code, c.posts, c.diploma, c.specialty, c.conditions, c.age, c.deadline, c.exam_date, c.published_date, ...(item.mots_cles || [])].join(" "));
     return !normalizedQuery || haystack.includes(normalizedQuery);
+  }).sort((left, right) => {
+    const leftDays = daysUntilDeadline(left);
+    const rightDays = daysUntilDeadline(right);
+    const leftRank = leftDays !== null && leftDays >= 0 ? leftDays : Number.POSITIVE_INFINITY;
+    const rightRank = rightDays !== null && rightDays >= 0 ? rightDays : Number.POSITIVE_INFINITY;
+    return leftRank - rightRank;
   });
   const cards = filtered.map((item) => {
     const c = item.concours;
@@ -1190,11 +1222,16 @@ function renderCompetitionNotices(copy) {
   return '<section class="section competition-section" id="academy">'
     + '<div class="section-head"><div><span class="eyebrow">' + copy.academyEyebrow + '</span><h2>' + copy.academyTitle + '</h2></div><p>' + copy.academyText + '</p></div>'
     + '<p class="competition-profile">' + copy.academyProfile + '</p>'
+    + '<div class="competition-overview" aria-label="' + (isAr ? "ملخص المباريات" : "Synthèse des concours") + '">'
+    + '<div><strong>' + notices.length.toLocaleString(isAr ? "ar-MA" : "fr-MA") + '</strong><span>' + (isAr ? "توافق قوي" : "correspondances fortes") + '</span></div>'
+    + '<div><strong>' + openNotices.length.toLocaleString(isAr ? "ar-MA" : "fr-MA") + '</strong><span>' + (isAr ? "ترشيحات مفتوحة" : "candidatures ouvertes") + '</span></div>'
+    + '<div><strong>' + expiringSoon.toLocaleString(isAr ? "ar-MA" : "fr-MA") + '</strong><span>' + (isAr ? "أجلها خلال 14 يوماً" : "échéance sous 14 jours") + '</span></div></div>'
     + '<div class="competition-toolbar"><label class="competition-search-label" for="competition-search">' + (isAr ? "ابحث عن مباراة أو إدارة أو تخصص" : "Rechercher un concours, une administration ou une spécialité") + '</label>'
     + '<input id="competition-search" type="search" data-competition-search value="' + escapeHtml(competitionSearch) + '" placeholder="' + (isAr ? "مثال: متصرف، تدبير، تسويق..." : "Ex. administrateur, gestion, marketing...") + '">'
     + '<div class="competition-filters" role="group" aria-label="' + (isAr ? "تصفية المباريات" : "Filtrer les concours") + '">'
     + '<button type="button" data-competition-filter="all" class="' + (competitionFilter === "all" ? "is-active" : "") + '">' + labels.all + '</button>'
     + '<button type="button" data-competition-filter="open" class="' + (competitionFilter === "open" ? "is-active" : "") + '">' + labels.open + '</button>'
+    + '<button type="button" data-competition-filter="deadline_soon" class="' + (competitionFilter === "deadline_soon" ? "is-active" : "") + '">' + (isAr ? "الأجل خلال 14 يوماً" : "Échéance sous 14 jours") + '</button>'
     + '<button type="button" data-competition-filter="category:administrateur_echelle_11" class="' + (competitionFilter === "category:administrateur_echelle_11" ? "is-active" : "") + '">' + (isAr ? "متصرف · السلم 11" : "Administrateur · Échelle 11") + '</button>'
     + '<button type="button" data-competition-filter="category:irat" class="' + (competitionFilter === "category:irat" ? "is-active" : "") + '">' + (isAr ? "المعهد الملكي للإدارة الترابية" : "IRAT") + '</button>'
     + '<button type="button" data-competition-filter="category:commissaire_dgsn" class="' + (competitionFilter === "category:commissaire_dgsn" ? "is-active" : "") + '">' + (isAr ? "مفوض الشرطة · الأمن الوطني" : "Commissaire · DGSN") + '</button></div></div>'

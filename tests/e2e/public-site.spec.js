@@ -123,6 +123,10 @@ test("les cinq espaces suivent l’ordre éditorial et les cartes À la une expo
   expect(dates.every(date => date.trim() && !/Date non précisée|Date à vérifier/.test(date))).toBe(true);
   const summaries = await page.locator(".home-featured-card > p").allTextContents();
   expect(summaries.every(summary => summary.trim().length > 0)).toBe(true);
+  expect(summaries.every(summary => !/\.{2,}$/.test(summary.trim()))).toBe(true);
+  const featuredFoot = page.locator(".home-featured-foot");
+  await expect(featuredFoot.first()).toBeVisible();
+  await expect(featuredFoot.first().locator(".link-btn")).toBeVisible();
   const descriptions = await page.locator(".home-space-card > p").allTextContents();
   expect(descriptions.every(description => !description.includes(".."))).toBe(true);
 });

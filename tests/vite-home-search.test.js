@@ -17,7 +17,7 @@ test("active Vite homepage provides global search across KITN with live filters"
     'id="date-from-input"',
     'id="date-to-input"',
     'id="pole-select"',
-    'id="type-select"',
+    'id="type-select"',\n    'id="source-select',
     'id="lang-doc-select"',
     'id="sort-select"',
     'data-home-search-link'

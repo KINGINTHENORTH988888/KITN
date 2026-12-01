@@ -168,6 +168,7 @@ export function enhanceHomepage(options) {
     body.appendChild(title);
     const summary = shortText(item.resume, 118);
     if (summary) { const p = document.createElement("p"); p.textContent = summary; body.appendChild(p); }
+    if (visual?.credit) { const photoCredit = document.createElement("small"); photoCredit.className = "dossier-photo-credit"; photoCredit.textContent = t("Photo : ", "الصورة: ") + visual.credit; body.appendChild(photoCredit); }
     const meta = document.createElement("div"); meta.className = "dossier-meta";
     const source = itemSource(item);
     if (source) { const s = document.createElement("span"); s.textContent = source; meta.appendChild(s); }

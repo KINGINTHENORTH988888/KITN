@@ -2100,7 +2100,7 @@ function render() {
           <figure class="hero-photo">
             <img
               src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b9/Bab_Bou_Jeloud_4.jpg/1600px-Bab_Bou_Jeloud_4.jpg"
-              onerror="this.onerror=null;this.src=\'https://commons.wikimedia.org/wiki/Special:FilePath/Bab_Bou_Jeloud_4.jpg?width=1600\';"
+              onerror="if(!this.dataset.fallback){this.dataset.fallback=\'1\';this.src=\'https://commons.wikimedia.org/wiki/Special:FilePath/Bab_Bou_Jeloud_4.jpg?width=1600\';}else{this.hidden=true;this.closest(\'figure\')?.classList.add(\'is-image-fallback\');}"
               alt="${lang === "ar" ? "باب بوجلود، أحد أشهر أبواب المدينة العتيقة بفاس" : "Bab Boujloud, porte emblématique de la médina de Fès"}"
               fetchpriority="high"
               decoding="async"

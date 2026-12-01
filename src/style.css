@@ -4093,3 +4093,9 @@ body { background: var(--bg); color: var(--text); }
 @media (max-width: 560px) {
   .editorial-theme-grid { grid-auto-columns: 100%; }
 }
+
+
+/* The editorial cards form a genuine horizontal carousel on wide screens too. */
+.editorial-theme-grid { grid-auto-columns: minmax(320px,42%); }
+@media (max-width: 820px) { .editorial-theme-grid { grid-auto-columns: minmax(270px,72%); } }
+@media (max-width: 560px) { .editorial-theme-grid { grid-auto-columns: 90%; } }

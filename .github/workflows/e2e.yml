@@ -51,6 +51,29 @@ jobs:
         run: npm ci
       - name: Build KITN
         run: npm run build
+      - name: Verify Cloudflare Pages deployment artifacts
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import { readFileSync, statSync } from 'node:fs';
+
+          const headersPath = 'dist/_headers';
+          const faviconPath = 'dist/favicon.svg';
+          const headers = readFileSync(headersPath, 'utf8');
+          assert.ok(statSync(faviconPath).size > 0, 'favicon.svg must be present in the deployable build');
+          for (const rule of [
+            'X-Content-Type-Options: nosniff',
+            'Referrer-Policy: strict-origin-when-cross-origin',
+            'X-Frame-Options: DENY',
+            'Permissions-Policy: camera=(), microphone=(), geolocation=()',
+            'Strict-Transport-Security: max-age=31536000',
+            '/assets/*',
+            'Cache-Control: public, max-age=31536000, immutable',
+            '/data/*',
+            'Cache-Control: public, max-age=300, stale-while-revalidate=600',
+          ]) assert.ok(headers.includes(rule), `missing Cloudflare Pages rule: ${rule}`);
+          console.log('Cloudflare Pages artifact check: _headers and favicon are present; security/cache rules verified.');
+          NODE
       - name: Install Playwright and Chromium
         run: |
           npm install --no-save --package-lock=false @playwright/test

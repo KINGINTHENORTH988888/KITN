@@ -25,18 +25,12 @@ const dateLabel = (raw, lang) => {
   }
   return /^\d{4}$/.test(value) ? value : "";
 };
-const completeExcerpt = (value, limit = 190) => {
+const completeExcerpt = (value, limit = 220) => {
   const text = String(value || "").replace(/\s+/g, " ").trim();
-  if (text.length <= limit) return text;
-  const sentences = text.match(/[^.!?]+[.!?]+(?:["'»)]*)|[^.!?]+$/gu) || [text];
-  let excerpt = "";
-  for (const sentence of sentences) {
-    const candidate = (excerpt + " " + sentence).trim();
-    if (!excerpt && sentence.length > limit) return sentence.trim();
-    if (candidate.length > limit) break;
-    excerpt = candidate;
-  }
-  return excerpt || text;
+  if (!text) return "";
+  const sentences = text.match(/[^.!?]+[.!?]+(?:["'»)]*)/gu) || [];
+  const firstComplete = sentences.map(sentence => sentence.trim()).find(sentence => sentence.length <= limit);
+  return firstComplete || "";
 };
 const ARCH_TITLES = {
   chiffres: "Les chiffres du Maroc",
@@ -249,7 +243,7 @@ export function enhanceHomepage(options) {
       if (heading) heading.textContent = item.titre_original || "";
       const paragraph = card.querySelector("p");
       if (paragraph) {
-        const summary = completeExcerpt(item.resume, 190);
+        const summary = completeExcerpt(item.resume, 220);
         if (summary) paragraph.textContent = summary; else paragraph.remove();
       }
       const oldAction = card.querySelector(".link-btn");
@@ -275,6 +269,28 @@ export function enhanceHomepage(options) {
     }
     const filters = discovery.querySelector(".home-featured-filters");
     filters?.remove();
+  }
+
+  // Remove legacy or empty footer controls from older markup; keep only the identity and intro.
+  const footerBrand = document.querySelector(".footer-brand");
+  if (footerBrand) {
+    footerBrand.querySelectorAll(".footer-independent, button, a:not(.brand), span:not(.brand-mark)").forEach((node) => node.remove());
+    footerBrand.querySelectorAll(":scope > :empty:not(.brand)").forEach((node) => node.remove());
+  }
+
+  // Reveal editorial sections as they enter the viewport, with a reduced-motion fallback.
+  const revealTargets = main.querySelectorAll(".editorial-themes, .home-discovery, .home-guides, .editorial-theme-card, .home-featured-card, .home-guide-item");
+  if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    revealTargets.forEach((node) => node.classList.add("kitn-reveal-pending"));
+    const revealObserver = new IntersectionObserver((entries, observer) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("kitn-revealed");
+        entry.target.classList.remove("kitn-reveal-pending");
+        observer.unobserve(entry.target);
+      });
+    }, { threshold: 0.12, rootMargin: "0px 0px -36px 0px" });
+    revealTargets.forEach((node) => revealObserver.observe(node));
   }
 
   // Compact method strip: icon, title and one useful destination only.

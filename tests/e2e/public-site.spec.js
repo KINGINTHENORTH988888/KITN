@@ -44,6 +44,16 @@ test("le site reste utilisable sur les écrans mobiles étroits et standards", a
   }
 });
 
+test("la navigation desktop tient sur une seule ligne sans recouvrement", async ({ page }) => {
+  test.skip(Boolean(process.env.KITN_BASE_URL), "Contrôle de mise en page réservé au build de la branche.");
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/");
+  const links = page.locator("#main-nav > a.nav-link, #main-nav .nav-group-header > a.nav-link");
+  await expect(links).toHaveCount(5);
+  const rows = await links.evaluateAll(elements => elements.map(element => Math.round(element.getBoundingClientRect().top)));
+  expect(Math.max(...rows) - Math.min(...rows), "tous les liens principaux doivent rester sur la même ligne").toBeLessThanOrEqual(2);
+});
+
 test("les liens de navigation principaux ouvrent réellement les rubriques", async ({ page }) => {
   test.skip(Boolean(process.env.KITN_BASE_URL), "Le smoke test production vérifie uniquement la version publiée ; la navigation de la branche est testée sur le build local.");
   await page.goto("/");

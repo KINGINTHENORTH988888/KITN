@@ -1640,14 +1640,7 @@ function renderModal() {
         state: window.history.state,
         url: window.location.pathname + window.location.search + window.location.hash
       };
-      if (focusHomeSearch) {
-    window.requestAnimationFrame(() => {
-      document.getElementById("home-search-form")?.scrollIntoView({ behavior: "smooth", block: "center" });
-      document.getElementById("search-input")?.focus({ preventScroll: true });
-    });
-  } else {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }
+      window.scrollTo({ top: 0, behavior: "smooth" });
     });
   });
   document.getElementById("close-modal")?.addEventListener("click", () => {
@@ -3269,7 +3262,14 @@ document.addEventListener("click", (event) => {
     state: window.history.state,
     url: window.location.pathname + window.location.search + window.location.hash
   };
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  if (focusHomeSearch) {
+    window.requestAnimationFrame(() => {
+      document.getElementById("home-search-form")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      document.getElementById("search-input")?.focus({ preventScroll: true });
+    });
+  } else {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
 });
 render();
 initSourceHealth();

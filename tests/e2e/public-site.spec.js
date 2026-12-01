@@ -145,12 +145,18 @@ test("l’accueil minimaliste conserve les publications réelles et réduit les 
     }) };
   });
   expect(archFrame.visible.length).toBeGreaterThan(0);
+  if (await page.evaluate(() => window.innerWidth > 900)) expect(archFrame.visible.length).toBe(3);
   expect(archFrame.visible.every(card => card.left >= archFrame.frameLeft - 1 && card.right <= archFrame.frameRight + 1)).toBe(true);
   const archTitleStyle = await page.locator(".dossier-card-content h3").first().evaluate(el => {
     const style = getComputedStyle(el);
     return { wordBreak: style.wordBreak, overflowWrap: style.overflowWrap, hyphens: style.hyphens };
   });
   expect(archTitleStyle).toEqual({ wordBreak: "normal", overflowWrap: "normal", hyphens: "none" });
+  const categoryStyle = await page.locator(".dossier-category").first().evaluate(el => {
+    const style = getComputedStyle(el);
+    return { wordBreak: style.wordBreak, overflowWrap: style.overflowWrap, hyphens: style.hyphens, textOverflow: style.textOverflow };
+  });
+  expect(categoryStyle).toEqual({ wordBreak: "normal", overflowWrap: "normal", hyphens: "none", textOverflow: "clip" });
   const featuredCards = page.locator(".home-featured-card");
   for (let i = 0; i < await featuredCards.count(); i++) {
     const card = featuredCards.nth(i);
@@ -170,8 +176,18 @@ test("l’accueil minimaliste conserve les publications réelles et réduit les 
     return { borderColor: style.borderTopColor, borderWidth: style.borderTopWidth, background: style.backgroundColor };
   }));
   expect(new Set(featuredStyles.map(style => JSON.stringify(style))).size).toBe(1);
+  const firstCard = featuredCards.first();
+  await page.mouse.move(0, 0);
+  const neutralCardStyles = await featuredCards.evaluateAll(cards => cards.map(card => {
+    const style = getComputedStyle(card);
+    return { borderColor: style.borderTopColor, borderWidth: style.borderTopWidth, background: style.backgroundColor, boxShadow: style.boxShadow, transform: style.transform };
+  }));
+  expect(new Set(neutralCardStyles.map(style => JSON.stringify(style))).size).toBe(1);
+  await expect(page.locator(".home-featured-card > p")).not.toContainText(/à M\.$/);
   const footerMark = page.locator(".footer-brand .brand-mark");
   await expect(footerMark).toHaveText("K");
+  await expect(footerMark).toHaveCSS("background-color", "rgb(20, 54, 43)");
+  await expect(page.locator(".footer-brand .footer-independent, .footer-brand > button, .footer-brand > a:not(.brand), .footer-brand > span:not(.brand-mark)")).toHaveCount(0);
   const footerMarkSize = await footerMark.evaluate(el => ({ width: Math.round(el.getBoundingClientRect().width), height: Math.round(el.getBoundingClientRect().height) }));
   expect(footerMarkSize).toEqual({ width: 37, height: 37 });
   await expect(page.locator(".footer-independent")).toHaveCount(0);

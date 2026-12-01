@@ -413,20 +413,57 @@
 
       const list=document.getElementById("latest-stories");
       const indexUrl="https://raw.githubusercontent.com/KINGINTHENORTH988888/KITN/main/data/index/search-index.json";
+      function showStoryMessage(message){
+        const note=document.createElement("div");
+        note.className="story-empty";
+        note.textContent=message;
+        list.replaceChildren(note);
+      }
       fetch(indexUrl,{cache:"no-store"}).then(r=>{if(!r.ok)throw new Error("index unavailable");return r.json()}).then(data=>{
-        const today=new Date().toISOString().slice(0,10);
+        const today=new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Casablanca"}).format(new Date());
         const items=(Array.isArray(data.items)?data.items:[]).filter(item=>{
-          return item && item.statut_validation==="valide" && item.date_publication && item.date_publication<=today && item.url_publication && /^https:\/\//i.test(item.url_publication);
+          return item && item.statut_validation==="valide" && item.date_publication && item.date_publication<=today && item.url_publication;
         }).sort((a,b)=>String(b.date_publication).localeCompare(String(a.date_publication))).slice(0,3);
-        if(!items.length){list.innerHTML='<div class="story-empty">Aucune notice validée et datée ne peut être affichée pour le moment. Consultez directement les espaces documentaires pour accéder au catalogue.</div>';return}
-        list.innerHTML=items.map((item,i)=>{
-          const date=formatDate(item.date_publication);
-          const source=String(item.source_nom||"Source documentaire").replace(/[<>]/g,"");
-          const titleText=String(item.titre_original||"Publication sans titre").replace(/[<>]/g,"");
-          return '<article class="story"><div class="story-meta"><span>'+date+'</span><span>·</span><span>'+source+'</span></div><a href="'+item.url_publication.replace(/"/g,"%22")+'" target="_blank" rel="noopener noreferrer"><h3>'+titleText+'</h3></a><div class="story-source">'+(i===0?"Notice récente vérifiée":"Publication indexée")+'</div></article>';
-        }).join("");
+        if(!items.length){
+          showStoryMessage("Aucune notice validée et datée ne peut être affichée pour le moment. Consultez directement les espaces documentaires pour accéder au catalogue.");
+          return;
+        }
+        const fragment=document.createDocumentFragment();
+        items.forEach((item,i)=>{
+          let url;
+          try{url=new URL(item.url_publication)}catch{return}
+          if(url.protocol!=="https:")return;
+          const article=document.createElement("article");
+          article.className="story";
+          const meta=document.createElement("div");
+          meta.className="story-meta";
+          const date=document.createElement("span");
+          date.textContent=formatDate(item.date_publication);
+          const separator=document.createElement("span");
+          separator.textContent="·";
+          const source=document.createElement("span");
+          source.textContent=String(item.source_nom||"Source documentaire");
+          meta.append(date,separator,source);
+          const link=document.createElement("a");
+          link.href=url.href;
+          link.target="_blank";
+          link.rel="noopener noreferrer";
+          const heading=document.createElement("h3");
+          heading.textContent=String(item.titre_original||"Publication sans titre");
+          link.append(heading);
+          const status=document.createElement("div");
+          status.className="story-source";
+          status.textContent=i===0?"Notice récente vérifiée":"Publication indexée";
+          article.append(meta,link,status);
+          fragment.append(article);
+        });
+        if(!fragment.childNodes.length){
+          showStoryMessage("Aucune notice validée et datée avec une adresse HTTPS exploitable n’est disponible.");
+          return;
+        }
+        list.replaceChildren(fragment);
       }).catch(()=>{
-        list.innerHTML='<div class="story-empty">Le catalogue documentaire n’est pas accessible depuis cette prévisualisation. Retrouvez les notices directement dans <a class="inline-link" href="/veille">l’espace Veille ↗</a>.</div>';
+        showStoryMessage("Le catalogue documentaire n’est pas accessible depuis cette prévisualisation. Retrouvez les notices directement dans l’espace Veille.");
       });
     })();
   </script>

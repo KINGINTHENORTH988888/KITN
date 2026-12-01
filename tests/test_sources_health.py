@@ -249,7 +249,12 @@ class TestSourceHealthCoverage(unittest.TestCase):
         root = Path(__file__).resolve().parents[1]
         sources = json.loads((root / "data" / "sources.json").read_text(encoding="utf-8"))
         report = json.loads((root / "data" / "sources-health.json").read_text(encoding="utf-8"))
-        result = compare_source_health(sources, report)
+        # This repository fixture is a point-in-time snapshot. Evaluate its
+        # per-source diagnostics at the snapshot timestamp so this structural
+        # integrity test remains deterministic; live freshness is checked by
+        # the dedicated validator in CI.
+        snapshot_time = datetime.fromisoformat(report["updated_at"].replace("Z", "+00:00"))
+        result = compare_source_health(sources, report, now=snapshot_time)
 
         self.assertEqual(report["active_sources"], 21)
         self.assertEqual(report["active_sources"], len(report["sources"]))

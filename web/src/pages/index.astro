@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { loadSearchIndex, isPubliclyVisibleItem } from '../lib/data';
-import { POLE_LABELS, UI_TEXT } from '../lib/i18n';
+import { DOC_TYPE_LABELS, POLE_LABELS, UI_TEXT } from '../lib/i18n';
 
 const indexData = loadSearchIndex();
 const publicItems = indexData.items.filter((item) => isPubliclyVisibleItem(item));
@@ -126,14 +126,18 @@ const recentItems = [...publicItems]
             <span class="badge" data-fr={POLE_LABELS[item.pole]?.fr || item.pole} data-ar={POLE_LABELS[item.pole]?.ar || item.pole}>
               {POLE_LABELS[item.pole]?.fr || item.pole}
             </span>
-            <span class="badge badge-score">Score {item.score_pertinence}</span>
+            <span class="badge badge-type" data-fr={DOC_TYPE_LABELS[item.type_document]?.fr || item.type_document} data-ar={DOC_TYPE_LABELS[item.type_document]?.ar || item.type_document}>
+              {DOC_TYPE_LABELS[item.type_document]?.fr || item.type_document}
+            </span>
           </div>
           <h3>
             <a href={`/fiche?id=${encodeURIComponent(item.id)}`}>{item.titre_original}</a>
           </h3>
+          {item.resume ? <p class="doc-summary">{item.resume.slice(0, 220)}{item.resume.length > 220 ? '…' : ''}</p> : null}
           <p class="doc-sub">
-            {item.source_nom} • {item.date_publication || 'N/A'} • {item.langue_originale.toUpperCase()}
+            {item.source_nom || 'Source non renseignée'} • {item.date_publication || 'Date non précisée'}
           </p>
+          <a class="doc-open" href={`/fiche?id=${encodeURIComponent(item.id)}`} data-fr="Lire la fiche ↗" data-ar="اقرأ البطاقة ↗">Lire la fiche ↗</a>
         </article>
       ))}
     </div>

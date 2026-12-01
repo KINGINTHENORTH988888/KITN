@@ -146,3 +146,6 @@ body:has(.editorial-themes) { background: var(--kitn-paper); }
   .hero-photo img, .editorial-theme-card::before, .hero-chapters button { transition: none !important; }
   .editorial-theme-grid { scroll-behavior: auto; }
 }
+
+.home-search-jump { display: inline-grid; place-items: center; width: 40px; height: 40px; padding: 0; }
+.home-search-jump svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }

@@ -1143,9 +1143,9 @@ function renderCompetitionNotices(copy) {
   const normalizedQuery = normalizeSearchText(competitionSearch);
   const deadlineDate = (rawValue) => {
     const raw = String(rawValue || "").trim();
-    let match = raw.match(/^(\\d{4})-(\\d{2})-(\\d{2})(?:$|T)/);
+    let match = raw.match(/^(\d{4})-(\d{2})-(\d{2})(?:$|T)/);
     if (match) return new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])));
-    match = raw.match(/^(\\d{1,2})[\\/. -](\\d{1,2})[\\/. -](\\d{4})$/);
+    match = raw.match(/^(\d{1,2})[\/. -](\d{1,2})[\/. -](\d{4})$/);
     if (!match) return null;
     const date = new Date(Date.UTC(Number(match[3]), Number(match[2]) - 1, Number(match[1])));
     return date.getUTCFullYear() === Number(match[3]) && date.getUTCMonth() === Number(match[2]) - 1 && date.getUTCDate() === Number(match[1]) ? date : null;

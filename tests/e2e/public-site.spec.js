@@ -49,7 +49,7 @@ test("la navigation desktop tient sur une seule ligne sans recouvrement", async 
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/");
   const links = page.locator("#main-nav > a.nav-link, #main-nav .nav-group-header > a.nav-link");
-  await expect(links).toHaveCount(5);
+  await expect(links).toHaveCount(6);
   const rows = await links.evaluateAll(elements => elements.map(element => Math.round(element.getBoundingClientRect().top)));
   expect(Math.max(...rows) - Math.min(...rows), "tous les liens principaux doivent rester sur la même ligne").toBeLessThanOrEqual(2);
 });

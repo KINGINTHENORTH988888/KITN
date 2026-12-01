@@ -4439,3 +4439,5 @@ body { background: var(--kitn-paper); color: var(--kitn-ink); }
 .home-search-suggestions > span:first-child { color: var(--kitn-stone); font-size: .76rem; font-weight: 700; }
 .home-space-credit { overflow-wrap: anywhere; }
 .home-featured-card h3, .dossier-card-content h3 { overflow-wrap: anywhere; }
+
+.dossier-photo-credit { display: block; margin: 0 0 .65rem; color: rgba(255,255,255,.7); font-size: .61rem; line-height: 1.35; }

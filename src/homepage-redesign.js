@@ -48,6 +48,16 @@ export function enhanceHomepage(options) {
   main.querySelector("#themes")?.remove();
 
   const searchForm = main.querySelector("#home-search-form");
+  const headerActions = document.querySelector(".topbar-actions");
+  if (headerActions && !headerActions.querySelector("[data-home-search-jump]")) {
+    const jump = document.createElement("button");
+    jump.type = "button"; jump.className = "lang home-search-jump"; jump.dataset.homeSearchJump = "true";
+    jump.setAttribute("aria-label", t("Aller à la recherche", "الانتقال إلى البحث"));
+    jump.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>';
+    jump.addEventListener("click", () => searchForm?.scrollIntoView({ behavior: "smooth", block: "center" }));
+    const languageButton = headerActions.querySelector("#lang-toggle");
+    headerActions.insertBefore(jump, languageButton || null);
+  }
   if (searchForm) {
     searchForm.setAttribute("aria-label", t("Recherche dans KITN", "البحث في KITN"));
     const label = searchForm.querySelector("label");
@@ -112,7 +122,10 @@ export function enhanceHomepage(options) {
       window.setTimeout(() => hero.classList.remove("is-transitioning"), 260);
     };
     nav.querySelectorAll("button").forEach((button) => button.addEventListener("click", () => activate(Number(button.dataset.heroChapter))));
-    if (heroSecondary) heroSecondary.addEventListener("click", () => document.querySelector(".home-guides")?.scrollIntoView({ behavior: "smooth", block: "center" }));
+    if (heroSecondary) {
+      heroSecondary.removeAttribute("data-space-id");
+      heroSecondary.addEventListener("click", () => document.querySelector(".home-guides")?.scrollIntoView({ behavior: "smooth", block: "center" }));
+    }
     activate(0);
   }
 

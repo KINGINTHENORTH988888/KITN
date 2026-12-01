@@ -4071,3 +4071,25 @@ body { background: var(--bg); color: var(--text); }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+
+.editorial-carousel-controls { display: flex; justify-content: flex-end; gap: .45rem; margin: 0 0 .75rem; }
+.editorial-carousel-controls button {
+  display: inline-grid; place-items: center; width: 2.5rem; height: 2.5rem;
+  border: 1px solid var(--line); border-radius: 50%; background: #fff; color: var(--accent);
+  font-size: 1.1rem; cursor: pointer;
+}
+.editorial-carousel-controls button:hover { border-color: var(--kitn-gold); background: var(--surface-alt); }
+.editorial-theme-grid {
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0,1fr);
+  grid-template-columns: none; overflow-x: auto; overscroll-behavior-inline: contain;
+  scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: thin;
+  padding: .15rem .1rem .8rem;
+}
+.editorial-theme-card { min-width: 0; scroll-snap-align: start; }
+@media (max-width: 820px) {
+  .editorial-theme-grid { grid-auto-columns: minmax(0,1fr); }
+}
+@media (max-width: 560px) {
+  .editorial-theme-grid { grid-auto-columns: 100%; }
+}

@@ -7,7 +7,7 @@ const indexData = loadSearchIndex();
 const publicItems = indexData.items.filter((item) => isPubliclyVisibleItem(item));
 const polesEntries = Object.entries(POLE_LABELS);
 const recentItems = [...publicItems]
-  .sort((a, b) => (b.score_pertinence || 0) - (a.score_pertinence || 0))
+  .sort((a, b) => String(b.date_publication || '').localeCompare(String(a.date_publication || '')) || (b.score_pertinence || 0) - (a.score_pertinence || 0))
   .slice(0, 6);
 
 ---
@@ -18,7 +18,7 @@ const recentItems = [...publicItems]
       <img src="https://upload.wikimedia.org/wikipedia/commons/b/b9/Bab_Bou_Jeloud_4.jpg" alt="" fetchpriority="high" decoding="async" />
     </div>
     <div class="home-hero-content">
-      <span class="home-kicker" data-fr="LE MAROC, COMPRENDRE · DOCUMENTer · ANTICIPER" data-ar="المغرب، فهم · توثيق · استشراف">LE MAROC, COMPRENDRE · DOCUMENTER · ANTICIPER</span>
+      <span class="home-kicker" data-fr="LE MAROC, COMPRENDRE · DOCUMENTER · ANTICIPER" data-ar="المغرب، فهم · توثيق · استشراف">LE MAROC, COMPRENDRE · DOCUMENTER · ANTICIPER</span>
       <h1 id="home-hero-title" data-fr="Les clés pour comprendre le Maroc d’aujourd’hui." data-ar="مفاتيح فهم مغرب اليوم.">Les clés pour comprendre le Maroc d’aujourd’hui.</h1>
       <p class="home-hero-desc" data-fr="Une plateforme indépendante de veille, de recherche et de ressources documentaires pour suivre les politiques publiques, les évolutions économiques et les grands enjeux du Royaume." data-ar="منصة مستقلة للرصد والبحث والموارد الوثائقية لمتابعة السياسات العمومية والتطورات الاقتصادية والقضايا الكبرى للمملكة.">Une plateforme indépendante de veille, de recherche et de ressources documentaires pour suivre les politiques publiques, les évolutions économiques et les grands enjeux du Royaume.</p>
       <div class="home-hero-actions">
@@ -143,6 +143,24 @@ const recentItems = [...publicItems]
     </div>
   </section>
 </BaseLayout>
+
+
+<script>
+  document.querySelectorAll('.home-space-image img').forEach((image) => {
+    image.addEventListener('error', () => {
+      const frame = image.closest('.home-space-image');
+      frame?.classList.add('image-failed');
+      image.remove();
+    }, { once: true });
+  });
+  const heroImage = document.querySelector('.home-hero-photo img');
+  heroImage?.addEventListener('error', () => {
+    document.querySelector('.home-hero')?.classList.add('hero-image-failed');
+    heroImage.remove();
+  }, { once: true });
+</script>
+
+
 
 <style>
   .hero {
@@ -469,5 +487,10 @@ const recentItems = [...publicItems]
     .home-proof-strip { grid-template-columns:1fr 1fr; gap:1.25rem; margin-bottom:2.5rem; }
     .home-proof-intro { grid-column:1/-1; }
   }
+
+
+  .home-space-image.image-failed { background:linear-gradient(135deg,#244a38,#9a805c); }
+  .home-space-image.image-failed::after { content:"KITN · MAROC"; position:absolute; inset:auto 1rem 1rem; color:rgba(255,255,255,.9); font-size:.68rem; font-weight:800; letter-spacing:.16em; }
+  .home-hero.hero-image-failed { background-image:radial-gradient(ellipse at 78% 28%,rgba(189,151,103,.3),transparent 32%),linear-gradient(115deg,#10291f,#345b45); }
 
 </style>

@@ -149,7 +149,7 @@ export function enhanceHomepage(options) {
   heading.innerHTML = '<div><span class="eyebrow">' + t("EXPLORER KITN", "استكشف KITN") + '</span><h2>' + t("Entrer dans les sujets", "اكتشف المواضيع") + '</h2></div><p>' + t("Cinq portes d’entrée, un seul fil de lecture.", "خمسة مداخل ضمن تجربة قراءة واحدة.") + '</p>';
   const controls = document.createElement("div");
   controls.className = "editorial-carousel-controls";
-  controls.innerHTML = '<button type="button" data-editorial-scroll="prev" aria-label="' + t("Précédent", "السابق") + '" disabled>←</button><span class="editorial-carousel-count" aria-live="polite" hidden></span><button type="button" data-editorial-scroll="next" aria-label="' + t("Suivant", "التالي") + '" disabled>→</button>';
+  controls.innerHTML = '<button type="button" data-editorial-scroll="prev" aria-label="' + t("Précédent", "السابق") + '" disabled>' + (isAr ? "→" : "←") + '</button><span class="editorial-carousel-count" aria-live="polite" hidden></span><button type="button" data-editorial-scroll="next" aria-label="' + t("Suivant", "التالي") + '" disabled>' + (isAr ? "←" : "→") + '</button>';
   heading.appendChild(controls);
   const track = document.createElement("div");
   track.className = "editorial-theme-grid";

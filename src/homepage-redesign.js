@@ -23,7 +23,7 @@ export function enhanceHomepage(options) {
       '<input type="search" id="search-input" placeholder="' + t("Rechercher une institution, un indicateur, un sujet…", "ابحث عن مؤسسة أو مؤشر أو موضوع أو مباراة…") + '" autocomplete="off" />' +
       '<span class="home-search-hint">' + t("Recherche directe", "بحث مباشر") + '</span></label>' +
       '<div class="home-search-suggestions" aria-label="' + t("Suggestions", "اقتراحات") + '">' +
-        [["HCP","HCP"],["Bank Al-Maghrib","Bank Al-Maghrib"],["CESE","CESE"],["Concours","Concours"],["Politiques publiques","Politiques publiques"]].map((item) =>
+        (isAr ? [["HCP","المندوبية السامية للتخطيط"],["Bank Al-Maghrib","بنك المغرب"],["CESE","المجلس الاقتصادي والاجتماعي"],["Concours","مباريات التوظيف"],["Politiques publiques","السياسات العمومية"]] : [["HCP","HCP"],["Bank Al-Maghrib","Bank Al-Maghrib"],["CESE","CESE"],["Concours","Concours"],["Politiques publiques","Politiques publiques"]]).map((item) =>
           '<button type="button" data-home-query="' + escapeHtml(item[0]) + '">' + escapeHtml(item[1]) + '</button>'
         ).join("") +
       '</div>' +
@@ -83,6 +83,19 @@ export function enhanceHomepage(options) {
       '<button type="button" class="editorial-theme-card editorial-theme-card--institutions" data-pole-shortcut="institutions_gouvernance"><span class="editorial-theme-number">02 / INSTITUTIONS</span><strong>' + t("Institutions & gouvernance", "المؤسسات والحكامة") + '</strong><span>' + t("Politiques publiques, réformes et action institutionnelle", "السياسات العمومية والإصلاحات والعمل المؤسساتي") + '</span><i aria-hidden="true">↗</i></button>' +
       '<button type="button" class="editorial-theme-card editorial-theme-card--research" data-pole-shortcut="recherche_scientifique"><span class="editorial-theme-number">03 / RECHERCHE</span><strong>' + t("Recherche & territoires", "البحث والمجالات الترابية") + '</strong><span>' + t("Études scientifiques et dynamiques territoriales", "الدراسات العلمية والتحولات المجالية") + '</span><i aria-hidden="true">↗</i></button>' +
     '</div>';
+  const editorialGrid = editorial.querySelector(".editorial-theme-grid");
+  if (editorialGrid) {
+    const controls = document.createElement("div");
+    controls.className = "editorial-carousel-controls";
+    controls.innerHTML = '<button type="button" data-editorial-scroll="prev" aria-label="' + t("Faire défiler vers la gauche", "التمرير إلى اليسار") + '">←</button><button type="button" data-editorial-scroll="next" aria-label="' + t("Faire défiler vers la droite", "التمرير إلى اليمين") + '">→</button>';
+    editorialGrid.insertAdjacentElement("beforebegin", controls);
+    controls.querySelectorAll("[data-editorial-scroll]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const direction = button.getAttribute("data-editorial-scroll") === "next" ? 1 : -1;
+        editorialGrid.scrollBy({ left: direction * editorialGrid.clientWidth * (isAr ? -0.82 : 0.82), behavior: "smooth" });
+      });
+    });
+  }
   if (spaceSection) spaceSection.insertAdjacentElement("afterend", editorial);
   else search.insertAdjacentElement("afterend", editorial);
 

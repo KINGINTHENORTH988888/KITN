@@ -19,6 +19,16 @@ test("les métadonnées sociales et le favicon sont servis par la build Vite", a
   expect(await favicon.text()).toContain("#174b3a");
 });
 
+test("le lien d'évitement Vite fonctionne au clavier", async ({ page }) => {
+  await page.goto("/");
+  const skip = page.locator(".skip-link");
+  await page.keyboard.press("Tab");
+  await expect(skip).toBeFocused();
+  await expect(skip).toHaveAttribute("href", "#main-content");
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#main-content")).toBeFocused();
+});
+
 test("les six espaces publics chargent une interface utile", async ({ page }) => {
   const pageErrors = [];
   page.on("pageerror", error => pageErrors.push(error.message));

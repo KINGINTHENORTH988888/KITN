@@ -110,6 +110,7 @@ test("les liens de navigation principaux ouvrent réellement les rubriques", asy
 
 
 test("les cinq espaces suivent l’ordre éditorial et les cartes À la une exposent leurs métadonnées", async ({ page }) => {
+  test.skip(Boolean(process.env.KITN_BASE_URL), "Contrôle éditorial réservé à la build de la branche ; la production reste inchangée jusqu’à validation de la PR.");
   await page.goto("/");
   await expect(page.locator(".home-space-card")).toHaveCount(5);
   const ids = await page.locator(".home-space-card").evaluateAll(cards => cards.map(card => card.getAttribute("data-space-id")));

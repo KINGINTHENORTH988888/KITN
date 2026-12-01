@@ -109,38 +109,37 @@ test("les liens de navigation principaux ouvrent réellement les rubriques", asy
 });
 
 
-test("les cinq espaces suivent l’ordre éditorial et les cartes À la une exposent leurs métadonnées", async ({ page }) => {
+test("l’accueil minimaliste conserve les publications réelles et réduit les cartes", async ({ page }) => {
   test.skip(Boolean(process.env.KITN_BASE_URL), "Contrôle éditorial réservé à la build de la branche ; la production reste inchangée jusqu’à validation de la PR.");
   await page.goto("/");
-  await expect(page.locator(".home-space-card")).toHaveCount(5);
-  const ids = await page.locator(".home-space-card").evaluateAll(cards => cards.map(card => card.getAttribute("data-space-id")));
-  expect(ids).toEqual(["chiffres", "veille", "science", "bibliotheque", "academy"]);
-  await expect(page.locator(".home-featured-card").first()).toBeVisible({ timeout: 15000 });
-  await expect(page.locator(".home-featured-card .home-featured-meta").first()).toBeVisible();
-  await expect(page.locator(".home-featured-card .home-featured-foot").first()).toBeVisible();
+  await expect(page.locator(".home-space-card")).toHaveCount(0);
+  await expect(page.locator(".hero-chapters button")).toHaveCount(3);
+  await expect(page.locator(".editorial-theme-card")).toHaveCount(3);
+  await expect(page.locator(".home-featured-card")).toHaveCount(3);
+  await expect(page.locator(".home-featured-meta").first()).toBeVisible();
+  await expect(page.locator(".home-featured-foot").first()).toBeVisible();
+  await expect(page.locator(".home-featured-tags")).toHaveCount(0);
   const dates = await page.locator(".home-featured-card time").allTextContents();
-  expect(dates.length).toBeGreaterThan(0);
   expect(dates.every(date => date.trim() && !/Date non précisée|Date à vérifier/.test(date))).toBe(true);
   const summaries = await page.locator(".home-featured-card > p").allTextContents();
   expect(summaries.every(summary => summary.trim().length > 0)).toBe(true);
-  expect(summaries.every(summary => !/\.{2,}$/.test(summary.trim()))).toBe(true);
-  const featuredFoot = page.locator(".home-featured-foot");
-  await expect(featuredFoot.first()).toBeVisible();
-  await expect(featuredFoot.first().locator(".link-btn")).toBeVisible();
-  const descriptions = await page.locator(".home-space-card > p").allTextContents();
-  expect(descriptions.every(description => !description.includes(".."))).toBe(true);
+  expect(summaries.every(summary => !/\\.{2,}$/.test(summary.trim()))).toBe(true);
+  await expect(page.locator(".home-featured-all")).toBeVisible();
 });
 
-test("la direction artistique de l’accueil expose les dossiers, les repères et les chapitres", async ({ page }) => {
+test("l’accueil expose un carrousel en arche, trois chapitres et quatre repères minimalistes", async ({ page }) => {
   test.skip(Boolean(process.env.KITN_BASE_URL), "Contrôle visuel réservé à la prévisualisation de la branche.");
   await page.goto("/");
-  await expect(page.locator(".hero-chapters button")).toHaveCount(5);
-  await expect(page.locator(".home-space-card")).toHaveCount(5);
-  await expect(page.locator(".home-space-credit")).toHaveCount(5);
-  await expect(page.locator(".home-guide-card")).toHaveCount(4);
-  await expect(page.locator(".home-featured-filters button")).toHaveCount(6);
+  await expect(page.locator(".hero-chapters button")).toHaveCount(3);
+  await expect(page.locator(".home-space-card")).toHaveCount(0);
+  await expect(page.locator(".home-guide-item")).toHaveCount(4);
+  await expect(page.locator(".home-featured-filters")).toHaveCount(0);
   await expect(page.locator(".home-search-suggestion")).toHaveCount(5);
   expect(await page.locator(".editorial-theme-card").count()).toBeGreaterThan(0);
+  const chapterTwo = page.locator('.hero-chapters button[data-hero-chapter="1"]');
+  await chapterTwo.click();
+  await expect(chapterTwo).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".hero h1")).toContainText("Lire les chiffres");
   const pageText = await page.locator("main").innerText();
   expect(pageText).not.toMatch(/Résumé éditorial concis|Photographie du Maroc|Nouvelle section visuelle|Date non précisée|Date à vérifier/);
   await page.setViewportSize({ width: 390, height: 844 });

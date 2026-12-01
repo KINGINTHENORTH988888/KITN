@@ -246,6 +246,7 @@ test("les pages institutionnelles restent sans débordement en mobile et en arab
 
 test("la photo de Bab Boujloud affiche un état de repli si les deux sources échouent", async ({ page }) => {
   test.skip(Boolean(process.env.KITN_BASE_URL), "La production reste inchangée jusqu’à validation de la PR.");
+  await page.route("https://images.pexels.com/**", (route) => route.abort());
   await page.route("https://upload.wikimedia.org/**", (route) => route.abort());
   await page.route("https://thumb.wikimedia.org/**", (route) => route.abort());
   await page.route("https://commons.wikimedia.org/wiki/Special:FilePath/**", (route) => route.abort());
@@ -287,11 +288,11 @@ test("le formulaire affiche une erreur si le serveur ne peut pas transmettre le 
   await expect(page.locator("#contact-message")).toHaveValue("Je signale une anomalie sur une page de KITN.");
 });
 
-test("la photographie principale de Bab Boujloud dispose d’une source Wikimedia correcte", async ({ page }) => {
+test("la photographie principale correspond au chapitre éditorial actif", async ({ page }) => {
   test.skip(Boolean(process.env.KITN_BASE_URL), "La production reste inchangée jusqu’à validation de la PR.");
   await page.goto("/");
   const image = page.locator(".hero-photo img");
-  await expect(image).toHaveAttribute("src", "https://upload.wikimedia.org/wikipedia/commons/b/b9/Bab_Bou_Jeloud_4.jpg");
+  await expect(image).toHaveAttribute("src", "https://images.pexels.com/photos/35839272/pexels-photo-35839272/free-photo-of-hassan-tower-in-rabat-morocco-with-architectural-details.jpeg?auto=compress&cs=tinysrgb&w=1200");
   await expect.poll(() => image.evaluate((node) => node.complete && node.naturalWidth > 0), { timeout: 20000 }).toBe(true);
 });
 
@@ -365,20 +366,18 @@ test("les six espaces restent lisibles en mobile à 360 px en français et en ar
   }
 });
 
-test("la prévisualisation haute fidélité utilise l’application Vite et ses contenus réels", async ({ page }) => {
+test("la route de prévisualisation expose la nouvelle page d’accueil et ses contenus réels", async ({ page }) => {
   test.skip(Boolean(process.env.KITN_BASE_URL), "La prévisualisation est validée sur le build local de la branche, pas sur la production.");
   await page.goto("/preview/");
-  await expect(page.locator("h1").first()).toContainText("Le Maroc");
-  await expect(page.locator(".home-space-card")).toHaveCount(5);
-  await expect(page.locator(".preview-dossier")).toHaveCount(3);
-  await expect(page.locator(".preview-guide")).toHaveCount(4);
-  await expect.poll(() => page.locator(".home-featured-card").count(), { timeout: 20000 }).toBeGreaterThan(0);
+  await expect(page.locator(".hero-chapters button")).toHaveCount(3);
+  await expect(page.locator(".editorial-theme-card").first()).toBeVisible();
+  await expect(page.locator(".home-featured-card")).toHaveCount(3);
+  await expect(page.locator(".home-guide-item")).toHaveCount(4);
 
-  const academy = page.locator('[data-filter="academy"]');
-  await academy.click();
-  await expect(academy).toHaveAttribute("aria-pressed", "true");
-  await page.locator('[data-filter="all"]').click();
-  await expect(page.locator('[data-filter="all"]')).toHaveAttribute("aria-pressed", "true");
+  const chapter = page.locator('.hero-chapters button[data-hero-chapter="2"]');
+  await chapter.click();
+  await expect(chapter).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".hero h1")).toContainText("Explorer les idées");
 
   await page.locator("#search-input").fill("Bank Al-Maghrib");
   await page.locator('#home-search-form button[type="submit"]').click();
@@ -386,7 +385,7 @@ test("la prévisualisation haute fidélité utilise l’application Vite et ses 
 
   await page.locator("#lang-toggle").click();
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
-  await expect(page.locator(".preview-guide")).toHaveCount(4);
+  await expect(page.locator(".home-guide-item")).toHaveCount(4);
   await page.setViewportSize({ width: 390, height: 844 });
   const menu = page.locator("#menu-toggle");
   await expect(menu).toBeVisible();

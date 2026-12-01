@@ -67,6 +67,7 @@ export function enhanceHomepage(options) {
   const heroSecondary = heroContent?.querySelector(".hero-actions .text-link");
   const heroImage = hero.querySelector(".hero-photo img");
   const heroCaption = hero.querySelector(".hero-photo figcaption span");
+  const heroCreditLink = hero.querySelector(".hero-photo figcaption a");
   const chaptersData = [
     { id: "vision", num: "01", label: t("Vision & savoir", "الرؤية والمعرفة"), eyebrow: t("VEILLE · DONNÉES · RECHERCHE", "الرصد · البيانات · البحث"), title: t("Comprendre le Maroc.\nAnticiper.", "فهم المغرب.\nواستشراف المستقبل."), intro: t("Les repères essentiels pour lire les évolutions du pays et éclairer les décisions.", "مفاتيح أساسية لفهم تحولات البلاد واستشراف القرارات."), space: "veille", visual: visuals.veille, caption: t("Veille institutionnelle · Maroc", "الرصد المؤسساتي · المغرب") },
     { id: "chiffres", num: "02", label: t("Maroc en chiffres", "المغرب بالأرقام"), eyebrow: t("INDICATEURS · TERRITOIRES · TEMPS", "المؤشرات · المجالات · الزمن"), title: t("Lire les chiffres.\nComprendre les écarts.", "قراءة الأرقام.\nوفهم الفوارق."), intro: t("Des séries officielles pour suivre les tendances nationales et comparer les territoires.", "سلاسل رسمية لتتبع الاتجاهات الوطنية ومقارنة المجالات."), space: "chiffres", visual: visuals.chiffres, caption: t("Données publiques · Maroc", "البيانات العمومية · المغرب") },
@@ -106,6 +107,7 @@ export function enhanceHomepage(options) {
         heroImage.src = chapter.visual.src;
         heroImage.alt = isAr ? (chapter.visual.altAr || chapter.label) : (chapter.visual.altFr || chapter.label);
         if (heroCaption) heroCaption.textContent = chapter.caption;
+        if (heroCreditLink) { heroCreditLink.href = chapter.visual.url || "#"; heroCreditLink.textContent = chapter.visual.credit || ""; heroCreditLink.hidden = !chapter.visual.url; }
       }
       window.setTimeout(() => hero.classList.remove("is-transitioning"), 260);
     };

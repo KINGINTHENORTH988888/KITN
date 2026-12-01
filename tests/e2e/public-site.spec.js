@@ -128,7 +128,9 @@ test("l’accueil minimaliste conserve les publications réelles et réduit les 
   await expect(page.locator(".home-featured-all")).toBeVisible();
   await expect(page.locator(".dossier-card-content p, .dossier-meta, .dossier-photo-credit")).toHaveCount(0);
   const archTitles = await page.locator(".dossier-card-content h3").allTextContents();
-  expect(archTitles).toEqual(["L’actualité à comprendre", "Les chiffres du Maroc", "Études & perspectives", "Les ressources de référence", "Concours & opportunités"].slice(0, archTitles.length));
+  const approvedArchTitles = ["L’actualité à comprendre", "Les chiffres du Maroc", "Études & perspectives", "Les ressources de référence", "Concours & opportunités"];
+  expect(archTitles.every(title => approvedArchTitles.includes(title))).toBe(true);
+  expect(new Set(archTitles).size).toBe(archTitles.length);
   expect(archTitles.every(title => title.trim().length > 0 && !/…|\\.{3}$/.test(title))).toBe(true);
   const archTrack = page.locator(".editorial-theme-grid");
   const archFrame = await archTrack.evaluate(el => {

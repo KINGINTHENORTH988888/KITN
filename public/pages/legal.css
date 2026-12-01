@@ -13,3 +13,8 @@ form{display:grid;gap:1rem}.field{display:grid;gap:.35rem}.field label{font-weig
 @media(max-width:760px){.content-grid{grid-template-columns:1fr}.side-panel{order:-1}.site-header{position:static}.header-actions a{display:none}}
 @media(max-width:420px){main{width:94vw}.hero{border-radius:18px}.panel,.side-panel{border-radius:14px}}
 html[dir=rtl] body{font-family:"Cairo",Tahoma,Arial,sans-serif}html[dir=rtl] ul{padding-inline-start:0;padding-inline-end:1.3rem}html[dir=rtl] .callout{border-radius:12px 0 0 12px}
+
+/* Prevent intrinsic form and navigation widths from overflowing narrow RTL layouts. */
+.content-grid > *, .panel, .side-panel, form, .field { min-width: 0; }
+.field input, .field select, .field textarea { min-width: 0; max-width: 100%; }
+.side-links a, .site-footer a { overflow-wrap: anywhere; }

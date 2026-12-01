@@ -195,7 +195,7 @@ export function enhanceHomepage(options) {
       const source = itemSource(item);
       const type = formatDocType(item.type_document);
       const pole = formatPole(item.pole);
-      const tags = [type, item.doi ? "DOI" : "", pole && pole !== labelFor(space) ? pole : ""].filter(Boolean).slice(0,2);
+      const tags = [type, item.doi ? "DOI " + shortText(item.doi, 25) : "", pole && pole !== labelFor(space) ? pole : ""].filter(Boolean).slice(0,2);
       const footer = document.createElement("div"); footer.className = "home-featured-foot home-featured-footer";
       const sourceEl = document.createElement("span"); sourceEl.className = "home-featured-source"; sourceEl.textContent = source;
       const action = card.querySelector(".link-btn");

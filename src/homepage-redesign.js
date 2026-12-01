@@ -278,21 +278,6 @@ export function enhanceHomepage(options) {
     footerBrand.querySelectorAll(":scope > :empty:not(.brand)").forEach((node) => node.remove());
   }
 
-  // Reveal editorial sections as they enter the viewport, with a reduced-motion fallback.
-  const revealTargets = main.querySelectorAll(".editorial-themes, .home-discovery, .home-guides, .editorial-theme-card, .home-featured-card, .home-guide-item");
-  if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    revealTargets.forEach((node) => node.classList.add("kitn-reveal-pending"));
-    const revealObserver = new IntersectionObserver((entries, observer) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        entry.target.classList.add("kitn-revealed");
-        entry.target.classList.remove("kitn-reveal-pending");
-        observer.unobserve(entry.target);
-      });
-    }, { threshold: 0.12, rootMargin: "0px 0px -36px 0px" });
-    revealTargets.forEach((node) => revealObserver.observe(node));
-  }
-
   // Compact method strip: icon, title and one useful destination only.
   const guides = document.createElement("section");
   guides.className = "section home-guides";
@@ -313,4 +298,19 @@ export function enhanceHomepage(options) {
   });
   const discoveryEnd = discovery || dossier;
   discoveryEnd.insertAdjacentElement("afterend", guides);
+
+  // Reveal the finished editorial layout as it enters view; respect reduced-motion preferences.
+  const revealTargets = main.querySelectorAll(".editorial-themes, .home-discovery, .home-guides, .editorial-theme-card, .home-featured-card, .home-guide-item");
+  if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    revealTargets.forEach((node) => node.classList.add("kitn-reveal-pending"));
+    const revealObserver = new IntersectionObserver((entries, observer) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("kitn-revealed");
+        entry.target.classList.remove("kitn-reveal-pending");
+        observer.unobserve(entry.target);
+      });
+    }, { threshold: 0.12, rootMargin: "0px 0px -36px 0px" });
+    revealTargets.forEach((node) => revealObserver.observe(node));
+  }
 }

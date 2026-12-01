@@ -2613,8 +2613,8 @@ function render() {
       category.textContent = oldLabel?.textContent || (lang === "ar" ? "منشور" : "Publication");
       const time = document.createElement("time");
       const rawDate = String(item.date_publication || "").slice(0, 10);
-      if (/^\\d{4}-\\d{2}-\\d{2}$/.test(rawDate)) time.dateTime = rawDate;
-      if (/^\\d{4}$/.test(String(item.date_publication || ""))) time.textContent = String(item.date_publication);
+      if (/^\d{4}-\\d{2}-\\d{2}$/.test(rawDate)) time.dateTime = rawDate;
+      if (/^\d{4}$/.test(String(item.date_publication || ""))) time.textContent = String(item.date_publication);
       else if (time.dateTime) {
         const date = new Date(time.dateTime + "T12:00:00");
         time.textContent = Number.isNaN(date.getTime()) ? rawDate : new Intl.DateTimeFormat(lang === "ar" ? "ar-MA" : "fr-MA", { day: "2-digit", month: "short", year: "numeric" }).format(date);
@@ -2626,7 +2626,7 @@ function render() {
       foot.className = "home-featured-foot";
       const source = document.createElement("span");
       source.textContent = item.source_nom || item.revue_ou_institution || (lang === "ar" ? "المصدر غير محدد" : "Source non précisée");
-      if (button) { button.textContent = (lang === "ar" ? "عرض المزيد" : "Afficher la suite") + " →"; foot.append(source, button); button.replaceWith(button); }
+      if (button) { button.textContent = (lang === "ar" ? "عرض المزيد" : "Afficher la suite") + " →"; foot.append(source, button); }
       else foot.append(source);
       card.appendChild(foot);
     });

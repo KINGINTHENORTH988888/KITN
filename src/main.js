@@ -2539,6 +2539,98 @@ function render() {
       </div>
     </footer>
   `;
+  // Homepage editorial refinements: separate the search task from the photographic hero.
+  if (!activeArticleItem && activeSpace === "all") {
+    const hero = app.querySelector(".hero");
+    const searchForm = app.querySelector("#home-search-form");
+    if (hero && searchForm) {
+      let strip = app.querySelector(".home-search-strip");
+      if (!strip) {
+        strip = document.createElement("section");
+        strip.className = "home-search-strip";
+        strip.setAttribute("aria-label", lang === "ar" ? "بحث شامل" : "Recherche globale");
+        hero.insertAdjacentElement("afterend", strip);
+      }
+      strip.appendChild(searchForm);
+      searchForm.classList.remove("hero-search-form");
+      searchForm.classList.add("home-search-form");
+      const label = searchForm.querySelector("label");
+      if (label) label.className = "home-search-label";
+      const control = searchForm.querySelector(".hero-search-control");
+      if (control) control.className = "home-search-control";
+      const submit = searchForm.querySelector(".hero-search-submit");
+      if (submit) submit.className = "home-search-submit";
+      if (!searchForm.querySelector(".home-search-suggestions")) {
+        const suggestions = document.createElement("div");
+        suggestions.className = "home-search-suggestions";
+        const lead = document.createElement("span");
+        lead.textContent = lang === "ar" ? "اقتراحات :" : "Suggestions :";
+        suggestions.appendChild(lead);
+        const terms = lang === "ar" ? ["HCP", "Bank Al-Maghrib", "CESE", "مباريات", "السياسات العمومية"] : ["HCP", "Bank Al-Maghrib", "CESE", "Concours", "Politiques publiques"];
+        terms.forEach((term) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "home-search-suggestion";
+          button.dataset.searchSuggestion = term;
+          button.textContent = term;
+          suggestions.appendChild(button);
+        });
+        searchForm.appendChild(suggestions);
+      }
+      searchForm.querySelectorAll("[data-search-suggestion]").forEach((button) => {
+        button.addEventListener("click", () => {
+          const input = searchForm.querySelector("#search-input");
+          if (!input) return;
+          input.value = button.dataset.searchSuggestion || "";
+          searchQuery = input.value;
+          const results = app.querySelector("#home-search-results");
+          if (results) results.hidden = false;
+          renderResults();
+          results?.scrollIntoView({ behavior: "smooth", block: "start" });
+          input.focus({ preventScroll: true });
+        });
+      });
+    }
+    // Keep the primary navigation to six destinations; search lives directly below the hero.
+    app.querySelector(".nav-search-link")?.remove();
+    // The five spaces follow their numbered editorial sequence, not the internal menu order.
+    const cardGrid = app.querySelector(".home-space-grid");
+    if (cardGrid) {
+      ["chiffres", "veille", "science", "bibliotheque", "academy"].forEach((id) => {
+        const card = cardGrid.querySelector("[data-space-id='" + id + "']");
+        if (card) cardGrid.appendChild(card);
+      });
+    }
+    // Make date, category and institution visible before a reader opens a featured item.
+    app.querySelectorAll(".home-featured-card").forEach((card, index) => {
+      const item = homeFeaturedItems[index];
+      if (!item || card.querySelector(".home-featured-meta")) return;
+      const oldLabel = card.querySelector(".mini-label");
+      const meta = document.createElement("div");
+      meta.className = "home-featured-meta";
+      const category = document.createElement("span");
+      category.className = "home-featured-category";
+      category.textContent = oldLabel?.textContent || (lang === "ar" ? "منشور" : "Publication");
+      const time = document.createElement("time");
+      const rawDate = String(item.date_publication || "").slice(0, 10);
+      if (/^\\d{4}-\\d{2}-\\d{2}$/.test(rawDate)) time.dateTime = rawDate;
+      if (/^\\d{4}$/.test(String(item.date_publication || ""))) time.textContent = String(item.date_publication);
+      else if (time.dateTime) {
+        const date = new Date(time.dateTime + "T12:00:00");
+        time.textContent = Number.isNaN(date.getTime()) ? rawDate : new Intl.DateTimeFormat(lang === "ar" ? "ar-MA" : "fr-MA", { day: "2-digit", month: "short", year: "numeric" }).format(date);
+      } else time.textContent = lang === "ar" ? "التاريخ غير محدد" : "Date non précisée";
+      meta.append(category, time);
+      if (oldLabel) oldLabel.replaceWith(meta); else card.prepend(meta);
+      const button = card.querySelector("[data-open-home-item]");
+      const foot = document.createElement("div");
+      foot.className = "home-featured-foot";
+      const source = document.createElement("span");
+      source.textContent = item.source_nom || item.revue_ou_institution || (lang === "ar" ? "المصدر غير محدد" : "Source non précisée");
+      if (button) { button.textContent = (lang === "ar" ? "عرض المزيد" : "Afficher la suite") + " →"; foot.append(source, button); button.replaceWith(button); }
+      else foot.append(source);
+      card.appendChild(foot);
+    });
+  }
   document.body.classList.toggle("is-article-view", Boolean(activeArticleItem));
 
   window.__KITN_RENDER_STAGE = "render:dom-ready";

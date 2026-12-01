@@ -88,14 +88,15 @@ export function enhanceHomepage(options) {
         const caption = document.createElement("small");
         caption.className = "home-space-credit";
         caption.textContent = credit.textContent.trim();
-        credit.replaceWith(caption);
+        credit.remove();
+        image?.insertAdjacentElement("afterend", caption);
       }
       if (image) image.setAttribute("aria-label", visual?.altFr || labelFor(id));
       const title = card.querySelector("strong");
       const description = card.querySelector("p");
       const action = card.querySelector(":scope > span:last-child");
       if (title) title.textContent = labelFor(id);
-      if (description) description.textContent = description.textContent.trim();
+      if (description) description.textContent = shortText(description.textContent, 132);
       if (action) action.className = "home-space-action";
       card.setAttribute("aria-label", t("Explorer ", "استكشف ") + labelFor(id));
     });

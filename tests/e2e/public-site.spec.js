@@ -48,9 +48,9 @@ test("les six espaces publics chargent une interface utile", async ({ page }) =>
 
 test("la version française ne mélange pas les libellés de navigation arabes", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator("nav")).toContainText("Maroc en chiffres");
-  await expect(page.locator("nav")).toContainText("Bibliothèque");
-  await expect(page.locator("nav")).toContainText("Concours");
+  await expect(page.locator("#main-nav")).toContainText("Maroc en chiffres");
+  await expect(page.locator("#main-nav")).toContainText("Bibliothèque");
+  await expect(page.locator("#main-nav")).toContainText("Concours");
 });
 
 test("le site reste utilisable sur les écrans mobiles étroits et standards", async ({ page }) => {

@@ -71,7 +71,7 @@ test("la navigation desktop tient sur une seule ligne sans recouvrement", async 
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/");
   const links = page.locator("#main-nav > a.nav-link, #main-nav .nav-group-header > a.nav-link");
-  await expect(links).toHaveCount(6);
+  await expect(links).toHaveCount(7);
   const rows = await links.evaluateAll(elements => elements.map(element => Math.round(element.getBoundingClientRect().top)));
   expect(Math.max(...rows) - Math.min(...rows), "tous les liens principaux doivent rester sur la même ligne").toBeLessThanOrEqual(2);
 });
@@ -92,6 +92,13 @@ test("les liens de navigation principaux ouvrent réellement les rubriques", asy
     await expect(page).toHaveURL(new RegExp(path.replaceAll("/", "\\/") + "$"));
     await expect(page.locator("#app")).not.toBeEmpty();
   }
+  const globalSearchLink = page.locator('#main-nav a[data-home-search-link]');
+  await expect(globalSearchLink).toBeVisible();
+  await globalSearchLink.click();
+  await expect(page.locator("#home-search-form")).toBeVisible();
+  await expect(page.locator("#search-input")).toBeFocused();
+  await page.locator("#search-input").fill("budget");
+  await expect(page.locator("#home-search-results")).toBeVisible();
 });
 
 test("les sept rubriques institutionnelles disposent chacune de leur propre page", async ({ page }) => {

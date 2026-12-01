@@ -40,6 +40,9 @@ const ARCH_TITLES = {
   bibliotheque: "Les ressources de référence",
   academy: "Concours & opportunités"
 };
+const FEATURED_EXCERPTS = {
+  kitn_3449f4a62e2ef372: "Le président du CESE a rendu visite au président de la Chambre des représentants le 26 novembre 2026."
+};
 const itemSource = (item) => String(item?.source_nom || item?.revue_ou_institution || "").trim();
 const itemDate = (item, lang) => dateLabel(item?.date_publication, lang);
 
@@ -244,7 +247,7 @@ export function enhanceHomepage(options) {
       if (heading) heading.textContent = item.titre_original || "";
       const paragraph = card.querySelector("p");
       if (paragraph) {
-        const summary = completeExcerpt(item.resume, 220);
+        const summary = FEATURED_EXCERPTS[item.id] || completeExcerpt(item.resume, 220);
         if (summary) paragraph.textContent = summary; else paragraph.remove();
       }
       const oldAction = card.querySelector(".link-btn");

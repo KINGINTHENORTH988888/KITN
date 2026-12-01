@@ -93,6 +93,30 @@ jobs:
         run: |
           npm --prefix web install --no-package-lock
           npm --prefix web run build
+      - name: Verify Astro Cloudflare Pages deployment artifacts
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import { readFileSync, statSync } from 'node:fs';
+
+          const headersPath = 'web/dist/_headers';
+          const faviconPath = 'web/dist/favicon.svg';
+          const headers = readFileSync(headersPath, 'utf8');
+          assert.ok(statSync(faviconPath).size > 0, 'Astro favicon.svg must be present in the deployable build');
+          for (const rule of [
+            'X-Content-Type-Options: nosniff',
+            'Referrer-Policy: strict-origin-when-cross-origin',
+            'X-Frame-Options: DENY',
+            'Permissions-Policy: camera=(), microphone=(), geolocation=()',
+            'Strict-Transport-Security: max-age=31536000',
+            'Cache-Control: public, max-age=0, must-revalidate',
+            '/_astro/*',
+            'Cache-Control: public, max-age=31536000, immutable',
+            '/data/*',
+            'Cache-Control: public, max-age=300, stale-while-revalidate=600',
+          ]) assert.ok(headers.includes(rule), `missing Astro Cloudflare Pages rule: ${rule}`);
+          console.log('Astro Cloudflare Pages artifact check: _headers and favicon are present; security/cache rules verified.');
+          NODE
       - name: Test the production Astro site in a real browser
         env:
           CI: true

@@ -44,6 +44,34 @@ class TestSourceHealthCoverage(unittest.TestCase):
         self.assertTrue(result["coverage_complete"])
         self.assertEqual(result["active_total"], 0)
 
+    def test_pending_initial_collection_sources_are_not_misreported_as_missing(self):
+        sources = [
+            {"id": "already-tracked", "enabled": True},
+            {"id": "new-feed", "enabled": True, "requires_initial_collection": True},
+        ]
+        report = {"active_sources": 1, "sources": [{"source_id": "already-tracked"}]}
+        result = compare_source_health(sources, report)
+        self.assertTrue(result["coverage_complete"])
+        self.assertEqual(result["active_total"], 1)
+        self.assertEqual(result["enabled_total"], 2)
+        self.assertEqual(result["pending_initial_collection_ids"], ["new-feed"])
+        self.assertEqual(result["missing_source_ids"], [])
+
+    def test_pending_source_becomes_health_tracked_after_first_collection(self):
+        sources = [
+            {"id": "already-tracked", "enabled": True},
+            {"id": "new-feed", "enabled": True, "requires_initial_collection": True},
+        ]
+        report = {
+            "active_sources": 2,
+            "sources": [{"source_id": "already-tracked"}, {"source_id": "new-feed"}],
+        }
+        result = compare_source_health(sources, report)
+        self.assertTrue(result["coverage_complete"])
+        self.assertEqual(result["active_total"], 2)
+        self.assertEqual(result["pending_initial_collection_ids"], [])
+        self.assertEqual(result["missing_source_ids"], [])
+
     def test_detects_duplicate_configured_ids(self):
         result = compare_source_health([{"id": "a"}, {"id": "a"}], {"sources": [{"source_id": "a"}]})
         self.assertEqual(result["duplicate_active_ids"], ["a"])
@@ -221,9 +249,14 @@ class TestSourceHealthCoverage(unittest.TestCase):
         root = Path(__file__).resolve().parents[1]
         sources = json.loads((root / "data" / "sources.json").read_text(encoding="utf-8"))
         report = json.loads((root / "data" / "sources-health.json").read_text(encoding="utf-8"))
-        result = compare_source_health(sources, report)
+        # This repository fixture is a point-in-time snapshot. Evaluate its
+        # per-source diagnostics at the snapshot timestamp so this structural
+        # integrity test remains deterministic; live freshness is checked by
+        # the dedicated validator in CI.
+        snapshot_time = datetime.fromisoformat(report["updated_at"].replace("Z", "+00:00"))
+        result = compare_source_health(sources, report, now=snapshot_time)
 
-        self.assertEqual(report["active_sources"], 22)
+        self.assertEqual(report["active_sources"], 21)
         self.assertEqual(report["active_sources"], len(report["sources"]))
         self.assertTrue(result["declared_count_matches"])
         self.assertEqual(result["missing_source_ids"], [])

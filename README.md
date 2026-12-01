@@ -13,6 +13,26 @@ Plateforme bilingue français/arabe (avec prise en charge RTL) consacrée à la 
 
 Les six pôles de classification sont des catégories de données. Ils ne doivent pas être confondus avec les espaces de navigation de l'application.
 
+## Pages institutionnelles et formulaire de contact
+
+Les pages institutionnelles sont séparées et accessibles directement : `/a-propos/`, `/confidentialite/`, `/cookies/`, `/conditions-utilisation/`, `/mentions-legales/`, `/sources-methodologie/` et `/contact/`. L’ancienne URL `/pages/informations.html` conserve un routeur de compatibilité qui redirige les anciens fragments vers la rubrique correspondante. Le sitemap ne référence que les pages dédiées.
+
+Le formulaire de contact est servi par la Cloudflare Pages Function `functions/api/contact.js` à l’adresse `POST /api/contact`. Il valide les champs côté serveur, refuse les origines externes, applique un honeypot et un délai minimal de saisie, puis limite les envois à cinq demandes par adresse IP et par heure via un espace de noms Cloudflare KV. Les e-mails sont transmis par l’API Resend. Le navigateur n’affiche une confirmation qu’après une réponse positive du fournisseur ; tant que la configuration manque, l’API répond explicitement `503`.
+
+### Configuration du formulaire avant activation
+
+Dans Cloudflare Pages, projet KITN → Settings → Variables and Secrets, configurer pour chaque environnement à activer :
+
+- `CONTACT_TO` : adresse e-mail officielle de réception (à créer).
+- `CONTACT_FROM` : expéditeur appartenant à un domaine vérifié chez Resend.
+- `RESEND_API_KEY` : clé API Resend, enregistrée comme secret et jamais dans Git.
+- `CONTACT_ALLOWED_ORIGIN` : facultatif, origine(s) HTTPS exacte(s) autorisée(s), séparées par des virgules pour un domaine personnalisé.
+
+Créer un espace de noms Cloudflare Workers KV et le lier au projet sous le nom exact `CONTACT_RATE_LIMIT`. Sans ces variables et cette liaison KV, l’API refuse l’envoi et le formulaire n’affiche aucune fausse confirmation. Après configuration, tester un envoi réel vers l’adresse officielle et vérifier sa réception avant d’annoncer le formulaire opérationnel.
+
+La langue choisie et les favoris restent enregistrés dans le stockage local du navigateur. La politique de confidentialité décrit également les données explicitement envoyées par le formulaire et les traitements techniques nécessaires à sa protection.
+
+
 ## Les six espaces publics
 
 1. **Accueil** — orientation vers les contenus et les espaces.

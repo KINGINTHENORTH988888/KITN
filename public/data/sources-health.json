@@ -1,8 +1,8 @@
 {
   "updated_at": "2026-11-30T02:42:12Z",
-  "active_sources": 22,
-  "total_fetched": 1407,
-  "total_accepted": 308,
+  "active_sources": 21,
+  "total_fetched": 1401,
+  "total_accepted": 302,
   "sources": [
     {
       "source_id": "openalex_morocco_policy",
@@ -71,16 +71,6 @@
       "stage": "collecte_effectuee",
       "fetched": 20,
       "accepted": 20,
-      "error": null,
-      "checked_at": "2026-11-30T02:42:12Z"
-    },
-    {
-      "source_id": "hespress_ar",
-      "source_name": "Hespress — الرصد الإخباري المغربي",
-      "status": "ok",
-      "stage": "collecte_effectuee",
-      "fetched": 6,
-      "accepted": 6,
       "error": null,
       "checked_at": "2026-11-30T02:42:12Z"
     },

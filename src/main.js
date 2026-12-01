@@ -3,15 +3,16 @@ import { filterStatisticsHistory, getLocalizedStatisticField, getStatisticsCateg
 import { buildRegionalStatisticsModel, filterRegionalStatisticOptions } from "./regional-statistics.js";
 import { safeExternalUrl } from "./url-safety.js";
 import { matchesSearchQuery, normalizeSearchText, getSearchResultWindow } from "./search.js";
-import { getHomeFeaturedItems } from "./home-discovery.js";
+import { countVisibleItemsForSpace, getHomeFeaturedItems } from "./home-discovery.js";
 import { getPageSlice } from "./pagination.js";
-import { getCompetitionDeadlineStatus, isPubliclyVisibleCompetition } from "./competition.js";
+import { getCompetitionDeadlineStatus, isPubliclyVisibleCompetition, getCompetitionDisplayNotices } from "./competition.js";
 import { getEffectiveSourceStatus, getSourceHealthFreshness, reconcileSourceHealth } from "./source-health.js";
 import configuredSources from "../data/sources.json";
 import { getLibraryQualitySummary } from "./library-quality.js";
 import { findRelatedKnowledgeItems } from "./knowledge-connections.js";
 import { buildStatisticsNavigationUrl, getSpaceNavigationTarget, getStatisticsNavigationState, getThemePoleFilterState } from "./navigation.js";
 import { getFavoriteStorageKey, hasFavorite, normalizeFavoriteEntries, removeFavorite } from "./favorites.js";
+import { isFuturePublication } from "./public-visibility.js";
 
 const FAVORITES_KEY = "kitn_favorites_v1";
 const LEGACY_FAVORITES_KEY = "kitn_favorites";
@@ -51,18 +52,18 @@ const SPACES = {
 
 const SPACE_DESCRIPTIONS = {
   fr: {
-    chiffres: "Explorer les indicateurs nationaux, suivre leur évolution et comparer les régions à partir de données documentées.",
-    veille: "Suivre les actualités et les institutions, repérer les évolutions importantes et contrôler la fraîcheur des sources.",
-    science: "Retrouver des publications, consulter leurs résumés et DOI, puis explorer les travaux par thème et discipline.",
-    bibliotheque: "Consulter rapports, études et documents de référence avec des repères sur leur date, leur source et leur qualité.",
-    academy: "Repérer les concours de recrutement officiels qui correspondent à votre profil, avec leurs conditions, échéances et liens directs."
+    chiffres: "Lire les indicateurs nationaux, suivre leur évolution et comparer les territoires.",
+    veille: "Suivre l’actualité publique et repérer les évolutions qui comptent au Maroc.",
+    science: "Explorer les publications scientifiques, leurs résumés et les travaux par discipline.",
+    bibliotheque: "Consulter rapports et documents de référence, avec leurs dates et leurs sources.",
+    academy: "Repérer les concours publics, vérifier les conditions et suivre les échéances."
   },
   ar: {
     chiffres: "استكشاف المؤشرات الوطنية وتتبع تطورها ومقارنة الجهات انطلاقاً من بيانات موثقة.",
     veille: "متابعة الأخبار والمؤسسات ورصد التحولات المهمة والتحقق من حداثة المصادر.",
     science: "البحث عن المنشورات العلمية وقراءة ملخصاتها ومعرفات DOI واستكشاف الدراسات حسب الموضوع والتخصص.",
     bibliotheque: "الاطلاع على التقارير والدراسات والوثائق المرجعية مع معلومات عن التاريخ والمصدر والجودة.",
-    academy: "اكتشاف مباريات التوظيف الرسمية المتوافقة مع ملفك، مع الشروط والآجال والروابط المباشرة."
+    academy: "الاطلاع على مباريات التوظيف العمومي الرسمية وشروطها وآجالها وروابطها المباشرة."
   }
 };
 const THEMES = {
@@ -218,17 +219,17 @@ const COPY = {
     navMethod: "Méthode",
     navResearch: "Espaces & Index",
     backPortalBtn: "← Retour au portail",
-    eyebrow: "Plateforme marocaine de veille stratégique, recherche, données & concours",
-    heroTitle: "Comprendre le Maroc. <span>Anticiper</span> ses transformations.",
-    heroIntro: "De l'information à la maîtrise : un outil structuré pour la veille stratégique, les publications scientifiques, les indicateurs du Maroc, la bibliothèque documentaire et les concours de recrutement adaptés à votre profil.",
+    eyebrow: "Une lecture claire des enjeux qui façonnent le Maroc",
+    heroTitle: "Le Maroc en perspective. <span>Les faits, les idées, les évolutions.</span>",
+    heroIntro: "KITN rassemble et met en perspective l’actualité, les données, les études, les documents de référence et les opportunités pour aider chacun à mieux comprendre les sujets qui comptent.",
     heroPrimary: "Accéder aux espaces ↗",
     heroSecondary: "Découvrir la méthode →",
-    heroNote: "DE L'INFORMATION À LA MAÎTRISE · MAROC",
+    heroNote: "VEILLE · ANALYSE · CONNAISSANCES",
     card1Top: "01 / MAROC",
     card1Map: "MA",
     card2Top: "KITN / 2026",
     card2Cap: "<strong>Information</strong> → Maîtrise",
-    chip: "✦ De l'information à la maîtrise",
+    chip: "✦ L’information mise en perspective",
     hubTitle: "Accès direct par espace",
     hubSub: "Chaque rubrique dispose de son périmètre, de ses repères et de son filtrage dédié.",
     openSpaceBtn: "Ouvrir l'espace →",
@@ -244,10 +245,10 @@ const COPY = {
     activePoleBanner: "Filtre actif sur le pôle :",
     allPoles: "Tous les pôles",
     allPolesSelect: "Tous les pôles (6)",
-    academyEyebrow: "VEILLE PERSONNALISÉE · EMPLOI PUBLIC",
-    academyTitle: "Les concours qui correspondent à ton profil.",
-    academyText: "KITN repère les avis officiels de recrutement et les classe selon les diplômes, spécialités et conditions réellement publiés. Les annonces incomplètes ou ambiguës restent en vérification et ne sont pas publiées. Une correspondance forte ne garantit pas juridiquement l’éligibilité.",
-    academyProfile: "Profil de référence : Master MSMCE (Marketing stratégique et Management commercial et d’entreprise) + Licence en Gestion.",
+    academyEyebrow: "AVIS OFFICIELS · EMPLOI PUBLIC",
+    academyTitle: "Concours & recrutements publics : les avis à suivre.",
+    academyText: "Retrouvez les avis officiels de recrutement, leurs conditions, leurs échéances et les documents publiés par les administrations. Les informations absentes ou ambiguës sont signalées comme telles et doivent être confirmées auprès de l’organisme organisateur.",
+    academyProfile: "Les conditions et l’éligibilité doivent toujours être confirmées auprès de l’administration organisatrice.",
     methodEyebrow: "Notre approche",
     methodTitle: "La connaissance commence par une bonne question.",
     methodText: "KITN privilégie la clarté, la vérification, le respect des droits d'auteur et la mise en perspective.",
@@ -320,7 +321,7 @@ const COPY = {
     manualImportedMsg: "Contributions JSON importées avec succès.",
     manualInvalidJsonMsg: "Fichier JSON invalide : attendu { \"items\": [...] } ou [...].",
     manualStorageErrorMsg: "Enregistrement impossible : le stockage du navigateur est indisponible ou saturé.",
-    footerCopy: "© 2026 KITN — De l'information à la maîtrise."
+    footerCopy: "© 2026 KITN. Une plateforme indépendante de veille et de connaissances."
   },
   ar: {
     langBtn: "Français",
@@ -330,17 +331,17 @@ const COPY = {
     navMethod: "المنهجية",
     navResearch: "الفضاءات والفهرس",
     backPortalBtn: "العودة إلى البوابة →",
-    eyebrow: "المنصة المغربية للرصد الاستراتيجي والبحث والبيانات والمباريات",
-    heroTitle: "فهم المغرب. <span>واستشراف</span> تحولاته.",
-    heroIntro: "من المعلومة إلى التمكن: أداة مهيكلة للرصد الاستراتيجي والمنشورات العلمية والمؤشرات المغربية والمكتبة الوثائقية ورصد مباريات التوظيف الملائمة لملفك.",
+    eyebrow: "قراءة واضحة للتحولات والقضايا التي تهم المغرب",
+    heroTitle: "المغرب من زوايا متعددة. <span>معلومة، تحليل، ومعرفة.</span>",
+    heroIntro: "يجمع KITN الأخبار والبيانات والدراسات والوثائق المرجعية والفرص، ويقدمها في سياق واضح لمساعدة الجميع على فهم القضايا والتحولات المهمة.",
     heroPrimary: "الولوج إلى الفضاءات ↗",
     heroSecondary: "اكتشف المنهجية ←",
-    heroNote: "من المعلومة إلى التمكن · المغرب",
+    heroNote: "رصد · تحليل · معرفة",
     card1Top: "01 / المغرب",
     card1Map: "MA",
     card2Top: "KITN / 2026",
     card2Cap: "<strong>المعلومة</strong> ← التمكن",
-    chip: "✦ من المعلومة إلى التمكن",
+    chip: "✦ المعلومة في سياقها",
     hubTitle: "وصول مباشر حسب الفضاء",
     hubSub: "لكل فضاء اختصاصه ومعالمه وآليات التصفية الخاصة به.",
     openSpaceBtn: "فتح الفضاء ←",
@@ -356,10 +357,10 @@ const COPY = {
     activePoleBanner: "تصفية نشطة حسب القطب:",
     allPoles: "كل الأقطاب",
     allPolesSelect: "كل الأقطاب (6)",
-    academyEyebrow: "رصد مخصص · التشغيل العمومي",
-    academyTitle: "مباريات التوظيف المناسبة لملفك.",
-    academyText: "يرصد KITN إعلانات التوظيف الرسمية ويصنفها حسب الشهادات والتخصصات والشروط المنشورة. تبقى الإعلانات الناقصة أو الغامضة قيد التحقق ولا تُنشر. ولا يشكل التوافق القوي ضماناً قانونياً للأهلية.",
-    academyProfile: "الملف المرجعي: ماستر التسويق الاستراتيجي والتدبير التجاري وتسيير المقاولات + الإجازة في التسيير.",
+    academyEyebrow: "إعلانات رسمية · التوظيف العمومي",
+    academyTitle: "مباريات التوظيف العمومي والإعلانات الرسمية.",
+    academyText: "يجمع KITN إعلانات التوظيف الرسمية وشروطها وآجالها والوثائق المنشورة من الإدارات. وتُعرض المعلومات الناقصة أو غير المؤكدة بوضوح، مع ضرورة الرجوع إلى الجهة المنظمة.",
+    academyProfile: "قارن الإعلانات الرسمية والآجال، واطلع مباشرة على قرارات ووثائق الإدارات المنظمة.",
     methodEyebrow: "مقاربتنا",
     methodTitle: "المعرفة تبدأ بسؤال جيد.",
     methodText: "تُقدّم KITN الوضوح والتحقق واحترام حقوق النشر والربط السياقي.",
@@ -515,6 +516,7 @@ let selectedPolesFilter = null;
 let activePoleLabel = "";
 let selectedSinglePoleFilter = "";
 let selectedTypeFilter = "";
+let selectedSourceFilter = "";
 let selectedConfidenceFilter = "";
 let selectedDocLangFilter = "";
 let dateFromFilter = "";
@@ -585,14 +587,27 @@ function getDoiUrl(doi) {
   return "https://doi.org/" + value.split("/").map(encodeURIComponent).join("/");
 }
 
-function isFutureDate(item) {
-  if (item && item.date_anomalie === true) return true;
-  if (item && item.date_statut === "date_future_a_verifier") return true;
-  const clean = String(item?.date_publication || "").slice(0, 10);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(clean)) return false;
-  return clean > REFERENCE_DATE;
+function getLocalizedSummary(item) {
+  const raw = String(item?.resume || "").trim();
+  if (!raw) return "";
+  const markers = lang === "ar"
+    ? [
+        /\n{1,2}\s*(?:dans un contexte|le présent article|cette étude|cette recherche|cet article|abstract\s*:|this study|this paper)\b/i
+      ]
+    : [
+        /\n{1,2}\s*(?:proficiency in the|while the|this study|this paper|the present study|abstract\s*:|keywords\s*:)\b/i
+      ];
+  let cutAt = raw.length;
+  for (const pattern of markers) {
+    const match = pattern.exec(raw);
+    if (match && match.index > 0) cutAt = Math.min(cutAt, match.index);
+  }
+  return raw.slice(0, cutAt).trim();
 }
 
+function isFutureDate(item) {
+  return isFuturePublication(item, REFERENCE_DATE);
+}
 function matchesDateRange(item) {
   if (!dateFromFilter && !dateToFilter) return true;
   const rawDate = String(item?.date_publication || "").trim();
@@ -672,11 +687,75 @@ function rebuildCombinedIndex() {
   indexItems = merged;
 }
 
+const STRATEGIC_WATCH_KEYWORDS = [
+  "DGSN", "Sûreté nationale", "Police nationale", "Police marocaine", "Abdellatif Hammouchi",
+  "Police judiciaire", "Sécurité nationale", "Commissaire de police",
+  "Loi de finances", "Projet de loi de finances", "PLF 2027", "Budget de l'État",
+  "Finances publiques", "Déficit budgétaire", "Dette publique", "Dépenses publiques", "Recettes fiscales",
+  "Ministère de l'Intérieur", "Abdelouafi Laftit", "Administration territoriale", "Walis",
+  "Gouverneurs", "Collectivités territoriales", "Autorités locales", "Agents d'autorité",
+  "Politiques publiques", "Gouvernance", "Déconcentration administrative", "Réforme institutionnelle",
+  "Décision gouvernementale", "Investissement public", "Investissements", "Inflation", "Chômage",
+  "Marché du travail", "Dialogue social", "Salaires", "Emploi public", "Croissance économique",
+  "Diplomatie", "Relations internationales", "Migration", "Budget", "Fiscalité", "Parlement",
+  "المديرية العامة للأمن الوطني", "الأمن الوطني", "الشرطة الوطنية", "الشرطة المغربية",
+  "عبد اللطيف حموشي", "الشرطة القضائية", "مفوض الشرطة", "عميد شرطة",
+  "قانون المالية", "مشروع قانون المالية", "ميزانية الدولة", "المالية العمومية",
+  "العجز الميزانياتي", "الدين العمومي", "النفقات العمومية", "المداخيل الضريبية",
+  "وزارة الداخلية", "عبد الوافي لفتيت", "الإدارة الترابية", "الولاة", "العمال",
+  "الجماعات الترابية", "السلطات المحلية", "رجال السلطة",
+  "السياسات العمومية", "الحكامة", "إصلاح مؤسساتي", "قرار حكومي", "استثمار عمومي",
+  "الاستثمارات", "التضخم", "البطالة", "سوق الشغل", "الحوار الاجتماعي", "الأجور",
+  "التوظيف العمومي", "النمو الاقتصادي", "الدبلوماسية", "العلاقات الدولية", "الهجرة",
+  "الميزانية", "الضرائب", "البرلمان", "انتخابات تشريعية", "مجلس النواب"
+];
+
+const SPORTS_ONLY_TERMS = [
+  "football", "soccer", "coupe d'afrique", "coupe africaine", "CAN", "CAF", "FIFA",
+  "tribunal arbitral du sport", "التحكيم الرياضي", "كرة القدم", "كأس إفريقيا",
+  "كأس امم افريقيا", "المنتخب الوطني", "مباراة كرة القدم", "الدوري المغربي"
+];
+const PUBLIC_SECURITY_TERMS = [
+  "sécurité", "police", "dispositif sécuritaire", "sécurisation", "ordre public",
+  "DGSN", "sûreté nationale", "الأمن", "الشرطة", "تأمين", "النظام العام"
+];
+
+function isStrategicWatchItem(item) {
+  const title = normalizeSearchText(item?.titre_original || "");
+  const summary = normalizeSearchText(item?.resume || "");
+  const searchable = title + " " + summary;
+  if (!title.trim()) return false;
+  const hasStrategicKeyword = STRATEGIC_WATCH_KEYWORDS.some((keyword) => {
+    const normalized = normalizeSearchText(keyword);
+    return normalized && (title.includes(normalized) || summary.includes(normalized));
+  });
+  if (!hasStrategicKeyword) return false;
+  const sportsOnly = SPORTS_ONLY_TERMS.some((keyword) => searchable.includes(normalizeSearchText(keyword)));
+  const hasPublicSecurityContext = PUBLIC_SECURITY_TERMS.some((keyword) => searchable.includes(normalizeSearchText(keyword)));
+  return !sportsOnly || hasPublicSecurityContext;
+}
+
+function getMoroccoRelationLabel(item) {
+  if (item?.lien_maroc === "direct") return lang === "ar" ? "صلة مباشرة بالمغرب" : "Lien direct avec le Maroc";
+  if (item?.lien_maroc === "indirect_comparatif") return lang === "ar" ? "صلة غير مباشرة / مقارنة" : "Lien indirect / comparatif";
+  return lang === "ar" ? "صلة تحتاج إلى التحقق" : "Lien avec le Maroc à confirmer";
+}
+
+function isInInterfaceLanguage(item) {
+  const itemSpace = resolveItemSpace(item);
+  if (itemSpace === "academy" || itemSpace === "chiffres") return true;
+  const originalLanguage = String(item?.langue_originale || "").toLowerCase();
+  if (!originalLanguage) return true;
+  return originalLanguage === (lang === "ar" ? "ar" : "fr");
+}
+
 function matchesSpace(item, space) {
-  if (!space || space === "all") return true;
+  if (!space || space === "all") return isInInterfaceLanguage(item);
   if (space === "contribuer") return item.origine === "manuel" || String(item.id || "").startsWith("kitn_manual_");
   const itemSpace = resolveItemSpace(item);
-  return itemSpace === space;
+  if (itemSpace !== space || !isInInterfaceLanguage(item)) return false;
+  if (space === "veille") return isStrategicWatchItem(item);
+  return true;
 }
 
 function toggleFavorite(item) {
@@ -697,6 +776,7 @@ function resetAllFilters() {
   activePoleLabel = "";
   selectedSinglePoleFilter = "";
   selectedTypeFilter = "";
+  selectedSourceFilter = "";
   selectedConfidenceFilter = "";
   selectedDocLangFilter = "";
   dateFromFilter = "";
@@ -734,6 +814,7 @@ function getFilteredItems() {
     if (!matchesThemePoles) return false;
     if (selectedSinglePoleFilter && item.pole !== selectedSinglePoleFilter) return false;
     if (selectedTypeFilter && item.type_document !== selectedTypeFilter) return false;
+    if (selectedSourceFilter && item.source_nom !== selectedSourceFilter) return false;
     if (selectedConfidenceFilter && item.confiance_classification !== selectedConfidenceFilter) return false;
     if (selectedDocLangFilter && item.langue_originale !== selectedDocLangFilter) return false;
     if (!matchesDateRange(item)) return false;
@@ -972,7 +1053,18 @@ function renderStatisticsDashboard() {
         <div class="stat-card-foot"><span>${escapeHtml(sourceLabel)}${indicator.last_updated ? ` · ${isAr ? "تحديث المصدر" : "date indiquée par la source"} ${escapeHtml(indicator.last_updated)}` : ""}${collectionDate ? ` · ${collectionLabel} ${escapeHtml(collectionDate)}` : ""}</span>${sourceUrl ? `<a href="${escapeHtml(sourceUrl)}" target="_blank" rel="noopener noreferrer">${isAr ? "السلسلة الأصلية" : "Série originale"} ↗</a>` : ""}</div>
       </article>`;
   }).join("");
-  const updateDate = statisticsData.generated_at ? String(statisticsData.generated_at).slice(0,10) : "";
+  const observationPeriods = allIndicators.flatMap((indicator) => {
+    const history = filterStatisticsHistory(Array.isArray(indicator.history) ? indicator.history : [], "all", statisticsData.generated_at);
+    const latest = filterStatisticsHistory(indicator.latest ? [indicator.latest] : [], "all", statisticsData.generated_at);
+    return [...history, ...latest]
+      .filter((point) => isFiniteStatisticValue(point?.value))
+      .map((point) => String(point?.year || ""));
+  });
+  const latestObservationYear = observationPeriods
+    .map((period) => period.match(/(?:19|20)\d{2}/)?.[0] || "")
+    .filter(Boolean)
+    .sort()
+    .at(-1) || "";
   const emptyFiltered = isAr ? "لا توجد مؤشرات في هذا التصنيف." : "Aucun indicateur dans cette catégorie.";
   const statisticsPagination = statisticsPageCount > 1
     ? `<nav class="stats-pagination" aria-label="${isAr ? "التنقل بين المؤشرات" : "Pagination des indicateurs"}">
@@ -985,12 +1077,12 @@ function renderStatisticsDashboard() {
     ${viewTabs}
     <section class="stats-dashboard">
       ${overview}
-      <div class="stats-heading"><div><span class="mini-label">${isAr ? "بيانات رسمية" : "DONNÉES OFFICIELLES"}</span><h3>${heading}</h3><p>${intro}</p></div><span class="stats-updated">${isAr ? "تاريخ إنشاء ملف البيانات" : "Fichier statistique généré le"} : ${escapeHtml(updateDate)}</span></div>
+      <div class="stats-heading"><div><span class="mini-label">${isAr ? "بيانات رسمية" : "DONNÉES OFFICIELLES"}</span><h3>${heading}</h3><p>${intro}</p></div><span class="stats-updated">${isAr ? "آخر سنة تتوفر بشأنها ملاحظة" : "Dernière année d’observation disponible"} : ${escapeHtml(latestObservationYear || "—")}</span></div>
       ${controls}
       <div class="stats-results-meta">${isAr ? "المؤشرات المعروضة" : "Indicateurs affichés"} : <strong>${pageStart.toLocaleString(isAr ? "ar-MA" : "fr-MA")}–${pageEnd.toLocaleString(isAr ? "ar-MA" : "fr-MA")}</strong> / ${filteredIndicators.length.toLocaleString(isAr ? "ar-MA" : "fr-MA")} (${allIndicators.length.toLocaleString(isAr ? "ar-MA" : "fr-MA")} ${isAr ? "إجمالاً" : "au total"})</div>
       <div class="stats-grid">${cards || `<p class="empty-results">${emptyFiltered}</p>`}</div>
       ${statisticsPagination}
-      <p class="stats-source-note">${isAr ? "تاريخ إنشاء الملف لا يعني بالضرورة أن كل مؤشر قد حُيّن. الفترات المعروضة هي الفترات الفعلية للقيم المتاحة." : "La date de génération du fichier ne correspond pas nécessairement à la date de la dernière observation. Les périodes affichées correspondent aux valeurs réellement disponibles."}</p>
+      <details class="stats-methodology-details"><summary>${isAr ? "حول الفترات والتواريخ" : "À propos des périodes et des dates"}</summary><p class="stats-source-note">${isAr ? "تاريخ إنشاء الملف لا يعني بالضرورة أن كل مؤشر قد حُيّن. الفترات المعروضة هي الفترات الفعلية للقيم المتاحة." : "La date de génération du fichier ne correspond pas nécessairement à la date de la dernière observation. Les périodes affichées correspondent aux valeurs réellement disponibles."}</p></details>
     </section>`;
 }
 
@@ -1087,22 +1179,13 @@ function renderRegionalStatisticsDashboard() {
   }).join("");
   const sourceUrl = isSafeHttpUrl(model.sourceUrl) ? model.sourceUrl : "";
   const regionalUnit = isAr ? model.unitAr : model.unitFr;
-  const updateDate = model.lastSuccessfulCollectionAt
-    ? String(model.lastSuccessfulCollectionAt).slice(0, 10)
-    : (model.generatedAt ? String(model.generatedAt).slice(0, 10) : "");
-  const collectionLabel = model.collectionStatus === "carried_forward"
-    ? (isAr ? "بيانات محفوظة منذ آخر جمع ناجح" : "Données conservées depuis la dernière collecte réussie")
-    : model.collectionStatus === "manual_verified"
-      ? (isAr ? "بيانات موثقة من المصدر" : "Données vérifiées dans la source")
-      : model.collectionStatus === "partial"
-        ? (isAr ? "تحديث جزئي للسلاسل" : "Mise à jour partielle des séries")
-        : (isAr ? "آخر جمع ناجح" : "Dernière collecte réussie");
+  const latestObservationPeriod = model.latestPeriod || "—";
   const methodologyNote = isAr ? model.methodologyNoteAr : model.methodologyNoteFr;
   const methodologyText = methodologyNote || (isAr
     ? "تنبيه منهجي: لا ينبغي وصل نتائج EMO 2026 مباشرة بالسلاسل القديمة للبحث الوطني حول التشغيل."
     : "Précaution méthodologique : les résultats EMO 2026 ne doivent pas être raccordés directement aux anciennes séries ENE.");
   return `<section class="regional-stats-dashboard">
-    <div class="stats-heading"><div><span class="mini-label">${isAr ? "بيانات جهوية" : "DONNÉES TERRITORIALES"}</span><h3>${title}</h3><p>${intro}</p></div><span class="stats-updated">${escapeHtml(collectionLabel)} : ${escapeHtml(updateDate || "—")}</span></div>
+    <div class="stats-heading"><div><span class="mini-label">${isAr ? "بيانات جهوية" : "DONNÉES TERRITORIALES"}</span><h3>${title}</h3><p>${intro}</p></div><span class="stats-updated">${isAr ? "أحدث فترة متاحة" : "Dernière période disponible"} : ${escapeHtml(latestObservationPeriod)}</span></div>
     <div class="regional-controls">
       ${priorityControls}
       <label><span>${isAr ? "المؤشر" : "Indicateur"}</span><select data-regional-indicator aria-label="${isAr ? "اختيار المؤشر" : "Choisir un indicateur"}">${indicatorOptions}</select></label>
@@ -1119,11 +1202,14 @@ function renderRegionalStatisticsDashboard() {
       <thead><tr><th scope="col">${isAr ? "الجهة" : "Région"}</th>${model.periods.map((period) => `<th scope="col">${escapeHtml(period)}${regionalUnit ? ` (${escapeHtml(regionalUnit)})` : ""}</th>`).join("")}</tr></thead>
       <tbody>${rows || `<tr><td colspan="${model.periods.length + 1}">${isAr ? "لا توجد بيانات متاحة." : "Aucune observation disponible."}</td></tr>`}</tbody>
     </table></div>
-    <p class="regional-legend">${isAr
-      ? "ms: دلالة إحصائية متوسطة · *: قيمة مقدّرة · ps: غير دال إحصائياً بما يكفي · .: غير متاح."
-      : "ms : significativité moyenne · * : valeur estimée · ps : résultat insuffisamment significatif · . : valeur non disponible."}</p>
-    <p class="regional-methodology-note">${escapeHtml(methodologyText)}</p>
-    <div class="stat-card-foot"><span>${escapeHtml(isAr ? model.sourceNameAr : model.sourceName)} · ${model.rows.length} ${isAr ? (model.rows.some((row) => row.geographyCode === "MAR") ? "جهة ومجموع وطني" : "جهة") : "lignes géographiques"}</span>${sourceUrl ? `<a href="${escapeHtml(sourceUrl)}" target="_blank" rel="noopener noreferrer">${isAr ? "المصدر الأصلي" : "Document HCP original"}${model.sourcePage ? (isAr ? " · الصفحة " : " · p. ") + model.sourcePage : ""} ↗</a>` : ""}</div>
+    <details class="regional-methodology-details">
+      <summary>${isAr ? "فهم الرموز والمنهجية" : "Comprendre les notes et la méthodologie"}</summary>
+      <p class="regional-legend">${isAr
+        ? "ms: دلالة إحصائية متوسطة · *: قيمة مقدّرة · ps: غير دال إحصائياً بما يكفي · .: غير متاح."
+        : "ms : significativité moyenne · * : valeur estimée · ps : résultat insuffisamment significatif · . : valeur non disponible."}</p>
+      <p class="regional-methodology-note">${escapeHtml(methodologyText)}</p>
+    </details>
+    <div class="stat-card-foot"><span>${escapeHtml(isAr ? model.sourceNameAr : model.sourceName)}</span>${sourceUrl ? `<a href="${escapeHtml(sourceUrl)}" target="_blank" rel="noopener noreferrer">${isAr ? "المصدر الأصلي" : "Document HCP original"}${model.sourcePage ? (isAr ? " · الصفحة " : " · p. ") + model.sourcePage : ""} ↗</a>` : ""}</div>
   </section>`;
 }
 
@@ -1131,18 +1217,26 @@ function renderRegionalStatisticsDashboard() {
 function renderCompetitionNotices(copy) {
   const isAr = lang === "ar";
   const labels = isAr
-    ? { all: "الكل", strong: "توافق قوي", review: "يحتاج إلى التحقق", open: "مباريات مفتوحة", empty: "لا توجد حالياً إعلانات ذات توافق قوي. الإعلانات الغامضة تبقى قيد التحقق.", browse: "تصفح جميع إعلانات التوظيف الرسمية على بوابة التشغيل العمومي", source: "الإعلان الرسمي", diploma: "الشهادة المطلوبة", specialty: "التخصص", conditions: "شروط إضافية", age: "السن الأقصى", deadline: "آخر أجل", exam: "تاريخ المباراة", posts: "عدد المناصب", code: "رمز المباراة", grade: "الإطار والدرجة", strongTag: "توافق قوي", reviewTag: "يحتاج إلى التحقق", notCertified: "التوافق مؤشر أولي وليس تأكيداً قانونياً للأهلية.", detected: "تاريخ الرصد" , published: "تاريخ نشر الإعلان" }
-    : { all: "Toutes", strong: "Correspondance forte", review: "À vérifier", open: "Candidatures ouvertes", empty: "Aucune annonce à correspondance forte pour le moment. Les avis ambigus restent en vérification.", browse: "Consulter tous les avis officiels sur Emploi Public", source: "Avis officiel", diploma: "Diplôme demandé", specialty: "Spécialité", conditions: "Conditions supplémentaires", age: "Âge maximum", deadline: "Date limite", exam: "Date du concours", posts: "Nombre de postes", code: "Code du concours", grade: "Grade / cadre", strongTag: "Correspondance forte", reviewTag: "À vérifier", notCertified: "Cette correspondance est un premier tri, pas une certification juridique d’éligibilité.", detected: "Détecté le", published: "Publication officielle" };
-  const notices = indexItems.filter((item) =>
-    item.source_id === "emploi_public_maroc" && item.concours && item.concours.matching
-    && item.concours.matching.status === "correspondance_forte" && !isFutureDate(item)
-  );
+    ? { all: "الكل", strong: "توافق قوي", review: "يحتاج إلى التحقق", open: "مباريات مفتوحة", empty: "لا توجد إعلانات رسمية متاحة حالياً.", browse: "تصفح جميع إعلانات التوظيف الرسمية على بوابة التشغيل العمومي", source: "الإعلان الرسمي", diploma: "الشهادة المطلوبة", specialty: "التخصص", conditions: "شروط إضافية", age: "السن الأقصى", deadline: "آخر أجل", exam: "تاريخ المباراة", posts: "عدد المناصب", code: "رمز المباراة", grade: "الإطار والدرجة", strongTag: "توافق قوي", reviewTag: "يحتاج إلى التحقق", notRelevantTag: "خارج الملف المرجعي", notCertified: "يعرض KITN المعلومات المنشورة؛ وتبقى الإدارة المنظمة الجهة الوحيدة المخولة بتأكيد الشروط والأهلية.", detected: "تاريخ الرصد" , published: "تاريخ نشر الإعلان" }
+    : { all: "Toutes", strong: "Correspondance forte", review: "À vérifier", open: "Candidatures ouvertes", empty: "Aucun avis officiel n’est disponible pour le moment.", browse: "Consulter tous les avis officiels sur Emploi Public", source: "Avis officiel", diploma: "Diplôme demandé", specialty: "Spécialité", conditions: "Conditions supplémentaires", age: "Âge maximum", deadline: "Date limite", exam: "Date du concours", posts: "Nombre de postes", code: "Code du concours", grade: "Grade / cadre", strongTag: "Correspondance forte", reviewTag: "À vérifier", notRelevantTag: "Hors profil de référence", notCertified: "KITN relaie les informations publiées ; seule l’administration organisatrice peut confirmer les conditions et l’éligibilité.", detected: "Détecté le", published: "Publication officielle" };
+  const notices = getCompetitionDisplayNotices(indexItems).filter((item) => !isFutureDate(item));
+  const reviewCount = notices.filter((item) => item.concours.matching.status === "a_verifier").length;
+  const dataWarning = reviewCount
+    ? '<aside class="competition-data-warning" role="status"><strong>'
+      + (isAr ? "بعض الإعلانات تتطلب التحقق" : "Certaines annonces nécessitent une vérification")
+      + '</strong><p>'
+      + (isAr
+        ? reviewCount + " إعلاناً رسمياً لا يتضمن معلومات كافية عن الشهادة أو التخصص. تظل الإعلانات ظاهرة ولا تُعرض على أنها مؤهلة دون أدلة كافية."
+        : reviewCount + " avis officiels ne disposent pas encore de toutes les informations de diplôme ou de spécialité. Ils restent visibles et ne sont pas présentés comme éligibles sans éléments suffisants.")
+      + '</p></aside>'
+    : "";
   const officialSource = configuredSources.find((source) => source.id === "emploi_public_maroc");
   const officialSourceUrl = isSafeHttpUrl(officialSource?.url) ? officialSource.url : "";
   const normalizedQuery = normalizeSearchText(competitionSearch);
   const filtered = notices.filter((item) => {
     const match = item.concours.matching;
     if (competitionFilter === "open" && getCompetitionDeadlineStatus(item.concours.deadline_date || item.concours.deadline) !== "open") return false;
+    if (["a_verifier", "hors_profil"].includes(competitionFilter) && match.status !== competitionFilter) return false;
     if (competitionFilter.startsWith("category:") && !(match.categories || []).includes(competitionFilter.slice(9))) return false;
     const c = item.concours;
     const haystack = normalizeSearchText([item.titre_original, c.administration, c.grade, c.code, c.posts, c.diploma, c.specialty, c.conditions, c.age, c.deadline, c.exam_date, c.published_date, ...(item.mots_cles || [])].join(" "));
@@ -1174,30 +1268,34 @@ function renderCompetitionNotices(copy) {
     const conditions = c.conditions || "";
     const deadlineStatus = getCompetitionDeadlineStatus(c.deadline_date || c.deadline);
     const deadlineLabel = deadlineStatus === "open" ? (isAr ? "الترشيح مفتوح" : "Candidature ouverte") : deadlineStatus === "expired" ? (isAr ? "انتهى الأجل" : "Délai expiré") : (isAr ? "الأجل غير مؤكد" : "Échéance à vérifier");
+    const statusLabel = match.status === "correspondance_forte" ? labels.strongTag : match.status === "hors_profil" ? labels.notRelevantTag : labels.reviewTag;
     return '<article class="competition-card">'
-      + '<div class="competition-card-top"><span class="competition-status ' + (match.status === "correspondance_forte" ? "is-strong" : "is-review") + '">' + (match.status === "correspondance_forte" ? labels.strongTag : labels.reviewTag) + '</span><span class="competition-category">' + escapeHtml(category) + '</span><span class="competition-deadline ' + deadlineStatus + '">' + deadlineLabel + '</span></div>'
+       + '<div class="competition-card-top"><span class="competition-status ' + (match.status === "correspondance_forte" ? "is-strong" : "is-review") + '">' + statusLabel + '</span><span class="competition-category">' + escapeHtml(category) + '</span><span class="competition-deadline ' + deadlineStatus + '">' + deadlineLabel + '</span></div>'
       + '<h3>' + escapeHtml(item.titre_original || c.grade || "Concours de recrutement") + '</h3>'
       + '<p class="competition-administration">' + escapeHtml(c.administration || "") + '</p>'
-      + '<dl class="competition-fields">' + field(labels.grade, c.grade) + field(labels.posts, c.posts) + field(labels.code, c.code) + field(labels.diploma, c.diploma ? c.diploma + (c.diploma_source === "pdf_officiel" ? (isAr ? " — مستخرج من PDF رسمي" : " — extrait du PDF officiel") : "") : "") + field(labels.specialty, c.specialty) + field(labels.conditions, c.conditions) + field(labels.age, c.age) + field(labels.deadline, c.deadline) + field(labels.exam, c.exam_date) + field(labels.published, c.published_date) + '</dl>'
+      + '<dl class="competition-fields">' + field(labels.grade, c.grade) + field(labels.posts, c.posts) + field(labels.code, c.code) + field(labels.diploma, c.diploma ? c.diploma + (c.diploma_source === "pdf_officiel" ? (isAr ? " — مستخرج من PDF رسمي" : " — extrait du PDF officiel") : "") : (isAr ? "لم تُستخرج المعلومة — راجع الإعلان الرسمي" : "Non extrait — consulter l'avis officiel")) + field(labels.specialty, c.specialty || (isAr ? "غير محدد — راجع الإعلان الرسمي" : "Non précisée — consulter l'avis officiel")) + field(labels.conditions, c.conditions) + field(labels.age, c.age) + field(labels.deadline, c.deadline) + field(labels.exam, c.exam_date) + field(labels.published, c.published_date) + '</dl>'
       + '<p class="competition-reasons">' + reasons.map(escapeHtml).join(" · ") + '</p>'
       + (c.diploma_extraction_status === "no_degree_evidence" ? '<p class="competition-pdf-review-note">' + (isAr ? "تعذر استخراج الشهادة آلياً من الوثيقة الرسمية؛ يلزم التحقق يدوياً." : "Le diplôme n'a pas pu être extrait automatiquement du PDF officiel ; une vérification manuelle est nécessaire.") + '</p>' : "")
       + '<p class="competition-disclaimer">' + labels.notCertified + '</p>'
       + '<div class="competition-links">' + (detailUrl ? '<a class="btn primary" href="' + escapeHtml(detailUrl) + '" target="_blank" rel="noopener noreferrer">' + labels.source + ' ↗</a>' : "") + (pdfUrl ? '<a class="btn secondary" href="' + escapeHtml(pdfUrl) + '" target="_blank" rel="noopener noreferrer">' + (isAr ? "تحميل الوثيقة الرسمية" : "Document officiel") + ' ↗</a>' : "") + '</div>'
-      + '<p class="competition-source-note">' + labels.detected + ' · ' + escapeHtml(item.collecte_le || "") + '</p>'
+      
       + '</article>';
   }).join("");
   return '<section class="section competition-section" id="academy">'
     + '<div class="section-head"><div><span class="eyebrow">' + copy.academyEyebrow + '</span><h2>' + copy.academyTitle + '</h2></div><p>' + copy.academyText + '</p></div>'
     + '<p class="competition-profile">' + copy.academyProfile + '</p>'
+    + dataWarning
     + '<div class="competition-toolbar"><label class="competition-search-label" for="competition-search">' + (isAr ? "ابحث عن مباراة أو إدارة أو تخصص" : "Rechercher un concours, une administration ou une spécialité") + '</label>'
     + '<input id="competition-search" type="search" data-competition-search value="' + escapeHtml(competitionSearch) + '" placeholder="' + (isAr ? "مثال: متصرف، تدبير، تسويق..." : "Ex. administrateur, gestion, marketing...") + '">'
     + '<div class="competition-filters" role="group" aria-label="' + (isAr ? "تصفية المباريات" : "Filtrer les concours") + '">'
     + '<button type="button" data-competition-filter="all" class="' + (competitionFilter === "all" ? "is-active" : "") + '">' + labels.all + '</button>'
     + '<button type="button" data-competition-filter="open" class="' + (competitionFilter === "open" ? "is-active" : "") + '">' + labels.open + '</button>'
+    + '<button type="button" data-competition-filter="a_verifier" class="' + (competitionFilter === "a_verifier" ? "is-active" : "") + '">' + labels.review + '</button>'
+    + '<button type="button" data-competition-filter="hors_profil" class="' + (competitionFilter === "hors_profil" ? "is-active" : "") + '">' + labels.notRelevantTag + '</button>'
     + '<button type="button" data-competition-filter="category:administrateur_echelle_11" class="' + (competitionFilter === "category:administrateur_echelle_11" ? "is-active" : "") + '">' + (isAr ? "متصرف · السلم 11" : "Administrateur · Échelle 11") + '</button>'
     + '<button type="button" data-competition-filter="category:irat" class="' + (competitionFilter === "category:irat" ? "is-active" : "") + '">' + (isAr ? "المعهد الملكي للإدارة الترابية" : "IRAT") + '</button>'
     + '<button type="button" data-competition-filter="category:commissaire_dgsn" class="' + (competitionFilter === "category:commissaire_dgsn" ? "is-active" : "") + '">' + (isAr ? "مفوض الشرطة · الأمن الوطني" : "Commissaire · DGSN") + '</button></div></div>'
-    + '<p class="competition-count">' + filtered.length + ' / ' + notices.length + ' ' + (isAr ? "إعلان مطابق" : "annonce(s) ciblée(s)") + '</p>'
+    + '<p class="competition-count">' + filtered.length + ' / ' + notices.length + ' ' + (isAr ? "إعلان رسمي" : "annonce(s) officielle(s)") + '</p>'
     + '<div class="competition-list">' + (cards || '<div class="competition-empty"><p>' + labels.empty + '</p>' + (officialSourceUrl ? '<a class="btn secondary" href="' + escapeHtml(officialSourceUrl) + '" target="_blank" rel="noopener noreferrer">' + labels.browse + ' ↗</a>' : "") + '</div>') + '</div></section>';
 }
 
@@ -1212,7 +1310,7 @@ function renderGlobalSearchOverview() {
   ];
   const visible = indexItems.filter((item) => !isFutureDate(item));
   const cards = spaces.map((space) => {
-    const count = visible.filter((item) => matchesSpace(item,space.id) && (space.id !== "academy" || isPubliclyVisibleCompetition(item))).length;
+    const count = space.id === "academy" ? getCompetitionDisplayNotices(visible).length : visible.filter((item) => matchesSpace(item,space.id)).length;
     return '<button type="button" class="global-search-space" data-space-id="' + space.id + '"><strong>' + count.toLocaleString(isAr ? "ar-MA" : "fr-MA") + '</strong><span>' + escapeHtml(space.label) + '</span></button>';
   }).join("");
   return '<section class="global-search-overview"><div class="global-search-copy"><span class="mini-label">' + (isAr ? "بحث موحد" : "EXPLORATION TRANSVERSALE") + '</span><h3>' + (isAr ? "ابحث عبر جميع مجالات KITN" : "Une recherche à travers tout KITN") + '</h3><p>' + (isAr ? "ابحث في العناوين والملخصات والمؤلفين والمؤسسات والكلمات المفتاحية والمراجع. يمكنك تضييق النتائج حسب المجال." : "Interrogez les titres, résumés, auteurs, institutions, mots-clés et références, puis affinez par espace.") + '</p></div><div class="global-search-spaces">' + cards + '</div><p class="global-search-note">' + (isAr ? "الأعداد تخص المواد المفهرسة والمتاحة حالياً، قبل تطبيق كلمات البحث." : "Volumes des notices actuellement indexées et non exclues, avant application de votre recherche.") + '</p></section>';
@@ -1303,10 +1401,9 @@ function renderWatchDashboard() {
     '<h3>' + (isAr ? "متابعة المستجدات وفهمها" : "Suivre les évolutions, comprendre les enjeux") + '</h3>' +
     '<p>' + (isAr ? "استكشف المحتوى المفهرس حسب المجالات. كل بطاقة تفتح notices المطابقة ويمكنك مواصلة التصفية والبحث." : "Parcourez les notices indexées par grand domaine. Chaque rubrique ouvre les contenus correspondants, avec les filtres et la recherche documentaire.") + '</p></div>' +
     '<div class="watch-total"><strong>' + watchItems.length.toLocaleString(isAr ? "ar-MA" : "fr-MA") + '</strong><span>' + (isAr ? "مادة مفهرسة" : "notices indexées") + '</span></div></div>' +
-    '<div class="watch-quality-row"><span>' + (isAr ? "تم التحقق" : "Validées") + ' <strong>' + reviewedItems.length + '</strong></span><span>' + (isAr ? "تحتاج إلى المراجعة" : "À vérifier") + ' <strong>' + reviewItems.length + '</strong></span><span>' + (isAr ? "أنواع الوثائق الأكثر حضوراً" : "Types documentaires les plus présents") + '</span>' + typeLabels + '</div>' +
+    '' +
     '<div class="watch-topic-grid">' + cards + '</div>' +
-    sourceHealthMarkup +
-    '<p class="watch-footnote">' + (isAr ? "الأعداد تمثل les notices actuellement indexées dans KITN، وليست قياساً شاملاً لكل الأخبار المنشورة." : "Les volumes correspondent aux notices actuellement indexées dans KITN ; ils ne représentent pas un recensement exhaustif de toute l’actualité.") + '</p>' +
+    "" +
     '</section>';
 }
 
@@ -1368,7 +1465,7 @@ function getRelatedKnowledgeItems(item, limit = 3) {
 function renderArticlePage(item) {
   const isAr = lang === "ar";
   const title = item.titre_original || (isAr ? "منشور" : "Publication");
-  const abstract = String(item.resume || "").trim();
+  const abstract = getLocalizedSummary(item);
   const analysis = String(item.analyse_strategique || "").trim();
   const sourceUrl = isSafeHttpUrl(item.url_publication) ? item.url_publication.trim() : "";
   const pdfUrl = isSafeHttpUrl(item.pdf_direct) ? item.pdf_direct.trim() : "";
@@ -1430,9 +1527,8 @@ function renderModal() {
   const keywordsText = Array.isArray(item.mots_cles) && item.mots_cles.length
     ? item.mots_cles.join(" · ")
     : "";
-  const resumeText = item.resume && String(item.resume).trim()
-    ? item.resume
-    : c.noAbstract;
+  const localizedResume = getLocalizedSummary(item);
+  const resumeText = localizedResume || c.noAbstract;
   const statusLabel = st === "archive"
     ? c.statusArchived
     : (st === "valide" && !isFutureDate(item) ? c.statusValid : c.statusReview);
@@ -1569,11 +1665,8 @@ function renderResults() {
   if (!container || !countBadge) return;
 
   if (activeSpace === "academy") {
-    const strongNotices = indexItems.filter((item) =>
-      isPubliclyVisibleCompetition(item)
-      && !isFutureDate(item)
-    );
-    countBadge.textContent = strongNotices.length.toLocaleString(lang === "ar" ? "ar-MA" : "fr-MA");
+    const officialNotices = getCompetitionDisplayNotices(indexItems).filter((item) => !isFutureDate(item));
+    countBadge.textContent = officialNotices.length.toLocaleString(lang === "ar" ? "ar-MA" : "fr-MA");
     if (poleBanner) {
       poleBanner.style.display = "none";
       poleBanner.innerHTML = "";
@@ -1606,7 +1699,7 @@ function renderResults() {
 
   const filterKey = JSON.stringify([
     activeSpace, searchQuery, selectedPolesFilter, selectedSinglePoleFilter,
-    selectedTypeFilter, selectedConfidenceFilter, selectedDocLangFilter,
+    selectedTypeFilter, selectedSourceFilter, selectedConfidenceFilter, selectedDocLangFilter,
     dateFromFilter, dateToFilter, sortOrder, futureDatesOnly, favoritesOnly,
     favoritesOnly ? favorites : []
   ]);
@@ -1666,6 +1759,7 @@ function renderResults() {
       const spaceLabels = { chiffres: lang === "ar" ? "المغرب بالأرقام" : "Maroc en chiffres", veille: lang === "ar" ? "الرصد" : "Veille", science: lang === "ar" ? "الدراسات والبحث" : "Études & recherche", bibliotheque: lang === "ar" ? "المكتبة" : "Bibliothèque", academy: lang === "ar" ? "مباريات وفرص التوظيف" : "Concours & opportunités" };
       const itemSpaceLabel = spaceLabels[resolveItemSpace(item)] || "";
       const metaRight = escapeHtml(activeSpace === "all" ? itemSpaceLabel + " · " + (formatDocType(item.type_document) || formatPole(item.pole) || "") : (formatDocType(item.type_document) || formatPole(item.pole) || ""));
+      const relationLabel = resolveItemSpace(item) === "veille" ? getMoroccoRelationLabel(item) : "";
       const statusFlag = st === "archive"
         ? `<span class="flag-warn">${escapeHtml(COPY[lang].archivedBadge)}</span>`
         : (isFutureDate(item)
@@ -1673,8 +1767,16 @@ function renderResults() {
             : (st === "a_verifier"
                 ? `<span class="flag-warn">${escapeHtml(COPY[lang].unverifiedBadge)}</span>`
                 : ""));
-      const resumeSnippet = item.resume && String(item.resume).trim()
-        ? `<p class="result-resume">${escapeHtml(item.resume)}</p>`
+      const resumeText = getLocalizedSummary(item);
+      const resumeExcerpt = resumeText.length > 280
+        ? resumeText.slice(0, 280).replace(/\\s+\\S*$/, "").trimEnd() + "…"
+        : resumeText;
+      const resumeSnippet = resumeText
+        ? `<div class="result-summary"><span class="result-summary-label">${lang === "ar" ? "ملخص KITN" : "Résumé KITN"}</span><p class="result-resume">${escapeHtml(resumeExcerpt)}</p>${resumeText.length > 280 ? `<details class="result-read-more"><summary>${lang === "ar" ? "عرض المزيد" : "Afficher la suite"}</summary><p>${escapeHtml(resumeText)}</p></details>` : ""}</div>`
+        : "";
+      const keywordList = Array.isArray(item.mots_cles) ? item.mots_cles.filter(Boolean).slice(0, 5) : [];
+      const keywordsHtml = keywordList.length
+        ? `<div class="result-keywords" aria-label="${lang === "ar" ? "كلمات مفتاحية" : "Mots-clés"}">${keywordList.map((keyword) => `<span class="result-keyword">${escapeHtml(keyword)}</span>`).join("")}</div>`
         : "";
       const safePdf = isSafeHttpUrl(item.pdf_direct) ? item.pdf_direct.trim() : "";
       const safeUrl = isSafeHttpUrl(item.url_publication) ? item.url_publication.trim() : "";
@@ -1685,8 +1787,11 @@ function renderResults() {
       const pdfHtml = safePdf
         ? `<a href="${escapeHtml(safePdf)}" target="_blank" rel="noopener noreferrer">${escapeHtml(COPY[lang].pdfLink)}</a>`
         : "";
+      const pdfPreviewHtml = safePdf && resolveItemSpace(item) === "bibliotheque"
+        ? '<details class="result-pdf-preview"><summary>' + (lang === "ar" ? "معاينة ملف PDF" : "Aperçu du PDF") + '</summary><iframe loading="lazy" referrerpolicy="no-referrer" src="' + escapeHtml(safePdf) + '#view=FitH" title="' + escapeHtml(item.titre_original || (lang === "ar" ? "وثيقة PDF" : "Document PDF")) + '"></iframe><a href="' + escapeHtml(safePdf) + '" target="_blank" rel="noopener noreferrer">' + (lang === "ar" ? "فتح ملف PDF لدى المصدر" : "Ouvrir le PDF chez la source") + '</a></details>'
+        : "";
       const sourceHtml = safeUrl
-        ? `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(COPY[lang].sourceLink)}</a>`
+        ? `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer">${lang === "ar" ? "المنشور الأصلي" : "Publication originale"}</a>`
         : "";
 
       return `
@@ -1694,11 +1799,14 @@ function renderResults() {
           <div class="result-meta">
             <span>${metaLeft}</span>
             <span>${metaRight}</span>
+            ${relationLabel ? `<span class="relation-label">${escapeHtml(relationLabel)}</span>` : ""}
           </div>
           ${statusFlag}
           <h3>${escapeHtml(item.titre_original || "")}</h3>
           <p class="result-authors">${escapeHtml(authorsText)}${venueText ? ` · ${escapeHtml(venueText)}` : ""}</p>
           ${resumeSnippet}
+          ${keywordsHtml}
+          ${pdfPreviewHtml}
           <div class="result-actions">
             ${sourceHtml}
             ${doiHtml}
@@ -1773,18 +1881,18 @@ const SPACE_VISUALS = {
     url: "https://www.pexels.com/photo/hassan-tower-in-rabat-morocco-with-architectural-details-35839272/"
   },
   science: {
-    src: "https://images.pexels.com/photos/6550123/pexels-photo-6550123.jpeg?auto=compress&cs=tinysrgb&w=1200",
-    altFr: "Étudiant consultant des ouvrages et travaillant sur ordinateur dans une bibliothèque",
-    altAr: "طالب يطالع الكتب ويعمل على الحاسوب داخل مكتبة",
-    credit: "Tima Miroshnichenko · Pexels",
-    url: "https://www.pexels.com/photo/a-man-reading-a-book-in-the-library-6550123/"
+    src: "https://images.pexels.com/photos/16049500/pexels-photo-16049500.jpeg?auto=compress&cs=tinysrgb&w=3840",
+    altFr: "Cour intérieure de l’université Al Quaraouiyine à Fès, patrimoine universitaire marocain",
+    altAr: "ساحة جامعة القرويين بفاس، من التراث الجامعي المغربي",
+    credit: "Laura Colli · Pexels",
+    url: "https://www.pexels.com/photo/university-of-al-qarawiyyin-in-fez-morocco-16049500/"
   },
   bibliotheque: {
-    src: "https://images.pexels.com/photos/17428653/pexels-photo-17428653/free-photo-of-reading-room-in-library.jpeg?auto=compress&cs=tinysrgb&w=1200",
-    altFr: "Salle de lecture avec tables en bois et rayonnages",
-    altAr: "قاعة مطالعة تضم طاولات خشبية ورفوفاً للكتب",
-    credit: "Titchenko Valeria · Pexels",
-    url: "https://www.pexels.com/photo/reading-room-in-library-17428653/"
+    src: "https://images.pexels.com/photos/30752163/pexels-photo-30752163.jpeg?auto=compress&cs=tinysrgb&w=3840",
+    altFr: "Rayonnages de livres dans une bibliothèque à Fès, Maroc",
+    altAr: "رفوف كتب داخل مكتبة بمدينة فاس في المغرب",
+    credit: "Moussa Idrissi · Pexels · 4800 × 3200 px",
+    url: "https://www.pexels.com/photo/colorful-library-bookshelf-in-fes-library-30752163/"
   },
   academy: {
     src: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/88/Moroccan_Parliament_Building.jpg/1280px-Moroccan_Parliament_Building.jpg",
@@ -1843,9 +1951,14 @@ function renderSpaceVisual(space) {
   const isAr = lang === "ar";
   const spaceLabel = SPACES[lang].find((item) => item.id === space)?.label || "";
   const description = SPACE_DESCRIPTIONS[lang][space] || "";
+  // Keep all URL-bearing attributes constrained to validated HTTPS URLs and
+  // HTML-escaped, even though the current visual catalogue is repository-owned.
+  const imageUrl = isSafeHttpUrl(visual.src) ? escapeHtml(visual.src) : "";
+  const creditUrl = isSafeHttpUrl(visual.url) ? escapeHtml(visual.url) : "";
+  const licenseUrl = isSafeHttpUrl(visual.licenseUrl) ? escapeHtml(visual.licenseUrl) : "";
   return `
     <div class="space-cover space-cover--${escapeHtml(space)}">
-      <img class="space-cover-image" src="${visual.src}" alt="${escapeHtml(isAr ? visual.altAr : visual.altFr)}" loading="eager" decoding="async" />
+      ${imageUrl ? `<img class="space-cover-image" src="${imageUrl}" alt="${escapeHtml(isAr ? visual.altAr : visual.altFr)}" loading="eager" decoding="async" />` : ""}
       <div class="space-cover-shade" aria-hidden="true"></div>
       <div class="space-cover-content">
         <span class="space-cover-kicker">${escapeHtml(isAr ? "اكتشف KITN" : "EXPLORER KITN")} <span aria-hidden="true">/</span> ${escapeHtml(spaceLabel)}</span>
@@ -1854,8 +1967,8 @@ function renderSpaceVisual(space) {
         <span class="count-badge space-cover-count" id="index-count">0</span>
       </div>
       <div class="space-cover-credit">
-        <a href="${visual.url}" target="_blank" rel="noopener noreferrer">${escapeHtml(visual.credit)}</a>
-        ${visual.licenseUrl ? `<a href="${visual.licenseUrl}" target="_blank" rel="noopener noreferrer">${escapeHtml(visual.licenseLabel)}</a>` : ""}
+        ${creditUrl ? `<a href="${creditUrl}" target="_blank" rel="noopener noreferrer">${escapeHtml(visual.credit)}</a>` : ""}
+        ${licenseUrl ? `<a href="${licenseUrl}" target="_blank" rel="noopener noreferrer">${escapeHtml(visual.licenseLabel)}</a>` : ""}
       </div>
     </div>`;
 }
@@ -1874,14 +1987,15 @@ function render() {
   document.title = activeArticleItem
     ? `${activeArticleItem.titre_original || "Publication"} | KITN`
     : activeSpace === "all"
-      ? "KITN — De l'information à la maîtrise"
+      ? "KITN — Veille & connaissances"
       : `${activeSpaceObj.label} | KITN`;
   const isDedicatedSpace = activeSpace !== "all";
   const allPoleKeys = Object.keys(POLE_LABELS[lang]);
   const availableTypes = [...new Set(indexItems.map((it) => it.type_document).filter(Boolean))];
+  const availableSources = [...new Set(indexItems.map((it) => it.source_nom).filter(Boolean))].sort((a, b) => String(a).localeCompare(String(b), lang));
   const availableConfidence = [...new Set(indexItems.map((it) => it.confiance_classification).filter(Boolean))];
   const availableDocLangs = [...new Set(indexItems.map((it) => it.langue_originale).filter(Boolean))];
-  const scienceItems = indexItems.filter((it) => resolveItemSpace(it) === "science");
+  const scienceItems = indexItems.filter((it) => resolveItemSpace(it) === "science" && isInInterfaceLanguage(it));
   const scienceYears = [...new Set(scienceItems
     .map((it) => String(it.date_publication || "").slice(0, 4))
     .filter((year) => /^\d{4}$/.test(year)))]
@@ -1892,15 +2006,18 @@ function render() {
   const scienceFutureDateCount = scienceItems.filter((it) => isFutureDate(it)).length;
 
   const visibleItems = indexItems.filter((it) => !isFutureDate(it));
-  const publicVisibleItems = visibleItems.filter((it) =>
-    resolveItemSpace(it) !== "academy" || isPubliclyVisibleCompetition(it)
-  );
-  const homeFeaturedItems = getHomeFeaturedItems(visibleItems.filter((it) => resolveItemSpace(it) !== "academy"), { getSpace: resolveItemSpace, getKey: getItemKey, limit: 5 });
-  const scienceVisibleCount = visibleItems.filter((it) => resolveItemSpace(it) === "science").length;
-  const scienceCount = scienceVisibleCount;
+  const publicVisibleItems = visibleItems.filter((it) => {
+    const itemSpace = resolveItemSpace(it);
+    if (itemSpace === "academy") return it.source_id === "emploi_public_maroc" && it.type_document === "concours";
+    if (!isInInterfaceLanguage(it)) return false;
+    if (itemSpace === "veille") return isStrategicWatchItem(it);
+    return true;
+  });
+  const homeFeaturedItems = getHomeFeaturedItems(visibleItems.filter((it) => resolveItemSpace(it) !== "academy" && (resolveItemSpace(it) !== "veille" || isStrategicWatchItem(it)) && (lang === "ar" ? it.langue_originale === "ar" : it.langue_originale === "fr")), { getSpace: resolveItemSpace, getKey: getItemKey, limit: 5 });
+  const scienceCount = countVisibleItemsForSpace(visibleItems, { space: "science", getSpace: resolveItemSpace, isInLanguage: isInInterfaceLanguage });
   const statsCount = visibleItems.filter((it) => resolveItemSpace(it) === "chiffres").length;
-  const libraryCount = visibleItems.filter((it) => resolveItemSpace(it) === "bibliotheque").length;
-  const watchCount = visibleItems.filter((it) => resolveItemSpace(it) === "veille").length;
+  const libraryCount = visibleItems.filter((it) => resolveItemSpace(it) === "bibliotheque" && isInInterfaceLanguage(it)).length;
+  const watchCount = visibleItems.filter((it) => matchesSpace(it, "veille")).length;
   const hubCards = spaces.filter((s) => s.id !== "all");
 
   window.__KITN_RENDER_STAGE = "render:derived-data";
@@ -1918,14 +2035,14 @@ function render() {
       <a href="/" class="brand" id="brand-home" data-space-id="all">
         <span class="brand-mark">K</span>
         <span class="brand-name">KITN<span class="brand-dot">.</span></span>
-        <span class="brand-author">by Hamza</span>
       </a>
       <nav class="nav ${mobileMenuOpen ? "is-open" : ""}" id="main-nav" aria-label="${lang === "ar" ? "التنقل الرئيسي" : "Navigation principale"}">
         <a class="nav-link ${activeSpace === "all" ? "is-active" : ""}" href="/" data-space-id="all">${lang === "ar" ? "الرئيسية" : "Accueil"}</a>
+        <a class="nav-link nav-search-link" href="/#home-search-form" data-space-id="all" data-home-search-link>${lang === "ar" ? "بحث شامل" : "Recherche globale"}</a>
         <div class="nav-group ${mobileOpenSubmenu === "chiffres" ? "is-open" : ""}">
           <div class="nav-group-header">
             <a class="nav-link nav-parent ${activeSpace === "chiffres" ? "is-active" : ""}" href="/maroc-en-chiffres" data-space-id="chiffres">${lang === "ar" ? "المغرب بالأرقام" : "Maroc en chiffres"}</a>
-            <button type="button" class="nav-submenu-toggle" data-submenu-toggle="chiffres" aria-label="${lang === "ar" ? "فتح القائمة الفرعية" : "Ouvrir le sous-menu"}" aria-expanded="${mobileOpenSubmenu === "chiffres"}" aria-controls="nav-submenu-chiffres"><span aria-hidden="true">⌄</span></button>
+            <button type="button" class="nav-submenu-toggle" data-submenu-toggle="chiffres" aria-label="${lang === "ar" ? "القائمة الفرعية: المغرب بالأرقام" : "Sous-menu Maroc en chiffres"}" aria-expanded="${mobileOpenSubmenu === "chiffres"}" aria-controls="nav-submenu-chiffres"><span aria-hidden="true">⌄</span></button>
           </div>
           <div class="nav-dropdown" id="nav-submenu-chiffres">
             <button type="button" data-space-id="chiffres">${lang === "ar" ? "المؤشرات الوطنية" : "Indicateurs nationaux"}</button>
@@ -1937,7 +2054,7 @@ function render() {
         <div class="nav-group ${mobileOpenSubmenu === "veille" ? "is-open" : ""}">
           <div class="nav-group-header">
             <a class="nav-link nav-parent ${activeSpace === "veille" ? "is-active" : ""}" href="/veille" data-space-id="veille">${lang === "ar" ? "الرصد" : "Veille"}</a>
-            <button type="button" class="nav-submenu-toggle" data-submenu-toggle="veille" aria-label="${lang === "ar" ? "فتح القائمة الفرعية" : "Ouvrir le sous-menu"}" aria-expanded="${mobileOpenSubmenu === "veille"}" aria-controls="nav-submenu-veille"><span aria-hidden="true">⌄</span></button>
+            <button type="button" class="nav-submenu-toggle" data-submenu-toggle="veille" aria-label="${lang === "ar" ? "القائمة الفرعية: الرصد" : "Sous-menu Veille"}" aria-expanded="${mobileOpenSubmenu === "veille"}" aria-controls="nav-submenu-veille"><span aria-hidden="true">⌄</span></button>
           </div>
           <div class="nav-dropdown" id="nav-submenu-veille">
             <button type="button" data-space-id="veille">${lang === "ar" ? "الأخبار والمؤسسات" : "Actualités & institutions"}</button>
@@ -1948,7 +2065,7 @@ function render() {
         <div class="nav-group ${mobileOpenSubmenu === "science" ? "is-open" : ""}">
           <div class="nav-group-header">
             <a class="nav-link nav-parent ${activeSpace === "science" ? "is-active" : ""}" href="/etudes-recherche" data-space-id="science">${lang === "ar" ? "الدراسات والبحث" : "Études & recherche"}</a>
-            <button type="button" class="nav-submenu-toggle" data-submenu-toggle="science" aria-label="${lang === "ar" ? "فتح القائمة الفرعية" : "Ouvrir le sous-menu"}" aria-expanded="${mobileOpenSubmenu === "science"}" aria-controls="nav-submenu-science"><span aria-hidden="true">⌄</span></button>
+            <button type="button" class="nav-submenu-toggle" data-submenu-toggle="science" aria-label="${lang === "ar" ? "القائمة الفرعية: الدراسات والبحث" : "Sous-menu Études et recherche"}" aria-expanded="${mobileOpenSubmenu === "science"}" aria-controls="nav-submenu-science"><span aria-hidden="true">⌄</span></button>
           </div>
           <div class="nav-dropdown" id="nav-submenu-science">
             <button type="button" data-space-id="science">${lang === "ar" ? "المنشورات العلمية" : "Publications scientifiques"}</button>
@@ -1978,6 +2095,13 @@ function render() {
             <button type="button" class="btn primary" data-space-id="chiffres">${c.heroPrimary}</button>
             <button type="button" class="text-link" data-space-id="veille">${c.heroSecondary}</button>
           </div>
+          <form class="hero-search-form" id="home-search-form" role="search">
+            <label class="hero-search-label" for="search-input">${lang === "ar" ? "بحث شامل" : "Recherche globale"}</label>
+            <div class="hero-search-control">
+              <input type="search" id="search-input" value="${escapeHtml(searchQuery)}" placeholder="${escapeHtml(lang === "ar" ? "ابحث بالعنوان أو الكلمة المفتاحية أو المؤسسة…" : "Rechercher par titre, mot-clé ou institution…")}" autocomplete="off" />
+              <button type="submit" class="hero-search-submit">${lang === "ar" ? "بحث" : "Rechercher"} <span aria-hidden="true">↗</span></button>
+            </div>
+          </form>
           <div class="hero-note">
             <span class="note-line"></span>
             <span>${c.heroNote}</span>
@@ -1987,7 +2111,8 @@ function render() {
         <div class="hero-art">
           <figure class="hero-photo">
             <img
-              src="https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/Bab_Bou_Jeloud_4.jpg/1280px-Bab_Bou_Jeloud_4.jpg"
+              src="https://upload.wikimedia.org/wikipedia/commons/b/b9/Bab_Bou_Jeloud_4.jpg"
+              onerror="if(!this.dataset.fallback){this.dataset.fallback=\'1\';this.src=\'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/Bab_Bou_Jeloud_4.jpg/960px-Bab_Bou_Jeloud_4.jpg\';}else{this.hidden=true;this.closest(\'figure\')?.classList.add(\'is-image-fallback\');}"
               alt="${lang === "ar" ? "باب بوجلود، أحد أشهر أبواب المدينة العتيقة بفاس" : "Bab Boujloud, porte emblématique de la médina de Fès"}"
               fetchpriority="high"
               decoding="async"
@@ -2090,9 +2215,10 @@ function render() {
             return `
               <button type="button" class="home-space-card" data-space-id="${sp.id}">
                 <span class="home-space-image">
-                  ${visual ? `<img src="${visual.src}" alt="${escapeHtml(lang === "ar" ? visual.altAr : visual.altFr)}" loading="lazy" decoding="async" />` : ""}
+                  ${visual ? `<img src="${visual.src}" alt="${escapeHtml(lang === "ar" ? visual.altAr : visual.altFr)}" loading="lazy" decoding="async" onerror="this.hidden=true;this.closest('.home-space-image')?.classList.add('is-image-fallback');" />` : ""}
                   <span class="home-space-image-index">${({ chiffres: "01", veille: "02", science: "03", bibliotheque: "04", academy: "05" })[sp.id] || "•"}</span>
                   <span class="home-space-image-arrow" aria-hidden="true">↗</span>
+                  ${visual?.credit ? `<span class="home-space-image-credit">${escapeHtml(visual.credit)}</span>` : ""}
                 </span>
                 <strong>${escapeHtml(sp.label)}</strong>
                 <p>${escapeHtml(SPACE_DESCRIPTIONS[lang][sp.id] || "")}</p>
@@ -2100,6 +2226,68 @@ function render() {
               </button>`;
           }).join("")}
         </div>
+      </section>
+    ` : ""}
+
+    ${activeSpace === "all" ? `
+      <section class="section home-search-results" id="home-search-results" ${searchQuery.trim() ? "" : "hidden"}>
+        <div class="home-search-results-head">
+          <div>
+            <span class="eyebrow">${lang === "ar" ? "بحث موحد في موارد KITN" : "EXPLORATION TRANSVERSALE"}</span>
+            <h2>${lang === "ar" ? "نتائج البحث في جميع المجالات" : "Résultats dans l’ensemble de KITN"}</h2>
+            <p>${lang === "ar" ? "يمكنك تضييق النتائج حسب المجال والنوع واللغة والفترة." : "Affinez les résultats par domaine, type de document, langue et période."}</p>
+          </div>
+          <span class="space-cover-count" id="index-count">0</span>
+        </div>
+        <div id="active-pole-banner" class="pole-banner" style="display:none;"></div>
+        <div class="filters-bar home-search-filters">
+          <label class="date-range-field">
+            <span>${escapeHtml(c.dateFromLabel)}</span>
+            <input type="date" id="date-from-input" value="${escapeHtml(dateFromFilter)}" />
+          </label>
+          <label class="date-range-field">
+            <span>${escapeHtml(c.dateToLabel)}</span>
+            <input type="date" id="date-to-input" value="${escapeHtml(dateToFilter)}" />
+          </label>
+          <select id="pole-select">
+            <option value="">${escapeHtml(c.allPolesSelect)}</option>
+            ${allPoleKeys.map((pk) => `<option value="${pk}" ${selectedSinglePoleFilter === pk ? "selected" : ""}>${escapeHtml(formatPole(pk))}</option>`).join("")}
+          </select>
+          <select id="type-select">
+            <option value="">${escapeHtml(c.allTypes)}</option>
+            ${availableTypes.map((dt) => `<option value="${dt}" ${selectedTypeFilter === dt ? "selected" : ""}>${escapeHtml(formatDocType(dt))}</option>`).join("")}
+          </select>
+          <select id="source-select">
+            <option value="">${lang === "ar" ? "جميع الإدارات والمصادر" : "Toutes les administrations et sources"}</option>
+            ${availableSources.map((source) => `<option value="${escapeHtml(source)}" ${selectedSourceFilter === source ? "selected" : ""}>${escapeHtml(source)}</option>`).join("")}
+          </select>
+          <select id="conf-select">
+            <option value="">${escapeHtml(c.allConfidence)}</option>
+            ${availableConfidence.map((cf) => `<option value="${cf}" ${selectedConfidenceFilter === cf ? "selected" : ""}>${escapeHtml(formatConfidence(cf))}</option>`).join("")}
+          </select>
+          <select id="lang-doc-select">
+            <option value="">${escapeHtml(c.allDocLangs)}</option>
+            ${availableDocLangs.map((dl) => `<option value="${dl}" ${selectedDocLangFilter === dl ? "selected" : ""}>${escapeHtml(formatDocLang(dl))}</option>`).join("")}
+          </select>
+          <select id="sort-select">
+            <option value="newest" ${sortOrder === "newest" ? "selected" : ""}>${escapeHtml(c.sortNewest)}</option>
+            <option value="oldest" ${sortOrder === "oldest" ? "selected" : ""}>${escapeHtml(c.sortOldest)}</option>
+            <option value="score" ${sortOrder === "score" ? "selected" : ""}>${escapeHtml(c.sortScore)}</option>
+          </select>
+        </div>
+        <div class="filters-secondary">
+          <label class="check-pill">
+            <input type="checkbox" id="fav-only" ${favoritesOnly ? "checked" : ""} />
+            <span>${escapeHtml(c.savedOnly)} (${favorites.length})</span>
+          </label>
+          <label class="check-pill">
+            <input type="checkbox" id="future-only" ${futureDatesOnly ? "checked" : ""} />
+            <span>${escapeHtml(c.futureOnly)}</span>
+          </label>
+          <button type="button" class="link-btn" id="reset-filters">${escapeHtml(c.resetFilters)}</button>
+          <button type="button" class="link-btn" id="export-json">${escapeHtml(c.exportJson)}</button>
+        </div>
+        <div id="results-grid" class="results-grid"></div>
       </section>
     ` : ""}
     ${activeSpace === "academy" ? renderSectionSafely("academy", () => renderCompetitionNotices(c)) : ""}
@@ -2209,8 +2397,9 @@ function render() {
 
       ${renderSectionSafely("science-filters", () => activeSpace === "science" ? `
         <div class="science-search-panel">
+          ${scienceItems.length === 0 ? `<p class="science-language-note" role="status">${lang === "ar" ? "لا توجد حالياً منشورات علمية مفهرسة باللغة العربية. تبقى المراجع المتاحة بلغات أخرى بلغتها الأصلية ولا تُترجم تلقائياً." : "Aucune publication scientifique n’est actuellement indexée en arabe. Les références disponibles dans d’autres langues restent dans leur langue originale et ne sont pas traduites automatiquement."}</p>` : ""}
           <div class="science-metrics">
-            <div><strong>${scienceVisibleCount}</strong><span>${lang === "ar" ? "منشور متاح" : "publications visibles"}</span></div>
+            <div><strong>${scienceCount}</strong><span>${lang === "ar" ? "منشور متاح" : "publications visibles"}</span></div>
             <div><strong>${scienceWithAbstract}</strong><span>${lang === "ar" ? "ملخص متاح" : "résumés disponibles"}</span></div>
             <div><strong>${scienceWithDoi}</strong><span>DOI</span></div>
             <div><strong>${scienceNeedsReview}</strong><span>${lang === "ar" ? "تحتاج إلى التحقق" : "à vérifier"}</span></div>
@@ -2255,6 +2444,10 @@ function render() {
           <option value="">${escapeHtml(c.allTypes)}</option>
           ${availableTypes.map((dt) => `<option value="${dt}" ${selectedTypeFilter === dt ? "selected" : ""}>${escapeHtml(formatDocType(dt))}</option>`).join("")}
         </select>
+        <select id="source-select">
+          <option value="">${lang === "ar" ? "جميع الإدارات والمصادر" : "Toutes les administrations et sources"}</option>
+          ${availableSources.map((source) => `<option value="${escapeHtml(source)}" ${selectedSourceFilter === source ? "selected" : ""}>${escapeHtml(source)}</option>`).join("")}
+        </select>
         <select id="conf-select">
           <option value="">${escapeHtml(c.allConfidence)}</option>
           ${availableConfidence.map((cf) => `<option value="${cf}" ${selectedConfidenceFilter === cf ? "selected" : ""}>${escapeHtml(formatConfidence(cf))}</option>`).join("")}
@@ -2292,14 +2485,28 @@ function render() {
         <p>${lang === "ar" ? "اكتشف أحدث الموارد داخل فضاءات KITN." : "Quelques publications récentes, sans surcharger votre espace d'accueil."}</p>
       </div>
       <div class="home-featured-grid">
-        ${homeFeaturedItems.map((item) => `
+        ${homeFeaturedItems.map((item) => {
+          const summary = (getLocalizedSummary(item).trim() || (lang === "ar"
+            ? "بطاقة مرجعية تتيح الوصول إلى بيانات الوثيقة ومصدرها الأصلي."
+            : "Notice documentaire : consultez la fiche pour retrouver les références et la source du document."))
+            .replace(/\s*\.{2,}\s*$/u, "")
+            .trim();
+          const excerptLimit = 180;
+          let excerpt = summary;
+          if (summary.length > excerptLimit) {
+            const candidate = summary.slice(0, excerptLimit - 1);
+            const wordBoundary = candidate.lastIndexOf(" ");
+            excerpt = candidate.slice(0, wordBoundary > excerptLimit - 45 ? wordBoundary : excerptLimit - 1)
+              .replace(/[\s.,;:!?…-]+$/u, "") + "…";
+          }
+          return `
           <article class="home-featured-card">
             <span class="mini-label">${escapeHtml([spaces.find((space) => space.id === resolveItemSpace(item))?.label, formatDocType(item.type_document) || formatPole(item.pole)].filter(Boolean).join(" · ") || (lang === "ar" ? "منشور" : "Publication"))}</span>
             <h3>${escapeHtml(item.titre_original || "")}</h3>
-            <p>${escapeHtml(String(item.resume || "").slice(0, 180))}${String(item.resume || "").length > 180 ? "…" : ""}</p>
-            <button type="button" class="link-btn" data-open-home-item="${escapeHtml(getItemKey(item))}">${lang === "ar" ? "قراءة التفاصيل" : "Lire la suite"}</button>
-          </article>
-        `).join("")}
+            <p>${escapeHtml(excerpt)}</p>
+            <button type="button" class="link-btn" data-open-home-item="${escapeHtml(getItemKey(item))}">${lang === "ar" ? "عرض المزيد" : "Afficher la suite"} →</button>
+          </article>`;
+        }).join("")}
       </div>
     </section>
     `}
@@ -2307,9 +2514,158 @@ function render() {
     </main>
 
     <footer class="footer">
-      <span>${escapeHtml(c.footerCopy)}</span>
+      <div class="footer-main">
+        <div class="footer-brand">
+          <a class="brand" href="/" data-space-id="all" aria-label="KITN"><span class="brand-mark" aria-hidden="true">K</span><span class="footer-brand-name">KITN</span></a>
+          <p>${lang === "ar" ? "منصة مستقلة تجمع الأخبار والبيانات والدراسات والموارد لفهم القضايا المعاصرة." : "Une plateforme indépendante qui rassemble actualité, données, études et ressources pour mieux comprendre les enjeux contemporains."}</p>
+          <span class="footer-independent">${lang === "ar" ? "مشروع مستقل" : "Projet indépendant"}</span>
+        </div>
+        <div class="footer-column">
+          <h3>${lang === "ar" ? "استكشف KITN" : "Explorer KITN"}</h3>
+          <button type="button" data-space-id="veille">${lang === "ar" ? "الأخبار والرصد" : "Actualité & veille"}</button>
+          <button type="button" data-space-id="science">${lang === "ar" ? "الدراسات والبحث" : "Études & recherche"}</button>
+          <button type="button" data-space-id="chiffres">${lang === "ar" ? "المغرب بالأرقام" : "Maroc en chiffres"}</button>
+          <button type="button" data-space-id="bibliotheque">${lang === "ar" ? "المكتبة" : "Bibliothèque"}</button>
+          <button type="button" data-space-id="academy">${lang === "ar" ? "المباريات والفرص" : "Concours & opportunités"}</button>
+        </div>
+        <div class="footer-column">
+          <h3>${lang === "ar" ? "حول المنصة" : "À propos"}</h3>
+          <a href="/a-propos/">${lang === "ar" ? "حول KITN" : "À propos"}</a>
+          <a href="/sources-methodologie/">${lang === "ar" ? "المصادر والمنهجية" : "Sources & méthode éditoriale"}</a>
+          <a href="/conditions-utilisation/">${lang === "ar" ? "شروط الاستخدام" : "Conditions d’utilisation"}</a>
+          <a href="/mentions-legales/">${lang === "ar" ? "البيانات القانونية" : "Mentions légales"}</a>
+        </div>
+        <div class="footer-column">
+          <h3>${lang === "ar" ? "الخصوصية والتواصل" : "Confidentialité & contact"}</h3>
+          <a href="/confidentialite/">${lang === "ar" ? "الخصوصية" : "Confidentialité"}</a>
+          <a href="/cookies/">${lang === "ar" ? "ملفات تعريف الارتباط" : "Cookies & préférences"}</a>
+          <a href="/contact/">${lang === "ar" ? "اقتراح أو الإبلاغ عن خطأ" : "Contact, suggestion ou signalement"}</a>
+        </div>
+        <div class="footer-column footer-column--note">
+          <h3>${lang === "ar" ? "مبادئنا" : "Nos principes"}</h3>
+          <p>${lang === "ar" ? "التحقق من المصادر، توضيح السياق، احترام حقوق النشر، وعدم اختلاق البيانات." : "Vérifier les sources, expliquer le contexte, respecter les droits de publication et ne jamais inventer de données."}</p>
+          <p>${lang === "ar" ? "KITN غير تابعة لأي إدارة أو مؤسسة عمومية." : "KITN n’est affiliée à aucune administration ni institution publique."}</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>${escapeHtml(c.footerCopy)}</span>
+        <span>${lang === "ar" ? "المحتوى لأغراض المعلومات والتوثيق." : "Contenus proposés à des fins d’information et de documentation."}</span>
+      </div>
     </footer>
   `;
+  // Homepage editorial refinements: separate the search task from the photographic hero.
+  if (!activeArticleItem && activeSpace === "all") {
+    const hero = app.querySelector(".hero");
+    const searchForm = app.querySelector("#home-search-form");
+    if (hero && searchForm) {
+      let strip = app.querySelector(".home-search-strip");
+      if (!strip) {
+        strip = document.createElement("section");
+        strip.className = "home-search-strip";
+        strip.setAttribute("aria-label", lang === "ar" ? "بحث شامل" : "Recherche globale");
+        hero.insertAdjacentElement("afterend", strip);
+      }
+      strip.appendChild(searchForm);
+      searchForm.classList.remove("hero-search-form");
+      searchForm.classList.add("home-search-form");
+      const label = searchForm.querySelector("label");
+      if (label) label.className = "home-search-label";
+      const control = searchForm.querySelector(".hero-search-control");
+      if (control) control.className = "home-search-control";
+      const submit = searchForm.querySelector(".hero-search-submit");
+      if (submit) submit.className = "home-search-submit";
+      if (!searchForm.querySelector(".home-search-suggestions")) {
+        const suggestions = document.createElement("div");
+        suggestions.className = "home-search-suggestions";
+        const lead = document.createElement("span");
+        lead.textContent = lang === "ar" ? "اقتراحات :" : "Suggestions :";
+        suggestions.appendChild(lead);
+        const terms = lang === "ar" ? ["HCP", "Bank Al-Maghrib", "CESE", "مباريات", "السياسات العمومية"] : ["HCP", "Bank Al-Maghrib", "CESE", "Concours", "Politiques publiques"];
+        terms.forEach((term) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "home-search-suggestion";
+          button.dataset.searchSuggestion = term;
+          button.textContent = term;
+          suggestions.appendChild(button);
+        });
+        searchForm.appendChild(suggestions);
+      }
+      const searchInput = searchForm.querySelector("#search-input");
+      const suggestionButtons = [...searchForm.querySelectorAll("[data-search-suggestion]")];
+      searchInput?.addEventListener("input", () => {
+        suggestionButtons.forEach((button) => {
+          const active = searchInput.value.trim().toLocaleLowerCase() === String(button.dataset.searchSuggestion || "").toLocaleLowerCase();
+          button.classList.toggle("is-active", active);
+          button.setAttribute("aria-pressed", String(active));
+        });
+      });
+      suggestionButtons.forEach((button) => {
+        button.setAttribute("aria-pressed", "false");
+        button.addEventListener("click", () => {
+          if (!searchInput) return;
+          searchInput.value = button.dataset.searchSuggestion || "";
+          searchInput.dispatchEvent(new Event("input", { bubbles: true }));
+          const results = app.querySelector("#home-search-results");
+          if (results) results.hidden = false;
+          results?.scrollIntoView({ behavior: "smooth", block: "start" });
+          searchInput.focus({ preventScroll: true });
+        });
+      });
+    }
+    // Keep the primary navigation to six destinations; search lives directly below the hero.
+    app.querySelector(".nav-search-link")?.remove();
+    // The five spaces follow their numbered editorial sequence, not the internal menu order.
+    const cardGrid = app.querySelector(".home-space-grid");
+    if (cardGrid) {
+      ["chiffres", "veille", "science", "bibliotheque", "academy"].forEach((id) => {
+        const card = cardGrid.querySelector("[data-space-id='" + id + "']");
+        if (card) cardGrid.appendChild(card);
+      });
+    }
+    // Make date, category and institution visible before a reader opens a featured item.
+    app.querySelectorAll(".home-featured-card").forEach((card, index) => {
+      const item = homeFeaturedItems[index];
+      if (!item || card.querySelector(".home-featured-meta")) return;
+      const oldLabel = card.querySelector(".mini-label");
+      const meta = document.createElement("div");
+      meta.className = "home-featured-meta";
+      const category = document.createElement("span");
+      category.className = "home-featured-category";
+      category.textContent = oldLabel?.textContent || (lang === "ar" ? "منشور" : "Publication");
+      const time = document.createElement("time");
+      const rawDate = String(item.date_publication || "").trim();
+      const fullDate = rawDate.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      const monthDate = rawDate.match(/^(\d{4})-(\d{2})$/);
+      const yearDate = rawDate.match(/^(\d{4})$/);
+      const locale = lang === "ar" ? "ar-MA" : "fr-MA";
+      if (fullDate) {
+        const date = new Date(Number(fullDate[1]), Number(fullDate[2]) - 1, Number(fullDate[3]), 12);
+        if (!Number.isNaN(date.getTime()) && date.getFullYear() === Number(fullDate[1]) && date.getMonth() === Number(fullDate[2]) - 1 && date.getDate() === Number(fullDate[3])) {
+          time.dateTime = rawDate;
+          time.textContent = new Intl.DateTimeFormat(locale, { day: "2-digit", month: "short", year: "numeric" }).format(date);
+        }
+      } else if (monthDate && Number(monthDate[2]) >= 1 && Number(monthDate[2]) <= 12) {
+        const date = new Date(Number(monthDate[1]), Number(monthDate[2]) - 1, 1, 12);
+        time.dateTime = rawDate;
+        time.textContent = new Intl.DateTimeFormat(locale, { month: "short", year: "numeric" }).format(date);
+      } else if (yearDate) {
+        time.dateTime = rawDate;
+        time.textContent = rawDate;
+      }
+      if (!time.textContent) time.textContent = lang === "ar" ? "تاريخ النشر قيد التحقق" : "Date à vérifier";
+      meta.append(category, time);
+      if (oldLabel) oldLabel.replaceWith(meta); else card.prepend(meta);
+      const button = card.querySelector("[data-open-home-item]");
+      const foot = document.createElement("div");
+      foot.className = "home-featured-foot";
+      const source = document.createElement("span");
+      source.textContent = item.source_nom || item.revue_ou_institution || (lang === "ar" ? "المصدر غير محدد" : "Source non précisée");
+      if (button) { button.textContent = (lang === "ar" ? "عرض المزيد" : "Afficher la suite") + " →"; foot.append(source, button); }
+      else foot.append(source);
+      card.appendChild(foot);
+    });
+  }
   document.body.classList.toggle("is-article-view", Boolean(activeArticleItem));
 
   window.__KITN_RENDER_STAGE = "render:dom-ready";
@@ -2593,9 +2949,19 @@ function render() {
 
   document.getElementById("search-input")?.addEventListener("input", (e) => {
     searchQuery = e.target.value || "";
+    const homeSearchResults = document.getElementById("home-search-results");
+    if (homeSearchResults) homeSearchResults.hidden = !searchQuery.trim();
     renderResults();
     if (activeSpace === "all" && searchQuery.trim() && !statisticsLoaded && !statisticsLoading) {
       initStatistics({ renderOnStart: false });
+    }
+  });
+  document.getElementById("home-search-form")?.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const homeSearchResults = document.getElementById("home-search-results");
+    if (homeSearchResults && searchQuery.trim()) {
+      homeSearchResults.hidden = false;
+      homeSearchResults.scrollIntoView({ behavior: "smooth", block: "start" });
     }
   });
 
@@ -2633,6 +2999,10 @@ function render() {
 
   document.getElementById("type-select")?.addEventListener("change", (e) => {
     selectedTypeFilter = e.target.value || "";
+    renderResults();
+  });
+  document.getElementById("source-select")?.addEventListener("change", (e) => {
+    selectedSourceFilter = e.target.value || "";
     renderResults();
   });
 
@@ -2923,6 +3293,7 @@ document.addEventListener("click", (event) => {
   const jumpTarget = btn.hasAttribute("data-jump-space")
     ? getSpaceNavigationTarget(btn.getAttribute("data-jump-space"), SPACE_PATHS)
     : null;
+  const focusHomeSearch = btn.hasAttribute("data-home-search-link");
   const statSearchCode = btn.getAttribute("data-stat-search-code") || "";
   if (
     btn.hasAttribute("data-stat-search-code")
@@ -3008,15 +3379,24 @@ document.addEventListener("click", (event) => {
   }
 
   const navigationPath = jumpTarget?.path || SPACE_PATHS[activeSpace] || "/";
-  const navigationUrl = activeSpace === "chiffres"
-    ? buildStatisticsNavigationUrl(navigationPath, { category: statisticsCategory, view: statisticsView })
-    : navigationPath;
+  const navigationUrl = focusHomeSearch
+    ? "/#home-search-form"
+    : activeSpace === "chiffres"
+      ? buildStatisticsNavigationUrl(navigationPath, { category: statisticsCategory, view: statisticsView })
+      : navigationPath;
   window.history.pushState({ kitnSpace: activeSpace }, "", navigationUrl);
   lastSuccessfulNavigation = {
     state: window.history.state,
     url: window.location.pathname + window.location.search + window.location.hash
   };
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  if (focusHomeSearch) {
+    window.requestAnimationFrame(() => {
+      document.getElementById("home-search-form")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      document.getElementById("search-input")?.focus({ preventScroll: true });
+    });
+  } else {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
 });
 render();
 initSourceHealth();

@@ -37,7 +37,7 @@ test("recruitment empty state links to the official Emploi Public listing withou
   assert.match(source, /isSafeHttpUrl\(officialSource\?\.url\)/);
   assert.match(source, /class="competition-empty"><p>' \+ labels\.empty/);
   assert.match(source, /target="_blank" rel="noopener noreferrer">' \+ labels\.browse/);
-  assert.match(source, /item\.concours\.matching\.status === "correspondance_forte"/);
+  assert.match(source, /getCompetitionDisplayNotices\(indexItems\)/);
 });
 
 test("PDF diploma extraction uncertainty is visible in both recruitment interfaces", () => {
@@ -47,10 +47,31 @@ test("PDF diploma extraction uncertainty is visible in both recruitment interfac
   assert.match(astroCompetitionSource, /competition-pdf-review-note/);
 });
 
-test("public recruitment feed only renders strong matches from the official Emploi Public source", () => {
-  assert.match(source, /isPubliclyVisibleCompetition\(item\)/);
+test("localized summaries remove a second-language abstract from French and Arabic views", () => {
+  assert.match(source, /function getLocalizedSummary\(item\)/);
+  assert.match(source, /proficiency in the/);
+  assert.match(source, /le présent article/);
+  assert.match(source, /getLocalizedSummary\(item\)/);
+  assert.doesNotMatch(source, /correspondent à votre profil/);
+  assert.doesNotMatch(source, /متوافقة مع ملفك/);
+});
+
+test("statistics show observation periods instead of confusing collection and generation dates", () => {
+  assert.match(source, /Dernière année d’observation disponible/);
+  assert.doesNotMatch(source, /Fichier statistique généré le/);
+  assert.match(source, /Dernière période disponible/);
+  assert.doesNotMatch(source, /Dernière collecte réussie/);
+  assert.match(source, /stats-methodology-details/);
+  assert.match(source, /regional-methodology-details/);
+  assert.match(source, /const latestObservationYear = observationPeriods/);
+  assert.match(source, /model\.latestPeriod/);
+});
+
+test("public recruitment feed displays all official notices and flags missing qualification metadata", () => {
+  assert.match(source, /getCompetitionDisplayNotices\(indexItems\)/);
   assert.match(source, /a_verifier/);
-  assert.match(source, /ne sont pas publiées/);
+  assert.match(source, /Aucun avis officiel n’est disponible/);
+  assert.doesNotMatch(source, /Les annonces incomplètes ou ambiguës restent en vérification et ne sont pas publiées/);
 });
 
 test("legacy Academy URL permanently redirects to the canonical recruitment route", () => {
@@ -86,6 +107,10 @@ test("header exposes the six dedicated spaces and useful dropdown shortcuts", ()
   assert.match(source, /data-space-id="academy"/);
   assert.match(source, /data-stat-view-shortcut="regional"/);
   assert.match(source, /data-pole-shortcut="institutions_gouvernance"/);
+  assert.match(source, /Sous-menu Maroc en chiffres/);
+  assert.match(source, /Sous-menu Veille/);
+  assert.match(source, /Sous-menu Études et recherche/);
+  assert.doesNotMatch(source, /Ouvrir le sous-menu/);
 });
 
 test("homepage keeps the recruitment feed and full research index out of the landing view", () => {
@@ -192,11 +217,23 @@ test("regional HCP dashboard ranks only available regional observations for the 
   assert.ok(source.includes("model.latestPeriod"));
 });
 
-test("monitoring space exposes thematic entry points with grounded indexed counts", () => {
+test("monitoring space exposes thematic entry points without public collection diagnostics", () => {
   assert.match(source, /function renderWatchDashboard\(\)/);
   assert.match(source, /watchItems = indexItems\.filter\(\(item\) => matchesSpace\(item, "veille"\)/);
   assert.match(source, /data-pole-shortcut=/);
-  assert.match(source, /Les volumes correspondent aux notices actuellement indexées/);
+  assert.doesNotMatch(source, /Les volumes correspondent aux notices actuellement indexées/);
+  assert.match(source, /function isStrategicWatchItem\(item\)/);
+  assert.match(source, /STRATEGIC_WATCH_KEYWORDS/);
+  assert.match(source, /SPORTS_ONLY_TERMS/);
+  assert.match(source, /PUBLIC_SECURITY_TERMS/);
+  assert.match(source, /getMoroccoRelationLabel\(item\)/);
+  assert.match(source, /result-read-more/);
+  assert.match(source, /Afficher la suite/);
+  assert.match(source, /result-keywords/);
+  assert.match(source, /Publication originale/);
+  assert.match(source, /result-pdf-preview/);
+  assert.match(source, /loading="lazy"/);
+  assert.match(styles, /\.relation-label/);
   assert.match(styles, /\.watch-topic-grid/);
 });
 
@@ -354,9 +391,15 @@ test("legacy quiz progress controls are not loaded into the recruitment interfac
   assert.doesNotMatch(source, /data-academy-export|data-academy-import|kitn-academy-progress|data-quiz-reset|ACADEMY_PROGRESS_KEY/);
   assert.doesNotMatch(source, /getAcademyProgressSummary|mergeAcademyProgress/);
 });
-test("homepage uses the independently tested balanced discovery selector", () => {
-  assert.match(source, /import \{ getHomeFeaturedItems \} from "\.\/home-discovery\.js"/);
-  assert.match(source, /getHomeFeaturedItems\(visibleItems\.filter\(\(it\) => resolveItemSpace\(it\) !== "academy"\), \{ getSpace: resolveItemSpace, getKey: getItemKey, limit: 5 \}\)/);
+test("homepage discovery uses the balanced selector, strategic relevance and interface language", () => {
+  assert.match(source, /import \{ countVisibleItemsForSpace, getHomeFeaturedItems \} from "\.\/home-discovery\.js"/);
+  assert.match(source, /getHomeFeaturedItems\(visibleItems\.filter/);
+  assert.match(source, /resolveItemSpace\(it\) !== "veille" \|\| isStrategicWatchItem\(it\)/);
+  assert.match(source, /lang === "ar" \? it\.langue_originale === "ar" : it\.langue_originale === "fr"/);
+  assert.match(source, /const scienceCount = countVisibleItemsForSpace\(visibleItems, \{ space: "science", getSpace: resolveItemSpace, isInLanguage: isInInterfaceLanguage \}\)/);
+  assert.match(source, /scienceItems\.length === 0 \? `<p class="science-language-note"/);
+  assert.match(source, /function isInInterfaceLanguage\(item\)/);
+  assert.match(source, /return originalLanguage === \(lang === "ar" \? "ar" : "fr"\)/);
   assert.match(source, /spaces\.find\(\(space\) => space\.id === resolveItemSpace\(item\)\)\?\.label/);
 });
 
@@ -740,7 +783,7 @@ test("application shell exposes a keyboard skip link and primary main landmark",
   assert.match(source, /document\.documentElement\.dir = lang === "ar" \? "rtl" : "ltr"/);
 });
 
-test("homepage visible-notice total excludes recruitment notices not published publicly", () => {
+test("homepage visible-notice total includes official recruitment notices and excludes unverified academy records", () => {
   assert.match(source, /const publicVisibleItems = visibleItems\.filter/);
   const start = source.indexOf('<div class="principles-grid">');
   const end = source.indexOf('<div class="themes-grid">', start);

@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { loadSearchIndex } from '../lib/data';
+import { loadSearchIndex, isPubliclyVisibleItem } from '../lib/data';
 import { DOC_TYPE_LABELS, POLE_LABELS, UI_TEXT } from '../lib/i18n';
 
 const indexData = loadSearchIndex();
@@ -11,12 +11,12 @@ const indexData = loadSearchIndex();
     <a href="/veille" class="btn-secondary" data-i18n="ficheBack">{UI_TEXT.fr.ficheBack}</a>
   </div>
 
-  <section id="fiche-container" class="card fiche-card"></section>
+  <section id="fiche-container" class="card fiche-card" aria-live="polite" aria-atomic="true"></section>
 
   <script
     is:inline
     define:vars={{
-      allItems: indexData.items,
+      allItems: indexData.items.filter((item) => isPubliclyVisibleItem(item)),
       poleLabels: POLE_LABELS,
       docTypeLabels: DOC_TYPE_LABELS,
       uiText: UI_TEXT
@@ -119,7 +119,7 @@ const indexData = loadSearchIndex();
       const params = new URLSearchParams(window.location.search);
       const id = params.get('id');
 
-      const item = id ? allItems.find((x) => x.id === id) : undefined;
+      const item = id ? allItems.find((x) => x.id === id && x.langue_originale === lang) : undefined;
       if (!item) {
         container.innerHTML = `<p class="muted">${escapeHtml(t.noResults)}</p>`;
         return;
@@ -142,7 +142,7 @@ const indexData = loadSearchIndex();
           <span class="badge badge-score">Score ${escapeHtml(item.score_pertinence)} / 100</span>
         </div>
 
-        <h1>${escapeHtml(item.titre_original)}</h1>
+        <h1 id="document-title">${escapeHtml(item.titre_original)}</h1>
 
         <dl class="meta-grid">
           <div>
@@ -210,6 +210,7 @@ const indexData = loadSearchIndex();
   }
 
   :global(.fiche-card) {
+    min-width: 0;
     padding: 1.8rem;
   }
 
@@ -228,7 +229,7 @@ const indexData = loadSearchIndex();
 
   :global(.meta-grid) {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1rem;
     margin: 0 0 1.5rem;
     padding: 1.1rem;
@@ -243,9 +244,10 @@ const indexData = loadSearchIndex();
     margin-bottom: 0.2rem;
   }
 
-  :global(.meta-grid dd) {
+   :global(.meta-grid dd) {
     margin: 0;
     font-size: 0.92rem;
+    overflow-wrap: anywhere;
   }
 
   :global(.abstract-box h2) {
@@ -256,6 +258,9 @@ const indexData = loadSearchIndex();
   :global(.abstract-box p) {
     margin: 0;
     color: var(--text);
+    line-height: 1.75;
+    overflow-wrap: anywhere;
+    white-space: pre-line;
   }
 
   :global(.fiche-actions) {
@@ -266,8 +271,17 @@ const indexData = loadSearchIndex();
   }
 
   @media (max-width: 700px) {
+    :global(.fiche-card) { padding: 1rem; }
     :global(.meta-grid) {
       grid-template-columns: 1fr;
+      gap: .8rem;
+      padding: .9rem;
+    }
+    :global(.fiche-actions > a),
+    :global(.fiche-actions > button) {
+      flex: 1 1 100%;
+      justify-content: center;
+      text-align: center;
     }
   }
 </style>

@@ -3734,3 +3734,93 @@ a, .link-btn { text-underline-offset:.2em; }
 .home-search-results .filters-bar input { min-height:2.7rem; max-width:100%; border:1px solid #D8D1C7; border-radius:.55rem; background:#fff; color:#171918; padding:.45rem .65rem; }
 .home-search-results .filters-secondary { display:flex !important; flex-wrap:wrap; align-items:center; gap:.75rem; }
 .home-search-results .filters-secondary .check-pill { display:inline-flex !important; }
+
+
+/* Homepage refinement pass — strong text protection, compact search and balanced cards. */
+.hero > div:nth-child(2) {
+  position: relative;
+  z-index: 2;
+  padding: clamp(1.35rem, 2.6vw, 2.2rem);
+  border: 1px solid rgba(255,255,255,.14);
+  border-radius: 1.15rem;
+  background: linear-gradient(118deg, rgba(7,22,16,.94) 0%, rgba(7,22,16,.84) 62%, rgba(7,22,16,.72) 100%);
+  box-shadow: 0 18px 48px rgba(0,0,0,.2);
+  backdrop-filter: blur(5px);
+}
+.hero > div:nth-child(2) .eyebrow { color: #E9BD80 !important; }
+.hero > div:nth-child(2) h1,
+.hero > div:nth-child(2) .hero-intro,
+.hero > div:nth-child(2) .hero-note { color: #FFFFFF !important; }
+.hero > div:nth-child(2) .hero-intro { opacity: .94; }
+.hero > div:nth-child(2) .hero-note { opacity: .82; }
+.hero > div:nth-child(2) .text-link { color: #F0C78C !important; text-decoration: underline; text-underline-offset: 4px; }
+.hero > div:nth-child(2) .btn.primary { background: #E9BD80 !important; color: #17251E !important; }
+.hero-photo::after {
+  inset: 0 !important;
+  background:
+    linear-gradient(110deg, rgba(7,22,16,.70) 0%, rgba(7,22,16,.40) 56%, rgba(7,22,16,.22) 100%),
+    linear-gradient(0deg, rgba(7,22,16,.72) 0%, rgba(7,22,16,.08) 65%) !important;
+}
+.hero-photo img { object-position: center 38% !important; filter: saturate(.88) contrast(1.08) brightness(.78) !important; }
+.hero-photo figcaption { text-shadow: 0 1px 8px rgba(0,0,0,.75); }
+@media (max-width: 820px) {
+  .hero > div:nth-child(2) { background: linear-gradient(115deg,rgba(7,22,16,.92),rgba(7,22,16,.78)) !important; }
+  .hero-photo::after {
+    inset: 0 !important;
+    background: linear-gradient(110deg,rgba(7,22,16,.78),rgba(7,22,16,.42)) !important;
+  }
+}
+@media (max-width: 520px) {
+  .hero > div:nth-child(2) { padding: 1.2rem !important; }
+}
+
+/* Search heading and input copy: no orphaned KITN word or clipped placeholder. */
+.home-search-form { grid-template-columns: minmax(245px,.72fr) minmax(0,1.5fr) !important; }
+.home-search-label { white-space: nowrap; font-size: 1rem !important; letter-spacing: -.015em; }
+.home-search-control input { text-overflow: ellipsis; }
+.home-search-suggestion.is-active,
+.home-search-suggestion[aria-pressed="true"] {
+  border-color: #14362B !important;
+  background: #14362B !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 0 0 2px rgba(20,54,43,.12);
+}
+.home-search-suggestion:focus-visible { outline: 2px solid #C48B3F; outline-offset: 2px; }
+@media (max-width: 820px) {
+  .home-search-form { grid-template-columns: 1fr !important; }
+  .home-search-suggestions { grid-column: 1 !important; }
+  .home-search-label { white-space: normal; }
+}
+
+/* Five space cards: complete copy, aligned actions, separated image credit and arrow. */
+.home-space-card { min-height: 390px !important; }
+.home-space-card > strong { min-height: 2.7em !important; }
+.home-space-card > p {
+  display: block !important;
+  min-height: 4.8em !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  white-space: normal !important;
+  -webkit-line-clamp: unset !important;
+  -webkit-box-orient: initial !important;
+  line-height: 1.5 !important;
+}
+.home-space-card > span:last-child { margin-top: auto !important; padding-top: .35rem; }
+.home-space-image-credit {
+  inset-inline-start: .65rem !important;
+  inset-inline-end: auto !important;
+  bottom: .65rem !important;
+  max-width: calc(100% - 4.2rem) !important;
+  z-index: 2;
+}
+.home-space-image-arrow { z-index: 3 !important; }
+@media (max-width: 1050px) {
+  .home-space-card { min-height: 370px !important; }
+}
+@media (max-width: 650px) {
+  .home-space-card { min-height: 345px !important; }
+  .home-space-card > p { min-height: 0 !important; }
+  .home-space-image-credit { max-width: calc(100% - 3.8rem) !important; }
+}
+.home-featured-card { min-height: 250px; }
+.home-featured-card > p { min-height: 4.8em; }

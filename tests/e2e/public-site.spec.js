@@ -308,3 +308,28 @@ test("les six espaces restent lisibles en mobile à 360 px en français et en ar
     await expect(page.locator("#app")).not.toBeEmpty();
   }
 });
+
+test("la prévisualisation haute fidélité KITN charge les données réelles et ses contrôles", async ({ page }) => {
+  test.skip(Boolean(process.env.KITN_BASE_URL), "La prévisualisation est validée sur le build local de la branche, pas sur la production.");
+  await page.goto("/preview/");
+  await expect(page.locator("h1")).toContainText("Le Maroc en");
+  await expect(page.locator(".space-card")).toHaveCount(5);
+  await expect(page.locator(".dossier-card")).toHaveCount(3);
+  await expect(page.locator(".guide")).toHaveCount(4);
+  await expect.poll(() => page.locator(".feature-card").count(), { timeout: 20000 }).toBeGreaterThan(0);
+
+  await page.locator('[data-filter="academy"]').click();
+  await expect(page.locator(".feature-card").first()).toBeVisible();
+  await expect(page.locator(".feature-badge").first()).toContainText("Concours");
+
+  await page.locator('[data-filter="all"]').click();
+  await page.locator("#searchInput").fill("Bank Al-Maghrib");
+  await page.locator("#searchForm button[type="submit"]').click();
+  await expect(page.locator(".feature-card").first()).toBeVisible();
+
+  await page.locator("#lang").click();
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  await page.setViewportSize({ width: 390, height: 844 });
+  const horizontalOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+  expect(horizontalOverflow, "La prévisualisation ne doit pas déborder horizontalement en RTL mobile").toBe(false);
+});

@@ -1,4 +1,5 @@
 import "./style.css";
+import { enhanceHomepage } from "./homepage-redesign.js";
 import { filterStatisticsHistory, getLocalizedStatisticField, getStatisticsCategory, getStatisticsCategoryNavigationState, isFiniteStatisticValue, normalizeStatisticFormatting, countValidStatisticObservations, getCoreStatistics, getStatisticComparisonLabel } from "./statistics.js";
 import { buildRegionalStatisticsModel, filterRegionalStatisticOptions } from "./regional-statistics.js";
 import { safeExternalUrl } from "./url-safety.js";
@@ -219,8 +220,8 @@ const COPY = {
     navResearch: "Espaces & Index",
     backPortalBtn: "← Retour au portail",
     eyebrow: "Une lecture claire des enjeux qui façonnent le Maroc",
-    heroTitle: "Le Maroc en perspective. <span>Les faits, les idées, les évolutions.</span>",
-    heroIntro: "KITN rassemble et met en perspective l’actualité, les données, les études, les documents de référence et les opportunités pour aider chacun à mieux comprendre les sujets qui comptent.",
+    heroTitle: "Le Maroc en perspective<span>.</span>",
+    heroIntro: "Une plateforme indépendante pour comprendre les évolutions du Maroc à travers des données documentées, une veille structurée, des études et des ressources de référence.",
     heroPrimary: "Accéder aux espaces ↗",
     heroSecondary: "Découvrir la méthode →",
     heroNote: "VEILLE · ANALYSE · CONNAISSANCES",
@@ -331,8 +332,8 @@ const COPY = {
     navResearch: "الفضاءات والفهرس",
     backPortalBtn: "العودة إلى البوابة →",
     eyebrow: "قراءة واضحة للتحولات والقضايا التي تهم المغرب",
-    heroTitle: "المغرب من زوايا متعددة. <span>معلومة، تحليل، ومعرفة.</span>",
-    heroIntro: "يجمع KITN الأخبار والبيانات والدراسات والوثائق المرجعية والفرص، ويقدمها في سياق واضح لمساعدة الجميع على فهم القضايا والتحولات المهمة.",
+    heroTitle: "المغرب في المنظور<span>.</span>",
+    heroIntro: "منصة مستقلة لفهم تحولات المغرب من خلال بيانات موثقة ورصد منظم ودراسات ووثائق مرجعية.",
     heroPrimary: "الولوج إلى الفضاءات ↗",
     heroSecondary: "اكتشف المنهجية ←",
     heroNote: "رصد · تحليل · معرفة",
@@ -1949,7 +1950,7 @@ function render() {
     if (itemSpace === "veille") return isStrategicWatchItem(it);
     return true;
   });
-  const homeFeaturedItems = getHomeFeaturedItems(visibleItems.filter((it) => resolveItemSpace(it) !== "academy" && (resolveItemSpace(it) !== "veille" || isStrategicWatchItem(it)) && (lang === "ar" ? it.langue_originale === "ar" : it.langue_originale === "fr")), { getSpace: resolveItemSpace, getKey: getItemKey, limit: 5 });
+  const homeFeaturedItems = getHomeFeaturedItems(visibleItems.filter((it) => resolveItemSpace(it) !== "academy" && (resolveItemSpace(it) !== "veille" || isStrategicWatchItem(it)) && (lang === "ar" ? it.langue_originale === "ar" : it.langue_originale === "fr")), { getSpace: resolveItemSpace, getKey: getItemKey, limit: 10 });
   const scienceVisibleCount = visibleItems.filter((it) => resolveItemSpace(it) === "science").length;
   const scienceCount = scienceVisibleCount;
   const statsCount = visibleItems.filter((it) => resolveItemSpace(it) === "chiffres").length;
@@ -2393,6 +2394,20 @@ function render() {
       </div>
     </footer>
   `;
+  if (!isDedicatedSpace && !activeArticleItem) {
+    enhanceHomepage({
+      lang,
+      searchQuery,
+      spaces,
+      visuals: SPACE_VISUALS,
+      descriptions: SPACE_DESCRIPTIONS[lang],
+      featuredItems: homeFeaturedItems,
+      resolveSpace: resolveItemSpace,
+      escapeHtml,
+      formatDocType,
+      formatPole
+    });
+  }
   document.body.classList.toggle("is-article-view", Boolean(activeArticleItem));
 
   window.__KITN_RENDER_STAGE = "render:dom-ready";

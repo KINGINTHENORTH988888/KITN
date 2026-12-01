@@ -184,7 +184,8 @@ test("l’accueil minimaliste conserve les publications réelles et réduit les 
     return { borderColor: style.borderTopColor, borderWidth: style.borderTopWidth, background: style.backgroundColor, boxShadow: style.boxShadow, transform: style.transform };
   }));
   expect(new Set(neutralCardStyles.map(style => JSON.stringify(style))).size).toBe(1);
-  await expect(page.locator(".home-featured-card > p")).not.toContainText(/à M\.$/);
+  const finalSummaries = await page.locator(".home-featured-card > p").allTextContents();
+  expect(finalSummaries.every(summary => !/à M\.$/.test(summary.trim()))).toBe(true);
   const footerMark = page.locator(".footer-brand .brand-mark");
   await expect(footerMark).toHaveText("K");
   await expect(page.locator(".footer-brand-name")).toHaveText("KITN");

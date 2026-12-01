@@ -55,6 +55,7 @@ const tAr = UI_TEXT.ar;
     </script>
   </head>
   <body>
+    <a class="skip-link" href="#main-content" data-fr="Passer au contenu principal" data-ar="الانتقال إلى المحتوى الرئيسي">Passer au contenu principal</a>
     <header class="site-header">
       <div class="container header-inner">
         <a href="/" class="brand">
@@ -81,7 +82,7 @@ const tAr = UI_TEXT.ar;
       </div>
     </header>
 
-    <main class="site-main">
+    <main id="main-content" class="site-main" tabindex="-1">
       <slot />
     </main>
 
@@ -659,6 +660,31 @@ const tAr = UI_TEXT.ar;
 
 
   /* Navigation hierarchy: content spaces first, personal utilities second. */
+
+  .skip-link {
+    position: absolute;
+    inset-block-start: 0.5rem;
+    inset-inline-start: 0.5rem;
+    z-index: 100;
+    transform: translateY(-180%);
+    padding: 0.7rem 1rem;
+    border-radius: 0.6rem;
+    background: #174b3a;
+    color: #fff;
+    font-weight: 700;
+  }
+
+  .skip-link:focus {
+    transform: translateY(0);
+    outline: 3px solid #d8a35e;
+    outline-offset: 3px;
+  }
+
+  #main-content:focus-visible {
+    outline: 3px solid #d8a35e;
+    outline-offset: 4px;
+  }
+
   .main-nav a[aria-current='page'] {
     color: var(--primary-dark);
     background: #eaf2ff;

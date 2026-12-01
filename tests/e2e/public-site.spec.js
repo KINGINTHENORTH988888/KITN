@@ -141,6 +141,15 @@ test("l’accueil expose un carrousel en arche, trois chapitres et quatre repèr
   await chapterTwo.click();
   await expect(chapterTwo).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator(".hero h1")).toContainText("Lire les chiffres");
+  await expect(page.locator(".hero-photo img")).toHaveAttribute("alt", /Atlas/);
+  await expect(page.locator(".hero-photo figcaption a")).toHaveAttribute("href", /pexels.com/);
+  const carouselNext = page.locator('.editorial-carousel-controls [data-editorial-scroll="next"]');
+  await expect(carouselNext).toBeVisible();
+  if (await carouselNext.isEnabled()) {
+    const track = page.locator(".editorial-theme-grid");
+    await carouselNext.click();
+    await expect.poll(() => track.evaluate(element => Math.abs(element.scrollLeft))).toBeGreaterThan(0);
+  }
   const pageText = await page.locator("main").innerText();
   expect(pageText).not.toMatch(/Résumé éditorial concis|Photographie du Maroc|Nouvelle section visuelle|Date non précisée|Date à vérifier/);
   await page.setViewportSize({ width: 390, height: 844 });

@@ -2218,9 +2218,10 @@ function render() {
             return `
               <button type="button" class="home-space-card" data-space-id="${sp.id}">
                 <span class="home-space-image">
-                  ${visual ? `<img src="${visual.src}" alt="${escapeHtml(lang === "ar" ? visual.altAr : visual.altFr)}" loading="lazy" decoding="async" />` : ""}
+                  ${visual ? `<img src="${visual.src}" alt="${escapeHtml(lang === "ar" ? visual.altAr : visual.altFr)}" loading="lazy" decoding="async" onerror="this.hidden=true;this.closest('.home-space-image')?.classList.add('is-image-fallback');" />` : ""}
                   <span class="home-space-image-index">${({ chiffres: "01", veille: "02", science: "03", bibliotheque: "04", academy: "05" })[sp.id] || "•"}</span>
                   <span class="home-space-image-arrow" aria-hidden="true">↗</span>
+                  ${visual?.credit ? `<span class="home-space-image-credit">${escapeHtml(visual.credit)}</span>` : ""}
                 </span>
                 <strong>${escapeHtml(sp.label)}</strong>
                 <p>${escapeHtml(SPACE_DESCRIPTIONS[lang][sp.id] || "")}</p>

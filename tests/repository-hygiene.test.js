@@ -9,6 +9,8 @@ const ignore = readFileSync(new URL("../.gitignore", import.meta.url), "utf8");
 const rootCss = readFileSync(new URL("../src/style.css", import.meta.url), "utf8");
 const rootFavicon = readFileSync(new URL("../public/favicon.svg", import.meta.url), "utf8");
 const astroFavicon = readFileSync(new URL("../web/public/favicon.svg", import.meta.url), "utf8");
+const rootHeaders = readFileSync(new URL("../public/_headers", import.meta.url), "utf8");
+const astroHeaders = readFileSync(new URL("../web/public/_headers", import.meta.url), "utf8");
 
 test("Vite entry point exposes browser, favicon and social-sharing metadata", () => {
   for (const token of [
@@ -38,7 +40,27 @@ test("Vite and Astro publish the same branded favicon asset", () => {
   assert.match(rootFavicon, /fill="#174b3a"/);
 });
 
-test("cover visuals validate HTTPS URLs and escape every URL-bearing HTML attribute", () => {
+test("Vite and Astro ship Cloudflare security and cache headers with their own builds", () => {
+  for (const [name, headers, assetPattern] of [
+    ["Vite", rootHeaders, "/assets/*"],
+    ["Astro", astroHeaders, "/_astro/*"],
+  ]) {
+    for (const token of [
+      "X-Content-Type-Options: nosniff",
+      "Referrer-Policy: strict-origin-when-cross-origin",
+      "X-Frame-Options: DENY",
+      "Permissions-Policy: camera=(), microphone=(), geolocation=()",
+      "Strict-Transport-Security: max-age=31536000",
+      "Cache-Control: public, max-age=0, must-revalidate",
+      assetPattern,
+      "Cache-Control: public, max-age=31536000, immutable",
+      "/data/*",
+      "Cache-Control: public, max-age=300, stale-while-revalidate=600",
+    ]) assert.ok(headers.includes(token), `${name} Cloudflare headers missing: ${token}`);
+  }
+});
+
+test("cover visuals validate HTTP(S) URLs and escape every URL-bearing HTML attribute", () => {
   const main = readFileSync(new URL("../src/main.js", import.meta.url), "utf8");
   assert.match(main, /const imageUrl = isSafeHttpUrl\(visual\.src\) \? escapeHtml\(visual\.src\) : ""/);
   assert.match(main, /const creditUrl = isSafeHttpUrl\(visual\.url\) \? escapeHtml\(visual\.url\) : ""/);

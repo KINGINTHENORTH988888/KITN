@@ -72,6 +72,9 @@ export async function onRequestPost({ request, env }) {
     return json({ message: "Veuillez vérifier le formulaire puis réessayer." }, 400);
   }
 
+  if (typeof payload.email !== "string" || typeof payload.reason !== "string" || typeof payload.message !== "string" || (payload.name != null && typeof payload.name !== "string")) {
+    return json({ message: "Certains champs sont manquants ou invalides." }, 400);
+  }
   const name = clean(payload.name, 100);
   const email = clean(payload.email, 254);
   const reason = clean(payload.reason, 30);

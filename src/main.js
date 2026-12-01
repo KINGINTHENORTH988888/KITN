@@ -1948,9 +1948,14 @@ function renderSpaceVisual(space) {
   const isAr = lang === "ar";
   const spaceLabel = SPACES[lang].find((item) => item.id === space)?.label || "";
   const description = SPACE_DESCRIPTIONS[lang][space] || "";
+  // Keep all URL-bearing attributes constrained to validated HTTPS URLs and
+  // HTML-escaped, even though the current visual catalogue is repository-owned.
+  const imageUrl = isSafeHttpUrl(visual.src) ? escapeHtml(visual.src) : "";
+  const creditUrl = isSafeHttpUrl(visual.url) ? escapeHtml(visual.url) : "";
+  const licenseUrl = isSafeHttpUrl(visual.licenseUrl) ? escapeHtml(visual.licenseUrl) : "";
   return `
     <div class="space-cover space-cover--${escapeHtml(space)}">
-      <img class="space-cover-image" src="${visual.src}" alt="${escapeHtml(isAr ? visual.altAr : visual.altFr)}" loading="eager" decoding="async" />
+      ${imageUrl ? `<img class="space-cover-image" src="${imageUrl}" alt="${escapeHtml(isAr ? visual.altAr : visual.altFr)}" loading="eager" decoding="async" />` : ""}
       <div class="space-cover-shade" aria-hidden="true"></div>
       <div class="space-cover-content">
         <span class="space-cover-kicker">${escapeHtml(isAr ? "اكتشف KITN" : "EXPLORER KITN")} <span aria-hidden="true">/</span> ${escapeHtml(spaceLabel)}</span>
@@ -1959,8 +1964,8 @@ function renderSpaceVisual(space) {
         <span class="count-badge space-cover-count" id="index-count">0</span>
       </div>
       <div class="space-cover-credit">
-        <a href="${visual.url}" target="_blank" rel="noopener noreferrer">${escapeHtml(visual.credit)}</a>
-        ${visual.licenseUrl ? `<a href="${visual.licenseUrl}" target="_blank" rel="noopener noreferrer">${escapeHtml(visual.licenseLabel)}</a>` : ""}
+        ${creditUrl ? `<a href="${creditUrl}" target="_blank" rel="noopener noreferrer">${escapeHtml(visual.credit)}</a>` : ""}
+        ${licenseUrl ? `<a href="${licenseUrl}" target="_blank" rel="noopener noreferrer">${escapeHtml(visual.licenseLabel)}</a>` : ""}
       </div>
     </div>`;
 }

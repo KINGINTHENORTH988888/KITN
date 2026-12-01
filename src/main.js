@@ -2582,10 +2582,9 @@ function render() {
           const input = searchForm.querySelector("#search-input");
           if (!input) return;
           input.value = button.dataset.searchSuggestion || "";
-          searchQuery = input.value;
+          input.dispatchEvent(new Event("input", { bubbles: true }));
           const results = app.querySelector("#home-search-results");
           if (results) results.hidden = false;
-          renderResults();
           results?.scrollIntoView({ behavior: "smooth", block: "start" });
           input.focus({ preventScroll: true });
         });

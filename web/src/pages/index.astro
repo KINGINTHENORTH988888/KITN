@@ -25,6 +25,11 @@ const recentItems = [...publicItems]
         <a href="/veille" class="home-btn-primary" data-fr="Explorer la veille" data-ar="استكشف الرصد">Explorer la veille</a>
         <a href="/concours-opportunites" class="home-btn-secondary" data-fr="Voir les concours" data-ar="اطلع على المباريات">Voir les concours</a>
       </div>
+      <form action="/recherche" method="get" class="home-hero-search" role="search">
+        <label class="sr-only" for="home-query" data-fr="Rechercher dans KITN" data-ar="ابحث في KITN">Rechercher dans KITN</label>
+        <input id="home-query" type="search" name="q" data-i18n-placeholder="searchPlaceholder" placeholder={UI_TEXT.fr.searchPlaceholder} />
+        <button type="submit" aria-label="Rechercher" data-fr="Rechercher" data-ar="بحث">Rechercher</button>
+      </form>
       <div class="home-hero-proof">
         <span data-fr="Sources identifiées" data-ar="مصادر محددة">Sources identifiées</span>
         <span data-fr="Données contextualisées" data-ar="بيانات موضوعة في سياقها">Données contextualisées</span>
@@ -492,5 +497,14 @@ const recentItems = [...publicItems]
   .home-space-image.image-failed { background:linear-gradient(135deg,#244a38,#9a805c); }
   .home-space-image.image-failed::after { content:"KITN · MAROC"; position:absolute; inset:auto 1rem 1rem; color:rgba(255,255,255,.9); font-size:.68rem; font-weight:800; letter-spacing:.16em; }
   .home-hero.hero-image-failed { background-image:radial-gradient(ellipse at 78% 28%,rgba(189,151,103,.3),transparent 32%),linear-gradient(115deg,#10291f,#345b45); }
+
+
+  .home-hero-search { display:flex; align-items:center; gap:.35rem; width:min(100%,560px); margin-top:1.15rem; padding:.35rem; border:1px solid rgba(255,255,255,.32); border-radius:999px; background:rgba(255,255,255,.96); box-shadow:0 12px 32px rgba(0,0,0,.16); }
+  .home-hero-search input { flex:1; min-width:0; min-height:44px; padding:.6rem 1rem; border:0; outline:0; background:transparent; color:#1b3026; font:inherit; font-size:.88rem; }
+  .home-hero-search input::placeholder { color:#6b7280; }
+  .home-hero-search button { min-height:44px; padding:.55rem 1.2rem; border:0; border-radius:999px; background:#315d48; color:#fff; font:inherit; font-size:.84rem; font-weight:800; cursor:pointer; }
+  .home-hero-search button:hover { background:#244735; }
+  .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+  @media(max-width:420px) { .home-hero-search button { padding-inline:.85rem; } }
 
 </style>

@@ -126,6 +126,32 @@ test("l’accueil minimaliste conserve les publications réelles et réduit les 
   expect(summaries.every(summary => summary.trim().length > 0)).toBe(true);
   expect(summaries.every(summary => !/\\.{2,}$/.test(summary.trim()))).toBe(true);
   await expect(page.locator(".home-featured-all")).toBeVisible();
+  await expect(page.locator(".dossier-card-content p, .dossier-meta, .dossier-photo-credit")).toHaveCount(0);
+  const archTitles = await page.locator(".dossier-card-content h3").allTextContents();
+  expect(archTitles.every(title => title.trim().length > 0)).toBe(true);
+  const archTitleStyle = await page.locator(".dossier-card-content h3").first().evaluate(el => {
+    const style = getComputedStyle(el);
+    return { wordBreak: style.wordBreak, overflowWrap: style.overflowWrap, hyphens: style.hyphens };
+  });
+  expect(archTitleStyle).toEqual({ wordBreak: "normal", overflowWrap: "normal", hyphens: "none" });
+  const featuredCards = page.locator(".home-featured-card");
+  for (let i = 0; i < await featuredCards.count(); i++) {
+    const card = featuredCards.nth(i);
+    const footer = card.locator(".home-featured-foot");
+    await expect(footer.locator(".home-featured-source")).toBeVisible();
+    await expect(footer.locator(".link-btn")).toBeVisible();
+    const positions = await footer.evaluate(el => {
+      const source = el.querySelector(".home-featured-source").getBoundingClientRect();
+      const action = el.querySelector(".link-btn").getBoundingClientRect();
+      return { sourceLeft: source.left, actionRight: action.right, footerLeft: el.getBoundingClientRect().left, footerRight: el.getBoundingClientRect().right };
+    });
+    expect(positions.sourceLeft).toBeGreaterThanOrEqual(positions.footerLeft - 1);
+    expect(positions.actionRight).toBeLessThanOrEqual(positions.footerRight + 1);
+  }
+  const footerMark = page.locator(".footer-brand .brand-mark");
+  await expect(footerMark).toHaveText("K");
+  const footerMarkSize = await footerMark.evaluate(el => ({ width: Math.round(el.getBoundingClientRect().width), height: Math.round(el.getBoundingClientRect().height) }));
+  expect(footerMarkSize).toEqual({ width: 32, height: 32 });
 });
 
 test("l’accueil expose un carrousel en arche, trois chapitres et quatre repères minimalistes", async ({ page }) => {
@@ -143,13 +169,15 @@ test("l’accueil expose un carrousel en arche, trois chapitres et quatre repèr
   await expect(page.locator(".hero h1")).toContainText("Lire les chiffres");
   await expect(page.locator(".hero-photo img")).toHaveAttribute("alt", /Atlas/);
   await expect(page.locator(".hero-photo figcaption a")).toHaveAttribute("href", /pexels.com/);
-  const carouselNext = page.locator('.editorial-carousel-controls [data-editorial-scroll="next"]');
-  await expect(carouselNext).toBeVisible();
-  if (await carouselNext.isEnabled()) {
-    const track = page.locator(".editorial-theme-grid");
-    await carouselNext.click();
-    await expect.poll(() => track.evaluate(element => Math.abs(element.scrollLeft))).toBeGreaterThan(0);
-  }
+  const carouselControls = page.locator(".editorial-carousel-controls");
+  const carouselNext = carouselControls.locator('[data-editorial-scroll="next"]');
+  const carouselCount = carouselControls.locator(".editorial-carousel-count");
+  await expect(carouselControls).toBeVisible();
+  await expect(carouselCount).toHaveText(/^01 \/ 0[2-5]$/);
+  await expect(carouselNext).toBeEnabled();
+  await carouselNext.click();
+  await expect.poll(() => carouselCount.innerText()).toBe("02 / " + (await page.locator(".editorial-theme-card").count()).toString().padStart(2, "0"));
+  await expect(carouselControls.locator('[data-editorial-scroll="prev"]')).toBeEnabled();
   const pageText = await page.locator("main").innerText();
   expect(pageText).not.toMatch(/Résumé éditorial concis|Photographie du Maroc|Nouvelle section visuelle|Date non précisée|Date à vérifier/);
   await page.setViewportSize({ width: 390, height: 844 });

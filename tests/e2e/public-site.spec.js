@@ -94,38 +94,98 @@ test("les liens de navigation principaux ouvrent réellement les rubriques", asy
   }
 });
 
-test("le pied de page propose des pages d'information réelles et bilingues", async ({ page }) => {
-  test.skip(Boolean(process.env.KITN_BASE_URL), "La production reste sur la version précédente tant que la PR n'est pas validée.");
+test("les sept rubriques institutionnelles disposent chacune de leur propre page", async ({ page }) => {
+  test.skip(Boolean(process.env.KITN_BASE_URL), "La production reste inchangée jusqu’à validation de la PR.");
   await page.goto("/");
-  for (const section of ["mission", "methodologie", "conditions", "mentions", "confidentialite", "cookies", "contact"]) {
-    const link = page.locator(`.footer a[href="/pages/informations.html#${section}"]`);
-    await expect(link, "lien de pied de page " + section).toBeVisible();
-    await expect(link).toHaveAttribute("href", `/pages/informations.html#${section}`);
+  const pages = [
+    ["/a-propos/", "Notre identité"],
+    ["/confidentialite/", "Consultation du site"],
+    ["/cookies/", "Cookies"],
+    ["/conditions-utilisation/", "Objet et acceptation"],
+    ["/mentions-legales/", "Éditeur et statut"],
+    ["/sources-methodologie/", "Sélection des ressources"],
+    ["/contact/", "Écrire à KITN"]
+  ];
+  for (const [path, heading] of pages) {
+    const response = await page.goto(path);
+    expect(response?.status(), path + " doit répondre").toBe(200);
+    await expect(page.locator("main h1")).toBeVisible();
+    await expect(page.locator("main")).toContainText(heading);
+    await expect(page.locator("main")).not.toContainText("Ouvrir une suggestion ou un signalement sur GitHub");
+    await expect(page.locator(".side-links a")).toHaveCount(7);
   }
-
-  const response = await page.goto("/pages/informations.html#methodologie");
-  expect(response?.status()).toBe(200);
-  await expect(page.locator("#methodologie")).toBeVisible();
-  await expect(page.locator("#mentions")).toContainText("KITN");
-  await page.locator("#lang").click();
+  await page.goto("/pages/informations.html#cookies");
+  await expect(page).toHaveURL(/\/cookies\/$/);
+  await expect(page.locator("main h1")).toContainText("Cookies");
+  await page.locator("#lang-toggle").click();
   await expect(page.locator("html")).toHaveAttribute("lang", "ar");
-  await expect(page.locator("#methodologie h2")).toContainText("المنهجية");
+  await expect(page.locator("main h1")).toContainText("ملفات تعريف الارتباط");
 });
 
-test("les fichiers SEO décrivent uniquement les espaces publics KITN", async ({ request }) => {
-  test.skip(Boolean(process.env.KITN_BASE_URL), "Le sitemap de la branche n'est pas encore publié en production.");
-  const robots = await request.get("/robots.txt");
-  expect(robots.status()).toBe(200);
-  await expect(robots.text()).resolves.toContain("Sitemap: https://kitn.pages.dev/sitemap.xml");
+test("le formulaire KITN confirme uniquement un envoi accepté par le serveur", async ({ page }) => {
+  test.skip(Boolean(process.env.KITN_BASE_URL), "La production reste inchangée jusqu’à validation de la PR.");
+  await page.goto("/contact/");
+  await expect(page.locator("#kitn-contact-form")).toBeVisible();
+  await expect(page.locator('a[href*="github.com"]')).toHaveCount(0);
+  await page.locator("#contact-email").fill("visiteur@example.com");
+  await page.locator("#contact-reason").selectOption("suggestion");
+  await page.locator("#contact-message").fill("Je propose une amélioration de la rubrique documentaire.");
+  await page.route("**/api/contact", (route) => route.fulfill({
+    status: 200, contentType: "application/json", body: JSON.stringify({ ok: true })
+  }));
+  await page.locator('#kitn-contact-form [type="submit"]').click();
+  await expect(page.locator("#form-status")).toBeVisible();
+  await expect(page.locator("#form-status")).toContainText("Votre message a bien été transmis");
+  await expect(page.locator("#contact-message")).toHaveValue("");
+});
 
-  const sitemap = await request.get("/sitemap.xml");
-  expect(sitemap.status()).toBe(200);
-  const xml = await sitemap.text();
-  for (const path of ["/", "/veille", "/etudes-recherche", "/maroc-en-chiffres", "/bibliotheque", "/concours-opportunites", "/pages/informations.html"]) {
+test("le formulaire affiche une erreur si le serveur ne peut pas transmettre le message", async ({ page }) => {
+  test.skip(Boolean(process.env.KITN_BASE_URL), "La production reste inchangée jusqu’à validation de la PR.");
+  await page.goto("/contact/");
+  await page.locator("#contact-email").fill("visiteur@example.com");
+  await page.locator("#contact-reason").selectOption("error");
+  await page.locator("#contact-message").fill("Je signale une anomalie sur une page de KITN.");
+  await page.route("**/api/contact", (route) => route.fulfill({
+    status: 503, contentType: "application/json",
+    body: JSON.stringify({ message: "Le service de contact n’est pas encore configuré." })
+  }));
+  await page.locator('#kitn-contact-form [type="submit"]').click();
+  await expect(page.locator("#form-status")).toBeVisible();
+  await expect(page.locator("#form-status")).toHaveClass(/error/);
+  await expect(page.locator("#contact-message")).toHaveValue("Je signale une anomalie sur une page de KITN.");
+});
+
+test("la photographie principale de Bab Boujloud dispose d’une source Wikimedia correcte", async ({ page }) => {
+  test.skip(Boolean(process.env.KITN_BASE_URL), "La production reste inchangée jusqu’à validation de la PR.");
+  await page.goto("/");
+  const image = page.locator(".hero-photo img");
+  await expect(image).toHaveAttribute("src", /upload\.wikimedia\.org\/wikipedia\/commons\/thumb/);
+  await expect.poll(() => image.evaluate((node) => node.complete && node.naturalWidth > 0), { timeout: 20000 }).toBe(true);
+});
+
+test("les anciennes URL d’information redirigent vers la page thématique correspondante", async ({ page }) => {
+  test.skip(Boolean(process.env.KITN_BASE_URL), "La production reste inchangée jusqu’à validation de la PR.");
+  const routes = [
+    ["mission", "/a-propos/"], ["methodologie", "/sources-methodologie/"],
+    ["conditions", "/conditions-utilisation/"], ["mentions", "/mentions-legales/"],
+    ["confidentialite", "/confidentialite/"], ["cookies", "/cookies/"], ["contact", "/contact/"]
+  ];
+  for (const [fragment, target] of routes) {
+    await page.goto("/pages/informations.html#" + fragment);
+    await expect(page).toHaveURL(new RegExp(target.replaceAll("/", "\\/") + "$"));
+  }
+});
+
+test("le sitemap référence les pages institutionnelles indépendantes", async ({ request }) => {
+  test.skip(Boolean(process.env.KITN_BASE_URL), "Le sitemap de la branche n'est pas encore publié en production.");
+  const response = await request.get("/sitemap.xml");
+  expect(response.status()).toBe(200);
+  const xml = await response.text();
+  for (const path of ["/", "/veille", "/etudes-recherche", "/maroc-en-chiffres", "/bibliotheque", "/concours-opportunites", "/a-propos/", "/confidentialite/", "/cookies/", "/conditions-utilisation/", "/mentions-legales/", "/sources-methodologie/", "/contact/"]) {
     expect(xml).toContain("https://kitn.pages.dev" + path);
   }
+  expect(xml).not.toContain("/pages/informations.html");
 });
-
 
 test("les avis de concours incomplets restent visibles et sont signalés dans le frontend principal", async ({ page }) => {
   test.skip(

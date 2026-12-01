@@ -50,10 +50,12 @@ test("interactive controls retain a visible keyboard focus indicator", () => {
   assert.match(rootCss, /outline:\s*3px solid #d8a35e/);
 });
 
-test("Astro pages preserve keyboard focus and reduced-motion preferences", () => {
+test("Astro pages preserve keyboard focus, skip navigation and reduced-motion preferences", () => {
   assert.match(astroLayout, /@media\s*\(prefers-reduced-motion:\s*reduce\)/);
   assert.match(astroLayout, /\.main-nav a:focus-visible/);
   assert.match(astroLayout, /\.lang-btn:focus-visible/);
+  assert.match(astroLayout, /class="skip-link" href="#main-content"/);
+  assert.match(astroLayout, /id="main-content" class="site-main" tabindex="-1"/);
 });
 
 test("Python bytecode and cache folders are ignored and never committed", () => {

@@ -28,9 +28,10 @@ const dateLabel = (raw, lang) => {
 const shortText = (value, limit = 170) => {
   const text = String(value || "").replace(/\s+/g, " ").trim();
   if (text.length <= limit) return text;
-  const cut = text.slice(0, limit - 1);
+  const cut = text.slice(0, limit);
   const boundary = cut.lastIndexOf(" ");
-  return (boundary > limit - 38 ? cut.slice(0, boundary) : cut).replace(/[\s.,;:!?…-]+$/u, "") + "…";
+  if (boundary < 1) return text;
+  return cut.slice(0, boundary).replace(/[\s.,;:!?…-]+$/u, "") + "…";
 };
 const itemSource = (item) => String(item?.source_nom || item?.revue_ou_institution || "").trim();
 const itemDate = (item, lang) => dateLabel(item?.date_publication, lang);
@@ -148,7 +149,7 @@ export function enhanceHomepage(options) {
   heading.innerHTML = '<div><span class="eyebrow">' + t("EXPLORER KITN", "استكشف KITN") + '</span><h2>' + t("Entrer dans les sujets", "اكتشف المواضيع") + '</h2></div><p>' + t("Cinq portes d’entrée, un seul fil de lecture.", "خمسة مداخل ضمن تجربة قراءة واحدة.") + '</p>';
   const controls = document.createElement("div");
   controls.className = "editorial-carousel-controls";
-  controls.innerHTML = '<button type="button" data-editorial-scroll="prev" aria-label="' + t("Précédent", "السابق") + '" disabled>←</button><span class="editorial-carousel-count" aria-live="polite">01 / 01</span><button type="button" data-editorial-scroll="next" aria-label="' + t("Suivant", "التالي") + '" disabled>→</button>';
+  controls.innerHTML = '<button type="button" data-editorial-scroll="prev" aria-label="' + t("Précédent", "السابق") + '" disabled>←</button><span class="editorial-carousel-count" aria-live="polite" hidden></span><button type="button" data-editorial-scroll="next" aria-label="' + t("Suivant", "التالي") + '" disabled>→</button>';
   heading.appendChild(controls);
   const track = document.createElement("div");
   track.className = "editorial-theme-grid";
@@ -166,16 +167,8 @@ export function enhanceHomepage(options) {
     const body = document.createElement("div"); body.className = "dossier-card-content";
     const title = document.createElement("h3"); title.textContent = shortText(item.titre_original, 96);
     body.appendChild(title);
-    const summary = shortText(item.resume, 118);
-    if (summary) { const p = document.createElement("p"); p.textContent = summary; body.appendChild(p); }
-    if (visual?.credit) { const photoCredit = document.createElement("small"); photoCredit.className = "dossier-photo-credit"; photoCredit.textContent = t("Photo : ", "الصورة: ") + visual.credit; body.appendChild(photoCredit); }
-    const meta = document.createElement("div"); meta.className = "dossier-meta";
-    const source = itemSource(item);
-    if (source) { const s = document.createElement("span"); s.textContent = source; meta.appendChild(s); }
-    const date = itemDate(item, lang);
-    if (date) { const time = document.createElement("time"); time.textContent = date; time.dateTime = String(item.date_publication).slice(0, 10); meta.appendChild(time); }
-    const action = document.createElement("button"); action.type = "button"; action.className = "dossier-open"; action.dataset.openHomeItem = getKey(item); action.textContent = t("Ouvrir le dossier →", "فتح الملف ←");
-    body.append(meta, action);
+    const action = document.createElement("button"); action.type = "button"; action.className = "dossier-open"; action.dataset.openHomeItem = getKey(item); action.textContent = t("Explorer →", "اكتشف ←");
+    body.appendChild(action);
     card.append(top, body);
     track.appendChild(card);
   });
@@ -183,28 +176,42 @@ export function enhanceHomepage(options) {
   const searchStrip = main.querySelector(".home-search-strip");
   (searchStrip || hero).insertAdjacentElement("afterend", dossier);
 
+  let activeCardIndex = 0;
+  const carouselCards = Array.from(track.querySelectorAll(".editorial-theme-card"));
   const updateCarousel = () => {
-    const max = Math.max(0, track.scrollWidth - track.clientWidth);
+    const trackRect = track.getBoundingClientRect();
     const rtl = getComputedStyle(track).direction === "rtl";
-    const offset = Math.abs(track.scrollLeft);
-    const firstCard = track.querySelector(".editorial-theme-card");
-    const step = firstCard ? firstCard.getBoundingClientRect().width + parseFloat(getComputedStyle(track).columnGap || "0") : track.clientWidth;
-    const current = Math.min(uniqueBySpace.length, Math.max(1, Math.round(offset / Math.max(1, step)) + 1));
+    const canScroll = track.scrollWidth > track.clientWidth + 4 && carouselCards.length > 1;
+    controls.hidden = !canScroll;
+    const count = controls.querySelector(".editorial-carousel-count");
+    if (count) {
+      count.hidden = !canScroll;
+      count.textContent = canScroll
+        ? String(activeCardIndex + 1).padStart(2, "0") + " / " + String(carouselCards.length).padStart(2, "0")
+        : "";
+    }
+    if (!canScroll) return;
+    activeCardIndex = carouselCards.reduce((bestIndex, card, index) => {
+      const rect = card.getBoundingClientRect();
+      const distance = rtl ? Math.abs(trackRect.right - rect.right) : Math.abs(rect.left - trackRect.left);
+      const bestRect = carouselCards[bestIndex].getBoundingClientRect();
+      const bestDistance = rtl ? Math.abs(trackRect.right - bestRect.right) : Math.abs(bestRect.left - trackRect.left);
+      return distance < bestDistance ? index : bestIndex;
+    }, 0);
     const prev = controls.querySelector('[data-editorial-scroll="prev"]');
     const next = controls.querySelector('[data-editorial-scroll="next"]');
-    if (prev) prev.disabled = offset <= 2;
-    if (next) next.disabled = offset >= max - 2;
-    const count = controls.querySelector(".editorial-carousel-count");
-    if (count) count.textContent = String(current).padStart(2, "0") + " / " + String(Math.max(1, uniqueBySpace.length)).padStart(2, "0");
+    if (prev) prev.disabled = activeCardIndex <= 0;
+    if (next) next.disabled = activeCardIndex >= carouselCards.length - 1;
   };
   controls.querySelectorAll("button").forEach((button) => button.addEventListener("click", () => {
-    const card = track.querySelector(".editorial-theme-card");
-    const step = card ? card.getBoundingClientRect().width + 18 : track.clientWidth * 0.8;
-    track.scrollBy({ left: (button.dataset.editorialScroll === "next" ? 1 : -1) * step * (isAr ? -1 : 1), behavior: "smooth" });
+    const direction = button.dataset.editorialScroll === "next" ? 1 : -1;
+    const targetIndex = Math.max(0, Math.min(carouselCards.length - 1, activeCardIndex + direction));
+    const target = carouselCards[targetIndex];
+    if (target) target.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "start" });
   }));
   track.addEventListener("scroll", updateCarousel, { passive: true });
   window.addEventListener("resize", updateCarousel);
-  requestAnimationFrame(updateCarousel);
+  requestAnimationFrame(() => requestAnimationFrame(updateCarousel));
 
   // Keep exactly three real publications; no decorative tags or empty metadata.
   const featuredGrid = main.querySelector(".home-featured-grid");
@@ -225,7 +232,7 @@ export function enhanceHomepage(options) {
       if (date) { const time = document.createElement("time"); time.dateTime = String(item.date_publication).slice(0, 10); time.textContent = date; meta.appendChild(time); }
       card.prepend(meta);
       const heading = card.querySelector("h3");
-      if (heading) heading.textContent = shortText(item.titre_original, 100);
+      if (heading) heading.textContent = item.titre_original || "";
       const paragraph = card.querySelector("p");
       if (paragraph) {
         const summary = shortText(item.resume, 150);

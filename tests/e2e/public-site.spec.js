@@ -71,7 +71,7 @@ test("la navigation desktop tient sur une seule ligne sans recouvrement", async 
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/");
   const links = page.locator("#main-nav > a.nav-link, #main-nav .nav-group-header > a.nav-link");
-  await expect(links).toHaveCount(7);
+  await expect(links).toHaveCount(6);
   const rows = await links.evaluateAll(elements => elements.map(element => Math.round(element.getBoundingClientRect().top)));
   expect(Math.max(...rows) - Math.min(...rows), "tous les liens principaux doivent rester sur la même ligne").toBeLessThanOrEqual(2);
 });
@@ -92,13 +92,23 @@ test("les liens de navigation principaux ouvrent réellement les rubriques", asy
     await expect(page).toHaveURL(new RegExp(path.replaceAll("/", "\\/") + "$"));
     await expect(page.locator("#app")).not.toBeEmpty();
   }
-  const globalSearchLink = page.locator('#main-nav a[data-home-search-link]');
-  await expect(globalSearchLink).toBeVisible();
-  await globalSearchLink.click();
+  await expect(page.locator(".home-search-strip")).toBeVisible();
   await expect(page.locator("#home-search-form")).toBeVisible();
-  await expect(page.locator("#search-input")).toBeFocused();
+  await expect(page.locator(".hero #home-search-form")).toHaveCount(0);
+  await expect(page.locator(".home-search-suggestion")).toHaveCount(5);
   await page.locator("#search-input").fill("budget");
   await expect(page.locator("#home-search-results")).toBeVisible();
+});
+
+
+test("les cinq espaces suivent l’ordre éditorial et les cartes À la une exposent leurs métadonnées", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator(".home-space-card")).toHaveCount(5);
+  const ids = await page.locator(".home-space-card").evaluateAll(cards => cards.map(card => card.getAttribute("data-space-id")));
+  expect(ids).toEqual(["chiffres", "veille", "science", "bibliotheque", "academy"]);
+  await expect(page.locator(".home-featured-card").first()).toBeVisible({ timeout: 15000 });
+  await expect(page.locator(".home-featured-card .home-featured-meta").first()).toBeVisible();
+  await expect(page.locator(".home-featured-card .home-featured-foot").first()).toBeVisible();
 });
 
 test("les sept rubriques institutionnelles disposent chacune de leur propre page", async ({ page }) => {

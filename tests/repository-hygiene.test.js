@@ -7,6 +7,8 @@ const rootHtml = readFileSync(new URL("../index.html", import.meta.url), "utf8")
 const astroLayout = readFileSync(new URL("../web/src/layouts/BaseLayout.astro", import.meta.url), "utf8");
 const ignore = readFileSync(new URL("../.gitignore", import.meta.url), "utf8");
 const rootCss = readFileSync(new URL("../src/style.css", import.meta.url), "utf8");
+const rootFavicon = readFileSync(new URL("../public/favicon.svg", import.meta.url), "utf8");
+const astroFavicon = readFileSync(new URL("../web/public/favicon.svg", import.meta.url), "utf8");
 
 test("Vite entry point exposes browser, favicon and social-sharing metadata", () => {
   for (const token of [
@@ -29,6 +31,11 @@ test("Astro pages expose page-specific Open Graph and Twitter metadata", () => {
     'name="theme-color"',
     'rel="icon"',
   ]) assert.ok(astroLayout.includes(token), `missing Astro metadata: ${token}`);
+});
+
+test("Vite and Astro publish the same branded favicon asset", () => {
+  assert.equal(astroFavicon, rootFavicon, "both builds must ship the same favicon");
+  assert.match(rootFavicon, /fill="#174b3a"/);
 });
 
 test("global reduced-motion preferences suppress long animations and smooth scrolling", () => {

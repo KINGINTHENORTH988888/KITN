@@ -503,3 +503,39 @@ body:has(.editorial-themes) { background: var(--kitn-paper); }
   .dossier-open, .home-featured-card, .home-featured-foot .link-btn,
   .home-guide-item, .footer-column a, .footer-column button { transition: none !important; transform: none !important; }
 }
+
+
+/* Shared alignment and tactile response for the live search/filter controls. */
+.editorial-themes, .home-discovery, .home-guides {
+  width: min(1240px, calc(100% - clamp(32px, 7vw, 112px)));
+  max-width: 1240px;
+  margin-inline: auto !important;
+}
+.home-search-results .filters-bar select,
+.home-search-results .filters-bar input,
+.home-search-results .filters-secondary .check-pill,
+.home-search-results button,
+.stats-filter-btn,
+.stats-view-tab,
+.competition-filters button,
+.tab-btn,
+.space-tab {
+  transition: color .18s ease, background-color .18s ease, border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+.home-search-results .filters-bar select:focus,
+.home-search-results .filters-bar input:focus {
+  outline: none;
+  border-color: #6f927d;
+  box-shadow: 0 0 0 3px rgba(20,54,43,.09);
+}
+.home-search-results .filters-secondary .check-pill:hover,
+.stats-filter-btn:hover,
+.stats-view-tab:hover,
+.competition-filters button:hover,
+.tab-btn:hover,
+.space-tab:hover { transform: translateY(-1px); }
+@media (max-width: 620px) {
+  .editorial-themes, .home-discovery, .home-guides {
+    width: calc(100% - 32px);
+  }
+}

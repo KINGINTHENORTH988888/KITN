@@ -30,7 +30,7 @@ const completeExcerpt = (value, limit = 220) => {
   if (!text) return "";
   const sentences = "Segmenter" in Intl
     ? Array.from(new Intl.Segmenter("fr", { granularity: "sentence" }).segment(text), part => part.segment.trim())
-    : text.split(/(?<!\\bM\\.)(?<!\\bMme\\.)(?<!\\bDr\\.)(?<=[.!?])\\s+(?=[A-ZÀ-ÖØ-Þ])/u).map(sentence => sentence.trim()).filter(sentence => /[.!?]["'»)]*$/.test(sentence));
+    : text.split(/(?<!\bM\.)(?<!\bMme\.)(?<!\bDr\.)(?<=[.!?])\\s+(?=[A-ZÀ-ÖØ-Þ])/u).map(sentence => sentence.trim()).filter(sentence => /[.!?]["'»)]*$/.test(sentence));
   return sentences.find(sentence => sentence.length > 0 && sentence.length <= limit) || "";
 };
 const ARCH_TITLES = {

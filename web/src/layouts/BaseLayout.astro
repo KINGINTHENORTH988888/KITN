@@ -4,7 +4,7 @@ import { UI_TEXT, type Lang } from '../lib/i18n';
 interface Props {
   title: string;
   description?: string;
-  activeNav?: 'home' | 'watch' | 'library' | 'studies' | 'numbers' | 'academy' | 'favorites';
+  activeNav?: 'home' | 'watch' | 'library' | 'studies' | 'numbers' | 'academy' | 'favorites' | 'search';
 }
 
 const {
@@ -73,6 +73,7 @@ const tAr = UI_TEXT.ar;
           <a href="/etudes-recherche" class={activeNav === 'studies' ? 'active' : ''} aria-current={activeNav === 'studies' ? 'page' : undefined} data-i18n="navStudies">{tFr.navStudies}</a>
           <a href="/maroc-en-chiffres" class={activeNav === 'numbers' ? 'active' : ''} aria-current={activeNav === 'numbers' ? 'page' : undefined} data-i18n="navNumbers">{tFr.navNumbers}</a>
           <a href="/concours-opportunites" class={activeNav === 'academy' ? 'active' : ''} aria-current={activeNav === 'academy' ? 'page' : undefined} data-i18n="navAcademy">{tFr.navAcademy}</a>
+          <a href="/recherche" class:list={[activeNav === 'search' && 'active', 'nav-search']} aria-current={activeNav === 'search' ? 'page' : undefined} data-fr="Recherche" data-ar="بحث">Recherche</a>
           <a href="/favoris" class:list={ [activeNav === 'favorites' && 'active', 'nav-utility'] } aria-current={activeNav === 'favorites' ? 'page' : undefined} data-i18n="navFavorites">{tFr.navFavorites}</a>
         </nav>
 
@@ -97,6 +98,7 @@ const tAr = UI_TEXT.ar;
           <a href="/etudes-recherche" data-i18n="navStudies">{tFr.navStudies}</a>
           <a href="/maroc-en-chiffres" data-i18n="navNumbers">{tFr.navNumbers}</a>
           <a href="/concours-opportunites" data-i18n="navAcademy">{tFr.navAcademy}</a>
+          <a href="/recherche" data-fr="Recherche" data-ar="بحث">Recherche</a>
           <a href="/favoris" data-i18n="navFavorites">{tFr.navFavorites}</a>
         </div>
       </div>
@@ -740,5 +742,11 @@ const tAr = UI_TEXT.ar;
       padding-inline: 0.78rem;
     }
   }
+
+
+  .main-nav a.nav-search { border:1px solid rgba(49,93,72,.22); color:#315d48; background:#f4f7f2; font-weight:700; }
+  .main-nav a.nav-search:hover,.main-nav a.nav-search.active { color:#fff; background:#315d48; border-color:#315d48; }
+  .main-nav a.nav-search::before { content:"⌕"; margin-inline-end:.35rem; font-size:1.1em; }
+  @media(max-width:760px) { .main-nav a.nav-search { margin-inline-start:.2rem; } }
 
 </style>

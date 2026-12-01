@@ -2486,14 +2486,24 @@ function render() {
       </div>
       <div class="home-featured-grid">
         ${homeFeaturedItems.map((item) => {
-          const summary = getLocalizedSummary(item).trim() || (lang === "ar"
+          const summary = (getLocalizedSummary(item).trim() || (lang === "ar"
             ? "بطاقة مرجعية تتيح الوصول إلى بيانات الوثيقة ومصدرها الأصلي."
-            : "Notice documentaire : consultez la fiche pour retrouver les références et la source du document.");
+            : "Notice documentaire : consultez la fiche pour retrouver les références et la source du document."))
+            .replace(/\s*\.{2,}\s*$/u, "")
+            .trim();
+          const excerptLimit = 180;
+          let excerpt = summary;
+          if (summary.length > excerptLimit) {
+            const candidate = summary.slice(0, excerptLimit - 1);
+            const wordBoundary = candidate.lastIndexOf(" ");
+            excerpt = candidate.slice(0, wordBoundary > excerptLimit - 45 ? wordBoundary : excerptLimit - 1)
+              .replace(/[\s.,;:!?…-]+$/u, "") + "…";
+          }
           return `
           <article class="home-featured-card">
             <span class="mini-label">${escapeHtml([spaces.find((space) => space.id === resolveItemSpace(item))?.label, formatDocType(item.type_document) || formatPole(item.pole)].filter(Boolean).join(" · ") || (lang === "ar" ? "منشور" : "Publication"))}</span>
             <h3>${escapeHtml(item.titre_original || "")}</h3>
-            <p>${escapeHtml(summary.slice(0, 180))}${summary.length > 180 ? "…" : ""}</p>
+            <p>${escapeHtml(excerpt)}</p>
             <button type="button" class="link-btn" data-open-home-item="${escapeHtml(getItemKey(item))}">${lang === "ar" ? "عرض المزيد" : "Afficher la suite"} →</button>
           </article>`;
         }).join("")}

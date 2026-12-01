@@ -125,7 +125,7 @@ test("l’accueil minimaliste conserve les publications réelles et réduit les 
   const summaries = await page.locator(".home-featured-card > p").allTextContents();
   expect(summaries.every(summary => summary.trim().length > 0)).toBe(true);
   expect(summaries.every(summary => !/\\.{2,}$/.test(summary.trim()))).toBe(true);
-  await expect(page.locator(".home-featured-card").first().locator("> p")).toHaveText("Le président du CESE a rendu visite au président de la Chambre des représentants le 26 novembre 2026.");
+  await expect(page.locator(".home-featured-card").first().locator("p").first()).toHaveText("Le président du CESE a rendu visite au président de la Chambre des représentants le 26 novembre 2026.");
   await expect(page.locator(".home-featured-all")).toBeVisible();
   await expect(page.locator(".dossier-card-content p, .dossier-meta, .dossier-photo-credit")).toHaveCount(0);
   const archTitles = await page.locator(".dossier-card-content h3").allTextContents();

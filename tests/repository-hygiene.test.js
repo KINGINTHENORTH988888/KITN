@@ -43,9 +43,9 @@ test("cover visuals validate HTTPS URLs and escape every URL-bearing HTML attrib
   assert.match(main, /const imageUrl = isSafeHttpUrl\(visual\.src\) \? escapeHtml\(visual\.src\) : ""/);
   assert.match(main, /const creditUrl = isSafeHttpUrl\(visual\.url\) \? escapeHtml\(visual\.url\) : ""/);
   assert.match(main, /const licenseUrl = isSafeHttpUrl\(visual\.licenseUrl\) \? escapeHtml\(visual\.licenseUrl\) : ""/);
-  assert.match(main, /src="\\\$\{imageUrl\}"/);
-  assert.match(main, /href="\\\$\{creditUrl\}"/);
-  assert.match(main, /href="\\\$\{licenseUrl\}"/);
+  assert.ok(main.includes('src="${imageUrl}"'));
+  assert.ok(main.includes('href="${creditUrl}"'));
+  assert.ok(main.includes('href="${licenseUrl}"'));
   assert.match(main, /target="_blank" rel="noopener noreferrer"/);
 });
 

@@ -10,6 +10,7 @@ const spaces = [
 ];
 
 test("les métadonnées sociales et le favicon sont servis par la build Vite", async ({ page, request }) => {
+  test.skip(Boolean(process.env.KITN_BASE_URL), "La production reste volontairement inchangée ; vérifier les métadonnées sur la build de la branche.");
   await page.goto("/");
   await expect(page.locator('meta[property="og:site_name"]')).toHaveAttribute("content", "KITN");
   await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute("content", "summary");
@@ -20,6 +21,7 @@ test("les métadonnées sociales et le favicon sont servis par la build Vite", a
 });
 
 test("le lien d'évitement Vite fonctionne au clavier", async ({ page }) => {
+  test.skip(Boolean(process.env.KITN_BASE_URL), "La production reste volontairement inchangée ; vérifier le lien d'évitement sur la build de la branche.");
   await page.goto("/");
   const skip = page.locator(".skip-link");
   await page.keyboard.press("Tab");

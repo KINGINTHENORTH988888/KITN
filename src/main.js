@@ -2014,7 +2014,7 @@ function render() {
     if (itemSpace === "veille") return isStrategicWatchItem(it);
     return true;
   });
-  const homeFeaturedItems = getHomeFeaturedItems(visibleItems.filter((it) => resolveItemSpace(it) !== "academy" && (resolveItemSpace(it) !== "veille" || isStrategicWatchItem(it)) && (lang === "ar" ? it.langue_originale === "ar" : it.langue_originale === "fr")), { getSpace: resolveItemSpace, getKey: getItemKey, limit: 10 });
+  const homeFeaturedItems = getHomeFeaturedItems(publicVisibleItems.filter((it) => resolveItemSpace(it) !== "veille" || isStrategicWatchItem(it)).filter((it) => (lang === "ar" ? it.langue_originale === "ar" : it.langue_originale === "fr") || resolveItemSpace(it) === "academy"), { getSpace: resolveItemSpace, getKey: getItemKey, limit: 12 });
   const scienceCount = countVisibleItemsForSpace(visibleItems, { space: "science", getSpace: resolveItemSpace, isInLanguage: isInInterfaceLanguage });
   const statsCount = visibleItems.filter((it) => resolveItemSpace(it) === "chiffres").length;
   const libraryCount = visibleItems.filter((it) => resolveItemSpace(it) === "bibliotheque" && isInInterfaceLanguage(it)).length;

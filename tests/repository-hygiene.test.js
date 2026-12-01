@@ -38,6 +38,17 @@ test("Vite and Astro publish the same branded favicon asset", () => {
   assert.match(rootFavicon, /fill="#174b3a"/);
 });
 
+test("cover visuals validate HTTPS URLs and escape every URL-bearing HTML attribute", () => {
+  const main = readFileSync(new URL("../src/main.js", import.meta.url), "utf8");
+  assert.match(main, /const imageUrl = isSafeHttpUrl\(visual\.src\) \? escapeHtml\(visual\.src\) : ""/);
+  assert.match(main, /const creditUrl = isSafeHttpUrl\(visual\.url\) \? escapeHtml\(visual\.url\) : ""/);
+  assert.match(main, /const licenseUrl = isSafeHttpUrl\(visual\.licenseUrl\) \? escapeHtml\(visual\.licenseUrl\) : ""/);
+  assert.match(main, /src="\\\$\{imageUrl\}"/);
+  assert.match(main, /href="\\\$\{creditUrl\}"/);
+  assert.match(main, /href="\\\$\{licenseUrl\}"/);
+  assert.match(main, /target="_blank" rel="noopener noreferrer"/);
+});
+
 test("global reduced-motion preferences suppress long animations and smooth scrolling", () => {
   assert.match(rootCss, /@media\s*\(prefers-reduced-motion:\s*reduce\)/);
   assert.match(rootCss, /animation-duration:\s*\.01ms\s*!important/);

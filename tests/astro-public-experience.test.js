@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 
 const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
 
-const [home, watch, research, regional] = await Promise.all([
+const [home, watch, research, regional, search, layout] = await Promise.all([
   read("../web/src/pages/index.astro"),
   read("../web/src/pages/veille.astro"),
   read("../web/src/pages/etudes-recherche.astro"),
@@ -40,4 +40,16 @@ test("regional statistics dashboard reports only regional series and localizes q
   assert.match(regional, /دلالة إحصائية متوسطة/);
   assert.match(regional, /data-ar=\{item\.unit_ar \|\| item\.unit_fr\}/);
   assert.doesNotMatch(regional, /<strong>\{dataset\.series_count\}<\/strong>/);
+});
+
+test("global document search exposes safe, bilingual filters and verified public records", () => {
+  assert.match(layout, /href="\\/recherche"/);
+  assert.match(search, /fetch\\('\/data\/index\/search-index\\.json'/);
+  assert.match(search, /isPubliclyVisibleItem/);
+  for (const id of ["global-query", "search-pole", "search-type", "search-language", "search-year", "search-sort"]) {
+    assert.ok(search.includes(`id="${id}"`), `missing search control: ${id}`);
+  }
+  assert.match(search, /encodeURIComponent\(item\.id\)/);
+  assert.match(search, /textContent = item\.titre_original/);
+  assert.doesNotMatch(search, /innerHTML/);
 });

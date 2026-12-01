@@ -1,0 +1,298 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { DOC_TYPE_LABELS, POLE_LABELS } from '../lib/i18n';
+
+const query = Astro.url.searchParams.get('q') || '';
+---
+
+<BaseLayout title="Recherche" activeNav="search" description="Rechercher dans les publications, rapports, études et ressources documentaires de KITN.">
+  <section class="search-intro">
+    <span class="eyebrow" data-fr="EXPLORER LE FONDS DOCUMENTAIRE" data-ar="استكشف الرصيد الوثائقي">EXPLORER LE FONDS DOCUMENTAIRE</span>
+    <h1 data-fr="Recherche documentaire" data-ar="البحث الوثائقي">Recherche documentaire</h1>
+    <p data-fr="Retrouvez les publications, rapports, études et ressources consacrés au Maroc. Affinez les résultats par domaine, type de document, langue ou année." data-ar="اعثر على المنشورات والتقارير والدراسات والموارد المتعلقة بالمغرب. قم بتصفية النتائج حسب المجال ونوع الوثيقة واللغة والسنة.">Retrouvez les publications, rapports, études et ressources consacrés au Maroc. Affinez les résultats par domaine, type de document, langue ou année.</p>
+  </section>
+
+  <section id="search-page" class="search-workspace" data-poles={JSON.stringify(POLE_LABELS)} data-types={JSON.stringify(DOC_TYPE_LABELS)}>
+    <form id="global-search-form" class="search-form card" role="search">
+      <label class="search-main-field" for="global-query">
+        <span data-fr="Que souhaitez-vous trouver ?" data-ar="ما الذي تبحث عنه؟">Que souhaitez-vous trouver ?</span>
+        <input id="global-query" name="q" type="search" value={query} placeholder="Titre, thème, auteur, institution, mot-clé…" autocomplete="off" />
+      </label>
+      <button class="btn-primary" type="submit" data-fr="Rechercher" data-ar="بحث">Rechercher</button>
+    </form>
+
+    <div class="search-filter-panel card" aria-label="Filtres de recherche">
+      <div class="search-filter-heading">
+        <strong data-fr="Affiner les résultats" data-ar="تصفية النتائج">Affiner les résultats</strong>
+        <button type="button" id="clear-search-filters" class="filter-reset" data-fr="Effacer les filtres" data-ar="مسح عوامل التصفية">Effacer les filtres</button>
+      </div>
+      <div class="search-filters">
+        <label>
+          <span data-fr="Domaine" data-ar="المجال">Domaine</span>
+          <select id="search-pole">
+            <option value="" data-fr="Tous les domaines" data-ar="جميع المجالات">Tous les domaines</option>
+            {Object.entries(POLE_LABELS).map(([key, labels]) => <option value={key} data-fr={labels.fr} data-ar={labels.ar}>{labels.fr}</option>)}
+          </select>
+        </label>
+        <label>
+          <span data-fr="Type de document" data-ar="نوع الوثيقة">Type de document</span>
+          <select id="search-type">
+            <option value="" data-fr="Tous les types" data-ar="جميع الأنواع">Tous les types</option>
+            {Object.entries(DOC_TYPE_LABELS).map(([key, labels]) => <option value={key} data-fr={labels.fr} data-ar={labels.ar}>{labels.fr}</option>)}
+          </select>
+        </label>
+        <label>
+          <span data-fr="Langue du document" data-ar="لغة الوثيقة">Langue du document</span>
+          <select id="search-language">
+            <option value="" data-fr="Toutes les langues" data-ar="جميع اللغات">Toutes les langues</option>
+            <option value="fr">Français</option>
+            <option value="ar">العربية</option>
+          </select>
+        </label>
+        <label>
+          <span data-fr="Année de publication" data-ar="سنة النشر">Année de publication</span>
+          <select id="search-year">
+            <option value="" data-fr="Toutes les années" data-ar="جميع السنوات">Toutes les années</option>
+          </select>
+        </label>
+      </div>
+    </div>
+
+    <div class="search-results-head">
+      <p id="search-count" role="status" aria-live="polite" aria-atomic="true" data-fr="Chargement du catalogue…" data-ar="جارٍ تحميل الفهرس…">Chargement du catalogue…</p>
+      <label class="search-sort">
+        <span data-fr="Trier par" data-ar="ترتيب حسب">Trier par</span>
+        <select id="search-sort">
+          <option value="relevance" data-fr="Pertinence" data-ar="الصلة">Pertinence</option>
+          <option value="recent" data-fr="Date de publication" data-ar="تاريخ النشر">Date de publication</option>
+        </select>
+      </label>
+    </div>
+
+    <div id="search-results" class="search-results" aria-live="polite" aria-busy="true"></div>
+  </section>
+</BaseLayout>
+
+<script>
+  import { isPubliclyVisibleItem } from '../lib/public-visibility.js';
+
+  type SearchItem = {
+    id: string;
+    titre_original?: string;
+    auteurs?: string[] | string;
+    date_publication?: string;
+    langue_originale?: string;
+    source_nom?: string;
+    type_document?: string;
+    pole?: string;
+    score_pertinence?: number;
+    resume?: string;
+  };
+
+  const root = document.getElementById('search-page');
+  const form = document.getElementById('global-search-form') as HTMLFormElement | null;
+  const queryInput = document.getElementById('global-query') as HTMLInputElement | null;
+  const poleSelect = document.getElementById('search-pole') as HTMLSelectElement | null;
+  const typeSelect = document.getElementById('search-type') as HTMLSelectElement | null;
+  const languageSelect = document.getElementById('search-language') as HTMLSelectElement | null;
+  const yearSelect = document.getElementById('search-year') as HTMLSelectElement | null;
+  const sortSelect = document.getElementById('search-sort') as HTMLSelectElement | null;
+  const count = document.getElementById('search-count');
+  const results = document.getElementById('search-results');
+  const reset = document.getElementById('clear-search-filters');
+  const poleLabels = JSON.parse(root?.getAttribute('data-poles') || '{}');
+  const typeLabels = JSON.parse(root?.getAttribute('data-types') || '{}');
+  const params = new URLSearchParams(window.location.search);
+  let allItems: SearchItem[] = [];
+
+  const getLang = () => document.documentElement.getAttribute('data-lang') === 'ar' ? 'ar' : 'fr';
+  const localized = (fr: string, ar: string) => getLang() === 'ar' ? ar : fr;
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Casablanca', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+
+  function visible(item: SearchItem) {
+    if (!isPubliclyVisibleItem(item, today)) return false;
+    return ['fr', 'ar'].includes(String(item.langue_originale || ''));
+  }
+
+  function updateYears() {
+    if (!yearSelect) return;
+    const years = [...new Set(allItems.map((item) => String(item.date_publication || '').slice(0, 4)).filter((year) => /^\\d{4}$/.test(year)))].sort().reverse();
+    for (const year of years) {
+      const option = document.createElement('option');
+      option.value = year;
+      option.textContent = year;
+      yearSelect.append(option);
+    }
+  }
+
+  function appendText(parent: HTMLElement, tag: string, className: string, value: string) {
+    const element = document.createElement(tag);
+    element.className = className;
+    element.textContent = value;
+    parent.append(element);
+    return element;
+  }
+
+  function render() {
+    if (!results || !count) return;
+    const query = (queryInput?.value || '').trim().toLocaleLowerCase();
+    const pole = poleSelect?.value || '';
+    const type = typeSelect?.value || '';
+    const language = languageSelect?.value || '';
+    const year = yearSelect?.value || '';
+    const sort = sortSelect?.value || 'relevance';
+
+    const filtered = allItems.filter((item) => {
+      if (pole && item.pole !== pole) return false;
+      if (type && item.type_document !== type) return false;
+      if (language && item.langue_originale !== language) return false;
+      if (year && !String(item.date_publication || '').startsWith(year)) return false;
+      if (!query) return true;
+      const authors = Array.isArray(item.auteurs) ? item.auteurs.join(' ') : String(item.auteurs || '');
+      const haystack = [item.titre_original, item.resume, item.source_nom, authors, item.pole, item.type_document].filter(Boolean).join(' ').toLocaleLowerCase();
+      return haystack.includes(query);
+    });
+
+    filtered.sort((a, b) => {
+      if (sort === 'recent') return String(b.date_publication || '').localeCompare(String(a.date_publication || ''));
+      return (Number(b.score_pertinence) || 0) - (Number(a.score_pertinence) || 0);
+    });
+
+    count.textContent = localized(
+      filtered.length + (filtered.length > 1 ? ' résultat(s)' : ' résultat'),
+      filtered.length + ' نتيجة'
+    );
+    results.replaceChildren();
+
+    if (!filtered.length) {
+      const empty = document.createElement('div');
+      empty.className = 'card search-empty';
+      appendText(empty, 'h2', '', localized('Aucun document trouvé', 'لم يتم العثور على وثائق'));
+      appendText(empty, 'p', '', localized('Essayez un autre terme ou retirez un ou plusieurs filtres.', 'جرّب كلمة أخرى أو أزل بعض عوامل التصفية.'));
+      results.append(empty);
+      return;
+    }
+
+    const fragment = document.createDocumentFragment();
+    for (const item of filtered.slice(0, 80)) {
+      const card = document.createElement('article');
+      card.className = 'card search-result-card';
+      card.dataset.contentLang = item.langue_originale || 'unknown';
+      const badges = document.createElement('div');
+      badges.className = 'search-result-badges';
+      appendText(badges, 'span', 'badge', poleLabels[item.pole]?.[getLang()] || item.pole || localized('Domaine non précisé', 'مجال غير محدد'));
+      appendText(badges, 'span', 'badge badge-type', typeLabels[item.type_document]?.[getLang()] || item.type_document || localized('Type non précisé', 'نوع غير محدد'));
+      card.append(badges);
+      const title = document.createElement('h2');
+      const link = document.createElement('a');
+      link.href = '/fiche?id=' + encodeURIComponent(item.id);
+      link.textContent = item.titre_original || localized('Document sans titre', 'وثيقة بدون عنوان');
+      title.append(link);
+      card.append(title);
+      const meta = [item.source_nom, item.date_publication, String(item.langue_originale || '').toUpperCase()].filter(Boolean).join(' · ');
+      appendText(card, 'p', 'search-result-meta', meta);
+      if (item.resume) appendText(card, 'p', 'search-result-summary', item.resume.length > 280 ? item.resume.slice(0, 280) + '…' : item.resume);
+      appendText(card, 'a', 'search-result-link', localized('Consulter la fiche ↗', 'عرض البطاقة ↗')).setAttribute('href', '/fiche?id=' + encodeURIComponent(item.id));
+      fragment.append(card);
+    }
+    results.append(fragment);
+    if (filtered.length > 80) {
+      appendText(results, 'p', 'search-limit-note', localized('Les 80 premiers résultats sont affichés. Affinez votre recherche pour réduire la liste.', 'يتم عرض أول 80 نتيجة. استخدم عوامل التصفية لتضييق البحث.'));
+    }
+  }
+
+  async function initialize() {
+    try {
+      const response = await fetch('/data/index/search-index.json', { headers: { Accept: 'application/json' } });
+      if (!response.ok) throw new Error('Catalogue indisponible');
+      const payload = await response.json();
+      allItems = (Array.isArray(payload.items) ? payload.items : []).filter(visible);
+      updateYears();
+      if (queryInput) queryInput.value = params.get('q') || '';
+      if (count) count.textContent = localized(allItems.length + ' documents disponibles', allItems.length + ' وثيقة متاحة');
+      if (results) results.setAttribute('aria-busy', 'false');
+      render();
+    } catch {
+      if (count) count.textContent = localized('Catalogue momentanément indisponible', 'الفهرس غير متاح مؤقتاً');
+      if (results) {
+        results.setAttribute('aria-busy', 'false');
+        const error = document.createElement('div');
+        error.className = 'card search-empty';
+        appendText(error, 'h2', '', localized('Impossible de charger les ressources', 'تعذر تحميل الموارد'));
+        appendText(error, 'p', '', localized('Réessayez dans quelques instants ou consultez directement la veille.', 'حاول مرة أخرى بعد قليل أو تصفح قسم الرصد مباشرة.'));
+        const link = document.createElement('a');
+        link.href = '/veille';
+        link.textContent = localized('Accéder à la veille ↗', 'الانتقال إلى الرصد ↗');
+        error.append(link);
+        results.append(error);
+      }
+    }
+  }
+
+  form?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const next = new URL(window.location.href);
+    if (queryInput?.value.trim()) next.searchParams.set('q', queryInput.value.trim());
+    else next.searchParams.delete('q');
+    window.history.replaceState({}, '', next);
+    render();
+  });
+  queryInput?.addEventListener('input', render);
+  [poleSelect, typeSelect, languageSelect, yearSelect, sortSelect].forEach((control) => control?.addEventListener('change', render));
+  reset?.addEventListener('click', () => {
+    if (poleSelect) poleSelect.value = '';
+    if (typeSelect) typeSelect.value = '';
+    if (languageSelect) languageSelect.value = '';
+    if (yearSelect) yearSelect.value = '';
+    if (sortSelect) sortSelect.value = 'relevance';
+    if (queryInput) queryInput.value = '';
+    const next = new URL(window.location.href);
+    next.searchParams.delete('q');
+    window.history.replaceState({}, '', next);
+    render();
+  });
+  window.addEventListener('kitn:lang-change', render);
+  initialize();
+</script>
+
+<style>
+  .search-intro { max-width:850px; margin:0 auto 1.5rem; text-align:center; }
+  .eyebrow { color:#8a704f; font-size:.72rem; font-weight:850; letter-spacing:.14em; }
+  .search-intro h1 { margin:.35rem 0 .55rem; color:#183b2c; font-size:clamp(2rem,4vw,3.1rem); letter-spacing:-.05em; }
+  .search-intro p { margin:0 auto; max-width:68ch; color:var(--muted); line-height:1.75; }
+  .search-workspace { max-width:1120px; margin-inline:auto; }
+  .search-form { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:end; gap:1rem; margin-bottom:1rem; padding:1.2rem; }
+  .search-main-field,.search-filters label { display:flex; flex-direction:column; gap:.45rem; min-width:0; font-size:.84rem; font-weight:700; }
+  .search-main-field input,.search-filters select { width:100%; min-width:0; min-height:48px; padding:.7rem .85rem; border:1px solid var(--border); border-radius:12px; background:#fff; color:var(--text); font:inherit; font-weight:500; }
+  .search-main-field input:focus,.search-filters select:focus { outline:3px solid rgba(49,93,72,.18); border-color:#315d48; }
+  .search-filter-panel { margin-bottom:1.2rem; padding:1.1rem 1.2rem; }
+  .search-filter-heading { display:flex; align-items:center; justify-content:space-between; gap:1rem; margin-bottom:.9rem; }
+  .filter-reset { border:0; background:transparent; color:#315d48; font:inherit; font-size:.82rem; font-weight:750; cursor:pointer; }
+  .search-filters { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.8rem; }
+  .search-results-head { display:flex; align-items:center; justify-content:space-between; gap:1rem; margin:1rem 0; }
+  .search-results-head p { margin:0; color:var(--muted); font-size:.88rem; font-weight:700; }
+  .search-sort { display:flex; align-items:center; gap:.5rem; color:var(--muted); font-size:.8rem; }
+  .search-sort select { min-height:38px; padding:.35rem .6rem; border:1px solid var(--border); border-radius:9px; background:#fff; color:var(--text); }
+  .search-results { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; }
+  .search-result-card { display:flex; flex-direction:column; align-items:flex-start; gap:.7rem; min-width:0; padding:1.15rem; }
+  .search-result-badges { display:flex; flex-wrap:wrap; gap:.4rem; }
+  .badge-type { background:#f4f0e8; color:#705c3d; }
+  .search-result-card h2 { margin:0; font-size:1.02rem; line-height:1.5; overflow-wrap:anywhere; }
+  .search-result-card h2 a:hover { color:#315d48; }
+  .search-result-meta { margin:0; color:var(--muted); font-size:.78rem; }
+  .search-result-summary { margin:0; color:#475569; font-size:.86rem; line-height:1.65; }
+  .search-result-link { margin-top:auto; color:#315d48; font-size:.82rem; font-weight:800; }
+  .search-empty { grid-column:1/-1; padding:1.5rem; }
+  .search-empty h2 { margin:0 0 .35rem; font-size:1.15rem; }
+  .search-empty p { margin:0 0 .8rem; color:var(--muted); }
+  .search-limit-note { grid-column:1/-1; margin:.2rem 0; color:var(--muted); font-size:.82rem; }
+  @media(max-width:850px) { .search-filters { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+  @media(max-width:600px) {
+    .search-intro { text-align:start; }
+    .search-form { grid-template-columns:1fr; }
+    .search-form button { width:100%; }
+    .search-filters,.search-results { grid-template-columns:1fr; }
+    .search-results-head { align-items:flex-start; flex-direction:column; }
+    .search-sort { width:100%; justify-content:space-between; }
+  }
+</style>

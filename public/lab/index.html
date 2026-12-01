@@ -477,7 +477,7 @@
           link.target="_blank";
           link.rel="noopener noreferrer";
           const heading=document.createElement("h3");
-          heading.textContent=String(item.titre_original||"Publication sans titre").replace(/\\bmedecin\\b/gi,"médecin").replace(/\\bechelle\\b/gi,"échelle");
+          heading.textContent=String(item.titre_original||"Publication sans titre").replace(/\bmedecin\b/gi,"médecin").replace(/\bechelle\b/gi,"échelle");
           link.append(heading);
           const status=document.createElement("div");
           status.className="story-source";

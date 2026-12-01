@@ -42,6 +42,16 @@ test("le formulaire rejette une origine externe", async () => {
   assert.equal(response.status, 403);
 });
 
+test("le formulaire rejette les charges JSON qui ne sont pas des objets", async () => {
+  const request = new Request(origin + "/api/contact", {
+    method: "POST",
+    headers: { Origin: origin, "Content-Type": "application/json" },
+    body: "null"
+  });
+  const response = await onRequestPost({ request, env: configuredEnv() });
+  assert.equal(response.status, 400);
+});
+
 test("le formulaire bloque le honeypot anti-spam", async () => {
   const payload = validPayload();
   payload.website = "spam";

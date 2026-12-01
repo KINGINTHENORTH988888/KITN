@@ -84,7 +84,7 @@ export function enhanceHomepage(options) {
     ).join("");
     bottom.appendChild(nav);
     const heroNote = hero.querySelector(".hero-note");
-    (heroNote || hero).insertAdjacentElement("afterend", bottom);
+    hero.appendChild(bottom);
     const activate = (index) => {
       const chapter = chaptersData[index];
       if (!chapter) return;

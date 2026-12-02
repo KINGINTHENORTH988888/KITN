@@ -1915,13 +1915,12 @@ function render() {
   app.innerHTML = `
     <a class="skip-link" href="#main-content">${lang === "ar" ? "انتقل إلى المحتوى الرئيسي" : "Aller au contenu principal"}</a>
     <header class="topbar">
-      <a href="/" class="brand" id="brand-home" data-space-id="all">
-        <span class="brand-mark">K</span>
-        <span class="brand-name">KITN<span class="brand-dot">.</span></span>
-        <span class="brand-author">by Hamza</span>
+      <a href="/" class="brand" id="brand-home" data-space-id="all" aria-label="KITN — accueil">
+        <span class="brand-mark">K</span><span class="brand-name">KITN<span class="brand-dot">.</span></span>
+        <span class="brand-edition">MOROCCO / PERSPECTIVES</span>
       </a>
       <nav class="nav ${mobileMenuOpen ? "is-open" : ""}" id="main-nav" aria-label="${lang === "ar" ? "التنقل الرئيسي" : "Navigation principale"}">
-        <a class="nav-link ${activeSpace === "all" ? "is-active" : ""}" href="/" data-space-id="all">${lang === "ar" ? "الرئيسية" : "Accueil"}</a>
+        <a class="nav-link ${activeSpace === "all" ? "is-active" : ""}" href="/" data-space-id="all">${lang === "ar" ? "الرئيسية" : "Découvrir"}</a>
         <div class="nav-group ${mobileOpenSubmenu === "chiffres" ? "is-open" : ""}">
           <div class="nav-group-header">
             <a class="nav-link nav-parent ${activeSpace === "chiffres" ? "is-active" : ""}" href="/maroc-en-chiffres" data-space-id="chiffres">${lang === "ar" ? "المغرب بالأرقام" : "Maroc en chiffres"}</a>
@@ -1968,113 +1967,43 @@ function render() {
     <main id="main-content" tabindex="-1">
     ${activeArticleItem ? renderArticlePage(activeArticleItem) : ""}
     ${!isDedicatedSpace ? `
-      <section class="hero">
-        <div class="hero-orb orb-one"></div>
-        <div>
-          <span class="eyebrow"><span class="eyebrow-dot"></span>${c.eyebrow}</span>
-          <h1>${c.heroTitle}</h1>
-          <p class="hero-intro">${c.heroIntro}</p>
-          <div class="hero-actions">
-            <button type="button" class="btn primary" data-space-id="chiffres">${c.heroPrimary}</button>
-            <button type="button" class="text-link" data-space-id="veille">${c.heroSecondary}</button>
-          </div>
-          <div class="hero-note">
-            <span class="note-line"></span>
-            <span>${c.heroNote}</span>
-          </div>
+      <section class="world-hero" aria-label="${lang === "ar" ? "اكتشف المغرب" : "Découvrir le Maroc"}">
+        <div class="world-hero-image" aria-hidden="true"></div><div class="world-hero-shade" aria-hidden="true"></div>
+        <div class="world-hero-meta"><span>31°37′ N — 7°59′ W</span><span>ROYAUME DU MAROC</span></div>
+        <div class="world-hero-content">
+          <p class="world-eyebrow"><i></i>${lang === "ar" ? "بلد واحد. آفاق لا محدودة." : "UN PAYS. MILLE PERSPECTIVES."}</p>
+          <h1>${lang === "ar" ? "المغرب،<br><em>أبعد من المألوف.</em>" : "Morocco,<br><em>beyond the ordinary.</em>"}</h1>
+          <p class="world-intro">${lang === "ar" ? "اقرأ بلداً بكل أبعاده: مجالاته ومؤسساته وتحولاته وآفاقه." : "Lire un pays dans toute sa profondeur. Ses territoires, ses institutions, ses mutations et ses horizons."}</p>
+          <div class="world-actions"><button type="button" class="world-primary" data-space-id="veille">${lang === "ar" ? "اكتشف المرصد" : "Entrer dans l’observatoire"} <span>↗</span></button><a href="#world-explore" class="world-secondary">${lang === "ar" ? "استكشف المغرب" : "Explorer le Maroc"} <span>↓</span></a></div>
         </div>
-
-        <div class="hero-art">
-          <figure class="hero-photo">
-            <img
-              src="https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/Bab_Bou_Jeloud_4.jpg/1280px-Bab_Bou_Jeloud_4.jpg"
-              alt="${lang === "ar" ? "باب بوجلود، أحد أشهر أبواب المدينة العتيقة بفاس" : "Bab Boujloud, porte emblématique de la médina de Fès"}"
-              fetchpriority="high"
-              decoding="async"
-            />
-            <figcaption>
-              <span>${lang === "ar" ? "فاس · باب بوجلود" : "Fès · Bab Boujloud"}</span>
-              <a href="https://commons.wikimedia.org/wiki/File:Bab_Bou_Jeloud_4.jpg" target="_blank" rel="noopener noreferrer">Marokistorique · Wikimedia Commons · CC0</a>
-            </figcaption>
-          </figure>
-          <div class="floating-chip">${c.chip}</div>
-        </div>
+        <div class="world-hero-caption"><span>01 — 06 / LES GRANDES PERSPECTIVES</span><span>${lang === "ar" ? "فاس · باب بوجلود" : "FÈS · BAB BOUJLOUD"} · <a href="https://commons.wikimedia.org/wiki/File:Bab_Bou_Jeloud_4.jpg" target="_blank" rel="noopener noreferrer">WIKIMEDIA COMMONS / CC0</a></span></div>
       </section>
 
-      <section class="section" id="portal-hub">
-        <div class="section-head">
-          <div>
-            <span class="eyebrow">${escapeHtml(c.hubTitle)}</span>
-            <h2>${escapeHtml(c.hubTitle)}</h2>
-          </div>
-          <p>${escapeHtml(c.hubSub)}</p>
-        </div>
-
-        <div class="principles-grid">
-          <div class="principle-card is-active">
-            <span>${publicVisibleItems.length}</span>
-            <h3>${escapeHtml(c.statTotal)}</h3>
-          </div>
-          <div class="principle-card">
-            <span>${scienceCount}</span>
-            <h3>${escapeHtml(c.statScience)}</h3>
-          </div>
-          <div class="principle-card">
-            <span>${statsCount}</span>
-            <h3>${escapeHtml(c.statStats)}</h3>
-          </div>
-          <div class="principle-card">
-            <span>${libraryCount}</span>
-            <h3>${escapeHtml(c.statLibrary)}</h3>
-          </div>
-          <div class="principle-card">
-            <span>${watchCount}</span>
-            <h3>${escapeHtml(c.statWatch)}</h3>
-          </div>
-        </div>
-
-        <div class="themes-grid">
-          ${hubCards.map((sp) => `
-            <div class="theme-card ${activeSpace === sp.id ? "is-active" : ""}">
-              <h3>${escapeHtml(sp.label)}</h3>
-              <button type="button" class="link-btn" data-jump-space="${sp.id}">${escapeHtml(c.openSpaceBtn)}</button>
-            </div>
-          `).join("")}
+      <section class="world-explore" id="world-explore">
+        <div class="world-section-kicker">02 / ${lang === "ar" ? "استكشف المغرب" : "EXPLORER LE MAROC"}</div>
+        <div class="world-section-heading"><h2>${lang === "ar" ? "ست زوايا.<br><em>رؤية واحدة.</em>" : "Six regards.<br><em>Une même ambition.</em>"}</h2><p>${lang === "ar" ? "ستة مجالات تحليل متكاملة لفهم التوازنات الكبرى والتحولات التي يعرفها المغرب." : "Six champs d’analyse complémentaires pour comprendre les grands équilibres et les transformations du Royaume."}</p></div>
+        <div class="world-pole-grid">
+          ${Object.entries(POLE_LABELS[lang]).map(([key,label],i) => {
+            const count = indexItems.filter((item) => item.pole === key && !isFutureDate(item)).length;
+            const photos = [
+              "https://images.pexels.com/photos/35839272/pexels-photo-35839272/free-photo-of-hassan-tower-in-rabat-morocco-with-architectural-details.jpeg?auto=compress&cs=tinysrgb&w=900",
+              "https://images.pexels.com/photos/37401852/pexels-photo-37401852/free-photo-of-breathtaking-landscape-of-the-atlas-mountains-morocco.jpeg?auto=compress&cs=tinysrgb&w=900",
+              "https://images.pexels.com/photos/37401852/pexels-photo-37401852/free-photo-of-breathtaking-landscape-of-the-atlas-mountains-morocco.jpeg?auto=compress&cs=tinysrgb&w=900",
+              "https://images.pexels.com/photos/35839272/pexels-photo-35839272/free-photo-of-hassan-tower-in-rabat-morocco-with-architectural-details.jpeg?auto=compress&cs=tinysrgb&w=900",
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/8/88/Moroccan_Parliament_Building.jpg/1280px-Moroccan_Parliament_Building.jpg",
+              "https://images.pexels.com/photos/6550123/pexels-photo-6550123.jpeg?auto=compress&cs=tinysrgb&w=900"
+            ];
+            return `<button type="button" class="world-pole-card" data-space-id="veille" data-pole-shortcut="${key}">
+              <img src="${photos[i]}" alt="" loading="lazy"><span class="world-pole-shade"></span>
+              <span class="world-pole-number">0${i+1} / 06</span><span class="world-pole-count">${count} ${lang === "ar" ? "وثيقة" : "DOCUMENTS"}</span>
+              <strong>${escapeHtml(label)}</strong><span class="world-pole-arrow">↗</span>
+            </button>`;
+          }).join("")}
         </div>
       </section>
-
-      <section class="section" id="themes">
-        <div class="section-head">
-          <div>
-            <span class="eyebrow">${c.themesEyebrow}</span>
-            <h2>${c.themesTitle}</h2>
-          </div>
-          <p>${c.themesSub}</p>
-        </div>
-
-        <div class="themes-grid">
-          ${themes.map((th, i) => `
-            <button type="button" class="theme-card ${i === selectedThemeIndex ? "is-active" : ""}" data-theme-idx="${i}">
-              <div class="theme-top">
-                <span>${th.num}</span>
-                <span>${th.symbol}</span>
-              </div>
-              <h3>${escapeHtml(th.title)}</h3>
-              <p>${escapeHtml(th.desc)}</p>
-            </button>
-          `).join("")}
-        </div>
-
-        <div class="theme-detail">
-          <div>
-            <h3>${escapeHtml(activeTheme.title)}</h3>
-            <p>${escapeHtml(activeTheme.detail)}</p>
-            <div class="theme-tags">
-              ${activeTheme.tags.map((tag) => `<span>${escapeHtml(tag)}</span>`).join("")}
-            </div>
-          </div>
-          <button type="button" class="btn primary" id="filter-by-theme">${escapeHtml(c.openPole)}</button>
-        </div>
+      <section class="world-observatory">
+        <div><p class="world-section-kicker">03 / ${lang === "ar" ? "المرصد" : "L’OBSERVATOIRE"}</p><h2>${lang === "ar" ? "شاهد الوقائع.<br><em>افهم الروابط.</em>" : "Voir les faits.<br><em>Comprendre les liens.</em>"}</h2><p>${lang === "ar" ? "قراءة منظمة للمستجدات الاستراتيجية والمنشورات والمصادر والمؤشرات التي ترسم ملامح المغرب." : "Une lecture structurée de l’actualité stratégique, des publications, des sources et des indicateurs qui façonnent le Maroc."}</p><button type="button" class="world-text-link" data-space-id="veille">${lang === "ar" ? "الولوج إلى الرصد ↗" : "Accéder à la veille ↗"}</button></div>
+        <div class="world-stat"><strong>${publicVisibleItems.length.toLocaleString(lang === "ar" ? "ar-MA" : "fr-MA")}</strong><span>${lang === "ar" ? "منشور مفهرس" : "PUBLICATIONS INDEXÉES"}</span><div><b>${sourceHealth.operationalCount}</b><small>${lang === "ar" ? "مصدر نشط" : "SOURCES OPÉRATIONNELLES"}</small></div></div>
       </section>
     ` : ""}
 

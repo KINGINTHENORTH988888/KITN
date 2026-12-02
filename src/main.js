@@ -1223,17 +1223,20 @@ function renderWatchDashboard() {
   const reviewedItems = watchItems.filter((item) => getEffectiveStatus(item) === "valide");
   const reviewItems = watchItems.filter((item) => getEffectiveStatus(item) === "a_verifier");
   const poleCards = [
-    { id: "institutions_gouvernance", title: isAr ? "المؤسسات والحكامة" : "Institutions & gouvernance", desc: isAr ? "الإصلاحات والسياسات العمومية والعمل المؤسساتي." : "Réformes, politiques publiques et action institutionnelle." },
-    { id: "economie_finances_publiques", title: isAr ? "الاقتصاد والمالية العمومية" : "Économie & finances publiques", desc: isAr ? "الميزانية والاقتصاد والأسواق والمالية العمومية." : "Budget, conjoncture, marchés et finances publiques." },
-    { id: "societe_developpement_humain", title: isAr ? "المجتمع والتنمية البشرية" : "Société & développement humain", desc: isAr ? "التشغيل والتعليم والصحة والتحولات الاجتماعية." : "Emploi, éducation, santé et mutations sociales." },
-    { id: "securite_affaires_interieures", title: isAr ? "الأمن والشؤون الداخلية" : "Sécurité & affaires intérieures", desc: isAr ? "الأمن والوقاية والشؤون الترابية." : "Sécurité, prévention et affaires territoriales." },
-    { id: "relations_internationales_geopolitique", title: isAr ? "العلاقات الدولية والجيوسياسة" : "Relations internationales & géopolitique", desc: isAr ? "العلاقات الخارجية والتوازنات الإقليمية." : "Relations extérieures et équilibres régionaux." }
+    { id: "institutions_gouvernance", image: "https://images.unsplash.com/photo-1771363671294-2864f1131b14?auto=format&fit=crop&w=1500&q=86", kicker: "ÉTAT · ACTION PUBLIQUE", title: isAr ? "المؤسسات والحكامة" : "Institutions & gouvernance", desc: isAr ? "الإصلاحات والسياسات العمومية والعمل المؤسساتي." : "Réformes, politiques publiques et action institutionnelle." },
+    { id: "economie_finances_publiques", image: "https://images.unsplash.com/photo-1683138158840-b9988d9fe42e?auto=format&fit=crop&w=1300&q=86", kicker: "MACROÉCONOMIE · BUDGET", title: isAr ? "الاقتصاد والمالية العمومية" : "Économie & finances publiques", desc: isAr ? "الميزانية والاقتصاد والأسواق والمالية العمومية." : "Budget, conjoncture, marchés et finances publiques." },
+    { id: "societe_developpement_humain", image: "https://images.unsplash.com/photo-1738616470145-efc6ebe1009a?auto=format&fit=crop&w=1200&q=85", kicker: "ÉDUCATION · TERRITOIRES", title: isAr ? "المجتمع والتنمية البشرية" : "Société & développement humain", desc: isAr ? "التشغيل والتعليم والصحة والتحولات الاجتماعية." : "Emploi, éducation, santé et mutations sociales." },
+    { id: "securite_affaires_interieures", image: "https://images.unsplash.com/photo-1720719625641-eb8f8ab57989?auto=format&fit=crop&w=1200&q=85", kicker: "SÉCURITÉ · RÉSILIENCE", title: isAr ? "الأمن والشؤون الداخلية" : "Sécurité & affaires intérieures", desc: isAr ? "الأمن والوقاية والشؤون الترابية." : "Sécurité, prévention et affaires territoriales." },
+    { id: "relations_internationales_geopolitique", image: "https://images.unsplash.com/photo-1775663684330-b9765375f1ff?auto=format&fit=crop&w=1200&q=85", kicker: "DIPLOMATIE · STRATÉGIE", title: isAr ? "العلاقات الدولية والجيوسياسة" : "Relations internationales & géopolitique", desc: isAr ? "العلاقات الخارجية والتوازنات الإقليمية." : "Relations extérieures et équilibres régionaux." }
   ];
   const cards = poleCards.map((pole) => {
     const count = watchItems.filter((item) => item.pole === pole.id || (Array.isArray(item.poles_secondaires) && item.poles_secondaires.includes(pole.id))).length;
     return '<button type="button" class="watch-topic-card" data-pole-shortcut="' + pole.id + '">' +
+      '<img class="watch-topic-image" src="' + pole.image + '" alt="" loading="lazy" decoding="async">' +
+      '<span class="watch-topic-shade" aria-hidden="true"></span>' +
+      '<span class="watch-topic-kicker">' + (isAr ? "ملف موضوعاتي" : escapeHtml(pole.kicker)) + '</span>' +
       '<span class="watch-topic-count">' + count.toLocaleString(isAr ? "ar-MA" : "fr-MA") + '</span>' +
-      '<strong>' + escapeHtml(pole.title) + '</strong><span>' + escapeHtml(pole.desc) + '</span>' +
+      '<strong>' + escapeHtml(pole.title) + '</strong><span class="watch-topic-description">' + escapeHtml(pole.desc) + '</span>' +
       '<span class="watch-topic-link">' + (isAr ? "استكشف الملفات" : "Explorer les notices") + ' ↗</span></button>';
   }).join("");
   const types = new Map();

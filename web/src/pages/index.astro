@@ -21,17 +21,17 @@ const themes = [
     <div class="world-image"></div><div class="world-overlay"></div><div class="world-grain"></div>
     <div class="hero-coordinate">31°37′ N &nbsp;—&nbsp; 7°59′ W <span>ROYAUME DU MAROC</span></div>
     <div class="world-content">
-      <p class="hero-eyebrow"><i></i> A COUNTRY. INFINITE PERSPECTIVES.</p>
-      <h1>Morocco,<br/><em>beyond the ordinary.</em></h1>
-      <p class="hero-lede">Lire un pays dans toute sa profondeur.<br/>Ses territoires, ses institutions, ses mutations et ses horizons.</p>
-      <div class="hero-actions"><a href="#explore" class="hero-primary">Explorer le Maroc <span>↘</span></a><a href="/veille" class="hero-secondary">Entrer dans l’observatoire <span>↗</span></a></div>
+      <p class="hero-eyebrow" data-fr="UN PAYS. MILLE PERSPECTIVES." data-ar="بلد واحد. آفاق لا محدودة."><i></i> UN PAYS. MILLE PERSPECTIVES.</p>
+      <h1 data-fr="Morocco, beyond the ordinary." data-ar="المغرب، أبعد من المألوف.">Morocco,<br/><em>beyond the ordinary.</em></h1>
+      <p class="hero-lede" data-fr="Lire un pays dans toute sa profondeur. Ses territoires, ses institutions, ses mutations et ses horizons." data-ar="اقرأ بلداً بكل أبعاده: مجالاته ومؤسساته وتحولاته وآفاقه.">Lire un pays dans toute sa profondeur.<br/>Ses territoires, ses institutions, ses mutations et ses horizons.</p>
+      <div class="hero-actions"><a href="#explore" class="hero-primary" data-fr="Explorer le Maroc" data-ar="اكتشف المغرب">Explorer le Maroc <span>↘</span></a><a href="/veille" class="hero-secondary" data-fr="Entrer dans l’observatoire" data-ar="اكتشف المرصد">Entrer dans l’observatoire <span>↗</span></a></div>
     </div>
     <div class="hero-bottom"><span>01 — 06 &nbsp; / &nbsp; LES GRANDES PERSPECTIVES</span><a href="#manifesto">DÉFILER POUR EXPLORER &nbsp; ↓</a></div>
   </section>
 
   <section class="manifesto" id="manifesto">
-    <div class="manifesto-index">KITN &nbsp; / &nbsp; NOTRE REGARD</div>
-    <div class="manifesto-grid"><h2>Un pays ne se comprend pas <em>en surface.</em></h2><div><p>Au-delà des titres et des chiffres isolés, le Maroc se lit à travers les liens entre ses territoires, ses institutions, son économie, sa société et ses dynamiques internationales. KITN rassemble les sources, les données et les connaissances pour éclairer ces transformations.</p><a href="/veille" class="editorial-link">Découvrir notre observatoire <span>↗</span></a></div></div>
+    <div class="manifesto-index" data-fr="KITN / NOTRE REGARD" data-ar="KITN / رؤيتنا">KITN &nbsp; / &nbsp; NOTRE REGARD</div>
+    <div class="manifesto-grid"><h2 data-fr="Un pays ne se comprend pas en surface." data-ar="لا يمكن فهم بلد من خلال سطحه فقط.">Un pays ne se comprend pas <em>en surface.</em></h2><div><p data-fr="Au-delà des titres et des chiffres isolés, le Maroc se lit à travers les liens entre ses territoires, ses institutions, son économie, sa société et ses dynamiques internationales. KITN rassemble les sources, les données et les connaissances pour éclairer ces transformations." data-ar="بعيداً عن العناوين والأرقام المعزولة، يُقرأ المغرب من خلال الروابط بين مجالاته ومؤسساته واقتصاده ومجتمعه ودينامياته الدولية. تجمع KITN المصادر والبيانات والمعارف لفهم هذه التحولات.">Au-delà des titres et des chiffres isolés, le Maroc se lit à travers les liens entre ses territoires, ses institutions, son économie, sa société et ses dynamiques internationales. KITN rassemble les sources, les données et les connaissances pour éclairer ces transformations.</p><a href="/veille" class="editorial-link" data-fr="Découvrir notre observatoire" data-ar="اكتشف المرصد">Découvrir notre observatoire <span>↗</span></a></div></div>
     <div class="manifesto-images">
       <figure class="manifesto-photo photo-one"><img src="https://images.unsplash.com/photo-1539020140153-e479b8c22e70?auto=format&fit=crop&w=1500&q=85" alt="Architecture et paysage urbain marocains" loading="lazy"/><figcaption>01 / MÉMOIRES URBAINES</figcaption></figure>
       <figure class="manifesto-photo photo-two"><img src="https://images.unsplash.com/photo-1509316785289-025f5b846b35?auto=format&fit=crop&w=1000&q=85" alt="Paysage désertique" loading="lazy"/><figcaption>02 / GRANDS HORIZONS</figcaption></figure>
@@ -41,7 +41,7 @@ const themes = [
 
   <section class="explore-section" id="explore">
     <div class="section-kicker"><span>02</span> / EXPLORER LE MAROC</div>
-    <div class="section-heading"><h2>Six regards.<br/><em>Une même ambition.</em></h2><p>Six champs d’analyse complémentaires pour comprendre les grands équilibres et les transformations du Royaume.</p></div>
+    <div class="section-heading"><h2 data-fr="Six regards. Une même ambition." data-ar="ست زوايا. رؤية واحدة.">Six regards.<br/><em>Une même ambition.</em></h2><p data-fr="Six champs d’analyse complémentaires pour comprendre les grands équilibres et les transformations du Royaume." data-ar="ستة مجالات تحليل متكاملة لفهم التوازنات الكبرى والتحولات التي يعرفها المغرب.">Six champs d’analyse complémentaires pour comprendre les grands équilibres et les transformations du Royaume.</p></div>
     <div class="theme-grid">
       {themes.map((theme) => {
         const label = POLE_LABELS[theme.key];
@@ -56,7 +56,7 @@ const themes = [
   </section>
 
   <section class="observatory">
-    <div class="observatory-copy"><div class="section-kicker light"><span>03</span> / L’OBSERVATOIRE</div><p class="overline">INFORMATION · DONNÉES · ANALYSE</p><h2>Voir les faits.<br/><em>Comprendre les liens.</em></h2><p>Une lecture structurée de l’actualité stratégique, des publications, des sources et des indicateurs qui façonnent le Maroc.</p><a class="gold-link" href="/veille">Accéder à la veille <span>↗</span></a></div>
+    <div class="observatory-copy"><div class="section-kicker light"><span>03</span> / L’OBSERVATOIRE</div><p class="overline" data-fr="INFORMATION · DONNÉES · ANALYSE" data-ar="المعلومة · البيانات · التحليل">INFORMATION · DONNÉES · ANALYSE</p><h2 data-fr="Voir les faits. Comprendre les liens." data-ar="شاهد الوقائع. افهم الروابط.">Voir les faits.<br/><em>Comprendre les liens.</em></h2><p data-fr="Une lecture structurée de l’actualité stratégique, des publications, des sources et des indicateurs qui façonnent le Maroc." data-ar="قراءة منظمة للمستجدات الاستراتيجية والمنشورات والمصادر والمؤشرات التي ترسم ملامح المغرب.">Une lecture structurée de l’actualité stratégique, des publications, des sources et des indicateurs qui façonnent le Maroc.</p><a class="gold-link" href="/veille" data-fr="Accéder à la veille" data-ar="الولوج إلى الرصد">Accéder à la veille <span>↗</span></a></div>
     <div class="observatory-stats">
       <div class="stat-large"><strong>{indexData.total.toLocaleString('fr-MA')}</strong><span>PUBLICATIONS INDEXÉES</span></div>
       <div class="stat-pair"><div><strong>{sourceHealth.operationalCount}</strong><span>SOURCES OPÉRATIONNELLES</span></div><div><strong>06</strong><span>PÔLES D’ANALYSE</span></div></div>
@@ -65,7 +65,7 @@ const themes = [
   </section>
 
   <section class="latest-section">
-    <div class="latest-head"><div><div class="section-kicker"><span>04</span> / À LA UNE</div><h2>La connaissance <em>en mouvement.</em></h2></div><a href="/bibliotheque" class="editorial-link">Toute la bibliothèque <span>↗</span></a></div>
+    <div class="latest-head"><div><div class="section-kicker"><span>04</span> / À LA UNE</div><h2 data-fr="La connaissance en mouvement." data-ar="المعرفة في حركة مستمرة.">La connaissance <em>en mouvement.</em></h2></div><a href="/bibliotheque" class="editorial-link" data-fr="Toute la bibliothèque" data-ar="المكتبة كاملة">Toute la bibliothèque <span>↗</span></a></div>
     <div class="latest-list">
       {recentItems.map((item, i) => <a class="latest-item" href={`/fiche?id=${encodeURIComponent(item.id)}`}>
         <span class="latest-no">0{i+1}</span><span class="latest-main"><small>{POLE_LABELS[item.pole]?.fr || item.pole} · {item.source_nom}</small><strong>{item.titre_original}</strong></span><span class="latest-date">{item.date_publication || 'Date non renseignée'}</span><span class="latest-arrow">↗</span>

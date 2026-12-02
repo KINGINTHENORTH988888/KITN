@@ -3034,3 +3034,54 @@ html, body { width: 100%; min-width: 0; overflow-x: clip; }
     font-size: clamp(2.55rem, 10.5vw, 3.7rem);
   }
 }
+
+
+/* KITN NEW UNIVERSE — active Vite application, not the separate Astro prototype */
+:root{--kitn-forest:#10291f;--kitn-deep:#0a1b14;--kitn-ivory:#f2efe6;--kitn-gold:#c5a46d;--kitn-muted:#778078}
+html{scroll-behavior:smooth;scroll-padding-top:88px}
+body{background:var(--kitn-ivory);color:#17251d;font-family:"DM Sans",Arial,sans-serif}
+.topbar{position:fixed;inset:0 0 auto;z-index:80;min-height:78px;padding:0 clamp(20px,5vw,78px);background:rgba(16,41,31,.14);border:0;color:#fff;backdrop-filter:blur(0);transition:background .3s,backdrop-filter .3s}
+body:has(.world-hero) .topbar{background:linear-gradient(180deg,rgba(7,20,14,.45),transparent)}
+body:has(.world-hero) .topbar .nav a,body:has(.world-hero) .topbar .brand,body:has(.world-hero) .topbar .lang,body:has(.world-hero) .topbar .menu-toggle{color:#fff}
+body:has(.world-hero) .topbar .brand-mark{background:transparent;border:1px solid var(--kitn-gold);color:var(--kitn-gold);border-radius:0}
+body:has(.world-hero) .topbar .brand-author{display:none}
+body:has(.world-hero) .topbar .brand-edition{display:inline-block;margin-left:12px;padding-left:12px;border-left:1px solid rgba(255,255,255,.3);font-size:8px;letter-spacing:.16em;color:rgba(255,255,255,.65)}
+body:has(.world-hero) .topbar .nav a{font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:rgba(255,255,255,.82)}
+body:has(.world-hero) .topbar .nav a:hover,body:has(.world-hero) .topbar .nav a.is-active{color:var(--kitn-gold)}
+body:has(.world-hero) .topbar .lang{border:1px solid rgba(255,255,255,.45);background:transparent;border-radius:0;font-size:10px}
+body:has(.world-hero) .topbar .menu-toggle{border-color:rgba(255,255,255,.45);background:transparent;border-radius:0}
+.brand{gap:10px}.brand-mark{width:36px;height:36px;border-radius:0;font-family:Georgia,serif;font-size:20px}.brand-name{font:700 24px Georgia,serif;letter-spacing:.04em}.brand-dot{color:var(--kitn-gold)}
+.world-hero{position:relative;min-height:760px;height:100svh;max-height:980px;overflow:hidden;display:flex;align-items:center;padding:130px clamp(24px,8vw,124px) 100px;background:var(--kitn-deep);color:white}
+.world-hero-image{position:absolute;inset:0;background-image:url("https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/Bab_Bou_Jeloud_4.jpg/1920px-Bab_Bou_Jeloud_4.jpg");background-size:cover;background-position:center 43%;transform:scale(1.02);animation:kitnHeroReveal 1.2s ease both}
+.world-hero-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,20,13,.84),rgba(5,20,13,.55) 48%,rgba(5,20,13,.12)),linear-gradient(0deg,rgba(5,20,13,.56),transparent 48%)}
+.world-hero-meta,.world-hero-content,.world-hero-caption{position:relative;z-index:2}.world-hero-meta{position:absolute;top:115px;right:clamp(24px,6vw,90px);display:flex;gap:18px;font-size:9px;letter-spacing:.15em;color:rgba(255,255,255,.75)}.world-hero-meta span+span{color:var(--kitn-gold)}
+.world-hero-content{max-width:980px;margin-top:30px}.world-eyebrow,.world-section-kicker{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--kitn-gold)}.world-eyebrow{display:flex;align-items:center;gap:12px}.world-eyebrow i{width:32px;height:1px;background:var(--kitn-gold)}
+.world-hero h1{font:500 clamp(58px,8vw,112px)/.98 Georgia,"Times New Roman",serif;letter-spacing:-.055em;color:#fff;margin:28px 0}.world-hero h1 em,.world-section-heading h2 em,.world-observatory h2 em{color:#e0bd80;font-weight:400}.world-intro{max-width:610px;font-size:clamp(14px,1.4vw,18px);line-height:1.85;color:rgba(255,255,255,.8)}
+.world-actions{display:flex;align-items:center;gap:28px;margin-top:34px}.world-primary,.world-secondary{font-size:10px;letter-spacing:.12em;text-transform:uppercase}.world-primary{padding:15px 20px;background:var(--kitn-gold);border:1px solid var(--kitn-gold);color:var(--kitn-forest);font-weight:700;border-radius:0;cursor:pointer}.world-primary span,.world-secondary span{margin-left:12px}.world-secondary{color:white;border:0;border-bottom:1px solid rgba(255,255,255,.55);background:none;padding:12px 0;text-decoration:none}
+.world-hero-caption{position:absolute;bottom:30px;left:clamp(24px,6vw,90px);right:clamp(24px,6vw,90px);display:flex;justify-content:space-between;gap:15px;font-size:8px;letter-spacing:.13em;color:rgba(255,255,255,.72)}.world-hero-caption a{color:var(--kitn-gold)}
+.world-explore{padding:105px clamp(22px,8vw,120px);background:#e8e4d8}.world-section-kicker{margin-bottom:24px;color:#9b8051}.world-section-heading{display:flex;align-items:end;justify-content:space-between;gap:40px;margin-bottom:42px}.world-section-heading h2,.world-observatory h2{margin:0;font:500 clamp(40px,5vw,66px)/1.08 Georgia,serif;letter-spacing:-.04em;color:var(--kitn-forest)}.world-section-heading h2 em{color:#9b8051}.world-section-heading p{max-width:390px;color:#657168;font-size:14px;line-height:1.9;margin:0 0 4px}
+.world-pole-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.world-pole-card{position:relative;min-height:350px;overflow:hidden;border:0;border-radius:0;padding:0;text-align:left;background:#173628;color:#fff;cursor:pointer}.world-pole-card img,.world-pole-shade{position:absolute;inset:0;width:100%;height:100%}.world-pole-card img{object-fit:cover;filter:saturate(.75);transition:transform .7s}.world-pole-card:hover img{transform:scale(1.06)}.world-pole-shade{background:linear-gradient(180deg,rgba(8,22,15,.18),rgba(8,22,15,.78))}.world-pole-number,.world-pole-count,.world-pole-card strong,.world-pole-arrow{position:absolute;z-index:2}.world-pole-number{top:20px;left:20px;font-size:9px;letter-spacing:.15em;color:rgba(255,255,255,.78)}.world-pole-count{top:20px;right:20px;font-size:8px;letter-spacing:.1em;color:rgba(255,255,255,.7)}.world-pole-card strong{left:22px;right:48px;bottom:24px;font:500 clamp(20px,2vw,28px)/1.2 Georgia,serif}.world-pole-arrow{right:20px;bottom:24px;color:var(--kitn-gold);font-size:20px}
+.world-observatory{display:grid;grid-template-columns:1fr .7fr;gap:10%;align-items:center;padding:100px clamp(22px,8vw,120px);background:var(--kitn-forest);color:white}.world-observatory .world-section-kicker{color:var(--kitn-gold)}.world-observatory h2{color:#fff;margin-bottom:24px}.world-observatory>div:first-child>p:not(.world-section-kicker){max-width:480px;color:rgba(255,255,255,.68);line-height:1.9}.world-text-link{margin-top:20px;padding:0 0 8px;border:0;border-bottom:1px solid var(--kitn-gold);background:none;color:var(--kitn-gold);font-size:10px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer}.world-stat{border-left:1px solid rgba(255,255,255,.22);padding:20px 0 20px 45px;display:flex;flex-direction:column}.world-stat>strong{font:500 clamp(60px,8vw,96px)/1 Georgia,serif;color:var(--kitn-gold)}.world-stat>span,.world-stat small{font-size:9px;letter-spacing:.14em;color:rgba(255,255,255,.58)}.world-stat>div{display:flex;align-items:baseline;gap:12px;border-top:1px solid rgba(255,255,255,.2);margin-top:28px;padding-top:22px}.world-stat b{font:36px Georgia,serif}
+body:has(.world-hero) main>.section,body:has(.world-hero) main>.home-spaces{background:var(--kitn-ivory);border:0;max-width:none;padding:80px clamp(22px,8vw,120px)}
+body:has(.world-hero) .section-head h2{font:500 clamp(34px,4vw,54px) Georgia,serif;color:var(--kitn-forest)}
+body:has(.world-hero) .section-head p{color:#68736a;line-height:1.8}
+body:has(.world-hero) .home-space-grid{gap:14px}
+body:has(.world-hero) .home-space-card{border:0;border-radius:0;background:#fff;padding:0 0 22px;text-align:left;box-shadow:none}
+body:has(.world-hero) .home-space-image{height:250px;border-radius:0}
+body:has(.world-hero) .home-space-card strong,body:has(.world-hero) .home-space-card p,body:has(.world-hero) .home-space-card>span:last-child{margin-left:18px;margin-right:18px}
+body:has(.world-hero) .home-space-card strong{font:500 23px Georgia,serif;color:var(--kitn-forest);display:block;margin-top:20px}
+body:has(.world-hero) .home-space-card p{color:#6c776f;line-height:1.7}
+body:has(.world-hero) .home-space-card>span:last-child{color:#9b8051;font-size:10px;letter-spacing:.1em;text-transform:uppercase}
+body:has(.world-hero) .site-footer{background:var(--kitn-deep);color:rgba(255,255,255,.7);border:0}
+body:has(.world-hero) .skip-link{z-index:100;background:var(--kitn-gold);color:var(--kitn-forest)}
+/* Editorial frame for the data spaces: preserve their existing tools and content. */
+body:not(:has(.world-hero)) .topbar{background:var(--kitn-forest);color:#fff;border:0}
+body:not(:has(.world-hero)) .topbar .nav a,body:not(:has(.world-hero)) .brand,body:not(:has(.world-hero)) .lang{color:#fff}
+body:not(:has(.world-hero)) .topbar .lang{background:transparent;border-color:rgba(255,255,255,.35)}
+body:not(:has(.world-hero)) main{padding-top:88px}
+body:not(:has(.world-hero)) .space-cover{border-radius:0;min-height:340px}
+body:not(:has(.world-hero)) .card,body:not(:has(.world-hero)) .theme-card,body:not(:has(.world-hero)) .principle-card{border-radius:2px;box-shadow:none}
+@keyframes kitnHeroReveal{from{opacity:.55;transform:scale(1.07)}to{opacity:1;transform:scale(1.02)}}
+@media(max-width:900px){.world-section-heading{display:block}.world-section-heading p{margin-top:18px}.world-pole-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.world-observatory{grid-template-columns:1fr;gap:38px}.world-stat{border-left:0;border-top:1px solid rgba(255,255,255,.2);padding:28px 0 0}}
+@media(max-width:680px){.topbar{padding:0 16px;min-height:66px}.brand-edition{display:none!important}.world-hero{height:92svh;min-height:700px;padding:115px 22px 90px}.world-hero-image{background-position:56% center}.world-hero-meta{top:88px;left:22px;right:auto;display:block;font-size:8px}.world-hero-meta span+span{display:block;margin-top:5px}.world-hero h1{font-size:clamp(51px,13vw,74px)}.world-actions{align-items:flex-start;flex-direction:column;gap:14px}.world-hero-caption{left:22px;right:22px;bottom:20px;display:block;font-size:7px}.world-hero-caption span+span{display:block;margin-top:7px}.world-explore{padding:70px 18px}.world-pole-grid{grid-template-columns:1fr 1fr;gap:8px}.world-pole-card{min-height:245px}.world-pole-number,.world-pole-count{top:12px;font-size:7px}.world-pole-number{left:11px}.world-pole-count{right:11px}.world-pole-card strong{left:12px;right:30px;bottom:16px;font-size:18px}.world-pole-arrow{right:11px;bottom:16px}.world-observatory{padding:72px 20px}.world-stat>strong{font-size:68px}body:has(.world-hero) main>.section,body:has(.world-hero) main>.home-spaces{padding:65px 18px}}
+@media(prefers-reduced-motion:reduce){.world-hero-image,.world-pole-card img{animation:none;transition:none}}

@@ -1,95 +1,257 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { loadSearchIndex, loadSourcesHealth } from '../lib/data';
-import { POLE_LABELS } from '../lib/i18n';
+import { POLE_LABELS, UI_TEXT } from '../lib/i18n';
+
 const indexData = loadSearchIndex();
 const sourceHealth = loadSourcesHealth();
-const recentItems = [...indexData.items].sort((a,b)=>(b.score_pertinence||0)-(a.score_pertinence||0)).slice(0,4);
-const updated = indexData.updated_at ? indexData.updated_at.slice(0,10) : '—';
-const poles = Object.entries(POLE_LABELS);
-const themes = [
-  {key:'institutions_gouvernance',no:'01',image:'https://images.unsplash.com/photo-1539650116574-75c0c6d73f6e?auto=format&fit=crop&w=1000&q=85',en:'Institutions & governance'},
-  {key:'economie_finances_publiques',no:'02',image:'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1000&q=85',en:'Economy & public finance'},
-  {key:'societe_developpement_humain',no:'03',image:'https://images.unsplash.com/photo-1518005020951-eccb494ad742?auto=format&fit=crop&w=1000&q=85',en:'Society & human development'},
-  {key:'relations_internationales_geopolitique',no:'04',image:'https://images.unsplash.com/photo-1526778548025-fa2f459cd5c1?auto=format&fit=crop&w=1000&q=85',en:'International relations'},
-  {key:'securite_affaires_interieures',no:'05',image:'https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=1000&q=85',en:'Security & domestic affairs'},
-  {key:'recherche_scientifique',no:'06',image:'https://images.unsplash.com/photo-1532094349884-543bc11b234d?auto=format&fit=crop&w=1000&q=85',en:'Scientific research'}
-];
+const sourcesCount = sourceHealth.operationalCount;
+const polesEntries = Object.entries(POLE_LABELS);
+const recentItems = [...indexData.items]
+  .sort((a, b) => (b.score_pertinence || 0) - (a.score_pertinence || 0))
+  .slice(0, 6);
+
+const updatedFormatted = indexData.updated_at
+  ? indexData.updated_at.slice(0, 10)
+  : '—';
 ---
+
 <BaseLayout title="Accueil" activeNav="home">
-  <section class="world-hero">
-    <div class="world-image"></div><div class="world-overlay"></div><div class="world-grain"></div>
-    <div class="hero-coordinate">31°37′ N &nbsp;—&nbsp; 7°59′ W <span>ROYAUME DU MAROC</span></div>
-    <div class="world-content">
-      <p class="hero-eyebrow" data-fr="UN PAYS. MILLE PERSPECTIVES." data-ar="بلد واحد. آفاق لا محدودة."><i></i> UN PAYS. MILLE PERSPECTIVES.</p>
-      <h1 data-fr="Morocco, beyond the ordinary." data-ar="المغرب، أبعد من المألوف.">Morocco,<br/><em>beyond the ordinary.</em></h1>
-      <p class="hero-lede" data-fr="Lire un pays dans toute sa profondeur. Ses territoires, ses institutions, ses mutations et ses horizons." data-ar="اقرأ بلداً بكل أبعاده: مجالاته ومؤسساته وتحولاته وآفاقه.">Lire un pays dans toute sa profondeur.<br/>Ses territoires, ses institutions, ses mutations et ses horizons.</p>
-      <div class="hero-actions"><a href="#explore" class="hero-primary" data-fr="Explorer le Maroc" data-ar="اكتشف المغرب">Explorer le Maroc <span>↘</span></a><a href="/veille" class="hero-secondary" data-fr="Entrer dans l’observatoire" data-ar="اكتشف المرصد">Entrer dans l’observatoire <span>↗</span></a></div>
+  <section class="hero card">
+    <div>
+      <span class="badge" data-i18n="heroBadge">{UI_TEXT.fr.heroBadge}</span>
+      <h1 data-i18n="heroTitle">{UI_TEXT.fr.heroTitle}</h1>
+      <p class="hero-desc" data-i18n="heroDesc">{UI_TEXT.fr.heroDesc}</p>
+      <div class="hero-actions">
+        <a href="/veille" class="btn-primary" data-i18n="ctaWatch">{UI_TEXT.fr.ctaWatch}</a>
+        <a href="/concours-opportunites" class="btn-secondary" data-i18n="ctaAcademy">{UI_TEXT.fr.ctaAcademy}</a>
+      </div>
     </div>
-    <div class="hero-bottom"><span>01 — 06 &nbsp; / &nbsp; LES GRANDES PERSPECTIVES</span><a href="#manifesto">DÉFILER POUR EXPLORER &nbsp; ↓</a></div>
+
+    <div class="stats-grid">
+      <div class="stat-box">
+        <strong>{indexData.total}</strong>
+        <span data-i18n="statTotal">{UI_TEXT.fr.statTotal}</span>
+      </div>
+      <div class="stat-box">
+        <strong>6</strong>
+        <span data-i18n="statPoles">{UI_TEXT.fr.statPoles}</span>
+      </div>
+      <div class="stat-box">
+        <strong>{sourcesCount}</strong>
+        <span data-i18n="statSources">{UI_TEXT.fr.statSources}</span>
+      </div>
+      <div class="stat-box">
+        <strong>{updatedFormatted}</strong>
+        <span data-i18n="statUpdated">{UI_TEXT.fr.statUpdated}</span>
+      </div>
+    </div>
   </section>
 
-  <section class="manifesto" id="manifesto">
-    <div class="manifesto-index" data-fr="KITN / NOTRE REGARD" data-ar="KITN / رؤيتنا">KITN &nbsp; / &nbsp; NOTRE REGARD</div>
-    <div class="manifesto-grid"><h2 data-fr="Un pays ne se comprend pas en surface." data-ar="لا يمكن فهم بلد من خلال سطحه فقط.">Un pays ne se comprend pas <em>en surface.</em></h2><div><p data-fr="Au-delà des titres et des chiffres isolés, le Maroc se lit à travers les liens entre ses territoires, ses institutions, son économie, sa société et ses dynamiques internationales. KITN rassemble les sources, les données et les connaissances pour éclairer ces transformations." data-ar="بعيداً عن العناوين والأرقام المعزولة، يُقرأ المغرب من خلال الروابط بين مجالاته ومؤسساته واقتصاده ومجتمعه ودينامياته الدولية. تجمع KITN المصادر والبيانات والمعارف لفهم هذه التحولات.">Au-delà des titres et des chiffres isolés, le Maroc se lit à travers les liens entre ses territoires, ses institutions, son économie, sa société et ses dynamiques internationales. KITN rassemble les sources, les données et les connaissances pour éclairer ces transformations.</p><a href="/veille" class="editorial-link" data-fr="Découvrir notre observatoire" data-ar="اكتشف المرصد">Découvrir notre observatoire <span>↗</span></a></div></div>
-    <div class="manifesto-images">
-      <figure class="manifesto-photo photo-one"><img src="https://images.unsplash.com/photo-1539020140153-e479b8c22e70?auto=format&fit=crop&w=1500&q=85" alt="Architecture et paysage urbain marocains" loading="lazy"/><figcaption>01 / MÉMOIRES URBAINES</figcaption></figure>
-      <figure class="manifesto-photo photo-two"><img src="https://images.unsplash.com/photo-1509316785289-025f5b846b35?auto=format&fit=crop&w=1000&q=85" alt="Paysage désertique" loading="lazy"/><figcaption>02 / GRANDS HORIZONS</figcaption></figure>
-      <figure class="manifesto-photo photo-three"><img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1000&q=85" alt="Massif montagneux" loading="lazy"/><figcaption>03 / FORCE DES RELIEFS</figcaption></figure>
+  <section class="section">
+    <div class="section-head">
+      <div>
+        <h2 data-i18n="polesTitle">{UI_TEXT.fr.polesTitle}</h2>
+        <p class="muted" data-i18n="polesSubtitle">{UI_TEXT.fr.polesSubtitle}</p>
+      </div>
     </div>
-  </section>
 
-  <section class="explore-section" id="explore">
-    <div class="section-kicker"><span>02</span> / EXPLORER LE MAROC</div>
-    <div class="section-heading"><h2 data-fr="Six regards. Une même ambition." data-ar="ست زوايا. رؤية واحدة.">Six regards.<br/><em>Une même ambition.</em></h2><p data-fr="Six champs d’analyse complémentaires pour comprendre les grands équilibres et les transformations du Royaume." data-ar="ستة مجالات تحليل متكاملة لفهم التوازنات الكبرى والتحولات التي يعرفها المغرب.">Six champs d’analyse complémentaires pour comprendre les grands équilibres et les transformations du Royaume.</p></div>
-    <div class="theme-grid">
-      {themes.map((theme) => {
-        const label = POLE_LABELS[theme.key];
-        const count = indexData.items.filter((item) => item.pole === theme.key).length;
-        return <a class="theme-card" href={`/veille?pole=${encodeURIComponent(theme.key)}`}>
-          <img src={theme.image} alt="" loading="lazy"/><span class="theme-shade"></span>
-          <span class="theme-number">{theme.no} / 06</span><span class="theme-count">{count} DOCUMENTS</span>
-          <span class="theme-title" data-fr={label.fr} data-ar={label.ar}>{label.fr}</span><span class="theme-arrow">↗</span>
-        </a>;
+    <div class="poles-grid">
+      {polesEntries.map(([key, labels]) => {
+        const count = indexData.items.filter((i) => i.pole === key).length;
+        return (
+          <a href={`/veille?pole=${encodeURIComponent(key)}`} class="card pole-card">
+            <span class="pole-count">{count}</span>
+            <h3 data-fr={labels.fr} data-ar={labels.ar}>{labels.fr}</h3>
+          </a>
+        );
       })}
     </div>
   </section>
 
-  <section class="observatory">
-    <div class="observatory-copy"><div class="section-kicker light"><span>03</span> / L’OBSERVATOIRE</div><p class="overline" data-fr="INFORMATION · DONNÉES · ANALYSE" data-ar="المعلومة · البيانات · التحليل">INFORMATION · DONNÉES · ANALYSE</p><h2 data-fr="Voir les faits. Comprendre les liens." data-ar="شاهد الوقائع. افهم الروابط.">Voir les faits.<br/><em>Comprendre les liens.</em></h2><p data-fr="Une lecture structurée de l’actualité stratégique, des publications, des sources et des indicateurs qui façonnent le Maroc." data-ar="قراءة منظمة للمستجدات الاستراتيجية والمنشورات والمصادر والمؤشرات التي ترسم ملامح المغرب.">Une lecture structurée de l’actualité stratégique, des publications, des sources et des indicateurs qui façonnent le Maroc.</p><a class="gold-link" href="/veille" data-fr="Accéder à la veille" data-ar="الولوج إلى الرصد">Accéder à la veille <span>↗</span></a></div>
-    <div class="observatory-stats">
-      <div class="stat-large"><strong>{indexData.total.toLocaleString('fr-MA')}</strong><span>PUBLICATIONS INDEXÉES</span></div>
-      <div class="stat-pair"><div><strong>{sourceHealth.operationalCount}</strong><span>SOURCES OPÉRATIONNELLES</span></div><div><strong>06</strong><span>PÔLES D’ANALYSE</span></div></div>
-      <div class="stat-update">DERNIÈRE MISE À JOUR <b>{updated}</b></div>
+  <section class="section">
+    <div class="section-head">
+      <h2 data-i18n="recentTitle">{UI_TEXT.fr.recentTitle}</h2>
+      <a href="/bibliotheque" class="btn-secondary" data-i18n="viewAll">{UI_TEXT.fr.viewAll}</a>
     </div>
-  </section>
 
-  <section class="latest-section">
-    <div class="latest-head"><div><div class="section-kicker"><span>04</span> / À LA UNE</div><h2 data-fr="La connaissance en mouvement." data-ar="المعرفة في حركة مستمرة.">La connaissance <em>en mouvement.</em></h2></div><a href="/bibliotheque" class="editorial-link" data-fr="Toute la bibliothèque" data-ar="المكتبة كاملة">Toute la bibliothèque <span>↗</span></a></div>
-    <div class="latest-list">
-      {recentItems.map((item, i) => <a class="latest-item" href={`/fiche?id=${encodeURIComponent(item.id)}`}>
-        <span class="latest-no">0{i+1}</span><span class="latest-main"><small>{POLE_LABELS[item.pole]?.fr || item.pole} · {item.source_nom}</small><strong>{item.titre_original}</strong></span><span class="latest-date">{item.date_publication || 'Date non renseignée'}</span><span class="latest-arrow">↗</span>
-      </a>)}
-      {recentItems.length === 0 && <p class="empty-state">Les publications apparaîtront ici dès que les données seront disponibles.</p>}
-    </div>
-  </section>
-
-  <section class="gateway-section">
-    <div class="section-kicker"><span>05</span> / ALLER PLUS LOIN</div><div class="gateway-grid">
-      <a href="/bibliotheque" class="gateway gateway-library"><span>RESSOURCES & DOCUMENTS</span><strong>La bibliothèque<br/><em>documentaire.</em></strong><b>Explorer ↗</b></a>
-      <a href="/concours-opportunites" class="gateway gateway-opportunities"><span>AVENIR & RECRUTEMENT</span><strong>Les concours<br/><em>& opportunités.</em></strong><b>Découvrir ↗</b></a>
-      <a href="/favoris" class="gateway gateway-favorites"><span>VOTRE ESPACE</span><strong>Vos lectures<br/><em>essentielles.</em></strong><b>Retrouver ↗</b></a>
+    <div class="docs-grid">
+      {recentItems.map((item) => (
+        <article class="card doc-card">
+          <div class="doc-meta">
+            <span class="badge" data-fr={POLE_LABELS[item.pole]?.fr || item.pole} data-ar={POLE_LABELS[item.pole]?.ar || item.pole}>
+              {POLE_LABELS[item.pole]?.fr || item.pole}
+            </span>
+            <span class="badge badge-score">Score {item.score_pertinence}</span>
+          </div>
+          <h3>
+            <a href={`/fiche?id=${encodeURIComponent(item.id)}`}>{item.titre_original}</a>
+          </h3>
+          <p class="doc-sub">
+            {item.source_nom} • {item.date_publication || 'N/A'} • {item.langue_originale.toUpperCase()}
+          </p>
+        </article>
+      ))}
     </div>
   </section>
 </BaseLayout>
+
 <style>
-.world-hero{height:min(900px,100svh);min-height:680px;position:relative;display:flex;align-items:center;overflow:hidden;background:#10291f;color:white;padding:120px clamp(24px,9vw,140px) 70px}.world-image,.world-overlay,.world-grain{position:absolute;inset:0}.world-image{background-image:url('https://images.unsplash.com/photo-1539020140153-e479b8c22e70?auto=format&fit=crop&w=2400&q=90');background-size:cover;background-position:center 46%;transform:scale(1.025);animation:heroReveal 1.4s ease both}.world-overlay{background:linear-gradient(90deg,rgba(8,25,18,.84) 0%,rgba(8,25,18,.53) 48%,rgba(8,25,18,.12) 100%),linear-gradient(0deg,rgba(8,25,18,.48),transparent 42%)}.world-grain{opacity:.12;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E");pointer-events:none}.world-content,.hero-coordinate,.hero-bottom{position:relative;z-index:2}.world-content{max-width:850px;margin-top:35px}.hero-coordinate{position:absolute;top:112px;right:clamp(24px,6vw,90px);font-size:9px;letter-spacing:.16em;color:rgba(255,255,255,.78)}.hero-coordinate span{margin-left:18px;color:var(--gold)}.hero-eyebrow,.section-kicker{font-size:10px;letter-spacing:.18em;text-transform:uppercase}.hero-eyebrow{display:flex;align-items:center;gap:12px;color:var(--gold)}.hero-eyebrow i{width:34px;height:1px;background:var(--gold)}.world-content h1{font:500 clamp(58px,8vw,116px)/.98 var(--serif);letter-spacing:-.055em;margin:30px 0}.world-content h1 em,.manifesto h2 em,.section-heading h2 em,.observatory h2 em,.latest-head h2 em,.gateway strong em{font-weight:400;color:var(--gold)}.hero-lede{font-size:clamp(14px,1.4vw,18px);line-height:1.8;color:rgba(255,255,255,.8);max-width:520px}.hero-actions{display:flex;align-items:center;gap:28px;margin-top:36px}.hero-primary,.hero-secondary{font-size:10px;letter-spacing:.13em;text-transform:uppercase}.hero-primary{background:var(--gold);color:var(--forest);padding:15px 20px}.hero-primary span,.hero-secondary span{margin-left:12px}.hero-secondary{color:#fff;border-bottom:1px solid rgba(255,255,255,.45);padding:12px 0}.hero-bottom{position:absolute;bottom:32px;left:clamp(24px,6vw,90px);right:clamp(24px,6vw,90px);display:flex;justify-content:space-between;font-size:9px;letter-spacing:.15em;color:rgba(255,255,255,.7)}.hero-bottom a{color:var(--gold)}@keyframes heroReveal{from{opacity:.5;transform:scale(1.08)}to{opacity:1;transform:scale(1.025)}}
-.manifesto,.explore-section,.latest-section,.gateway-section{padding:105px clamp(22px,8vw,120px)}.manifesto-index{font-size:10px;letter-spacing:.18em;color:#8b795b;border-bottom:1px solid var(--line);padding-bottom:18px}.manifesto-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:10%;padding:54px 0 68px}.manifesto h2,.section-heading h2,.latest-head h2{font:500 clamp(38px,5vw,66px)/1.1 var(--serif);letter-spacing:-.04em;color:var(--forest);margin:0}.manifesto h2 em,.section-heading h2 em,.latest-head h2 em{color:#9b8051}.manifesto-grid>div{padding-top:7px}.manifesto-grid p,.section-heading p{font-size:15px;line-height:1.9;color:#667167;max-width:570px;margin:0 0 26px}.editorial-link{display:inline-flex;gap:16px;align-items:center;border-bottom:1px solid #9c8965;padding:0 0 8px;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--forest)}.editorial-link span{color:#a88955}.manifesto-images{display:grid;grid-template-columns:1.5fr .85fr .85fr;gap:15px;align-items:start}.manifesto-photo{margin:0;position:relative;overflow:hidden;background:#d7d0c0}.manifesto-photo img{width:100%;height:100%;object-fit:cover;display:block;filter:saturate(.78)}.photo-one{height:390px}.photo-two{height:300px;margin-top:75px}.photo-three{height:345px;margin-top:20px}.manifesto-photo figcaption{position:absolute;bottom:0;left:0;right:0;padding:16px;color:#fff;font-size:9px;letter-spacing:.14em;background:linear-gradient(transparent,rgba(0,0,0,.55))}
-.explore-section{background:#e8e4d8}.section-kicker{color:#9b8051;margin-bottom:26px}.section-kicker span{color:var(--forest);font-weight:700}.section-heading{display:flex;justify-content:space-between;align-items:end;gap:50px;margin-bottom:45px}.section-heading p{max-width:360px;margin-bottom:4px}.theme-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.theme-card{height:370px;position:relative;overflow:hidden;color:#fff;background:#1b392b}.theme-card img,.theme-shade{position:absolute;inset:0;width:100%;height:100%}.theme-card img{object-fit:cover;transition:transform .7s;filter:saturate(.72)}.theme-card:hover img{transform:scale(1.06)}.theme-shade{background:linear-gradient(180deg,rgba(9,24,17,.2),rgba(9,24,17,.72))}.theme-number,.theme-count,.theme-title,.theme-arrow{position:absolute;z-index:2}.theme-number{top:22px;left:22px;font-size:9px;letter-spacing:.16em;color:rgba(255,255,255,.8)}.theme-count{top:22px;right:22px;font-size:8px;letter-spacing:.12em;color:rgba(255,255,255,.7)}.theme-title{left:22px;right:54px;bottom:26px;font:500 clamp(20px,2.1vw,29px)/1.2 var(--serif)}.theme-arrow{right:22px;bottom:28px;color:var(--gold);font-size:19px}
-.observatory{background:var(--forest);color:#fff;padding:105px clamp(22px,8vw,120px);display:grid;grid-template-columns:1fr .8fr;gap:10%}.section-kicker.light{color:#c5a46d}.section-kicker.light span{color:#fff}.observatory .overline{font-size:9px;letter-spacing:.18em;color:var(--gold);margin:0 0 22px}.observatory h2{font:500 clamp(42px,5.4vw,70px)/1.05 var(--serif);margin:0 0 25px;letter-spacing:-.04em}.observatory-copy>p:not(.overline){max-width:470px;color:rgba(255,255,255,.66);line-height:1.9;font-size:14px}.gold-link{display:inline-flex;gap:22px;margin-top:25px;color:var(--gold);border-bottom:1px solid rgba(197,164,109,.6);padding-bottom:9px;font-size:10px;letter-spacing:.12em;text-transform:uppercase}.observatory-stats{align-self:center;border-left:1px solid rgba(255,255,255,.2);padding-left:clamp(25px,5vw,70px)}.stat-large{display:flex;flex-direction:column;padding-bottom:35px;border-bottom:1px solid rgba(255,255,255,.2)}.stat-large strong{font:500 clamp(62px,8vw,100px)/1 var(--serif);color:var(--gold)}.stat-large span,.stat-pair span,.stat-update{font-size:9px;letter-spacing:.15em;color:rgba(255,255,255,.56)}.stat-pair{display:grid;grid-template-columns:1fr 1fr;gap:20px;padding:30px 0;border-bottom:1px solid rgba(255,255,255,.2)}.stat-pair div{display:flex;flex-direction:column;gap:8px}.stat-pair strong{font:500 36px var(--serif)}.stat-update{padding-top:24px}.stat-update b{display:block;font-size:13px;color:#fff;margin-top:8px;letter-spacing:.06em}
-.latest-head{display:flex;align-items:end;justify-content:space-between;gap:25px;margin-bottom:35px}.latest-head h2{font-size:clamp(34px,4vw,52px)}.latest-list{border-top:1px solid var(--line)}.latest-item{display:grid;grid-template-columns:48px 1fr 150px 20px;align-items:center;gap:20px;padding:23px 5px;border-bottom:1px solid var(--line);transition:padding .2s,background .2s}.latest-item:hover{padding-inline:15px;background:rgba(255,255,255,.42)}.latest-no{font:22px var(--serif);color:#a58a5b}.latest-main{display:flex;flex-direction:column;gap:5px}.latest-main small{font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:#8c795a}.latest-main strong{font:500 18px/1.4 var(--serif);color:var(--forest)}.latest-date{font-size:10px;color:#778078}.latest-arrow{color:#a58a5b}.empty-state{padding:24px;color:#667167}
-.gateway-section{background:#e8e4d8}.gateway-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.gateway{min-height:310px;padding:28px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;color:#fff;background:var(--forest);position:relative;overflow:hidden}.gateway:before{content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(16,41,31,.88),rgba(16,41,31,.45)),url('https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1000&q=80') center/cover;opacity:.8;transition:transform .6s}.gateway:hover:before{transform:scale(1.05)}.gateway>*{position:relative}.gateway>span{font-size:9px;letter-spacing:.16em;color:var(--gold)}.gateway strong{font:500 clamp(25px,2.6vw,36px)/1.15 var(--serif)}.gateway strong em{color:var(--gold)}.gateway>b{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#fff;border-bottom:1px solid var(--gold);padding-bottom:7px}
-@media(max-width:900px){.manifesto-grid,.observatory{grid-template-columns:1fr;gap:45px}.observatory-stats{border-left:0;border-top:1px solid rgba(255,255,255,.2);padding:35px 0 0}.theme-grid{grid-template-columns:repeat(2,1fr)}.gateway-grid{grid-template-columns:1fr 1fr}.gateway:last-child{grid-column:span 2}.section-heading{display:block}.section-heading p{margin-top:22px}.manifesto-images{grid-template-columns:1.2fr 1fr}.photo-three{display:none}}
-@media(max-width:600px){.world-hero{min-height:740px;height:94svh;padding:120px 24px 80px}.world-image{background-position:58% center}.hero-coordinate{top:94px;left:24px;right:auto;font-size:8px}.hero-coordinate span{display:block;margin:5px 0 0}.world-content h1{font-size:clamp(52px,14vw,76px)}.hero-actions{align-items:flex-start;flex-direction:column;gap:15px}.hero-bottom{left:24px;right:24px;bottom:22px;font-size:8px}.hero-bottom a{display:none}.manifesto,.explore-section,.latest-section,.gateway-section,.observatory{padding:72px 22px}.manifesto-grid{padding:35px 0 42px;gap:25px}.manifesto-images{grid-template-columns:1fr 1fr;gap:9px}.photo-one{height:250px}.photo-two{height:200px;margin-top:35px}.theme-grid{grid-template-columns:1fr 1fr;gap:8px}.theme-card{height:260px}.theme-number,.theme-count{top:13px;font-size:7px}.theme-number{left:12px}.theme-count{right:12px}.theme-title{left:12px;bottom:18px;font-size:19px}.theme-arrow{right:12px;bottom:18px}.latest-head{display:block}.latest-head .editorial-link{margin-top:22px}.latest-item{grid-template-columns:28px 1fr 18px;gap:10px;padding:18px 0}.latest-date{display:none}.latest-main strong{font-size:15px}.gateway-grid{grid-template-columns:1fr}.gateway:last-child{grid-column:auto}.gateway{min-height:240px}.stat-pair{gap:10px}.stat-pair strong{font-size:30px}}
-@media(prefers-reduced-motion:reduce){.world-image{animation:none}.theme-card img,.latest-item,.gateway:before{transition:none}}
+  .hero {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 1.8rem;
+    align-items: center;
+    padding: 2rem;
+  }
+
+  .hero h1 {
+    margin: 0.75rem 0 0.6rem;
+    font-size: clamp(1.75rem, 3vw, 2.5rem);
+    line-height: 1.18;
+  }
+
+  .hero-desc {
+    color: var(--muted);
+    margin: 0 0 1.35rem;
+    max-width: 60ch;
+  }
+
+  .hero-actions {
+    display: flex;
+    gap: 0.8rem;
+    flex-wrap: wrap;
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.9rem;
+  }
+
+  .stat-box {
+    background: var(--surface-alt);
+    border-radius: 12px;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .stat-box strong {
+    font-size: 1.35rem;
+    color: var(--primary-dark);
+  }
+
+  .stat-box span {
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+
+  .section {
+    margin-top: 2.5rem;
+  }
+
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.1rem;
+    flex-wrap: wrap;
+  }
+
+  .section-head h2 {
+    margin: 0;
+    font-size: 1.35rem;
+  }
+
+  .muted {
+    margin: 0.25rem 0 0;
+    color: var(--muted);
+    font-size: 0.92rem;
+  }
+
+  .poles-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+  }
+
+  .pole-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    transition: transform 0.15s ease, border-color 0.15s ease;
+  }
+
+  .pole-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--primary);
+  }
+
+  .pole-count {
+    font-weight: 800;
+    font-size: 1.2rem;
+    color: var(--primary);
+  }
+
+  .pole-card h3 {
+    margin: 0;
+    font-size: 1rem;
+  }
+
+  .docs-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+  }
+
+  .doc-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  .doc-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .doc-card h3 {
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+
+  .doc-card h3 a:hover {
+    color: var(--primary);
+  }
+
+  .doc-sub {
+    margin: 0;
+    font-size: 0.84rem;
+    color: var(--muted);
+  }
+
+  @media (max-width: 900px) {
+    .hero {
+      grid-template-columns: 1fr;
+    }
+    .poles-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .docs-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .poles-grid {
+      grid-template-columns: 1fr;
+    }
+  }
 </style>

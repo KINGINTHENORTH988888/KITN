@@ -85,8 +85,9 @@ footer{background:var(--night);color:white;padding:65px 0 25px}.footer-top{displ
 </main>
 <footer><div class="wrap"><div class="footer-top"><div><div class="footer-logo">KITN</div><p class="footer-desc" data-fr="L'observatoire documentaire et analytique du Maroc contemporain. Des sources, des données et des perspectives pour mieux comprendre le pays." data-ar="مرصد وثائقي وتحليلي للمغرب المعاصر. مصادر وبيانات ورؤى لفهم البلاد بشكل أفضل.">L'observatoire documentaire et analytique du Maroc contemporain. Des sources, des données et des perspectives pour mieux comprendre le pays.</p></div><div class="footer-col"><h4 data-fr="Explorer" data-ar="استكشف">Explorer</h4><a href="#atlas" data-fr="Les six pôles" data-ar="المحاور الستة">Les six pôles</a><a href="#spaces" data-fr="Les espaces KITN" data-ar="فضاءات KITN">Les espaces KITN</a><a href="#veille" data-fr="Veille documentaire" data-ar="الرصد الوثائقي">Veille documentaire</a></div><div class="footer-col"><h4 data-fr="Le projet" data-ar="المشروع">Le projet</h4><a href="#about" data-fr="Notre démarche" data-ar="منهجيتنا">Notre démarche</a><a href="/bibliotheque/" data-fr="Bibliothèque" data-ar="المكتبة">Bibliothèque</a><a href="/concours/" data-fr="Concours & opportunités" data-ar="المباريات والفرص">Concours & opportunités</a></div></div><div class="footer-bottom"><span>© KITN — MOROCCO OBSERVATORY</span><span data-fr="Documenter · Comprendre · Transmettre" data-ar="توثيق · فهم · نقل المعرفة">Documenter · Comprendre · Transmettre</span></div></div></footer>
 <script>
-const INDEX_URL='https://raw.githubusercontent.com/KINGINTHENORTH988888/KITN/main/data/index/search-index.json';
-const HEALTH_URL='https://raw.githubusercontent.com/KINGINTHENORTH988888/KITN/main/data/sources-health.json';
+// Same-origin endpoints used by the main KITN application.
+const INDEX_URL='/data/index/search-index.json';
+const HEALTH_URL='/data/sources-health.json';
 const selectedPole=new URLSearchParams(window.location.search).get("pole");
 const poleNames={institutions_gouvernance:'Institutions & gouvernance',economie_finances_publiques:'Économie & finances publiques',societe_developpement_humain:'Société & développement humain',relations_internationales_geopolitique:'Relations internationales & géopolitique',securite_affaires_interieures:'Sécurité & affaires intérieures',recherche_scientifique:'Recherche scientifique'};
 const langButton=document.getElementById('lang');let language='fr';
@@ -95,7 +96,47 @@ document.querySelectorAll('.nav-trigger').forEach(trigger=>{trigger.addEventList
 document.addEventListener('click',event=>{if(!event.target.closest('.navitem'))document.querySelectorAll('.navitem.open').forEach(item=>{item.classList.remove('open');item.querySelector('.nav-trigger')?.setAttribute('aria-expanded','false')})});
 document.addEventListener('keydown',event=>{if(event.key==='Escape')document.querySelectorAll('.navitem.open').forEach(item=>{item.classList.remove('open');item.querySelector('.nav-trigger')?.setAttribute('aria-expanded','false');item.querySelector('.nav-trigger')?.focus()})});
 const fmt=n=>new Intl.NumberFormat('fr-FR').format(n||0);
-async function loadCorpus(){try{const [ir,hr]=await Promise.all([fetch(INDEX_URL,{cache:'no-store'}),fetch(HEALTH_URL,{cache:'no-store'})]);if(!ir.ok)throw Error('Index HTTP '+ir.status);const index=await ir.json();const health=hr.ok?await hr.json():null;const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Casablanca',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());const valid=(index.items||[]).filter(x=>x.statut_validation==='valide'&&x.date_publication&&x.date_publication<=today&&/^https:\/\//i.test(x.url_publication||''));const allowed=Object.keys(poleNames);const filtered=allowed.includes(selectedPole)?valid.filter(x=>x.pole===selectedPole||(x.poles_secondaires||[]).includes(selectedPole)):valid;document.getElementById('fetched').textContent=fmt(health?.total_fetched??index.total??0);document.getElementById('accepted').textContent=fmt(health?.total_accepted??valid.length);document.getElementById('sources').textContent=fmt(health?.active_sources??index.active_sources??0);document.getElementById('feedStatus').textContent=fmt(filtered.length)+' notices vérifiées'+(allowed.includes(selectedPole)?' · '+poleNames[selectedPole]:'')+' · corpus mis à jour '+(index.generated_at||'');const list=document.getElementById('feedList');const chosen=filtered.sort((a,b)=>(b.date_publication||'').localeCompare(a.date_publication||'')).slice(0,6);if(allowed.includes(selectedPole)){document.querySelector('.latest-intro h2').textContent=poleNames[selectedPole];document.querySelector('.latest-intro p').textContent='Ressources documentaires associées à ce pôle, y compris les classifications secondaires.';}list.innerHTML=chosen.length?chosen.map(item=>'<a class="feed-item" href="'+escapeHtml(item.url_publication)+'" target="_blank" rel="noopener noreferrer"><div class="feed-date">'+escapeHtml(item.date_publication||'')+'</div><div><div class="feed-source">'+escapeHtml(item.source_nom||'Source référencée')+' · '+escapeHtml(poleNames[item.pole]||'Maroc')+'</div><h3>'+escapeHtml(item.titre_original||'Ressource documentaire')+'</h3><p>'+escapeHtml((item.resume||'Consulter la source institutionnelle.').slice(0,190))+'</p></div><span class="feed-arrow">↗</span></a>').join(''):'<div class="feed-empty">Aucune notice ne répond actuellement aux critères de publication vérifiée.</div>';}catch(e){document.getElementById('feedStatus').textContent='Corpus indisponible — les autres espaces restent accessibles.';document.getElementById('feedList').innerHTML='<div class="feed-empty">Le fil documentaire ne peut pas être chargé pour le moment. Réessayez plus tard ou accédez directement à la veille KITN.</div>'}}
+async function loadCorpus(){
+  const status=document.getElementById('feedStatus');
+  const list=document.getElementById('feedList');
+  const number=(id,value)=>{document.getElementById(id).textContent=fmt(value)};
+  try{
+    // The index is essential; health is supplementary and must not block the feed.
+    const indexResponse=await fetch(INDEX_URL,{cache:'no-store',headers:{Accept:'application/json'}});
+    if(!indexResponse.ok)throw Error('Index documentaire indisponible (HTTP '+indexResponse.status+')');
+    const index=await indexResponse.json();
+    if(!Array.isArray(index.items))throw Error('Format du corpus inattendu');
+    let health=null;
+    try{
+      const healthResponse=await fetch(HEALTH_URL,{cache:'no-store',headers:{Accept:'application/json'}});
+      if(healthResponse.ok){
+        const candidate=await healthResponse.json();
+        if(candidate&&Array.isArray(candidate.sources))health=candidate;
+      }
+    }catch(healthError){console.warn('Rapport de santé des sources indisponible',healthError)}
+    const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Casablanca',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+    const valid=index.items.filter(item=>item.statut_validation==='valide'&&item.date_publication&&item.date_publication<=today&&/^https:\/\//i.test(item.url_publication||''));
+    const allowed=Object.keys(poleNames);
+    const filtered=allowed.includes(selectedPole)?valid.filter(item=>item.pole===selectedPole||(Array.isArray(item.poles_secondaires)&&item.poles_secondaires.includes(selectedPole))):valid;
+    number('fetched',health?.total_fetched??index.total??index.items.length);
+    number('accepted',health?.total_accepted??valid.length);
+    number('sources',health?.active_sources??index.active_sources??0);
+    const dateSource=health?.updated_at||index.generated_at;
+    const dateLabel=dateSource?new Intl.DateTimeFormat(language==='ar'?'ar-MA':'fr-MA',{timeZone:'Africa/Casablanca',dateStyle:'medium'}).format(new Date(dateSource)):'';
+    status.textContent=fmt(filtered.length)+(language==='ar'?' مادة موثقة':' notices vérifiées')+(allowed.includes(selectedPole)?' · '+poleNames[selectedPole]:'')+(dateLabel?(language==='ar'?' · آخر تحديث ':' · dernière mise à jour ')+dateLabel:'');
+    const chosen=filtered.slice().sort((a,b)=>(b.date_publication||'').localeCompare(a.date_publication||'')).slice(0,6);
+    if(allowed.includes(selectedPole)){
+      document.querySelector('.latest-intro h2').textContent=poleNames[selectedPole];
+      document.querySelector('.latest-intro p').textContent='Ressources documentaires associées à ce pôle, y compris les classifications secondaires.';
+    }
+    list.innerHTML=chosen.length?chosen.map(item=>'<a class="feed-item" href="'+escapeHtml(item.url_publication)+'" target="_blank" rel="noopener noreferrer"><div class="feed-date">'+escapeHtml(item.date_publication||'')+'</div><div><div class="feed-source">'+escapeHtml(item.source_nom||'Source référencée')+' · '+escapeHtml(poleNames[item.pole]||'Maroc')+'</div><h3>'+escapeHtml(item.titre_original||'Ressource documentaire')+'</h3><p>'+escapeHtml((item.resume||'Consulter la source originale.').slice(0,190))+'</p></div><span class="feed-arrow">↗</span></a>').join(''):'<div class="feed-empty">Aucune notice ne répond actuellement aux critères de publication vérifiée.</div>';
+    if(!health)status.textContent+=' · Rapport de santé des sources non disponible';
+  }catch(error){
+    console.error('KITN corpus load failed:',error);
+    status.textContent='Corpus indisponible — vérifiez la connexion aux données KITN.';
+    list.innerHTML='<div class="feed-empty">Le corpus documentaire n’a pas pu être chargé. Les autres espaces restent accessibles. Réessayez dans quelques instants.</div>';
+  }
+}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 loadCorpus();
 </script>

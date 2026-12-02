@@ -1974,7 +1974,7 @@ function render() {
           <p class="world-eyebrow"><i></i>${lang === "ar" ? "بلد واحد. آفاق لا محدودة." : "UN PAYS. MILLE PERSPECTIVES."}</p>
           <h1>${lang === "ar" ? "المغرب،<br><em>أبعد من المألوف.</em>" : "Morocco,<br><em>beyond the ordinary.</em>"}</h1>
           <p class="world-intro">${lang === "ar" ? "اقرأ بلداً بكل أبعاده: مجالاته ومؤسساته وتحولاته وآفاقه." : "Lire un pays dans toute sa profondeur. Ses territoires, ses institutions, ses mutations et ses horizons."}</p>
-          <div class="world-actions"><button type="button" class="btn primary world-primary" data-space-id="chiffres">${lang === "ar" ? "اكتشف المغرب بالأرقام" : "Explorer les données"} <span>↗</span></button><a href="#world-explore" class="world-secondary">${lang === "ar" ? "استكشف المغرب" : "Explorer le Maroc"} <span>↓</span></a></div>
+          <div class="world-actions"><button type="button" class="btn primary" data-space-id="chiffres">${lang === "ar" ? "اكتشف المغرب بالأرقام" : "Explorer les données"} <span>↗</span></button><button type="button" class="text-link" data-space-id="veille">${lang === "ar" ? "اكتشف المرصد" : "Découvrir l’observatoire"} <span>↗</span></button></div>
         </div>
         <div class="world-hero-caption"><span>01 — 06 / LES GRANDES PERSPECTIVES</span><span>${lang === "ar" ? "فاس · باب بوجلود" : "FÈS · BAB BOUJLOUD"} · <a href="https://commons.wikimedia.org/wiki/File:Bab_Bou_Jeloud_4.jpg" target="_blank" rel="noopener noreferrer">WIKIMEDIA COMMONS / CC0</a></span></div>
       </section>
@@ -2003,7 +2003,7 @@ function render() {
       </section>
       <section class="world-observatory">
         <div><p class="world-section-kicker">03 / ${lang === "ar" ? "المرصد" : "L’OBSERVATOIRE"}</p><h2>${lang === "ar" ? "شاهد الوقائع.<br><em>افهم الروابط.</em>" : "Voir les faits.<br><em>Comprendre les liens.</em>"}</h2><p>${lang === "ar" ? "قراءة منظمة للمستجدات الاستراتيجية والمنشورات والمصادر والمؤشرات التي ترسم ملامح المغرب." : "Une lecture structurée de l’actualité stratégique, des publications, des sources et des indicateurs qui façonnent le Maroc."}</p><button type="button" class="world-text-link" data-space-id="veille">${lang === "ar" ? "الولوج إلى الرصد ↗" : "Accéder à la veille ↗"}</button></div>
-        <div class="world-stat"><strong>${publicVisibleItems.length}</strong><span>${lang === "ar" ? "منشور مفهرس" : "PUBLICATIONS INDEXÉES"}</span><div><b>${indexItems.length}</b><small>${lang === "ar" ? "عنصر في قاعدة المحتوى" : "ÉLÉMENTS DANS LE CATALOGUE"}</small></div></div>
+        <div class="principles-grid world-principles"><div class="world-stat"><strong>${publicVisibleItems.length}</strong><span>${lang === "ar" ? "منشور مفهرس" : "PUBLICATIONS INDEXÉES"}</span><div><b>${indexItems.length}</b><small>${lang === "ar" ? "عنصر في قاعدة المحتوى" : "ÉLÉMENTS DANS LE CATALOGUE"}</small></div></div></div><div class="themes-grid" hidden></div>
       </section>
     ` : ""}
 

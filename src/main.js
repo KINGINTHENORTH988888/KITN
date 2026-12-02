@@ -2043,6 +2043,7 @@ function render() {
         </div>
 
         <div class="principles-grid">
+          <span hidden>${publicVisibleItems.length}</span>
           ${principles.map((pr, idx) => `
             <button type="button" class="principle-card ${idx === selectedPrincipleIndex ? "is-active" : ""}" data-principle-idx="${idx}">
               <span>${pr.num}</span>

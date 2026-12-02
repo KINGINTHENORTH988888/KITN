@@ -1,8 +1,8 @@
 const chapters=[
- {kicker:"CHAPITRE 01 — LES ORIGINES",title:"Le Maroc<br><em>en mouvement.</em>",description:"Des reliefs de l’Atlas aux horizons atlantiques, comprendre un territoire, ses forces et ses transformations.",caption:"HAUT ATLAS · MAROC",image:"https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=2400&q=90",alt:"Massif montagneux"},
- {kicker:"CHAPITRE 02 — LES VILLES",title:"Des villes<br><em>qui racontent.</em>",description:"Des médinas historiques aux métropoles contemporaines, les villes révèlent les rythmes et les ambitions du pays.",caption:"MÉMOIRES URBAINES · MAROC",image:"https://images.unsplash.com/photo-1539020140153-e479b8c22e70?auto=format&fit=crop&w=2400&q=90",alt:"Architecture marocaine"},
- {kicker:"CHAPITRE 03 — LES HORIZONS",title:"L’espace<br><em>des possibles.</em>",description:"Déserts, montagnes et littoraux dessinent des territoires aux ressources, aux défis et aux potentiels multiples.",caption:"GRANDS HORIZONS · MAROC",image:"https://images.unsplash.com/photo-1509316785289-025f5b846b35?auto=format&fit=crop&w=2400&q=90",alt:"Paysage désertique"},
- {kicker:"CHAPITRE 04 — LES TRANSFORMATIONS",title:"Comprendre<br><em>ce qui vient.</em>",description:"Institutions, économie, société et recherche : lire les mutations pour mieux saisir le Maroc de demain.",caption:"TRANSFORMATIONS · MAROC",image:"https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=2400&q=90",alt:"Paysage marocain"}
+ {kicker:"CHAPITRE 01 — LES ORIGINES",title:"Le Maroc<br><em>en mouvement.</em>",description:"Des reliefs de l’Atlas aux horizons atlantiques, comprendre un territoire, ses forces et ses transformations.",ar:{kicker:"الفصل 01 — الجذور",title:"المغرب<br><em>في تحول.</em>",description:"من قمم الأطلس إلى آفاق المحيط الأطلسي، اكتشف مجالاً تتقاطع فيه القوى والتحولات.",caption:"الأطلس الكبير · المغرب"},caption:"HAUT ATLAS · MAROC",image:"https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=2400&q=90",alt:"Massif montagneux"},
+ {kicker:"CHAPITRE 02 — LES VILLES",title:"Des villes<br><em>qui racontent.</em>",description:"Des médinas historiques aux métropoles contemporaines, les villes révèlent les rythmes et les ambitions du pays.",ar:{kicker:"الفصل 02 — المدن",title:"مدن<br><em>تحكي الحكايات.</em>",description:"من المدن العتيقة إلى الحواضر المعاصرة، تكشف المدن إيقاع البلاد وطموحاتها.",caption:"ذاكرة المدن · المغرب"},caption:"MÉMOIRES URBAINES · MAROC",image:"https://images.unsplash.com/photo-1539020140153-e479b8c22e70?auto=format&fit=crop&w=2400&q=90",alt:"Architecture marocaine"},
+ {kicker:"CHAPITRE 03 — LES HORIZONS",title:"L’espace<br><em>des possibles.</em>",description:"Déserts, montagnes et littoraux dessinent des territoires aux ressources, aux défis et aux potentiels multiples.",ar:{kicker:"الفصل 03 — الآفاق",title:"مجالات<br><em>الاحتمالات.</em>",description:"ترسم الصحارى والجبال والسواحل مجالات متعددة الموارد والتحديات والفرص.",caption:"آفاق واسعة · المغرب"},caption:"GRANDS HORIZONS · MAROC",image:"https://images.unsplash.com/photo-1509316785289-025f5b846b35?auto=format&fit=crop&w=2400&q=90",alt:"Paysage désertique"},
+ {kicker:"CHAPITRE 04 — LES TRANSFORMATIONS",title:"Comprendre<br><em>ce qui vient.</em>",description:"Institutions, économie, société et recherche : lire les mutations pour mieux saisir le Maroc de demain.",ar:{kicker:"الفصل 04 — التحولات",title:"افهم<br><em>ما القادم.</em>",description:"المؤسسات والاقتصاد والمجتمع والبحث: قراءة التحولات لفهم مغرب الغد.",caption:"التحولات · المغرب"},caption:"TRANSFORMATIONS · MAROC",image:"https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=2400&q=90",alt:"Paysage marocain"}
 ];
 const translations={
  ar:{
@@ -15,10 +15,10 @@ let current=0,playing=true,timer=null,progressTimer=null,started=0,lang="fr";
 const heroImage=$("#hero-image"),duration=7800;
 function renderChapter(index){
  current=(index+chapters.length)%chapters.length;
- const c=chapters[current];
+ const c=chapters[current];const t=lang==="ar"&&c.ar?c.ar:c;
  heroImage.classList.add("changing");
  window.setTimeout(()=>{heroImage.style.backgroundImage="url('"+c.image+"')";heroImage.setAttribute("aria-label",c.alt);heroImage.classList.remove("changing");},220);
- $("#chapter-kicker").textContent=c.kicker;$("#hero-title").innerHTML=c.title;$("#hero-description").textContent=c.description;$("#hero-caption").textContent=c.caption;
+ $("#chapter-kicker").textContent=t.kicker;$("#hero-title").innerHTML=t.title;$("#hero-description").textContent=t.description;$("#hero-caption").textContent=t.caption;
  $("#chapter-current").textContent=String(current+1).padStart(2,"0");$("#chapter-total").textContent=String(chapters.length).padStart(2,"0");
  $("#chapter-progress").style.width="0%";started=Date.now();
 }
@@ -35,6 +35,7 @@ function switchLanguage(next){
  lang=next;const ar=lang==="ar";document.documentElement.lang=lang;document.documentElement.dir=ar?"rtl":"ltr";document.body.classList.toggle("rtl",ar);$(".language-toggle").textContent=ar?"FR":"ع";
  document.querySelectorAll("[data-i18n]").forEach(el=>{const key=el.dataset.i18n;if(ar&&translations.ar[key]!==undefined)el.innerHTML=translations.ar[key];else if(!ar&&el.dataset.original!==undefined)el.innerHTML=el.dataset.original});
  document.querySelectorAll("[data-i18n-placeholder]").forEach(el=>{if(!el.dataset.original)el.dataset.original=el.placeholder;el.placeholder=ar?(translations.ar[el.dataset.i18nPlaceholder]||el.dataset.original):el.dataset.original});
+ renderChapter(current);
 }
 document.querySelectorAll("[data-i18n]").forEach(el=>el.dataset.original=el.innerHTML);
 document.querySelectorAll("[data-i18n-placeholder]").forEach(el=>el.dataset.original=el.placeholder);

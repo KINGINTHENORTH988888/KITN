@@ -22,6 +22,48 @@ DETAIL_URL = "https://www.emploi-public.ma/fr/concours/details/1234567890abcdef1
 
 
 class TestEmploiPublicCompetitionExtraction(unittest.TestCase):
+    def test_listing_timeout_does_not_discard_other_official_listing_pages(self):
+        listing = f'<html><body><a href="{DETAIL_URL}">Avis de concours administrateur</a></body></html>'
+        detail = """
+        <html><body>
+        Administration qui recrute : Ministère X
+        Grade : Administrateur 2ème grade - échelle 11
+        Diplôme requis : Master
+        Spécialité : Gestion
+        </body></html>
+        """
+        with patch(
+            "pipeline.collectors._fetch_text",
+            side_effect=[TimeoutError("listing timeout"), listing, detail],
+        ):
+            items = collect_emploi_public({
+                "id": "emploi_public_maroc",
+                "listing_urls": [
+                    "https://www.emploi-public.ma/ar/قائمة-المباريات",
+                    "https://www.emploi-public.ma/fr/concours-liste?page=1",
+                ],
+                "max_items": 5,
+            })
+
+        self.assertEqual(len(items), 1)
+        self.assertEqual(items[0]["url"], DETAIL_URL)
+        self.assertIn("listing timeout", items[0]["statistics_collection_warnings"][0])
+
+    def test_all_listing_timeouts_are_reported_as_a_source_error(self):
+        with patch(
+            "pipeline.collectors._fetch_text",
+            side_effect=[TimeoutError("Arabic timeout"), TimeoutError("French timeout")],
+        ):
+            with self.assertRaisesRegex(RuntimeError, "Arabic timeout.*French timeout"):
+                collect_emploi_public({
+                    "id": "emploi_public_maroc",
+                    "listing_urls": [
+                        "https://www.emploi-public.ma/ar/قائمة-المباريات",
+                        "https://www.emploi-public.ma/fr/concours-liste?page=1",
+                    ],
+                    "max_items": 5,
+                })
+
     def test_extracts_official_requirements_and_preserves_detail_link(self):
         listing = f'<html><body><a href="{DETAIL_URL}">Avis de concours de recrutement de Ministère X</a></body></html>'
         detail = """

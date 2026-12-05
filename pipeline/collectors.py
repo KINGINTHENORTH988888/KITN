@@ -1452,9 +1452,18 @@ def collect_emploi_public(source: dict) -> list[dict]:
     listing_urls = source.get("listing_urls") or [source.get("url") or "https://www.emploi-public.ma/fr/concours-liste?page=1"]
     limit = max(1, int(source.get("max_items", 20)))
     candidates, seen = [], set()
+    listing_errors = []
     for listing_url in listing_urls:
         parser = _PageMetadataExtractor()
-        parser.feed(_fetch_text(str(listing_url)))
+        try:
+            parser.feed(_fetch_text(str(listing_url)))
+        except Exception as exc:
+            # A temporary outage on one language/page must not discard the
+            # remaining official listing pages (French and Arabic).
+            listing_errors.append(
+                f"{listing_url}: {type(exc).__name__}: {exc}"
+            )
+            continue
         for href, label in parser.links:
             url = sanitize_url(urljoin(str(listing_url), href))
             parsed_url = urlsplit(url) if url else None
@@ -1479,6 +1488,12 @@ def collect_emploi_public(source: dict) -> list[dict]:
                 break
         if len(candidates) >= limit:
             break
+
+    if not candidates and listing_errors:
+        raise RuntimeError(
+            "Impossible de lire les pages de liste Emploi Public : "
+            + " | ".join(listing_errors[:3])
+        )
 
     items = []
     for detail_url, listing_title in candidates:
@@ -1573,6 +1588,13 @@ def collect_emploi_public(source: dict) -> list[dict]:
                 "detail_url": detail_url, "document_url": pdf_url,
             },
         })
+    if items and listing_errors:
+        # Preserve successful notices while making partial source availability
+        # visible in the generated source-health report.
+        items[0]["statistics_collection_warnings"] = [
+            "Page(s) officielle(s) Emploi Public temporairement indisponible(s) : "
+            + " | ".join(listing_errors[:3])
+        ]
     return items
 
 

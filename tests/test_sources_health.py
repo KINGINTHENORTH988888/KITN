@@ -221,7 +221,11 @@ class TestSourceHealthCoverage(unittest.TestCase):
         root = Path(__file__).resolve().parents[1]
         sources = json.loads((root / "data" / "sources.json").read_text(encoding="utf-8"))
         report = json.loads((root / "data" / "sources-health.json").read_text(encoding="utf-8"))
-        result = compare_source_health(sources, report)
+        # This repository snapshot is a historical fixture. Evaluate its
+        # diagnostic completeness at the time it was generated; live freshness
+        # is tested independently by the strict CLI tests and workflow final gate.
+        generated_at = datetime.fromisoformat(report["updated_at"].replace("Z", "+00:00"))
+        result = compare_source_health(sources, report, now=generated_at)
 
         self.assertEqual(report["active_sources"], 22)
         self.assertEqual(report["active_sources"], len(report["sources"]))

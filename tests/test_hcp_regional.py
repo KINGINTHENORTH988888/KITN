@@ -3,7 +3,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from pipeline.hcp_regional import HCP_EMO_REGIONS, HCP_EMO_REGIONAL_INDICATORS, parse_hcp_emo_regional_tables
-from pipeline.run_pipeline import _merge_regional_statistics_series
+from pipeline.run_pipeline import _carry_forward_regional_statistics_series, _merge_regional_statistics_series
 from pipeline.collectors import _extract_hcp_emo_regional_statistics
 
 
@@ -409,6 +409,27 @@ class HcpEmoRegionalParserTests(unittest.TestCase):
         self.assertIsNone(merged["latest"]["value"])
         self.assertEqual(merged["latest"]["quality_flag"], "not_available")
         self.assertEqual(merged["collection_status"], "collected")
+
+    def test_carry_forward_preserves_hcp_series_with_explicit_suppression_flags(self):
+        series = {
+            "id": "HCP_EMO_REGIONAL_COMBINED_UNEMPLOYMENT_POTENTIAL:rural:DAKHLA_OUED_ED_DAHAB",
+            "series_key": "HCP_EMO_REGIONAL_COMBINED_UNEMPLOYMENT_POTENTIAL:rural:DAKHLA_OUED_ED_DAHAB",
+            "indicator_code": "HCP_EMO_REGIONAL_COMBINED_UNEMPLOYMENT_POTENTIAL",
+            "history": [
+                {"year": "T1/2026", "value": None, "quality_flag": "not_available"},
+                {"year": "T2/2026", "value": None, "quality_flag": "not_available"},
+                {"year": "T3/2026", "value": None, "quality_flag": "not_available"},
+            ],
+        }
+
+        carried = _carry_forward_regional_statistics_series(
+            series, "2026-12-06T12:00:00Z"
+        )
+
+        self.assertIsNotNone(carried)
+        self.assertEqual(carried["collection_status"], "carried_forward")
+        self.assertIsNone(carried["latest"]["value"])
+        self.assertEqual(len(carried["history"]), 3)
 
     def test_pipeline_merge_rejects_all_null_hcp_series_without_suppression_flags(self):
         incoming = {

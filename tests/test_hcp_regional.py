@@ -388,6 +388,44 @@ class HcpEmoRegionalParserTests(unittest.TestCase):
             )
         )
 
+    def test_pipeline_merge_keeps_hcp_series_with_only_explicitly_suppressed_values(self):
+        incoming = {
+            "id": "HCP_EMO_REGIONAL_COMBINED_UNEMPLOYMENT_POTENTIAL:rural:DAKHLA_OUED_ED_DAHAB",
+            "series_key": "HCP_EMO_REGIONAL_COMBINED_UNEMPLOYMENT_POTENTIAL:rural:DAKHLA_OUED_ED_DAHAB",
+            "indicator_code": "HCP_EMO_REGIONAL_COMBINED_UNEMPLOYMENT_POTENTIAL",
+            "history": [
+                {"year": "T1/2026", "value": None, "quality_flag": "not_available"},
+                {"year": "T2/2026", "value": None, "quality_flag": "not_available"},
+                {"year": "T3/2026", "value": None, "quality_flag": "not_available"},
+            ],
+        }
+
+        merged = _merge_regional_statistics_series(
+            None, incoming, "2026-12-05T12:00:00Z"
+        )
+
+        self.assertIsNotNone(merged)
+        self.assertEqual(len(merged["history"]), 3)
+        self.assertIsNone(merged["latest"]["value"])
+        self.assertEqual(merged["latest"]["quality_flag"], "not_available")
+        self.assertEqual(merged["collection_status"], "collected")
+
+    def test_pipeline_merge_rejects_all_null_hcp_series_without_suppression_flags(self):
+        incoming = {
+            "id": "HCP_EMO_REGIONAL_TEST:rural:DAKHLA_OUED_ED_DAHAB",
+            "series_key": "HCP_EMO_REGIONAL_TEST:rural:DAKHLA_OUED_ED_DAHAB",
+            "indicator_code": "HCP_EMO_REGIONAL_TEST",
+            "history": [
+                {"year": "T1/2026", "value": None},
+                {"year": "T2/2026", "value": None},
+            ],
+        }
+        self.assertIsNone(
+            _merge_regional_statistics_series(
+                None, incoming, "2026-12-05T12:00:00Z"
+            )
+        )
+
     def test_pipeline_merge_rejects_empty_incoming_history_even_when_old_history_exists(self):
         existing = {
             "id": "HCP_EMO_REGIONAL_TEST:all:MAR",

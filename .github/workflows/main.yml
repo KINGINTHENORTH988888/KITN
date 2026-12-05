@@ -260,7 +260,7 @@ jobs:
   audit-source-health-preview:
     # Exécuter la collecte complète uniquement dans le runner éphémère de cette PR.
     # Aucun snapshot ne peut être poussé : permissions contents: read et aucun git commit/push.
-    if: github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'audit/kitn-reconciled-main-2026-11-29' && github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/p0-automation-health-gate-2026-12-05' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -273,7 +273,7 @@ jobs:
 
       - name: Verify isolated review revision
         run: |
-          test "$GITHUB_HEAD_REF" = "audit/kitn-reconciled-main-2026-11-29"
+          test "$GITHUB_HEAD_REF" = "fix/p0-automation-health-gate-2026-12-05"
           test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha }}"
           echo "Read-only runner; generated files remain temporary."
 

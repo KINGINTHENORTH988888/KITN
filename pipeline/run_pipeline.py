@@ -710,7 +710,19 @@ def _carry_forward_regional_statistics_series(series: dict, generated_at: str) -
         # history point, matching the precedence used by the national merger.
         points_by_period[period] = normalized
 
-    if not any(point.get("value") is not None for point in points_by_period.values()):
+    has_numeric_observation = any(
+        point.get("value") is not None for point in points_by_period.values()
+    )
+    hcp_suppressed_series = (
+        str(series.get("indicator_code") or "").startswith("HCP_EMO_REGIONAL_")
+        and bool(points_by_period)
+        and all(
+            point.get("value") is None
+            and point.get("quality_flag") in {"not_available", "insufficient_significance"}
+            for point in points_by_period.values()
+        )
+    )
+    if not has_numeric_observation and not hcp_suppressed_series:
         return None
 
     carried = dict(series)

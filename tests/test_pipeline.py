@@ -2,6 +2,7 @@ import importlib
 import json
 import tempfile
 import unittest
+from urllib.error import HTTPError
 from datetime import date
 from pathlib import Path
 from unittest.mock import patch
@@ -1412,6 +1413,28 @@ class TestPipelineProcessors(unittest.TestCase):
         self.assertTrue(_is_valid_statistics_series(non_bam))
 
 
+
+    def test_bam_monia_http_403_is_reported_as_warning_without_fabricating_values(self):
+        from pipeline.collectors import collect_bank_al_maghrib
+
+        page_url = "https://www.bkam.ma/Marches/Principaux-indicateurs/Marche-monetaire/Indice-monia-moroccan-overnight-index-average"
+        blocked = HTTPError(page_url, 403, "Forbidden", None, None)
+        with patch("pipeline.collectors._fetch_text", side_effect=blocked):
+            items = collect_bank_al_maghrib({
+                "id": "bank_al_maghrib_monia",
+                "name": "Bank Al-Maghrib — Indice MONIA",
+                "statistics_pages": [{
+                    "kind": "monia",
+                    "url": page_url,
+                    "block_id": "4734c7b73113d8d72895a19090974066",
+                    "page_offsets": [0],
+                }],
+            })
+
+        self.assertEqual(len(items), 1)
+        self.assertIn("statistics_collection_warnings", items[0])
+        self.assertIn("HTTP 403", items[0]["statistics_collection_warnings"][0])
+        self.assertNotIn("statistics_series", items[0])
 
     def test_bam_monia_csv_fallback_parses_official_export_and_history(self):
         from pipeline.collectors import collect_bank_al_maghrib

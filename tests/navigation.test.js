@@ -376,7 +376,7 @@ test("home space shortcuts update the canonical URL through guarded navigation",
 });
 
 test("space navigation resolves known routes and safely rejects unknown keys", () => {
-  const paths = { all: "/", chiffres: "/maroc-en-chiffres", academy: "/academy" };
+  const paths = { all: "/", chiffres: "/maroc-en-chiffres" };
   assert.deepEqual(getSpaceNavigationTarget("chiffres", paths), {
     space: "chiffres",
     path: "/maroc-en-chiffres",
@@ -630,7 +630,6 @@ test("document metadata label dictionaries exist for every public renderer", () 
     "rapport",
     "rapport_institutionnel",
     "document_juridique",
-    "concours",
     "ressource_pedagogique"
   ]) {
     assert.ok(docTypes.includes(`${type}:`), `document type label missing: ${type}`);

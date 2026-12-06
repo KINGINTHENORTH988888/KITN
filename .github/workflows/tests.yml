@@ -13,6 +13,8 @@ on:
       - "package-lock.json"
       - "data/sources.json"
       - "requirements.txt"
+      - "wrangler.jsonc"
+      - "public/**"
       - ".github/workflows/tests.yml"
   push:
     branches: [main, "audit/kitn-quality-review-2026-11", "audit/kitn-reconciled-main-2026-11-29"]

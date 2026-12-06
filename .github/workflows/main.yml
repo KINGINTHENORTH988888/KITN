@@ -27,6 +27,7 @@ on:
   push:
     branches:
       - main
+      - "fix/p0-automation-health-gate-2026-12-05"
       - "chatgpt/kitn-stabilisation-2026-11"
       - "audit/kitn-quality-review-2026-11"
       - "audit/kitn-reconciled-main-2026-11-29"
@@ -260,7 +261,7 @@ jobs:
   audit-source-health-preview:
     # Exécuter la collecte complète uniquement dans le runner éphémère de cette PR.
     # Aucun snapshot ne peut être poussé : permissions contents: read et aucun git commit/push.
-    if: github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'audit/kitn-reconciled-main-2026-11-29' && github.event.pull_request.head.repo.full_name == github.repository
+    if: (github.event_name == 'pull_request' && (github.event.pull_request.head.ref == 'audit/kitn-reconciled-main-2026-11-29' || github.event.pull_request.head.ref == 'fix/p0-automation-health-gate-2026-12-05') && github.event.pull_request.head.repo.full_name == github.repository) || (github.event_name == 'push' && github.ref == 'refs/heads/fix/p0-automation-health-gate-2026-12-05')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -269,12 +270,14 @@ jobs:
       - name: Checkout exact reviewed head
         uses: actions/checkout@v7.0.1
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
 
       - name: Verify isolated review revision
         run: |
-          test "$GITHUB_HEAD_REF" = "audit/kitn-reconciled-main-2026-11-29"
-          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha }}"
+          review_branch="${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"
+          review_sha="${{ github.event.pull_request.head.sha || github.sha }}"
+          test "$review_branch" = "audit/kitn-reconciled-main-2026-11-29" || test "$review_branch" = "fix/p0-automation-health-gate-2026-12-05"
+          test "$(git rev-parse HEAD)" = "$review_sha"
           echo "Read-only runner; generated files remain temporary."
 
       - name: Set up Python
@@ -292,6 +295,49 @@ jobs:
           rm -f data/sources-health.json public/data/sources-health.json
           test ! -e data/sources-health.json
           test ! -e public/data/sources-health.json
+
+      - name: Diagnose Emploi Public network path (read-only)
+        run: |
+          python - <<'PY'
+          import socket
+          from urllib.request import Request, urlopen
+          from urllib.error import HTTPError, URLError
+
+          hosts = ("www.emploi-public.ma", "emploi-public.ma")
+          for host in hosts:
+              try:
+                  addresses = socket.getaddrinfo(host, 443, type=socket.SOCK_STREAM)
+                  print("DNS", host, [(family, address[0]) for family, _, _, _, address in addresses])
+              except Exception as exc:
+                  print("DNS FAILURE", host, type(exc).__name__, str(exc))
+
+          # Compare official host variants and HTTP redirects using read-only GETs.
+          urls = [
+              "https://www.emploi-public.ma/fr/concours-liste",
+              "https://emploi-public.ma/fr/concours-liste",
+              "http://www.emploi-public.ma/fr/concours-liste",
+              "http://emploi-public.ma/fr/concours-liste",
+              "https://www.emploi-public.ma/fr/",
+              "https://emploi-public.ma/fr/",
+          ]
+          for url in urls:
+              request = Request(url, headers={
+                  "User-Agent": "Mozilla/5.0 KITN-health-check",
+                  "Accept": "text/html,application/xhtml+xml",
+                  "Connection": "close",
+              })
+              try:
+                  with urlopen(request, timeout=8) as response:
+                      sample = response.read(256)
+                      print("HTTP OK", url, "status=", response.status,
+                            "final_url=", response.geturl(),
+                            "content_type=", response.headers.get("Content-Type"),
+                            "sample_bytes=", len(sample))
+              except HTTPError as exc:
+                  print("HTTP ERROR", url, "status=", exc.code, "final_url=", exc.geturl())
+              except (URLError, TimeoutError, OSError) as exc:
+                  print("NETWORK FAILURE", url, type(exc).__name__, str(exc))
+          PY
 
       - name: Run isolated 22-source pipeline
         env:
@@ -321,6 +367,20 @@ jobs:
               "total_fetched": report.get("total_fetched"),
               "total_accepted": report.get("total_accepted"),
           }, ensure_ascii=False, sort_keys=True))
+          issues = [
+              {
+                  "source_id": row.get("source_id"),
+                  "source_name": row.get("source_name"),
+                  "status": row.get("status"),
+                  "stage": row.get("stage"),
+                  "fetched": row.get("fetched"),
+                  "accepted": row.get("accepted"),
+                  "error": row.get("error"),
+              }
+              for row in rows
+              if row.get("status") in {"warning", "error"}
+          ]
+          print("SOURCE HEALTH ISSUES:", json.dumps(issues, ensure_ascii=False, sort_keys=True))
           if len(active) != len(rows):
               raise SystemExit("Fresh diagnostics do not cover every active source.")
           PY
@@ -329,7 +389,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: kitn-fresh-source-health-${{ github.event.pull_request.head.sha }}
+          name: kitn-fresh-source-health-${{ github.event.pull_request.head.sha || github.sha }}
           path: |
             data/sources-health.json
             public/data/sources-health.json

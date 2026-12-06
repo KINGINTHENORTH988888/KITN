@@ -628,9 +628,29 @@ def _merge_regional_statistics_series(
         if value is not None:
             incoming_numeric_count += 1
 
-    # An old history must not turn an empty, malformed or all-missing new
-    # collection into a successful collection.
-    if incoming_valid_count == 0 or incoming_numeric_count == 0 or not points_by_period:
+    # HCP explicitly suppresses some regional estimates when the sample is
+    # not publishable. A complete series containing only nulls is valid only
+    # when every observation carries one of the documented suppression flags;
+    # this is distinct from an empty or malformed collection.
+    hcp_suppressed_series = (
+        str(incoming.get("indicator_code") or "").startswith("HCP_EMO_REGIONAL_")
+        and incoming_valid_count > 0
+        and incoming_numeric_count == 0
+        and all(
+            isinstance(point, dict)
+            and point.get("value") is None
+            and point.get("quality_flag") in {"not_available", "insufficient_significance"}
+            for point in history
+        )
+    )
+
+    # An old history must not turn an empty or malformed new collection into
+    # a successful collection. Explicit HCP suppression is the sole exception.
+    if (
+        incoming_valid_count == 0
+        or (incoming_numeric_count == 0 and not hcp_suppressed_series)
+        or not points_by_period
+    ):
         return None
     merged_history = sorted(
         points_by_period.values(),
@@ -690,7 +710,19 @@ def _carry_forward_regional_statistics_series(series: dict, generated_at: str) -
         # history point, matching the precedence used by the national merger.
         points_by_period[period] = normalized
 
-    if not any(point.get("value") is not None for point in points_by_period.values()):
+    has_numeric_observation = any(
+        point.get("value") is not None for point in points_by_period.values()
+    )
+    hcp_suppressed_series = (
+        str(series.get("indicator_code") or "").startswith("HCP_EMO_REGIONAL_")
+        and bool(points_by_period)
+        and all(
+            point.get("value") is None
+            and point.get("quality_flag") in {"not_available", "insufficient_significance"}
+            for point in points_by_period.values()
+        )
+    )
+    if not has_numeric_observation and not hcp_suppressed_series:
         return None
 
     carried = dict(series)
@@ -930,13 +962,26 @@ def run() -> dict:
                     order_ids.append(iid)
                     total_added += 1
 
+            is_statistics_source = bool(
+                configured_statistics_codes
+                or statistics_count
+                or src.get("statistics_pages")
+                or src.get("statistics_url")
+                or src.get("indicators")
+            )
+
             if fetched_count > 0 and accepted_count == 0:
                 if statistics_count > 0 or statistics_warnings:
                     # Statistical series are valid data outputs even when they are
-                    # intentionally not indexed as documentary notices.
+                    # intentionally not indexed as documentary notices. Generic
+                    # collector warnings must not be mislabeled as statistics.
                     status = "warning" if statistics_warnings else "ok"
                     stage = (
-                        _statistics_warning_stage(statistics_count)
+                        (
+                            _statistics_warning_stage(statistics_count)
+                            if is_statistics_source
+                            else "collecte_partielle"
+                        )
                         if statistics_warnings
                         else "series_statistiques_collectees"
                     )
@@ -948,7 +993,11 @@ def run() -> dict:
 
             if statistics_warnings and status == "ok":
                 status = "warning"
-                stage = "collecte_statistique_partielle"
+                stage = (
+                    _statistics_warning_stage(statistics_count)
+                    if is_statistics_source
+                    else "collecte_partielle"
+                )
                 error_msg = "; ".join(statistics_warnings[:3])
 
         except Exception as exc:

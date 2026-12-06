@@ -4,12 +4,14 @@ import unittest
 from pathlib import Path
 from urllib.parse import unquote
 from unittest.mock import MagicMock, Mock, patch
+from urllib.error import URLError
 
 from pipeline.collectors import (
     _PdfTooLargeError,
     _emploi_date,
     _extract_competition_pdf_diploma,
     _fetch_pdf_bytes,
+    _fetch_text,
     _is_priority_competition_for_diploma_extraction,
     collect_emploi_public,
 )
@@ -22,6 +24,67 @@ DETAIL_URL = "https://www.emploi-public.ma/fr/concours/details/1234567890abcdef1
 
 
 class TestEmploiPublicCompetitionExtraction(unittest.TestCase):
+    def test_fetch_text_retries_transient_timeout_before_returning_page(self):
+        response = Mock()
+        response.read.return_value = b"<html>ok</html>"
+        response.headers.get_content_charset.return_value = "utf-8"
+        manager = MagicMock()
+        manager.__enter__.return_value = response
+        with (
+            patch("pipeline.collectors.urlopen", side_effect=[
+                URLError(TimeoutError("timed out")),
+                manager,
+            ]),
+            patch("pipeline.collectors.time.sleep") as sleep,
+            patch("pipeline.collectors._wait_for_openalex_slot"),
+        ):
+            content = _fetch_text("https://www.emploi-public.ma/fr/concours-liste?page=1")
+
+        self.assertEqual(content, "<html>ok</html>")
+        sleep.assert_called_once_with(1)
+
+    def test_listing_timeout_does_not_discard_other_official_listing_pages(self):
+        listing = f'<html><body><a href="{DETAIL_URL}">Avis de concours administrateur</a></body></html>'
+        detail = """
+        <html><body>
+        Administration qui recrute : Ministère X
+        Grade : Administrateur 2ème grade - échelle 11
+        Diplôme requis : Master
+        Spécialité : Gestion
+        </body></html>
+        """
+        with patch(
+            "pipeline.collectors._fetch_text",
+            side_effect=[TimeoutError("listing timeout"), listing, detail],
+        ):
+            items = collect_emploi_public({
+                "id": "emploi_public_maroc",
+                "listing_urls": [
+                    "https://www.emploi-public.ma/ar/قائمة-المباريات",
+                    "https://www.emploi-public.ma/fr/concours-liste?page=1",
+                ],
+                "max_items": 5,
+            })
+
+        self.assertEqual(len(items), 1)
+        self.assertEqual(items[0]["url"], DETAIL_URL)
+        self.assertIn("listing timeout", items[0]["statistics_collection_warnings"][0])
+
+    def test_all_listing_timeouts_are_reported_as_a_source_error(self):
+        with patch(
+            "pipeline.collectors._fetch_text",
+            side_effect=[TimeoutError("Arabic timeout"), TimeoutError("French timeout")],
+        ):
+            with self.assertRaisesRegex(RuntimeError, "Arabic timeout.*French timeout"):
+                collect_emploi_public({
+                    "id": "emploi_public_maroc",
+                    "listing_urls": [
+                        "https://www.emploi-public.ma/ar/قائمة-المباريات",
+                        "https://www.emploi-public.ma/fr/concours-liste?page=1",
+                    ],
+                    "max_items": 5,
+                })
+
     def test_extracts_official_requirements_and_preserves_detail_link(self):
         listing = f'<html><body><a href="{DETAIL_URL}">Avis de concours de recrutement de Ministère X</a></body></html>'
         detail = """
@@ -291,8 +354,13 @@ class TestEmploiPublicCompetitionExtraction(unittest.TestCase):
         self.assertEqual(source["type"], "emploi_public")
         self.assertGreaterEqual(source["max_items"], 20)
         self.assertTrue(any("/ar/" in url and "قائمة" in unquote(url) for url in source["listing_urls"]))
-        self.assertTrue(any("/fr/concours-liste?page=1" in url for url in source["listing_urls"]))
+        self.assertEqual(source["listing_urls"][0], "https://www.emploi-public.ma/fr/concours-liste")
+        self.assertFalse(any("/fr/concours-liste?page=1" in url for url in source["listing_urls"]))
         self.assertTrue(any("/fr/concours-liste?page=2" in url for url in source["listing_urls"]))
+        # The official homepage exposes current competitions and acts as a
+        # fallback when the dedicated listing endpoints time out.
+        self.assertIn("https://www.emploi-public.ma/fr/", source["listing_urls"])
+        self.assertIn("https://www.emploi-public.ma/ar/", source["listing_urls"])
 
     def test_priority_diploma_extraction_targets_only_requested_competition_categories(self):
         self.assertTrue(_is_priority_competition_for_diploma_extraction(

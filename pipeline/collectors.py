@@ -15,7 +15,7 @@ import zipfile
 from email.utils import parsedate_to_datetime
 import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
-from urllib.error import HTTPError
+from urllib.error import HTTPError, URLError
 from urllib.parse import parse_qsl, quote, unquote, urlencode, urljoin, urlsplit, urlunsplit
 from urllib.request import Request, urlopen
 
@@ -248,6 +248,17 @@ def _fetch_text(url: str, timeout: int = 20, referer: str | None = None, extra_h
             if delay is None:
                 raise
             time.sleep(delay)
+        except (URLError, TimeoutError, ConnectionError) as exc:
+            # Read timeouts and dropped connections are transient on public portals.
+            # Retry with a short bounded backoff; never hide the final failure.
+            reason = exc.reason if isinstance(exc, URLError) else exc
+            transient = isinstance(
+                reason,
+                (TimeoutError, ConnectionError, ConnectionResetError, ConnectionAbortedError),
+            )
+            if not transient or attempt == 3:
+                raise
+            time.sleep(min(2 ** attempt, 4))
 
 
 
@@ -1452,9 +1463,18 @@ def collect_emploi_public(source: dict) -> list[dict]:
     listing_urls = source.get("listing_urls") or [source.get("url") or "https://www.emploi-public.ma/fr/concours-liste?page=1"]
     limit = max(1, int(source.get("max_items", 20)))
     candidates, seen = [], set()
+    listing_errors = []
     for listing_url in listing_urls:
         parser = _PageMetadataExtractor()
-        parser.feed(_fetch_text(str(listing_url)))
+        try:
+            parser.feed(_fetch_text(str(listing_url)))
+        except Exception as exc:
+            # A temporary outage on one language/page must not discard the
+            # remaining official listing pages (French and Arabic).
+            listing_errors.append(
+                f"{listing_url}: {type(exc).__name__}: {exc}"
+            )
+            continue
         for href, label in parser.links:
             url = sanitize_url(urljoin(str(listing_url), href))
             parsed_url = urlsplit(url) if url else None
@@ -1479,6 +1499,12 @@ def collect_emploi_public(source: dict) -> list[dict]:
                 break
         if len(candidates) >= limit:
             break
+
+    if not candidates and listing_errors:
+        raise RuntimeError(
+            "Impossible de lire les pages de liste Emploi Public : "
+            + " | ".join(listing_errors[:3])
+        )
 
     items = []
     for detail_url, listing_title in candidates:
@@ -1573,6 +1599,13 @@ def collect_emploi_public(source: dict) -> list[dict]:
                 "detail_url": detail_url, "document_url": pdf_url,
             },
         })
+    if items and listing_errors:
+        # Preserve successful notices while making partial source availability
+        # visible in the generated source-health report.
+        items[0]["statistics_collection_warnings"] = [
+            "Page(s) officielle(s) Emploi Public temporairement indisponible(s) : "
+            + " | ".join(listing_errors[:3])
+        ]
     return items
 
 
@@ -1968,12 +2001,14 @@ def collect_bank_al_maghrib(source: dict) -> list[dict]:
             continue
         parser = _BAMPageExtractor()
         csv_rows = []
+        monia_access_errors: list[str] = []
         if kind == "monia" and page.get("csv_url"):
             try:
                 csv_rows = _bam_monia_csv_rows(_fetch_text(str(page["csv_url"]), referer=page_url))
-            except Exception:
-                # The official HTML table remains the supported fallback when CSV export is blocked.
-                csv_rows = []
+            except HTTPError as exc:
+                monia_access_errors.append(f"export CSV HTTP {exc.code}")
+            except Exception as exc:
+                monia_access_errors.append(f"export CSV {type(exc).__name__}: {exc}")
         if kind == "monia" and csv_rows:
             parser.rows = csv_rows
             visible_text = ""
@@ -1989,6 +2024,11 @@ def collect_bank_al_maghrib(source: dict) -> list[dict]:
                     html_body = _fetch_text(table_url, referer=page_url)
                 except (TypeError, ValueError):
                     continue
+                except HTTPError as exc:
+                    if exc.code == 403:
+                        monia_access_errors.append(f"tableau officiel HTTP {exc.code}")
+                        continue
+                    raise
                 page_parser = _BAMPageExtractor()
                 page_parser.feed(html_body)
                 parser.rows.extend(page_parser.rows)
@@ -2012,6 +2052,25 @@ def collect_bank_al_maghrib(source: dict) -> list[dict]:
                 iso_date = f"{ref_date.group(3)}-{ref_date.group(2)}-{ref_date.group(1)}"
                 observations.append((iso_date, rate, volume))
             observations.sort(key=lambda entry: entry[0])
+            if not observations and monia_access_errors:
+                items.append({
+                    "statistics_collection_warnings": [
+                        "BAM MONIA : accès refusé par le serveur officiel "
+                        + " ("
+                        + "; ".join(sorted(set(monia_access_errors)))
+                        + "). Les dernières observations déjà publiées sont conservées ; "
+                        "aucune valeur de remplacement n'est inventée."
+                    ],
+                    "source_lang_hint": source.get("lang_hint") or "fr",
+                })
+            elif not observations:
+                items.append({
+                    "statistics_collection_warnings": [
+                        "BAM MONIA : aucune observation exploitable n'a été retournée par l'export ou le tableau officiel."
+                    ],
+                    "source_lang_hint": source.get("lang_hint") or "fr",
+                })
+
             if observations:
                 items.extend(filter(None, [
                     _bam_series_item(

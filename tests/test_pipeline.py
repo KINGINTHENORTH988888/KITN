@@ -2,6 +2,7 @@ import importlib
 import json
 import tempfile
 import unittest
+from urllib.error import HTTPError
 from datetime import date
 from pathlib import Path
 from unittest.mock import patch
@@ -76,6 +77,65 @@ class TestPipelineProcessors(unittest.TestCase):
             self.assertEqual(row["fetched"], 1)
             self.assertEqual(row["accepted"], 0)
             self.assertTrue(any("aucune publication reconnue" in warning for warning in row["statistics_warnings"]))
+            self.assertEqual(
+                json.loads(paths["PUBLIC_SOURCES_HEALTH_FILE"].read_text(encoding="utf-8")),
+                health,
+            )
+
+    def test_pipeline_labels_partial_emploi_public_collection_as_generic_warning(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "data").mkdir()
+            sources_path = root / "sources.json"
+            sources_path.write_text(
+                json.dumps([{
+                    "id": "emploi_public_maroc",
+                    "name": "Emploi Public",
+                    "type": "emploi_public",
+                    "enabled": True,
+                }]),
+                encoding="utf-8",
+            )
+            paths = {
+                "SOURCES_FILE": sources_path,
+                "INDEX_DIR": root / "index",
+                "INDEX_FILE": root / "index" / "search-index.json",
+                "MANUAL_CONTRIBUTIONS_FILE": root / "manual.json",
+                "PUBLIC_INDEX_FILE": root / "public" / "index" / "search-index.json",
+                "SOURCES_HEALTH_FILE": root / "data" / "sources-health.json",
+                "PUBLIC_SOURCES_HEALTH_FILE": root / "public" / "data" / "sources-health.json",
+                "STATISTICS_FILE": root / "data" / "statistics.json",
+                "PUBLIC_STATISTICS_FILE": root / "public" / "data" / "statistics.json",
+                "REGIONAL_STATISTICS_FILE": root / "data" / "regional-statistics.json",
+                "PUBLIC_REGIONAL_STATISTICS_FILE": root / "public" / "data" / "regional-statistics.json",
+            }
+            raw_notice = {
+                "title": "Administrateur 2ème grade — avis de concours",
+                "statistics_collection_warnings": [
+                    "Page arabe temporairement indisponible ; page française collectée."
+                ],
+            }
+            with (
+                patch.multiple(pipeline_runner, **paths),
+                patch("pipeline.run_pipeline.collect_from_source", return_value=[raw_notice]),
+                patch(
+                    "pipeline.run_pipeline.process_raw_item",
+                    return_value={"id": "emploi-public-test", "titre_original": raw_notice["title"]},
+                ),
+                patch.dict("os.environ", {"KITN_DOI_ENRICHMENT_LIMIT": "0"}),
+            ):
+                run()
+
+            health = json.loads(paths["SOURCES_HEALTH_FILE"].read_text(encoding="utf-8"))
+            row = health["sources"][0]
+            self.assertEqual(row["status"], "warning")
+            self.assertEqual(row["stage"], "collecte_partielle")
+            self.assertEqual(row["fetched"], 1)
+            self.assertEqual(row["accepted"], 1)
+            self.assertIn(
+                "Page arabe temporairement indisponible",
+                row["statistics_warnings"][0],
+            )
             self.assertEqual(
                 json.loads(paths["PUBLIC_SOURCES_HEALTH_FILE"].read_text(encoding="utf-8")),
                 health,
@@ -1412,6 +1472,28 @@ class TestPipelineProcessors(unittest.TestCase):
         self.assertTrue(_is_valid_statistics_series(non_bam))
 
 
+
+    def test_bam_monia_http_403_is_reported_as_warning_without_fabricating_values(self):
+        from pipeline.collectors import collect_bank_al_maghrib
+
+        page_url = "https://www.bkam.ma/Marches/Principaux-indicateurs/Marche-monetaire/Indice-monia-moroccan-overnight-index-average"
+        blocked = HTTPError(page_url, 403, "Forbidden", None, None)
+        with patch("pipeline.collectors._fetch_text", side_effect=blocked):
+            items = collect_bank_al_maghrib({
+                "id": "bank_al_maghrib_monia",
+                "name": "Bank Al-Maghrib — Indice MONIA",
+                "statistics_pages": [{
+                    "kind": "monia",
+                    "url": page_url,
+                    "block_id": "4734c7b73113d8d72895a19090974066",
+                    "page_offsets": [0],
+                }],
+            })
+
+        self.assertEqual(len(items), 1)
+        self.assertIn("statistics_collection_warnings", items[0])
+        self.assertIn("HTTP 403", items[0]["statistics_collection_warnings"][0])
+        self.assertNotIn("statistics_series", items[0])
 
     def test_bam_monia_csv_fallback_parses_official_export_and_history(self):
         from pipeline.collectors import collect_bank_al_maghrib

@@ -3,7 +3,7 @@ import os
 import unittest
 from unittest.mock import patch
 
-from pipeline.firecrawl_collector import collect_firecrawl_pages
+from pipeline.firecrawl_collector import collect_firecrawl_pages, _firecrawl_scrape_markdown
 
 
 class TestFirecrawlCollector(unittest.TestCase):
@@ -76,6 +76,21 @@ class TestFirecrawlCollector(unittest.TestCase):
             items = collect_firecrawl_pages(self.source)
         self.assertEqual(len(items), 1)
         self.assertEqual(scrape.call_count, 2)
+
+    def test_firecrawl_api_key_is_sent_only_as_bearer_header(self):
+        class FakeResponse:
+            def __enter__(self):
+                return self
+            def __exit__(self, *args):
+                return False
+            def read(self):
+                return b'{"success":true,"data":{"markdown":"# Listing"}}'
+
+        with patch("pipeline.firecrawl_collector.urlopen", return_value=FakeResponse()) as open_url:
+            self.assertEqual(_firecrawl_scrape_markdown("https://www.cese.ma/avis-et-rapports", "private-test-key"), "# Listing")
+        request = open_url.call_args.args[0]
+        self.assertEqual(request.get_header("Authorization"), "Bearer private-test-key")
+        self.assertNotIn("private-test-key", request.full_url)
 
     def test_rejects_http_and_unlisted_external_hosts(self):
         markdown = """

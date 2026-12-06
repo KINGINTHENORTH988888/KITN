@@ -261,7 +261,7 @@ jobs:
   audit-source-health-preview:
     # Exécuter la collecte complète uniquement dans le runner éphémère de cette PR.
     # Aucun snapshot ne peut être poussé : permissions contents: read et aucun git commit/push.
-    if: github.event_name == 'pull_request' && (github.event.pull_request.head.ref == 'audit/kitn-reconciled-main-2026-11-29' || github.event.pull_request.head.ref == 'fix/p0-automation-health-gate-2026-12-05') && github.event.pull_request.head.repo.full_name == github.repository
+    if: (github.event_name == 'pull_request' && (github.event.pull_request.head.ref == 'audit/kitn-reconciled-main-2026-11-29' || github.event.pull_request.head.ref == 'fix/p0-automation-health-gate-2026-12-05') && github.event.pull_request.head.repo.full_name == github.repository) || (github.event_name == 'push' && github.ref == 'refs/heads/fix/p0-automation-health-gate-2026-12-05')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -270,12 +270,14 @@ jobs:
       - name: Checkout exact reviewed head
         uses: actions/checkout@v7.0.1
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
 
       - name: Verify isolated review revision
         run: |
-          test "$GITHUB_HEAD_REF" = "audit/kitn-reconciled-main-2026-11-29" || test "$GITHUB_HEAD_REF" = "fix/p0-automation-health-gate-2026-12-05"
-          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha }}"
+          review_branch="${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"
+          review_sha="${{ github.event.pull_request.head.sha || github.sha }}"
+          test "$review_branch" = "audit/kitn-reconciled-main-2026-11-29" || test "$review_branch" = "fix/p0-automation-health-gate-2026-12-05"
+          test "$(git rev-parse HEAD)" = "$review_sha"
           echo "Read-only runner; generated files remain temporary."
 
       - name: Set up Python
@@ -387,7 +389,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: kitn-fresh-source-health-${{ github.event.pull_request.head.sha }}
+          name: kitn-fresh-source-health-${{ github.event.pull_request.head.sha || github.sha }}
           path: |
             data/sources-health.json
             public/data/sources-health.json

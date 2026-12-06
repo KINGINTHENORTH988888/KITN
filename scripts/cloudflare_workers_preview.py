@@ -4,7 +4,8 @@
 Required environment:
   CLOUDFLARE_API_TOKEN   User-owned Cloudflare API token (not account-owned)
   CLOUDFLARE_ACCOUNT_ID  Cloudflare account ID
-  CLOUDFLARE_WORKER_TAG  Workers Builds script tag (not necessarily the display name)
+  CLOUDFLARE_WORKER_NAME Worker name (defaults to "kitn"); used to discover its tag
+  CLOUDFLARE_WORKER_TAG  Optional explicit Workers Builds tag (takes precedence)
 
 Default mode is read-only. Pass --apply to update the Preview command only.
 """
@@ -71,19 +72,31 @@ def main() -> int:
     token = os.environ.get("CLOUDFLARE_API_TOKEN", "").strip()
     account_id = os.environ.get("CLOUDFLARE_ACCOUNT_ID", "").strip()
     worker_tag = os.environ.get("CLOUDFLARE_WORKER_TAG", "").strip()
+    worker_name = os.environ.get("CLOUDFLARE_WORKER_NAME", "kitn").strip() or "kitn"
     missing = [
         name for name, value in (
             ("CLOUDFLARE_API_TOKEN", token),
             ("CLOUDFLARE_ACCOUNT_ID", account_id),
-            ("CLOUDFLARE_WORKER_TAG", worker_tag),
         ) if not value
     ]
     if missing:
         print("Missing required environment variable(s): " + ", ".join(missing), file=sys.stderr)
         return 2
 
+    account_path = f"{API_BASE}/accounts/{urllib.parse.quote(account_id, safe='')}"
+    if not worker_tag:
+        scripts = api_request(f"{account_path}/workers/scripts", token)
+        matches = [item for item in scripts if item.get("id") == worker_name]
+        if len(matches) != 1 or not matches[0].get("tag"):
+            raise CloudflareAPIError(
+                f"Could not uniquely discover the Cloudflare tag for Worker {worker_name!r}. "
+                "Set CLOUDFLARE_WORKER_TAG explicitly after checking the Worker in Cloudflare."
+            )
+        worker_tag = matches[0]["tag"]
+        print(f"Discovered Worker tag for {worker_name!r}: {worker_tag}")
+
     encoded_tag = urllib.parse.quote(worker_tag, safe="")
-    endpoint = f"{API_BASE}/accounts/{urllib.parse.quote(account_id, safe='')}/builds/workers/{encoded_tag}"
+    endpoint = f"{account_path}/builds/workers/{encoded_tag}"
     before = api_request(endpoint, token)
 
     previews_enabled = before.get("previews_enabled")

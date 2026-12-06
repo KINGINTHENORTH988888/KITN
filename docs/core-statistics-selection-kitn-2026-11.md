@@ -7,7 +7,7 @@ Le tableau de bord « Maroc en chiffres » présente d'abord un petit ensemble d
 ## Méthode
 
 - Sélection explicite par identifiant stable, pas par mots-clés génériques.
-- Vérification contre le snapshot national `data/statistics.json` du 27 novembre 2026 (853 indicateurs).
+- Vérification contre le snapshot national `data/statistics.json` actualisé le 6 décembre 2026 (1 095 indicateurs).
 - Chaque indicateur retenu doit exister, avoir une source déclarée, une dernière valeur numérique et un historique.
 - Les composantes des tableaux BAM (créances des sous-secteurs, dépôts spécifiques, ventilation sectorielle ou par objet) ne sont pas promues automatiquement au rang de KPI national.
 - La sélection n'est pas une certification de la qualité statistique de la source : unités, périodes, méthodes et comparabilité restent à examiner au cas par cas.
@@ -45,4 +45,4 @@ Le fichier régional distinct contient 342 séries réparties entre 13 familles 
 
 Le test automatisé vérifie que la liste autorisée correspond exactement à 13 entrées présentes dans le snapshot national, avec identifiants uniques, source, dernière valeur numérique et historique non vide. Il vérifie également que des libellés familiers ou des composantes BAM non autorisées ne suffisent pas à promouvoir une série. Les comparaisons de variation utilisent désormais une formulation neutre (« observation précédente ») lorsque la source ne précise pas la périodicité : cela évite de présenter une comparaison 2014–2022 comme une évolution annuelle.
 
-Dernière vérification du snapshot : 29 novembre 2026.
+Dernière vérification du snapshot : 6 décembre 2026. Les trois séries BAM utilisent les identifiants complets générés à partir des tableaux et lignes CKAN : `BAM_CKAN_AGR_GATS_DE_MONNAIE_AGREGATSDEMONNAIE_SECTION_L24_M3`, `BAM_CKAN_VENTILATION_DU_CR_DIT_BANCAIRE_PAR_SECTEUR_INSTITUTIONNEL_VENTILATIONCR_DITBANCAIRESECT_SECTION_L4_CR_DIT_BANCAIRE` et `BAM_CKAN_CONTREPARTIES_DE_M3_CONTREPARTIES_DE_M3_SECTION_L14_AVOIRS_OFFICIELS_DE_R_SERVE`. Ces identifiants doivent être mis à jour uniquement après vérification d'une série réelle dans le snapshot ; aucun appariement par libellé seul.

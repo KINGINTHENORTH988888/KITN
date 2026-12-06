@@ -260,7 +260,10 @@ jobs:
   audit-source-health-preview:
     # Exécuter la collecte complète uniquement dans le runner éphémère de cette PR.
     # Aucun snapshot ne peut être poussé : permissions contents: read et aucun git commit/push.
-    if: github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'audit/kitn-reconciled-main-2026-11-29' && github.event.pull_request.head.repo.full_name == github.repository
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.head.ref == 'fix/p0-stabilisation-post-main-2026-12-06' &&
+      github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -273,7 +276,7 @@ jobs:
 
       - name: Verify isolated review revision
         run: |
-          test "$GITHUB_HEAD_REF" = "audit/kitn-reconciled-main-2026-11-29"
+          test "$GITHUB_HEAD_REF" = "fix/p0-stabilisation-post-main-2026-12-06"
           test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha }}"
           echo "Read-only runner; generated files remain temporary."
 
@@ -293,7 +296,7 @@ jobs:
           test ! -e data/sources-health.json
           test ! -e public/data/sources-health.json
 
-      - name: Run isolated 21-source pipeline
+      - name: Run isolated read-only pipeline preview
         env:
           KITN_DOI_ENRICHMENT_LIMIT: "0"
           OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
@@ -325,14 +328,20 @@ jobs:
               raise SystemExit("Fresh diagnostics do not cover every active source.")
           PY
 
-      - name: Upload fresh health report for review only
+      - name: Upload fresh generated snapshots for review only
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: kitn-fresh-source-health-${{ github.event.pull_request.head.sha }}
           path: |
+            data/statistics.json
+            data/regional-statistics.json
             data/sources-health.json
+            data/index/search-index.json
+            public/data/statistics.json
+            public/data/regional-statistics.json
             public/data/sources-health.json
+            public/data/index/search-index.json
           if-no-files-found: warn
           retention-days: 3
 

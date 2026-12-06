@@ -111,7 +111,7 @@ test("full source-health audit runs only on the review PR in a read-only tempora
   const previewJob = workflow.slice(start);
   for (const expected of [
     "github.event_name == 'pull_request'",
-    "github.event.pull_request.head.ref == 'audit/kitn-reconciled-main-2026-11-29'",
+    "github.event.pull_request.head.ref == 'fix/p0-stabilisation-post-main-2026-12-06'",
     "github.event.pull_request.head.repo.full_name == github.repository",
     "permissions:",
     "contents: read",

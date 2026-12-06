@@ -192,24 +192,34 @@ export function getStatisticsCategoryNavigationState(currentCategory, nextCatego
 }
 
 // A deliberately small allowlist of national headline indicators.
-// IDs were checked against the 853-indicator snapshot (2026-11-27).
-// Do not replace this with broad keyword matching: BAM's detailed tables
-// contain many component rows whose labels include "credit", "deposits" or "reserves".
-const CORE_STATISTIC_CODES = new Set([
-  "NY.GDP.MKTP.CD", // GDP, current prices
-  "NY.GDP.MKTP.KD.ZG", // Real GDP growth
-  "FP.CPI.TOTL.ZG", // Inflation
-  "HCP_SOCIAL_POPULATION", // Official census population
-  "HCP_SOCIAL_UNEMPLOYMENT", // National unemployment
-  "HCP_SOCIAL_GINI", // Household expenditure inequality
-  "MEF_ORDINARY_REVENUES", // Ordinary Treasury revenue
-  "MEF_TOTAL_CENTRAL_GOV_DEBT", // Central government debt
-  "MEF_EXPORTS_FOB", // Goods exports
-  "MEF_IMPORTS_CIF", // Goods imports
-  "BAM_CKAN_AGR_GATS_DE_MONNAIE_M3", // Broad money M3
-  "BAM_CKAN_VENTILATION_DU_CR_DIT_BANCAIRE_PAR_SECTEUR_INSTITUTIONNEL_CR_DIT_BANCAIRE", // Total bank credit
-  "BAM_CKAN_CONTREPARTIES_DE_M3_AVOIRS_OFFICIELS_DE_R_SERVE", // Official reserves
-]);
+// BAM CKAN identifiers include dataset and table names; keep reviewed legacy aliases
+// during snapshot transitions, but expose at most one series for each headline KPI.
+// Never use broad keyword matching: detailed BAM component rows are not headline KPIs.
+const CORE_STATISTIC_CODE_GROUPS = [
+  ["NY.GDP.MKTP.CD"], // GDP, current prices
+  ["NY.GDP.MKTP.KD.ZG"], // Real GDP growth
+  ["FP.CPI.TOTL.ZG"], // Inflation
+  ["HCP_SOCIAL_POPULATION"], // Official census population
+  ["HCP_SOCIAL_UNEMPLOYMENT"], // National unemployment
+  ["HCP_SOCIAL_GINI"], // Household expenditure inequality
+  ["MEF_ORDINARY_REVENUES"], // Ordinary Treasury revenue
+  ["MEF_TOTAL_CENTRAL_GOV_DEBT"], // Central government debt
+  ["MEF_EXPORTS_FOB"], // Goods exports
+  ["MEF_IMPORTS_CIF"], // Goods imports
+  [
+    "BAM_CKAN_AGR_GATS_DE_MONNAIE_AGREGATSDEMONNAIE_SECTION_L24_M3",
+    "BAM_CKAN_AGR_GATS_DE_MONNAIE_M3",
+  ], // Broad money M3
+  [
+    "BAM_CKAN_VENTILATION_DU_CR_DIT_BANCAIRE_PAR_SECTEUR_INSTITUTIONNEL_VENTILATIONCR_DITBANCAIRESECT_SECTION_L4_CR_DIT_BANCAIRE",
+    "BAM_CKAN_VENTILATION_DU_CR_DIT_BANCAIRE_PAR_SECTEUR_INSTITUTIONNEL_CR_DIT_BANCAIRE",
+  ], // Total bank credit
+  [
+    "BAM_CKAN_CONTREPARTIES_DE_M3_CONTREPARTIES_DE_M3_SECTION_L14_AVOIRS_OFFICIELS_DE_R_SERVE",
+    "BAM_CKAN_CONTREPARTIES_DE_M3_AVOIRS_OFFICIELS_DE_R_SERVE",
+  ], // Official reserves
+];
+const CORE_STATISTIC_CODES = new Set(CORE_STATISTIC_CODE_GROUPS.flat());
 
 export function isCoreStatistic(indicator) {
   if (!indicator || typeof indicator !== "object") return false;
@@ -219,7 +229,14 @@ export function isCoreStatistic(indicator) {
 
 export function getCoreStatistics(indicators) {
   if (!Array.isArray(indicators)) return [];
-  return indicators.filter(isCoreStatistic);
+  return CORE_STATISTIC_CODE_GROUPS.flatMap((codes) => {
+    const match = indicators.find((indicator) => {
+      if (!indicator || typeof indicator !== "object") return false;
+      const code = String(indicator.indicator_code || indicator.id || "").trim();
+      return codes.includes(code);
+    });
+    return match ? [match] : [];
+  });
 }
 
 

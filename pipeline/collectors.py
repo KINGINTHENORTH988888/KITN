@@ -15,7 +15,7 @@ import zipfile
 from email.utils import parsedate_to_datetime
 import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
-from urllib.error import HTTPError
+from urllib.error import HTTPError, URLError
 from urllib.parse import parse_qsl, quote, unquote, urlencode, urljoin, urlsplit, urlunsplit
 from urllib.request import Request, urlopen
 
@@ -248,6 +248,17 @@ def _fetch_text(url: str, timeout: int = 20, referer: str | None = None, extra_h
             if delay is None:
                 raise
             time.sleep(delay)
+        except (URLError, TimeoutError, ConnectionError) as exc:
+            # Public portals occasionally reset connections or time out.
+            # Retry only known transient network failures with a short bound.
+            reason = exc.reason if isinstance(exc, URLError) else exc
+            transient = isinstance(
+                reason,
+                (TimeoutError, ConnectionError, ConnectionResetError, ConnectionAbortedError),
+            )
+            if not transient or attempt == 3:
+                raise
+            time.sleep(min(2 ** attempt, 4))
 
 
 
@@ -1712,12 +1723,14 @@ def collect_bank_al_maghrib(source: dict) -> list[dict]:
             continue
         parser = _BAMPageExtractor()
         csv_rows = []
+        monia_access_errors: list[str] = []
         if kind == "monia" and page.get("csv_url"):
             try:
                 csv_rows = _bam_monia_csv_rows(_fetch_text(str(page["csv_url"]), referer=page_url))
-            except Exception:
-                # The official HTML table remains the supported fallback when CSV export is blocked.
-                csv_rows = []
+            except HTTPError as exc:
+                monia_access_errors.append(f"export CSV HTTP {exc.code}")
+            except Exception as exc:
+                monia_access_errors.append(f"export CSV {type(exc).__name__}: {exc}")
         if kind == "monia" and csv_rows:
             parser.rows = csv_rows
             visible_text = ""
@@ -1733,6 +1746,11 @@ def collect_bank_al_maghrib(source: dict) -> list[dict]:
                     html_body = _fetch_text(table_url, referer=page_url)
                 except (TypeError, ValueError):
                     continue
+                except HTTPError as exc:
+                    if exc.code == 403:
+                        monia_access_errors.append(f"tableau officiel HTTP {exc.code}")
+                        continue
+                    raise
                 page_parser = _BAMPageExtractor()
                 page_parser.feed(html_body)
                 parser.rows.extend(page_parser.rows)
@@ -1756,6 +1774,24 @@ def collect_bank_al_maghrib(source: dict) -> list[dict]:
                 iso_date = f"{ref_date.group(3)}-{ref_date.group(2)}-{ref_date.group(1)}"
                 observations.append((iso_date, rate, volume))
             observations.sort(key=lambda entry: entry[0])
+            if not observations and monia_access_errors:
+                items.append({
+                    "statistics_collection_warnings": [
+                        "BAM MONIA : accès refusé par le serveur officiel ("
+                        + "; ".join(sorted(set(monia_access_errors)))
+                        + "). Les dernières observations déjà publiées sont conservées ; "
+                        "aucune valeur de remplacement n'est inventée."
+                    ],
+                    "source_lang_hint": source.get("lang_hint") or "fr",
+                })
+            elif not observations:
+                items.append({
+                    "statistics_collection_warnings": [
+                        "BAM MONIA : aucune observation exploitable n'a été retournée par l'export ou le tableau officiel."
+                    ],
+                    "source_lang_hint": source.get("lang_hint") or "fr",
+                })
+
             if observations:
                 items.extend(filter(None, [
                     _bam_series_item(

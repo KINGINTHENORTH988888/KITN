@@ -230,8 +230,8 @@ def evaluate_morocco_relevance(title: str, abstract: str = "", source: dict | No
 def resolve_space(doc_type: str, pole: str, explicit_space: str | None = None) -> str:
     if explicit_space in SPACES:
         return explicit_space
-    if doc_type in ("concours", "ressource_pedagogique"):
-        return "academy"
+    if doc_type == "ressource_pedagogique":
+        return "bibliotheque"
     if doc_type == "publication_scientifique" or pole == "recherche_scientifique":
         return "science"
     if doc_type == "statistique":
@@ -405,7 +405,6 @@ def process_raw_item(raw: dict, source: dict, now_iso: str | None = None, bypass
         "pdf_direct": pdf_url,
         "texte_integral_disponible": bool(pdf_url or raw.get("texte_integral_disponible")),
         "resume": abstract,
-        **({"concours": competition} if competition else {}),
         "analyse_strategique": clean_text(raw.get("analyse_strategique")),
         "origine": clean_text(raw.get("origine")) or "automatique",
     }

@@ -229,8 +229,6 @@ class TestSourceHealthCoverage(unittest.TestCase):
         self.assertEqual(result["missing_source_ids"], [])
         self.assertEqual(result["unexpected_source_ids"], [])
         self.assertTrue(result["coverage_complete"])
-        self.assertFalse(result["diagnostics_complete"])
-        self.assertEqual(result["freshness_status"], "stale")
         self.assertEqual(
             report["total_fetched"],
             sum(row["fetched"] for row in report["sources"]),

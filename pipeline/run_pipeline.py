@@ -962,13 +962,26 @@ def run() -> dict:
                     order_ids.append(iid)
                     total_added += 1
 
+            is_statistics_source = bool(
+                configured_statistics_codes
+                or statistics_count
+                or src.get("statistics_pages")
+                or src.get("statistics_url")
+                or src.get("indicators")
+            )
+
             if fetched_count > 0 and accepted_count == 0:
                 if statistics_count > 0 or statistics_warnings:
                     # Statistical series are valid data outputs even when they are
-                    # intentionally not indexed as documentary notices.
+                    # intentionally not indexed as documentary notices. Generic
+                    # collector warnings must not be mislabeled as statistics.
                     status = "warning" if statistics_warnings else "ok"
                     stage = (
-                        _statistics_warning_stage(statistics_count)
+                        (
+                            _statistics_warning_stage(statistics_count)
+                            if is_statistics_source
+                            else "collecte_partielle"
+                        )
                         if statistics_warnings
                         else "series_statistiques_collectees"
                     )
@@ -980,7 +993,11 @@ def run() -> dict:
 
             if statistics_warnings and status == "ok":
                 status = "warning"
-                stage = "collecte_statistique_partielle"
+                stage = (
+                    _statistics_warning_stage(statistics_count)
+                    if is_statistics_source
+                    else "collecte_partielle"
+                )
                 error_msg = "; ".join(statistics_warnings[:3])
 
         except Exception as exc:

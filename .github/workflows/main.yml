@@ -21,6 +21,8 @@ on:
       - "web/**"
       - "data/**"
       - "public/data/**"
+      - "public/**"
+      - "wrangler.jsonc"
       - "requirements.txt"
       - "package.json"
       - "package-lock.json"

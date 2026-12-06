@@ -225,8 +225,12 @@ class TestCollectorRetries(unittest.TestCase):
             }]
         }
         with patch("pipeline.collectors._fetch_text", side_effect=page_error):
-            with self.assertRaises(HTTPError):
-                collectors.collect_bank_al_maghrib(source)
+            items = collectors.collect_bank_al_maghrib(source)
+
+        self.assertEqual(len(items), 1)
+        self.assertIn("statistics_collection_warnings", items[0])
+        self.assertIn("HTTP 403", items[0]["statistics_collection_warnings"][0])
+        self.assertNotIn("statistics_series", items[0])
 
     def test_excessive_retry_after_is_not_retried_early(self):
         self.assertIsNone(_retry_delay_seconds("300", 0))

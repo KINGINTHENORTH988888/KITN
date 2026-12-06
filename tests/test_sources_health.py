@@ -223,7 +223,7 @@ class TestSourceHealthCoverage(unittest.TestCase):
         report = json.loads((root / "data" / "sources-health.json").read_text(encoding="utf-8"))
         result = compare_source_health(sources, report)
 
-        self.assertEqual(report["active_sources"], 22)
+        self.assertEqual(report["active_sources"], 21)
         self.assertEqual(report["active_sources"], len(report["sources"]))
         self.assertTrue(result["declared_count_matches"])
         self.assertEqual(result["missing_source_ids"], [])

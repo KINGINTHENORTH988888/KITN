@@ -597,9 +597,29 @@ def _merge_regional_statistics_series(
         if value is not None:
             incoming_numeric_count += 1
 
-    # An old history must not turn an empty, malformed or all-missing new
-    # collection into a successful collection.
-    if incoming_valid_count == 0 or incoming_numeric_count == 0 or not points_by_period:
+    # HCP explicitly suppresses some regional estimates when the sample is
+    # not publishable. A complete series containing only nulls is valid only
+    # when every observation carries one of the documented suppression flags;
+    # this is distinct from an empty or malformed collection.
+    hcp_suppressed_series = (
+        str(incoming.get("indicator_code") or "").startswith("HCP_EMO_REGIONAL_")
+        and incoming_valid_count > 0
+        and incoming_numeric_count == 0
+        and all(
+            isinstance(point, dict)
+            and point.get("value") is None
+            and point.get("quality_flag") in {"not_available", "insufficient_significance"}
+            for point in history
+        )
+    )
+
+    # An old history must not turn an empty or malformed new collection into
+    # a successful collection. Explicit HCP suppression is the sole exception.
+    if (
+        incoming_valid_count == 0
+        or (incoming_numeric_count == 0 and not hcp_suppressed_series)
+        or not points_by_period
+    ):
         return None
     merged_history = sorted(
         points_by_period.values(),
@@ -659,7 +679,19 @@ def _carry_forward_regional_statistics_series(series: dict, generated_at: str) -
         # history point, matching the precedence used by the national merger.
         points_by_period[period] = normalized
 
-    if not any(point.get("value") is not None for point in points_by_period.values()):
+    has_numeric_observation = any(
+        point.get("value") is not None for point in points_by_period.values()
+    )
+    hcp_suppressed_series = (
+        str(series.get("indicator_code") or "").startswith("HCP_EMO_REGIONAL_")
+        and bool(points_by_period)
+        and all(
+            point.get("value") is None
+            and point.get("quality_flag") in {"not_available", "insufficient_significance"}
+            for point in points_by_period.values()
+        )
+    )
+    if not has_numeric_observation and not hcp_suppressed_series:
         return None
 
     carried = dict(series)

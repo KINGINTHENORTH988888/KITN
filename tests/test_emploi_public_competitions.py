@@ -354,7 +354,8 @@ class TestEmploiPublicCompetitionExtraction(unittest.TestCase):
         self.assertEqual(source["type"], "emploi_public")
         self.assertGreaterEqual(source["max_items"], 20)
         self.assertTrue(any("/ar/" in url and "قائمة" in unquote(url) for url in source["listing_urls"]))
-        self.assertTrue(any("/fr/concours-liste?page=1" in url for url in source["listing_urls"]))
+        self.assertEqual(source["listing_urls"][0], "https://www.emploi-public.ma/fr/concours-liste")
+        self.assertFalse(any("/fr/concours-liste?page=1" in url for url in source["listing_urls"]))
         self.assertTrue(any("/fr/concours-liste?page=2" in url for url in source["listing_urls"]))
         # The official homepage exposes current competitions and acts as a
         # fallback when the dedicated listing endpoints time out.

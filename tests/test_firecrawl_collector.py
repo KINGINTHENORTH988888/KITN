@@ -42,7 +42,7 @@ class TestFirecrawlCollector(unittest.TestCase):
             items = collect_firecrawl_pages(self.source)
 
         self.assertEqual(len(items), 2)
-        self.assertEqual(items[0]["title"], "Quelle place du douar dans le développement rural ?")
+        self.assertEqual(items[0]["title"], "Quelle place du douar dans le développement rural?")
         self.assertEqual(items[0]["url"], "https://www.cese.ma/docs/quelle-place-du-douar-dans-le-developpement-rural/")
         self.assertTrue(items[1]["texte_integral_disponible"])
         self.assertEqual(items[1]["pdf_url"], "https://www.cese.ma/wp-content/uploads/2025/rapport-annuel-2025.pdf")

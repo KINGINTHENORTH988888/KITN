@@ -5,7 +5,6 @@ import unicodedata
 from datetime import date
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
-from pipeline.competition_matching import classify_competition_notice
 from pipeline.config import (
     DOCUMENT_TYPES,
     MOROCCO_STRONG_SIGNALS,
@@ -377,27 +376,6 @@ def process_raw_item(raw: dict, source: dict, now_iso: str | None = None, bypass
 
     item_id = clean_text(raw.get("id")) or build_stable_id(normalized_doi, url_pub, title, pub_date_raw)
     stamp = now_iso or ""
-    competition = raw.get("concours") if isinstance(raw.get("concours"), dict) else None
-    if competition:
-        competition = {
-            key: clean_text(value) if isinstance(value, str) else value
-            for key, value in competition.items()
-            if key in {
-                "administration", "grade", "diploma", "diploma_source", "diploma_evidence",
-                "diploma_extraction_status", "diploma_pdf_text_chars", "specialty", "conditions",
-                "age", "posts", "deadline", "deadline_date", "exam_date", "published_date",
-                "published_date_raw", "published_date_iso",
-                "code", "detail_url", "document_url",
-            }
-        }
-        competition["matching"] = classify_competition_notice({
-            "title": title,
-            "grade": competition.get("grade"),
-            "administration": competition.get("administration"),
-            "diploma": competition.get("diploma"),
-            "specialty": competition.get("specialty"),
-            "conditions": competition.get("conditions"),
-        })
 
     return {
         "id": item_id,

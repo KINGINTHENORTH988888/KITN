@@ -1,0 +1,3 @@
+# Explicit legacy URL redirects for Cloudflare Pages
+/concours-opportunites /veille 301
+/academy /bibliotheque 301

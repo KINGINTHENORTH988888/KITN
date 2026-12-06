@@ -1,13 +1,13 @@
 {
-  "generated_at": "2026-12-06T04:22:28Z",
+  "generated_at": "2026-12-06T04:26:49Z",
   "total": 365,
   "active_sources": 21,
   "fetched_in_run": 1384,
   "processed_in_run": 291,
   "added_in_run": 0,
   "updated_in_run": 4,
-  "doi_enrichment_attempted": 12,
-  "doi_enrichment_updated": 1,
+  "doi_enrichment_attempted": 5,
+  "doi_enrichment_updated": 0,
   "items": [
     {
       "id": "kitn_1f4e7211af24b298",
@@ -3937,7 +3937,7 @@
       ],
       "date_publication": "2026-07-08",
       "collecte_le": "2026-11-27T00:31:18Z",
-      "mis_a_jour_le": "2026-12-06T04:22:28Z",
+      "mis_a_jour_le": "2026-12-06T04:26:49Z",
       "date_statut": "date_confirmee",
       "date_anomalie": false,
       "statut_validation": "valide",
@@ -4037,7 +4037,7 @@
       ],
       "date_publication": "2026-06-30",
       "collecte_le": "2026-11-27T00:31:18Z",
-      "mis_a_jour_le": "2026-12-06T04:22:28Z",
+      "mis_a_jour_le": "2026-12-06T04:26:49Z",
       "date_statut": "date_confirmee",
       "date_anomalie": false,
       "statut_validation": "valide",
@@ -8287,7 +8287,7 @@
       "analyse_strategique": "",
       "origine": "automatique",
       "doi_statut": "valide",
-      "metadata_enrichissement_tente_le": "2026-11-27T01:04:15Z",
+      "metadata_enrichissement_tente_le": "2026-12-06T04:26:49Z",
       "metadata_enrichie_le": "2026-11-27T01:04:15Z",
       "metadata_source_enrichissement": "Crossref"
     },
@@ -10791,7 +10791,7 @@
       "analyse_strategique": "",
       "origine": "automatique",
       "doi_statut": "valide",
-      "metadata_enrichissement_tente_le": "2026-11-27T01:04:15Z",
+      "metadata_enrichissement_tente_le": "2026-12-06T04:26:49Z",
       "metadata_enrichie_le": "2026-11-27T01:04:15Z",
       "metadata_source_enrichissement": "Crossref"
     },
@@ -10951,7 +10951,7 @@
       "analyse_strategique": "",
       "origine": "automatique",
       "doi_statut": "valide",
-      "metadata_enrichissement_tente_le": "2026-11-27T01:04:15Z",
+      "metadata_enrichissement_tente_le": "2026-12-06T04:26:49Z",
       "metadata_enrichie_le": "2026-11-27T01:04:15Z",
       "metadata_source_enrichissement": "Crossref"
     },
@@ -11455,7 +11455,7 @@
       "resume": "",
       "analyse_strategique": "",
       "origine": "automatique",
-      "metadata_enrichissement_tente_le": "2026-11-27T01:04:15Z",
+      "metadata_enrichissement_tente_le": "2026-12-06T04:26:49Z",
       "metadata_enrichie_le": "2026-11-27T01:04:15Z",
       "metadata_source_enrichissement": "Crossref"
     },
@@ -14391,7 +14391,7 @@
       "resume": "",
       "analyse_strategique": "",
       "origine": "automatique",
-      "metadata_enrichissement_tente_le": "2026-11-27T01:04:15Z",
+      "metadata_enrichissement_tente_le": "2026-12-06T04:26:49Z",
       "doi_statut": "valide",
       "metadata_enrichie_le": "2026-11-27T01:04:15Z",
       "metadata_source_enrichissement": "Crossref"

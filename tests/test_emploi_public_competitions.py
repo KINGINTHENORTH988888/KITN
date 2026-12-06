@@ -356,6 +356,10 @@ class TestEmploiPublicCompetitionExtraction(unittest.TestCase):
         self.assertTrue(any("/ar/" in url and "قائمة" in unquote(url) for url in source["listing_urls"]))
         self.assertTrue(any("/fr/concours-liste?page=1" in url for url in source["listing_urls"]))
         self.assertTrue(any("/fr/concours-liste?page=2" in url for url in source["listing_urls"]))
+        # The official homepage exposes current competitions and acts as a
+        # fallback when the dedicated listing endpoints time out.
+        self.assertIn("https://www.emploi-public.ma/fr/", source["listing_urls"])
+        self.assertIn("https://www.emploi-public.ma/ar/", source["listing_urls"])
 
     def test_priority_diploma_extraction_targets_only_requested_competition_categories(self):
         self.assertTrue(_is_priority_competition_for_diploma_extraction(

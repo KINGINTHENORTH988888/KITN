@@ -4,12 +4,14 @@ import unittest
 from pathlib import Path
 from urllib.parse import unquote
 from unittest.mock import MagicMock, Mock, patch
+from urllib.error import URLError
 
 from pipeline.collectors import (
     _PdfTooLargeError,
     _emploi_date,
     _extract_competition_pdf_diploma,
     _fetch_pdf_bytes,
+    _fetch_text,
     _is_priority_competition_for_diploma_extraction,
     collect_emploi_public,
 )
@@ -22,6 +24,25 @@ DETAIL_URL = "https://www.emploi-public.ma/fr/concours/details/1234567890abcdef1
 
 
 class TestEmploiPublicCompetitionExtraction(unittest.TestCase):
+    def test_fetch_text_retries_transient_timeout_before_returning_page(self):
+        response = Mock()
+        response.read.return_value = b"<html>ok</html>"
+        response.headers.get_content_charset.return_value = "utf-8"
+        manager = MagicMock()
+        manager.__enter__.return_value = response
+        with (
+            patch("pipeline.collectors.urlopen", side_effect=[
+                URLError(TimeoutError("timed out")),
+                manager,
+            ]),
+            patch("pipeline.collectors.time.sleep") as sleep,
+            patch("pipeline.collectors._wait_for_openalex_slot"),
+        ):
+            content = _fetch_text("https://www.emploi-public.ma/fr/concours-liste?page=1")
+
+        self.assertEqual(content, "<html>ok</html>")
+        sleep.assert_called_once_with(1)
+
     def test_listing_timeout_does_not_discard_other_official_listing_pages(self):
         listing = f'<html><body><a href="{DETAIL_URL}">Avis de concours administrateur</a></body></html>'
         detail = """

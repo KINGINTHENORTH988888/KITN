@@ -8,7 +8,6 @@ const styles = await readFile(new URL("../src/style.css", import.meta.url), "utf
 const htmlShell = await readFile(new URL("../index.html", import.meta.url), "utf8");
 const searchSource = await readFile(new URL("../src/search.js", import.meta.url), "utf8");
 const knowledgeSource = await readFile(new URL("../src/knowledge-connections.js", import.meta.url), "utf8");
-const astroCompetitionSource = await readFile(new URL("../web/src/pages/concours-opportunites.astro", import.meta.url), "utf8");
 const astroLayoutSource = await readFile(new URL("../web/src/layouts/BaseLayout.astro", import.meta.url), "utf8");
 const redirectsSource = await readFile(new URL("../web/public/_redirects", import.meta.url), "utf8");
 const spacesMatch = source.match(/const SPACES = \{([\s\S]*?)\n\};/);
@@ -19,53 +18,21 @@ const spacesMatch = source.match(/const SPACES = \{([\s\S]*?)\n\};/);
 
 
 
-test("recruitment space presents official competitions instead of lessons or quizzes", () => {
-  assert.match(source, /function renderCompetitionNotices\(copy\)/);
-  assert.match(source, /academyTitle/);
-  assert.match(source, /academyProfile/);
-  assert.match(source, /data-competition-search/);
-  assert.match(source, /data-competition-filter/);
-  assert.match(source, /Administrateur.*Échelle 11/);
-  assert.match(source, /Commissaire.*DGSN/);
-  assert.doesNotMatch(source, /activeTrack\.lessons|activeQuizQuestion|data-academy-export|ACADEMY_PROGRESS_KEY/);
+test("competition monitoring is retired from public navigation and active indexing", () => {
+  assert.doesNotMatch(source, /renderCompetitionNotices|data-competition-search|data-competition-filter|Concours & opportunités/);
+  assert.match(source, /item\?\.source_id === "emploi_public_maroc".*?item\?\.concours/);
+  assert.doesNotMatch(astroLayoutSource, /concours-opportunites|navAcademy/);
+  assert.match(redirectsSource, /^\/concours-opportunites \/veille 301$/m);
+  assert.match(redirectsSource, /^\/academy \/bibliotheque 301$/m);
 });
 
-test("recruitment empty state links to the official Emploi Public listing without inventing notices", () => {
-  assert.match(source, /browse: "Consulter tous les avis officiels sur Emploi Public"/);
-  assert.match(source, /browse: "تصفح جميع إعلانات التوظيف الرسمية على بوابة التشغيل العمومي"/);
-  assert.match(source, /configuredSources\.find\(\(source\) => source\.id === "emploi_public_maroc"\)/);
-  assert.match(source, /isSafeHttpUrl\(officialSource\?\.url\)/);
-  assert.match(source, /class="competition-empty"><p>' \+ labels\.empty/);
-  assert.match(source, /target="_blank" rel="noopener noreferrer">' \+ labels\.browse/);
-  assert.match(source, /item\.concours\.matching\.status === "correspondance_forte"/);
-});
-
-test("PDF diploma extraction uncertainty is visible in both recruitment interfaces", () => {
-  assert.match(source, /diploma_extraction_status === "no_degree_evidence"/);
-  assert.match(source, /competition-pdf-review-note/);
-  assert.match(astroCompetitionSource, /diploma_extraction_status === 'no_degree_evidence'/);
-  assert.match(astroCompetitionSource, /competition-pdf-review-note/);
-});
-
-test("public recruitment feed only renders strong matches from the official Emploi Public source", () => {
-  assert.match(source, /isPubliclyVisibleCompetition\(item\)/);
-  assert.match(source, /a_verifier/);
-  assert.match(source, /ne sont pas publiées/);
-});
-
-test("legacy Academy URL permanently redirects to the canonical recruitment route", () => {
-  assert.match(astroLayoutSource, /href="\/concours-opportunites"/);
-  assert.match(redirectsSource, /^\/academy \/concours-opportunites 301$/m);
-  assert.match(source, /academy: "\/concours-opportunites"/);
-});
-
-test("public navigation exposes exactly six spaces in French and Arabic", () => {
+test("public navigation exposes exactly five spaces in French and Arabic", () => {
   assert.ok(spacesMatch, "SPACES configuration must exist");
   const spaces = spacesMatch[1];
   const french = spaces.match(/fr:\s*\[([\s\S]*?)\],\s*ar:/)?.[1] || "";
   const arabic = spaces.match(/ar:\s*\[([\s\S]*?)\]\s*$/)?.[1] || "";
-  assert.equal((french.match(/\{ id:/g) || []).length, 6);
-  assert.equal((arabic.match(/\{ id:/g) || []).length, 6);
+  assert.equal((french.match(/\{ id:/g) || []).length, 5);
+  assert.equal((arabic.match(/\{ id:/g) || []).length, 5);
 });
 
 test("administration and local contribution tools are not public navigation spaces", () => {
@@ -78,18 +45,17 @@ test("legacy contribution-space sessions fall back to the public portal", () => 
 });
 
 
-test("header exposes the six dedicated spaces and useful dropdown shortcuts", () => {
+test("header exposes the four dedicated spaces and useful dropdown shortcuts", () => {
   assert.match(source, /data-space-id="chiffres"/);
   assert.match(source, /data-space-id="veille"/);
   assert.match(source, /data-space-id="science"/);
   assert.match(source, /data-space-id="bibliotheque"/);
-  assert.match(source, /data-space-id="academy"/);
   assert.match(source, /data-stat-view-shortcut="regional"/);
   assert.match(source, /data-pole-shortcut="institutions_gouvernance"/);
 });
 
-test("homepage keeps the recruitment feed and full research index out of the landing view", () => {
-  assert.ok(source.includes('renderSectionSafely("academy", () => renderCompetitionNotices(c))'));
+test("homepage keeps the full research index out of the landing view and no longer renders recruitment notices", () => {
+  assert.doesNotMatch(source, /renderCompetitionNotices|data-competition/);
   assert.ok(source.includes('renderSectionSafely("science-filters", () => activeSpace === "science" ? `'));
   assert.ok(source.includes('id="research">'));
   assert.ok(source.includes("home-featured-grid"));
@@ -99,7 +65,6 @@ test("dedicated spaces have clean URLs and browser history navigation", () => {
   assert.ok(source.includes('chiffres: "/maroc-en-chiffres"'));
   assert.ok(source.includes('science: "/etudes-recherche"'));
   assert.ok(source.includes('bibliotheque: "/bibliotheque"'));
-  assert.ok(source.includes('academy: "/concours-opportunites"'));
   assert.match(source, /window\.history\.pushState/);
   assert.match(source, /window\.addEventListener\("popstate"/);
   assert.match(source, /function getSpaceFromLocation\(\)/);
@@ -327,7 +292,7 @@ test("homepage space cards explain the purpose of all five spaces in French and 
   const descriptions = source.match(/const SPACE_DESCRIPTIONS = \{([\s\S]*?)\n\};/)?.[1] || "";
   const french = descriptions.match(/fr:\s*\{([\s\S]*?)\},\s*ar:/)?.[1] || "";
   const arabic = descriptions.match(/ar:\s*\{([\s\S]*?)\}\s*$/)?.[1] || "";
-  for (const id of ["chiffres", "veille", "science", "bibliotheque", "academy"]) {
+  for (const id of ["chiffres", "veille", "science", "bibliotheque"]) {
     assert.match(french, new RegExp(`${id}:`), `French description missing for ${id}`);
     assert.match(arabic, new RegExp(`${id}:`), `Arabic description missing for ${id}`);
   }
@@ -350,13 +315,13 @@ test("all document search fields use accent-insensitive normalized matching", ()
 
 
 
-test("legacy quiz progress controls are not loaded into the recruitment interface", () => {
+test("legacy quiz progress controls are not loaded into the public interface", () => {
   assert.doesNotMatch(source, /data-academy-export|data-academy-import|kitn-academy-progress|data-quiz-reset|ACADEMY_PROGRESS_KEY/);
   assert.doesNotMatch(source, /getAcademyProgressSummary|mergeAcademyProgress/);
 });
 test("homepage uses the independently tested balanced discovery selector", () => {
   assert.match(source, /import \{ getHomeFeaturedItems \} from "\.\/home-discovery\.js"/);
-  assert.match(source, /getHomeFeaturedItems\(visibleItems\.filter\(\(it\) => resolveItemSpace\(it\) !== "academy"\), \{ getSpace: resolveItemSpace, getKey: getItemKey, limit: 5 \}\)/);
+  assert.match(source, /getHomeFeaturedItems\(visibleItems, \{ getSpace: resolveItemSpace, getKey: getItemKey, limit: 5 \}\)/);
   assert.match(source, /spaces\.find\(\(space\) => space\.id === resolveItemSpace\(item\)\)\?\.label/);
 });
 
@@ -424,7 +389,7 @@ test("space navigation resolves known routes and safely rejects unknown keys", (
     space: "all",
     path: "/",
   });
-  assert.deepEqual(getSpaceNavigationTarget("academy", null), {
+  assert.deepEqual(getSpaceNavigationTarget("unknown", null), {
     space: "all",
     path: "/",
   });
@@ -452,7 +417,7 @@ test("theme filter state safely normalizes invalid inputs", () => {
 });
 
 test("applying a theme explicitly clears the single-pole selector", () => {
-  const handler = source.slice(source.indexOf('document.getElementById("filter-by-theme")'), source.indexOf('document.querySelectorAll("[data-academy-export]")'));
+  const handler = source.slice(source.indexOf('document.getElementById("filter-by-theme")'), source.indexOf('document.querySelectorAll("[data-principle-idx]")'));
   assert.match(handler, /getThemePoleFilterState\(th\.poles, th\.title\)/);
   assert.match(handler, /selectedSinglePoleFilter = filterState\.selectedSinglePoleFilter/);
 });
@@ -557,7 +522,6 @@ test("dedicated space renderers are isolated so a component failure cannot blank
     'renderSectionSafely("statistics"',
     'renderSectionSafely("library"',
     'renderSectionSafely("watch"',
-    'renderSectionSafely("academy"'
   ]) assert.ok(source.includes(fragment), fragment);
   assert.match(source, /KITN results render failed:/);
   assert.match(source, /KITN modal render failed:/);
@@ -595,7 +559,6 @@ test("header section links use immediate SPA navigation without a document reloa
     ["veille", "/veille"],
     ["science", "/etudes-recherche"],
     ["bibliotheque", "/bibliotheque"],
-    ["academy", "/concours-opportunites"]
   ]) {
     assert.ok(source.includes('href="' + path + '" data-space-id="' + id + '"'));
   }
@@ -675,10 +638,8 @@ test("document metadata label dictionaries exist for every public renderer", () 
 });
 
 
-test("homepage metadata describes recruitment opportunities without the retired Academy positioning", () => {
-  assert.match(htmlShell, /concours de recrutement/);
-  assert.match(htmlShell, /opportunités de recrutement/);
-  assert.doesNotMatch(htmlShell, /KITN Academy|préparation aux concours/i);
+test("homepage metadata describes KITN without recruitment monitoring", () => {
+  assert.doesNotMatch(htmlShell, /concours de recrutement|opportunités de recrutement/i);
 });
 
 

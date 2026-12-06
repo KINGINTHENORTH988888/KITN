@@ -14,7 +14,8 @@ from scripts.validate_search_index import (
 class SearchIndexQualityTests(unittest.TestCase):
     def test_published_search_index_passes_quality_validation(self):
         index = json.loads(DATA_FILE.read_text(encoding="utf-8"))
-        self.assertEqual(validate_search_index(index, today=date(2026, 11, 28)), [])
+        snapshot_date = date.fromisoformat(index["generated_at"][:10])
+        self.assertEqual(validate_search_index(index, today=snapshot_date), [])
 
     def test_published_search_index_has_byte_identical_public_mirror(self):
         self.assertEqual(validate_public_mirror(DATA_FILE, PUBLIC_FILE), [])

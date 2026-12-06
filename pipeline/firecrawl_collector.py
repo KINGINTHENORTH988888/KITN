@@ -73,6 +73,9 @@ def _firecrawl_scrape_markdown(url: str, api_key: str, timeout: int = 35) -> str
             detail = str(error_payload.get("error") or error_payload.get("message") or "")
         except (OSError, UnicodeDecodeError, json.JSONDecodeError):
             pass
+        # Never allow a provider error body to echo the credential into Actions logs.
+        if api_key:
+            detail = detail.replace(api_key, "[REDACTED]")
         suffix = f": {detail[:300]}" if detail else ""
         raise RuntimeError(f"Firecrawl HTTP {exc.code}{suffix}") from None
     except (URLError, TimeoutError, ConnectionError) as exc:
@@ -82,7 +85,8 @@ def _firecrawl_scrape_markdown(url: str, api_key: str, timeout: int = 35) -> str
 
     if not isinstance(payload, dict) or payload.get("success") is False:
         message = (payload.get("error") or payload.get("message")) if isinstance(payload, dict) else ""
-        raise RuntimeError(f"Firecrawl scrape failed: {str(message or 'unknown error')[:300]}")
+        safe_message = str(message or "unknown error").replace(api_key, "[REDACTED]") if api_key else str(message or "unknown error")
+        raise RuntimeError(f"Firecrawl scrape failed: {safe_message[:300]}")
     data = payload.get("data") if isinstance(payload.get("data"), dict) else payload
     markdown = data.get("markdown")
     if not isinstance(markdown, str):

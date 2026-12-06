@@ -1,8 +1,5 @@
 {
   "name": "kitn",
   "compatibility_date": "2026-11-27",
-  "assets": {
-    "directory": "./web/dist"
-  },
-  "previews": {}
+  "pages_build_output_dir": "./dist"
 }

@@ -1,13 +1,13 @@
 {
-  "generated_at": "2026-12-06T04:05:34Z",
+  "generated_at": "2026-12-06T04:22:28Z",
   "total": 365,
   "active_sources": 21,
   "fetched_in_run": 1384,
-  "processed_in_run": 292,
-  "added_in_run": 93,
-  "updated_in_run": 18,
+  "processed_in_run": 291,
+  "added_in_run": 0,
+  "updated_in_run": 4,
   "doi_enrichment_attempted": 12,
-  "doi_enrichment_updated": 0,
+  "doi_enrichment_updated": 1,
   "items": [
     {
       "id": "kitn_1f4e7211af24b298",
@@ -498,7 +498,7 @@
       "last_seen_at": "2026-11-26T16:33:57Z",
       "updated_at": "2026-11-26T16:33:57Z",
       "espace": "science",
-      "metadata_enrichissement_tente_le": "2026-11-27T00:47:35Z",
+      "metadata_enrichissement_tente_le": "2026-12-06T04:22:28Z",
       "revue_ou_institution": "Fungal Biology",
       "doi_statut": "valide",
       "collecte_le": "2026-11-27T00:47:35Z",
@@ -535,7 +535,7 @@
       "last_seen_at": "2026-11-26T16:33:57Z",
       "updated_at": "2026-11-26T16:33:57Z",
       "espace": "science",
-      "metadata_enrichissement_tente_le": "2026-11-27T00:47:35Z",
+      "metadata_enrichissement_tente_le": "2026-12-06T04:22:28Z",
       "revue_ou_institution": "Utilities Policy",
       "doi_statut": "valide",
       "collecte_le": "2026-11-27T00:47:35Z",
@@ -579,7 +579,7 @@
       "last_seen_at": "2026-11-26T16:33:57Z",
       "updated_at": "2026-11-26T16:33:57Z",
       "espace": "science",
-      "metadata_enrichissement_tente_le": "2026-11-27T00:47:35Z",
+      "metadata_enrichissement_tente_le": "2026-12-06T04:22:28Z",
       "revue_ou_institution": "Food Control",
       "doi_statut": "valide",
       "collecte_le": "2026-11-27T00:47:35Z",
@@ -630,7 +630,7 @@
       "last_seen_at": "2026-11-26T16:33:57Z",
       "updated_at": "2026-11-26T16:33:57Z",
       "espace": "science",
-      "metadata_enrichissement_tente_le": "2026-11-27T00:47:35Z",
+      "metadata_enrichissement_tente_le": "2026-12-06T04:22:28Z",
       "revue_ou_institution": "Surgical Oncology",
       "doi_statut": "valide",
       "collecte_le": "2026-11-27T00:47:35Z",
@@ -666,7 +666,7 @@
       "last_seen_at": "2026-11-26T16:33:57Z",
       "updated_at": "2026-11-26T16:33:57Z",
       "espace": "science",
-      "metadata_enrichissement_tente_le": "2026-11-27T00:47:35Z",
+      "metadata_enrichissement_tente_le": "2026-12-06T04:22:28Z",
       "revue_ou_institution": "Elgar Encyclopedia of International Economic Law",
       "doi_statut": "valide",
       "collecte_le": "2026-11-27T00:47:35Z",
@@ -739,7 +739,7 @@
       "last_seen_at": "2026-11-26T16:33:57Z",
       "updated_at": "2026-11-26T16:33:57Z",
       "espace": "science",
-      "metadata_enrichissement_tente_le": "2026-11-27T00:47:35Z"
+      "metadata_enrichissement_tente_le": "2026-12-06T04:22:28Z"
     },
     {
       "id": "kitn_b36c48fb0a9b351c",
@@ -2276,7 +2276,7 @@
       "last_seen_at": "2026-11-26T16:33:57Z",
       "updated_at": "2026-11-26T16:33:57Z",
       "espace": "science",
-      "metadata_enrichissement_tente_le": "2026-11-27T00:47:35Z"
+      "metadata_enrichissement_tente_le": "2026-12-06T04:22:28Z"
     },
     {
       "id": "kitn_344bcd31ad5bd782",
@@ -3127,7 +3127,7 @@
       "last_seen_at": "2026-11-26T16:33:57Z",
       "updated_at": "2026-11-26T16:33:57Z",
       "espace": "science",
-      "metadata_enrichissement_tente_le": "2026-11-27T00:47:35Z"
+      "metadata_enrichissement_tente_le": "2026-12-06T04:22:28Z"
     },
     {
       "id": "kitn_manual_biblio_securite",
@@ -3457,7 +3457,7 @@
       ],
       "date_publication": "2026-09-24",
       "collecte_le": "2026-12-06T04:05:34Z",
-      "mis_a_jour_le": "2026-12-06T04:05:34Z",
+      "mis_a_jour_le": "2026-12-06T04:22:28Z",
       "date_statut": "date_confirmee",
       "date_anomalie": false,
       "statut_validation": "valide",
@@ -3472,7 +3472,7 @@
       ],
       "confiance_classification": "moyen",
       "lien_maroc": "direct",
-      "score_pertinence": 65,
+      "score_pertinence": 90,
       "url_publication": "https://doi.org/10.1007/s12115-026-01316-8",
       "doi": "10.1007/s12115-026-01316-8",
       "doi_statut": "valide",
@@ -3480,7 +3480,10 @@
       "texte_integral_disponible": false,
       "resume": "",
       "analyse_strategique": "",
-      "origine": "automatique"
+      "origine": "automatique",
+      "metadata_enrichissement_tente_le": "2026-12-06T04:22:28Z",
+      "metadata_enrichie_le": "2026-12-06T04:22:28Z",
+      "metadata_source_enrichissement": "Crossref"
     },
     {
       "id": "kitn_bdd126201af0dabb",
@@ -3934,7 +3937,7 @@
       ],
       "date_publication": "2026-07-08",
       "collecte_le": "2026-11-27T00:31:18Z",
-      "mis_a_jour_le": "2026-12-06T04:05:34Z",
+      "mis_a_jour_le": "2026-12-06T04:22:28Z",
       "date_statut": "date_confirmee",
       "date_anomalie": false,
       "statut_validation": "valide",
@@ -4034,7 +4037,7 @@
       ],
       "date_publication": "2026-06-30",
       "collecte_le": "2026-11-27T00:31:18Z",
-      "mis_a_jour_le": "2026-12-06T04:05:34Z",
+      "mis_a_jour_le": "2026-12-06T04:22:28Z",
       "date_statut": "date_confirmee",
       "date_anomalie": false,
       "statut_validation": "valide",
@@ -5595,7 +5598,7 @@
       "resume": "",
       "analyse_strategique": "",
       "origine": "automatique",
-      "metadata_enrichissement_tente_le": "2026-11-27T01:04:15Z",
+      "metadata_enrichissement_tente_le": "2026-12-06T04:22:28Z",
       "doi_statut": "valide",
       "metadata_enrichie_le": "2026-11-27T01:04:15Z",
       "metadata_source_enrichissement": "Crossref"
@@ -5631,7 +5634,7 @@
       "resume": "",
       "analyse_strategique": "",
       "origine": "automatique",
-      "metadata_enrichissement_tente_le": "2026-11-27T01:04:15Z",
+      "metadata_enrichissement_tente_le": "2026-12-06T04:22:28Z",
       "doi_statut": "valide",
       "metadata_enrichie_le": "2026-11-27T01:04:15Z",
       "metadata_source_enrichissement": "Crossref"
@@ -8079,7 +8082,7 @@
       "analyse_strategique": "",
       "origine": "automatique",
       "doi_statut": "valide",
-      "metadata_enrichissement_tente_le": "2026-11-27T01:04:15Z",
+      "metadata_enrichissement_tente_le": "2026-12-06T04:22:28Z",
       "metadata_enrichie_le": "2026-11-27T01:04:15Z",
       "metadata_source_enrichissement": "Crossref"
     },

@@ -4,6 +4,7 @@ import unittest
 from unittest.mock import patch
 
 from pipeline.firecrawl_collector import collect_firecrawl_pages, _firecrawl_scrape_markdown
+from pipeline.processors import process_raw_item
 
 
 class TestFirecrawlCollector(unittest.TestCase):
@@ -44,6 +45,8 @@ class TestFirecrawlCollector(unittest.TestCase):
         self.assertEqual(len(items), 2)
         self.assertEqual(items[0]["title"], "Quelle place du douar dans le développement rural?")
         self.assertEqual(items[0]["url"], "https://www.cese.ma/docs/quelle-place-du-douar-dans-le-developpement-rural/")
+        # Verify that the shared KITN relevance processor accepts official Moroccan records.
+        self.assertTrue(all(process_raw_item(item, self.source) for item in items))
         self.assertTrue(items[1]["texte_integral_disponible"])
         self.assertEqual(items[1]["pdf_url"], "https://www.cese.ma/wp-content/uploads/2025/rapport-annuel-2025.pdf")
         scrape.assert_called_once()

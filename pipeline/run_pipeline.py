@@ -22,7 +22,6 @@ from pipeline.config import (
     PUBLIC_REGIONAL_STATISTICS_FILE,
 )
 from pipeline.collectors import collect_crossref_by_doi, collect_from_source
-from pipeline.competition_matching import classify_competition_notice
 from pipeline.processors import clean_text, normalize_doi, process_raw_item, resolve_space, sanitize_url
 
 
@@ -111,7 +110,6 @@ def _content_fingerprint(item: dict) -> str:
         "metadata_source_enrichissement": item.get("metadata_source_enrichissement"),
         "pdf_direct": item.get("pdf_direct"),
         "resume": item.get("resume"),
-        "concours": item.get("concours"),
         "analyse_strategique": item.get("analyse_strategique"),
     }
     raw = json.dumps(payload, ensure_ascii=False, sort_keys=True)
@@ -147,35 +145,6 @@ def _merge_preserving_rich_fields(existing: dict, incoming: dict, now_iso: str) 
             if cur != val:
                 merged[sf] = val
                 changed = True
-
-    incoming_competition = incoming.get("concours")
-    if isinstance(incoming_competition, dict):
-        current_competition = merged.get("concours")
-        if not isinstance(current_competition, dict):
-            merged["concours"] = incoming_competition
-            changed = True
-        else:
-            refreshed_competition = dict(current_competition)
-            for key, value in incoming_competition.items():
-                if value is None or value == "" or value == []:
-                    continue
-                if refreshed_competition.get(key) != value:
-                    refreshed_competition[key] = value
-                    changed = True
-            if changed:
-                merged["concours"] = refreshed_competition
-            recalculated_matching = classify_competition_notice({
-                "title": incoming.get("titre_original") or merged.get("titre_original"),
-                "grade": refreshed_competition.get("grade"),
-                "administration": refreshed_competition.get("administration"),
-                "diploma": refreshed_competition.get("diploma"),
-                "specialty": refreshed_competition.get("specialty"),
-                "conditions": refreshed_competition.get("conditions"),
-            })
-            if refreshed_competition.get("matching") != recalculated_matching:
-                refreshed_competition["matching"] = recalculated_matching
-                changed = True
-            merged["concours"] = refreshed_competition
 
     incoming_doi = incoming.get("doi")
     incoming_doi_status = incoming.get("doi_statut")

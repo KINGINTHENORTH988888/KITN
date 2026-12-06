@@ -47,6 +47,25 @@ class TestCollectorRetries(unittest.TestCase):
         self.assertEqual(mocked.call_count, 2)
         sleep.assert_called_once_with(3.0)
 
+    def test_timeout_retries_with_short_bounded_backoff(self):
+        errors = [TimeoutError("read timed out"), FakeResponse()]
+        with (
+            patch("pipeline.collectors.urlopen", side_effect=errors) as mocked,
+            patch("pipeline.collectors.time.sleep") as sleep,
+        ):
+            result = _fetch_text("https://example.org/data")
+
+        self.assertEqual(result, '{"ok": true}')
+        self.assertEqual(mocked.call_count, 2)
+        sleep.assert_called_once_with(1)
+
+    def test_non_transient_url_error_is_not_retried(self):
+        error = __import__("urllib.error", fromlist=["URLError"]).URLError("invalid URL")
+        with patch("pipeline.collectors.urlopen", side_effect=error) as mocked:
+            with self.assertRaises(type(error)):
+                _fetch_text("https://example.org/data")
+        mocked.assert_called_once()
+
     def test_retry_after_http_date_is_parsed(self):
         now = datetime(2026, 11, 27, 12, 0, 0, tzinfo=timezone.utc)
         with patch("pipeline.collectors.random.uniform", return_value=0):

@@ -27,6 +27,25 @@ class CloudflareWorkersPreviewTests(unittest.TestCase):
             code = preview.main()
         return code, output.getvalue()
 
+    def test_worker_tag_is_discovered_from_worker_name(self):
+        current = {
+            "previews_enabled": True,
+            "previews_base_config": {"deploy_command": "npx wrangler preview"},
+            "production_settings": {"deploy_command": "npx wrangler deploy"},
+        }
+        with patch.dict(os.environ, {"CLOUDFLARE_WORKER_TAG": ""}):
+            with patch.object(
+                preview,
+                "api_request",
+                side_effect=[[{"id": "kitn", "tag": "discovered-tag"}], current],
+            ) as request:
+                code, output = self.run_main()
+
+        self.assertEqual(code, 0)
+        self.assertEqual(request.call_count, 2)
+        self.assertTrue(request.call_args_list[0].args[0].endswith("/workers/scripts"))
+        self.assertIn("discovered-tag", output)
+
     def test_default_mode_is_read_only(self):
         current = {
             "previews_enabled": True,

@@ -157,7 +157,7 @@ def collect_firecrawl_pages(source: dict) -> list[dict]:
             items.append({
                 "title": title,
                 "abstract": (
-                    f"Publication référencée sur une page institutionnelle de "
+                    f"Publication institutionnelle officielle relative au Maroc, référencée sur une page de "
                     f"{source.get('name') or source.get('domain') or 'source officielle'}. "
                     "Le contenu intégral reste accessible auprès de l'éditeur."
                 ),

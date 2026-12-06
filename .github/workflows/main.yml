@@ -27,6 +27,7 @@ on:
   push:
     branches:
       - main
+      - "fix/p0-automation-health-gate-2026-12-05"
       - "chatgpt/kitn-stabilisation-2026-11"
       - "audit/kitn-quality-review-2026-11"
       - "audit/kitn-reconciled-main-2026-11-29"

@@ -146,7 +146,6 @@ class TestSourceHealthCoverage(unittest.TestCase):
         self.assertEqual(result["freshness_status"], "fresh")
         self.assertEqual(result["report_age_hours"], 0.0)
         self.assertFalse(result["diagnostics_complete"])
-        self.assertEqual(result["freshness_status"], "stale")
         self.assertEqual(result["invalid_health_row_timestamps"], [])
 
     def test_future_clock_skew_beyond_five_minutes_is_rejected(self):
@@ -230,7 +229,8 @@ class TestSourceHealthCoverage(unittest.TestCase):
         self.assertEqual(result["missing_source_ids"], [])
         self.assertEqual(result["unexpected_source_ids"], [])
         self.assertTrue(result["coverage_complete"])
-        self.assertTrue(result["diagnostics_complete"])
+        self.assertFalse(result["diagnostics_complete"])
+        self.assertEqual(result["freshness_status"], "stale")
         self.assertEqual(
             report["total_fetched"],
             sum(row["fetched"] for row in report["sources"]),

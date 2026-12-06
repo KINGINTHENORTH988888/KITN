@@ -5,7 +5,6 @@ import { safeExternalUrl } from "./url-safety.js";
 import { matchesSearchQuery, normalizeSearchText, getSearchResultWindow } from "./search.js";
 import { getHomeFeaturedItems } from "./home-discovery.js";
 import { getPageSlice } from "./pagination.js";
-import { getCompetitionDeadlineStatus, isPubliclyVisibleCompetition } from "./competition.js";
 import { getEffectiveSourceStatus, getSourceHealthFreshness, reconcileSourceHealth } from "./source-health.js";
 import configuredSources from "../data/sources.json";
 import { getLibraryQualitySummary } from "./library-quality.js";
@@ -36,7 +35,6 @@ const SPACES = {
     { id: "veille", label: "Actualité & veille" },
     { id: "science", label: "Études & recherche" },
     { id: "chiffres", label: "Maroc en chiffres" },
-    { id: "academy", label: "Concours & opportunités" },
     { id: "bibliotheque", label: "Bibliothèque" }
   ],
   ar: [
@@ -44,7 +42,6 @@ const SPACES = {
     { id: "veille", label: "الأخبار والرصد" },
     { id: "science", label: "الدراسات والبحث" },
     { id: "chiffres", label: "المغرب بالأرقام" },
-    { id: "academy", label: "مباريات وفرص التوظيف" },
     { id: "bibliotheque", label: "المكتبة الوثائقية" }
   ]
 };
@@ -55,14 +52,12 @@ const SPACE_DESCRIPTIONS = {
     veille: "Suivre les actualités et les institutions, repérer les évolutions importantes et contrôler la fraîcheur des sources.",
     science: "Retrouver des publications, consulter leurs résumés et DOI, puis explorer les travaux par thème et discipline.",
     bibliotheque: "Consulter rapports, études et documents de référence avec des repères sur leur date, leur source et leur qualité.",
-    academy: "Repérer les concours de recrutement officiels qui correspondent à votre profil, avec leurs conditions, échéances et liens directs."
   },
   ar: {
     chiffres: "استكشاف المؤشرات الوطنية وتتبع تطورها ومقارنة الجهات انطلاقاً من بيانات موثقة.",
     veille: "متابعة الأخبار والمؤسسات ورصد التحولات المهمة والتحقق من حداثة المصادر.",
     science: "البحث عن المنشورات العلمية وقراءة ملخصاتها ومعرفات DOI واستكشاف الدراسات حسب الموضوع والتخصص.",
     bibliotheque: "الاطلاع على التقارير والدراسات والوثائق المرجعية مع معلومات عن التاريخ والمصدر والجودة.",
-    academy: "اكتشاف مباريات التوظيف الرسمية المتوافقة مع ملفك، مع الشروط والآجال والروابط المباشرة."
   }
 };
 const THEMES = {
@@ -171,7 +166,6 @@ const DOC_TYPES = {
     rapport: "Rapport",
     rapport_institutionnel: "Rapport institutionnel",
     document_juridique: "Document juridique",
-    concours: "Concours de recrutement",
     ressource_pedagogique: "Ressource pédagogique"
   },
   ar: {
@@ -181,7 +175,6 @@ const DOC_TYPES = {
     rapport: "تقرير",
     rapport_institutionnel: "تقرير مؤسساتي",
     document_juridique: "وثيقة قانونية",
-    concours: "مباراة توظيف",
     ressource_pedagogique: "مورد تعليمي"
   }
 };
@@ -214,13 +207,12 @@ const COPY = {
     langBtn: "العربية",
     menuBtn: "Menu",
     navThemes: "Thématiques",
-    navAcademy: "Concours & opportunités",
     navMethod: "Méthode",
     navResearch: "Espaces & Index",
     backPortalBtn: "← Retour au portail",
-    eyebrow: "Plateforme marocaine de veille stratégique, recherche, données & concours",
+    eyebrow: "Observatoire indépendant de veille stratégique, recherche et données sur le Maroc",
     heroTitle: "Comprendre le Maroc. <span>Anticiper</span> ses transformations.",
-    heroIntro: "De l'information à la maîtrise : un outil structuré pour la veille stratégique, les publications scientifiques, les indicateurs du Maroc, la bibliothèque documentaire et les concours de recrutement adaptés à votre profil.",
+    heroIntro: "De l'information à la maîtrise : un outil structuré pour la veille stratégique, les publications scientifiques, les indicateurs du Maroc et la bibliothèque documentaire.",
     heroPrimary: "Accéder aux espaces ↗",
     heroSecondary: "Découvrir la méthode →",
     heroNote: "DE L'INFORMATION À LA MAÎTRISE · MAROC",
@@ -244,10 +236,6 @@ const COPY = {
     activePoleBanner: "Filtre actif sur le pôle :",
     allPoles: "Tous les pôles",
     allPolesSelect: "Tous les pôles (6)",
-    academyEyebrow: "VEILLE PERSONNALISÉE · EMPLOI PUBLIC",
-    academyTitle: "Les concours qui correspondent à ton profil.",
-    academyText: "KITN repère les avis officiels de recrutement et les classe selon les diplômes, spécialités et conditions réellement publiés. Les annonces incomplètes ou ambiguës restent en vérification et ne sont pas publiées. Une correspondance forte ne garantit pas juridiquement l’éligibilité.",
-    academyProfile: "Profil de référence : Master MSMCE (Marketing stratégique et Management commercial et d’entreprise) + Licence en Gestion.",
     methodEyebrow: "Notre approche",
     methodTitle: "La connaissance commence par une bonne question.",
     methodText: "KITN privilégie la clarté, la vérification, le respect des droits d'auteur et la mise en perspective.",
@@ -326,13 +314,12 @@ const COPY = {
     langBtn: "Français",
     menuBtn: "القائمة",
     navThemes: "المحاور",
-    navAcademy: "مباريات وفرص التوظيف",
     navMethod: "المنهجية",
     navResearch: "الفضاءات والفهرس",
     backPortalBtn: "العودة إلى البوابة →",
-    eyebrow: "المنصة المغربية للرصد الاستراتيجي والبحث والبيانات والمباريات",
+    eyebrow: "مرصد مستقل للرصد الاستراتيجي والبحث والبيانات حول المغرب",
     heroTitle: "فهم المغرب. <span>واستشراف</span> تحولاته.",
-    heroIntro: "من المعلومة إلى التمكن: أداة مهيكلة للرصد الاستراتيجي والمنشورات العلمية والمؤشرات المغربية والمكتبة الوثائقية ورصد مباريات التوظيف الملائمة لملفك.",
+    heroIntro: "من المعلومة إلى التمكن: أداة مهيكلة للرصد الاستراتيجي والمنشورات العلمية والمؤشرات المغربية والمكتبة الوثائقية.",
     heroPrimary: "الولوج إلى الفضاءات ↗",
     heroSecondary: "اكتشف المنهجية ←",
     heroNote: "من المعلومة إلى التمكن · المغرب",
@@ -356,10 +343,6 @@ const COPY = {
     activePoleBanner: "تصفية نشطة حسب القطب:",
     allPoles: "كل الأقطاب",
     allPolesSelect: "كل الأقطاب (6)",
-    academyEyebrow: "رصد مخصص · التشغيل العمومي",
-    academyTitle: "مباريات التوظيف المناسبة لملفك.",
-    academyText: "يرصد KITN إعلانات التوظيف الرسمية ويصنفها حسب الشهادات والتخصصات والشروط المنشورة. تبقى الإعلانات الناقصة أو الغامضة قيد التحقق ولا تُنشر. ولا يشكل التوافق القوي ضماناً قانونياً للأهلية.",
-    academyProfile: "الملف المرجعي: ماستر التسويق الاستراتيجي والتدبير التجاري وتسيير المقاولات + الإجازة في التسيير.",
     methodEyebrow: "مقاربتنا",
     methodTitle: "المعرفة تبدأ بسؤال جيد.",
     methodText: "تُقدّم KITN الوضوح والتحقق واحترام حقوق النشر والربط السياقي.",
@@ -499,7 +482,7 @@ function resolveItemSpace(item) {
   if (item?.espace) return String(item.espace);
   const t = String(item?.type_document || "").toLowerCase();
   const p = String(item?.pole || "").toLowerCase();
-  if (t === "concours" || t === "ressource_pedagogique") return "academy";
+  if (t === "ressource_pedagogique") return "bibliotheque";
   if (t === "publication_scientifique" || p === "recherche_scientifique") return "science";
   if (t === "statistique") return "chiffres";
   if (["rapport", "rapport_institutionnel", "document_juridique"].includes(t)) return "bibliotheque";
@@ -560,8 +543,6 @@ let regionalResidenceScope = "all";
 let statisticsCategory = "all";
 let statisticsPriorityMode = "core";
 let statisticsSearch = "";
-let competitionFilter = "all";
-let competitionSearch = "";
 let statisticsRange = "all";
 let statisticsView = "national";
 let statisticsPage = 1;
@@ -663,6 +644,7 @@ function rebuildCombinedIndex() {
   const seen = new Set();
   const merged = [];
   for (const item of [...manualItems, ...remoteItems]) {
+    if (item?.source_id === "emploi_public_maroc" || item?.type_document === "concours" || item?.concours) continue;
     const keys = getDedupeKeys(item);
     if (!keys.length || keys.some((k) => seen.has(k))) continue;
     keys.forEach((k) => seen.add(k));
@@ -1128,79 +1110,6 @@ function renderRegionalStatisticsDashboard() {
 }
 
 
-function renderCompetitionNotices(copy) {
-  const isAr = lang === "ar";
-  const labels = isAr
-    ? { all: "الكل", strong: "توافق قوي", review: "يحتاج إلى التحقق", open: "مباريات مفتوحة", empty: "لا توجد حالياً إعلانات ذات توافق قوي. الإعلانات الغامضة تبقى قيد التحقق.", browse: "تصفح جميع إعلانات التوظيف الرسمية على بوابة التشغيل العمومي", source: "الإعلان الرسمي", diploma: "الشهادة المطلوبة", specialty: "التخصص", conditions: "شروط إضافية", age: "السن الأقصى", deadline: "آخر أجل", exam: "تاريخ المباراة", posts: "عدد المناصب", code: "رمز المباراة", grade: "الإطار والدرجة", strongTag: "توافق قوي", reviewTag: "يحتاج إلى التحقق", notCertified: "التوافق مؤشر أولي وليس تأكيداً قانونياً للأهلية.", detected: "تاريخ الرصد" , published: "تاريخ نشر الإعلان" }
-    : { all: "Toutes", strong: "Correspondance forte", review: "À vérifier", open: "Candidatures ouvertes", empty: "Aucune annonce à correspondance forte pour le moment. Les avis ambigus restent en vérification.", browse: "Consulter tous les avis officiels sur Emploi Public", source: "Avis officiel", diploma: "Diplôme demandé", specialty: "Spécialité", conditions: "Conditions supplémentaires", age: "Âge maximum", deadline: "Date limite", exam: "Date du concours", posts: "Nombre de postes", code: "Code du concours", grade: "Grade / cadre", strongTag: "Correspondance forte", reviewTag: "À vérifier", notCertified: "Cette correspondance est un premier tri, pas une certification juridique d’éligibilité.", detected: "Détecté le", published: "Publication officielle" };
-  const notices = indexItems.filter((item) =>
-    item.source_id === "emploi_public_maroc" && item.concours && item.concours.matching
-    && item.concours.matching.status === "correspondance_forte" && !isFutureDate(item)
-  );
-  const officialSource = configuredSources.find((source) => source.id === "emploi_public_maroc");
-  const officialSourceUrl = isSafeHttpUrl(officialSource?.url) ? officialSource.url : "";
-  const normalizedQuery = normalizeSearchText(competitionSearch);
-  const filtered = notices.filter((item) => {
-    const match = item.concours.matching;
-    if (competitionFilter === "open" && getCompetitionDeadlineStatus(item.concours.deadline_date || item.concours.deadline) !== "open") return false;
-    if (competitionFilter.startsWith("category:") && !(match.categories || []).includes(competitionFilter.slice(9))) return false;
-    const c = item.concours;
-    const haystack = normalizeSearchText([item.titre_original, c.administration, c.grade, c.code, c.posts, c.diploma, c.specialty, c.conditions, c.age, c.deadline, c.exam_date, c.published_date, ...(item.mots_cles || [])].join(" "));
-    return !normalizedQuery || haystack.includes(normalizedQuery);
-  });
-  const cards = filtered.map((item) => {
-    const c = item.concours;
-    const match = c.matching;
-    const detailUrl = isSafeHttpUrl(c.detail_url) ? c.detail_url : (isSafeHttpUrl(item.url_publication) ? item.url_publication : "");
-    const pdfUrl = isSafeHttpUrl(c.document_url) ? c.document_url : (isSafeHttpUrl(item.pdf_direct) ? item.pdf_direct : "");
-    const field = (label, value) => value ? '<div class="competition-field"><dt>' + escapeHtml(label) + '</dt><dd>' + escapeHtml(String(value)) + '</dd></div>' : "";
-    const categoryLabels = isAr
-      ? { administrateur_echelle_11: "متصرف · السلم 11", irat: "المعهد الملكي للإدارة الترابية", commissaire_dgsn: "مفوض الشرطة · الأمن الوطني", administrateur_autre: "متصرف" }
-      : { administrateur_echelle_11: "Administrateur · Échelle 11", irat: "IRAT", commissaire_dgsn: "Commissaire · DGSN", administrateur_autre: "Administrateur" };
-    const category = (match.categories || []).map((key) => categoryLabels[key] || key).join(" · ");
-    const reasons = (match.reasons || []).map((reason) => {
-      if (!isAr) return reason;
-      if (reason.startsWith("Catégorie ciblée")) return "الفئة المستهدفة: " + category;
-      const translations = {
-        gestion: "التسيير", marketing: "التسويق", management: "التدبير", commerce: "التجارة",
-        "sciences de gestion": "علوم التسيير",
-        "administration des entreprises": "إدارة المقاولات",
-        "administration d entreprise": "إدارة المقاولات",
-        "gestion des entreprises": "تسيير المقاولات"
-      };
-      const hits = reason.includes(":") ? reason.split(":").slice(1).join(":").split(",").map((hit) => hit.trim()) : [];
-      return "التخصص المتوافق: " + hits.map((hit) => translations[hit] || hit).join("، ");
-    });
-    const conditions = c.conditions || "";
-    const deadlineStatus = getCompetitionDeadlineStatus(c.deadline_date || c.deadline);
-    const deadlineLabel = deadlineStatus === "open" ? (isAr ? "الترشيح مفتوح" : "Candidature ouverte") : deadlineStatus === "expired" ? (isAr ? "انتهى الأجل" : "Délai expiré") : (isAr ? "الأجل غير مؤكد" : "Échéance à vérifier");
-    return '<article class="competition-card">'
-      + '<div class="competition-card-top"><span class="competition-status ' + (match.status === "correspondance_forte" ? "is-strong" : "is-review") + '">' + (match.status === "correspondance_forte" ? labels.strongTag : labels.reviewTag) + '</span><span class="competition-category">' + escapeHtml(category) + '</span><span class="competition-deadline ' + deadlineStatus + '">' + deadlineLabel + '</span></div>'
-      + '<h3>' + escapeHtml(item.titre_original || c.grade || "Concours de recrutement") + '</h3>'
-      + '<p class="competition-administration">' + escapeHtml(c.administration || "") + '</p>'
-      + '<dl class="competition-fields">' + field(labels.grade, c.grade) + field(labels.posts, c.posts) + field(labels.code, c.code) + field(labels.diploma, c.diploma ? c.diploma + (c.diploma_source === "pdf_officiel" ? (isAr ? " — مستخرج من PDF رسمي" : " — extrait du PDF officiel") : "") : "") + field(labels.specialty, c.specialty) + field(labels.conditions, c.conditions) + field(labels.age, c.age) + field(labels.deadline, c.deadline) + field(labels.exam, c.exam_date) + field(labels.published, c.published_date) + '</dl>'
-      + '<p class="competition-reasons">' + reasons.map(escapeHtml).join(" · ") + '</p>'
-      + (c.diploma_extraction_status === "no_degree_evidence" ? '<p class="competition-pdf-review-note">' + (isAr ? "تعذر استخراج الشهادة آلياً من الوثيقة الرسمية؛ يلزم التحقق يدوياً." : "Le diplôme n'a pas pu être extrait automatiquement du PDF officiel ; une vérification manuelle est nécessaire.") + '</p>' : "")
-      + '<p class="competition-disclaimer">' + labels.notCertified + '</p>'
-      + '<div class="competition-links">' + (detailUrl ? '<a class="btn primary" href="' + escapeHtml(detailUrl) + '" target="_blank" rel="noopener noreferrer">' + labels.source + ' ↗</a>' : "") + (pdfUrl ? '<a class="btn secondary" href="' + escapeHtml(pdfUrl) + '" target="_blank" rel="noopener noreferrer">' + (isAr ? "تحميل الوثيقة الرسمية" : "Document officiel") + ' ↗</a>' : "") + '</div>'
-      + '<p class="competition-source-note">' + labels.detected + ' · ' + escapeHtml(item.collecte_le || "") + '</p>'
-      + '</article>';
-  }).join("");
-  return '<section class="section competition-section" id="academy">'
-    + '<div class="section-head"><div><span class="eyebrow">' + copy.academyEyebrow + '</span><h2>' + copy.academyTitle + '</h2></div><p>' + copy.academyText + '</p></div>'
-    + '<p class="competition-profile">' + copy.academyProfile + '</p>'
-    + '<div class="competition-toolbar"><label class="competition-search-label" for="competition-search">' + (isAr ? "ابحث عن مباراة أو إدارة أو تخصص" : "Rechercher un concours, une administration ou une spécialité") + '</label>'
-    + '<input id="competition-search" type="search" data-competition-search value="' + escapeHtml(competitionSearch) + '" placeholder="' + (isAr ? "مثال: متصرف، تدبير، تسويق..." : "Ex. administrateur, gestion, marketing...") + '">'
-    + '<div class="competition-filters" role="group" aria-label="' + (isAr ? "تصفية المباريات" : "Filtrer les concours") + '">'
-    + '<button type="button" data-competition-filter="all" class="' + (competitionFilter === "all" ? "is-active" : "") + '">' + labels.all + '</button>'
-    + '<button type="button" data-competition-filter="open" class="' + (competitionFilter === "open" ? "is-active" : "") + '">' + labels.open + '</button>'
-    + '<button type="button" data-competition-filter="category:administrateur_echelle_11" class="' + (competitionFilter === "category:administrateur_echelle_11" ? "is-active" : "") + '">' + (isAr ? "متصرف · السلم 11" : "Administrateur · Échelle 11") + '</button>'
-    + '<button type="button" data-competition-filter="category:irat" class="' + (competitionFilter === "category:irat" ? "is-active" : "") + '">' + (isAr ? "المعهد الملكي للإدارة الترابية" : "IRAT") + '</button>'
-    + '<button type="button" data-competition-filter="category:commissaire_dgsn" class="' + (competitionFilter === "category:commissaire_dgsn" ? "is-active" : "") + '">' + (isAr ? "مفوض الشرطة · الأمن الوطني" : "Commissaire · DGSN") + '</button></div></div>'
-    + '<p class="competition-count">' + filtered.length + ' / ' + notices.length + ' ' + (isAr ? "إعلان مطابق" : "annonce(s) ciblée(s)") + '</p>'
-    + '<div class="competition-list">' + (cards || '<div class="competition-empty"><p>' + labels.empty + '</p>' + (officialSourceUrl ? '<a class="btn secondary" href="' + escapeHtml(officialSourceUrl) + '" target="_blank" rel="noopener noreferrer">' + labels.browse + ' ↗</a>' : "") + '</div>') + '</div></section>';
-}
-
 function renderGlobalSearchOverview() {
   const isAr = lang === "ar";
   const spaces = [
@@ -1208,11 +1117,10 @@ function renderGlobalSearchOverview() {
     {id:"veille",label:isAr ? "الرصد" : "Veille"},
     {id:"science",label:isAr ? "الدراسات والبحث" : "Études & recherche"},
     {id:"bibliotheque",label:isAr ? "المكتبة" : "Bibliothèque"},
-    {id:"academy",label:isAr ? "مباريات وفرص التوظيف" : "Concours & opportunités"}
   ];
   const visible = indexItems.filter((item) => !isFutureDate(item));
   const cards = spaces.map((space) => {
-    const count = visible.filter((item) => matchesSpace(item,space.id) && (space.id !== "academy" || isPubliclyVisibleCompetition(item))).length;
+    const count = visible.filter((item) => matchesSpace(item,space.id)).length;
     return '<button type="button" class="global-search-space" data-space-id="' + space.id + '"><strong>' + count.toLocaleString(isAr ? "ar-MA" : "fr-MA") + '</strong><span>' + escapeHtml(space.label) + '</span></button>';
   }).join("");
   return '<section class="global-search-overview"><div class="global-search-copy"><span class="mini-label">' + (isAr ? "بحث موحد" : "EXPLORATION TRANSVERSALE") + '</span><h3>' + (isAr ? "ابحث عبر جميع مجالات KITN" : "Une recherche à travers tout KITN") + '</h3><p>' + (isAr ? "ابحث في العناوين والملخصات والمؤلفين والمؤسسات والكلمات المفتاحية والمراجع. يمكنك تضييق النتائج حسب المجال." : "Interrogez les titres, résumés, auteurs, institutions, mots-clés et références, puis affinez par espace.") + '</p></div><div class="global-search-spaces">' + cards + '</div><p class="global-search-note">' + (isAr ? "الأعداد تخص المواد المفهرسة والمتاحة حالياً، قبل تطبيق كلمات البحث." : "Volumes des notices actuellement indexées et non exclues, avant application de votre recherche.") + '</p></section>';
@@ -1568,20 +1476,6 @@ function renderResults() {
   const poleBanner = document.getElementById("active-pole-banner");
   if (!container || !countBadge) return;
 
-  if (activeSpace === "academy") {
-    const strongNotices = indexItems.filter((item) =>
-      isPubliclyVisibleCompetition(item)
-      && !isFutureDate(item)
-    );
-    countBadge.textContent = strongNotices.length.toLocaleString(lang === "ar" ? "ar-MA" : "fr-MA");
-    if (poleBanner) {
-      poleBanner.style.display = "none";
-      poleBanner.innerHTML = "";
-    }
-    container.innerHTML = "";
-    return;
-  }
-
   if (activeSpace === "chiffres") {
     if (statisticsView === "regional") {
       countBadge.textContent = regionalStatisticsLoading
@@ -1663,7 +1557,7 @@ function renderResults() {
         : (lang === "ar" ? "مؤلف غير مذكور" : "Auteur non renseigné");
       const venueText = item.revue_ou_institution || item.source_nom || "";
       const metaLeft = escapeHtml(item.date_publication || "");
-      const spaceLabels = { chiffres: lang === "ar" ? "المغرب بالأرقام" : "Maroc en chiffres", veille: lang === "ar" ? "الرصد" : "Veille", science: lang === "ar" ? "الدراسات والبحث" : "Études & recherche", bibliotheque: lang === "ar" ? "المكتبة" : "Bibliothèque", academy: lang === "ar" ? "مباريات وفرص التوظيف" : "Concours & opportunités" };
+      const spaceLabels = { chiffres: lang === "ar" ? "المغرب بالأرقام" : "Maroc en chiffres", veille: lang === "ar" ? "الرصد" : "Veille", science: lang === "ar" ? "الدراسات والبحث" : "Études & recherche", bibliotheque: lang === "ar" ? "المكتبة" : "Bibliothèque" };
       const itemSpaceLabel = spaceLabels[resolveItemSpace(item)] || "";
       const metaRight = escapeHtml(activeSpace === "all" ? itemSpaceLabel + " · " + (formatDocType(item.type_document) || formatPole(item.pole) || "") : (formatDocType(item.type_document) || formatPole(item.pole) || ""));
       const statusFlag = st === "archive"
@@ -1892,10 +1786,7 @@ function render() {
   const scienceFutureDateCount = scienceItems.filter((it) => isFutureDate(it)).length;
 
   const visibleItems = indexItems.filter((it) => !isFutureDate(it));
-  const publicVisibleItems = visibleItems.filter((it) =>
-    resolveItemSpace(it) !== "academy" || isPubliclyVisibleCompetition(it)
-  );
-  const homeFeaturedItems = getHomeFeaturedItems(visibleItems.filter((it) => resolveItemSpace(it) !== "academy"), { getSpace: resolveItemSpace, getKey: getItemKey, limit: 5 });
+  const homeFeaturedItems = getHomeFeaturedItems(visibleItems, { getSpace: resolveItemSpace, getKey: getItemKey, limit: 5 });
   const scienceVisibleCount = visibleItems.filter((it) => resolveItemSpace(it) === "science").length;
   const scienceCount = scienceVisibleCount;
   const statsCount = visibleItems.filter((it) => resolveItemSpace(it) === "chiffres").length;
@@ -1956,7 +1847,6 @@ function render() {
           </div>
         </div>
         <a class="nav-link ${activeSpace === "bibliotheque" ? "is-active" : ""}" href="/bibliotheque" data-space-id="bibliotheque">${lang === "ar" ? "المكتبة" : "Bibliothèque"}</a>
-        <a class="nav-link ${activeSpace === "academy" ? "is-active" : ""}" href="/concours-opportunites" data-space-id="academy">${c.navAcademy}</a>
       </nav>
       <div class="topbar-actions">
         ${isDedicatedSpace ? `<button type="button" class="lang" id="back-portal-top" data-space-id="all">${escapeHtml(c.backPortalBtn)}</button>` : ""}
@@ -2012,7 +1902,7 @@ function render() {
 
         <div class="principles-grid">
           <div class="principle-card is-active">
-            <span>${publicVisibleItems.length}</span>
+            <span>${visibleItems.length}</span>
             <h3>${escapeHtml(c.statTotal)}</h3>
           </div>
           <div class="principle-card">
@@ -2081,7 +1971,7 @@ function render() {
     ${activeSpace === "all" ? `
       <section class="section home-spaces">
         <div class="section-head">
-          <div><span class="eyebrow">${lang === "ar" ? "استكشف KITN" : "EXPLORER KITN"}</span><h2>${lang === "ar" ? "خمسة فضاءات موضوعاتية لاستكشاف المغرب" : "Cinq espaces thématiques pour explorer le Maroc"}</h2></div>
+          <div><span class="eyebrow">${lang === "ar" ? "استكشف KITN" : "EXPLORER KITN"}</span><h2>${lang === "ar" ? "أربعة فضاءات موضوعاتية لاستكشاف المغرب" : "Quatre espaces thématiques pour explorer le Maroc"}</h2></div>
           <p>${lang === "ar" ? "كل مساحة لها محتواها وأدواتها الخاصة." : "Des espaces indépendants, chacun organisé autour d'un besoin précis."}</p>
         </div>
         <div class="home-space-grid">
@@ -2091,7 +1981,7 @@ function render() {
               <button type="button" class="home-space-card" data-space-id="${sp.id}">
                 <span class="home-space-image">
                   ${visual ? `<img src="${visual.src}" alt="${escapeHtml(lang === "ar" ? visual.altAr : visual.altFr)}" loading="lazy" decoding="async" />` : ""}
-                  <span class="home-space-image-index">${({ chiffres: "01", veille: "02", science: "03", bibliotheque: "04", academy: "05" })[sp.id] || "•"}</span>
+                  <span class="home-space-image-index">${({ chiffres: "01", veille: "02", science: "03", bibliotheque: "04" })[sp.id] || "•"}</span>
                   <span class="home-space-image-arrow" aria-hidden="true">↗</span>
                 </span>
                 <strong>${escapeHtml(sp.label)}</strong>
@@ -2102,7 +1992,6 @@ function render() {
         </div>
       </section>
     ` : ""}
-    ${activeSpace === "academy" ? renderSectionSafely("academy", () => renderCompetitionNotices(c)) : ""}
     ${false ? `
       <section class="section" id="method">
         <div class="section-head">
@@ -2126,7 +2015,7 @@ function render() {
     ` : ""}
 
     ${isDedicatedSpace ? `
-    <section class="section ${activeSpace === "academy" ? "competition-only" : ""}" id="research">
+    <section class="section" id="research">
       <div class="space-page-heading">
         ${renderSectionSafely("cover", () => renderSpaceVisual(activeSpace))}
       </div>
@@ -2349,23 +2238,6 @@ function render() {
     selectedSinglePoleFilter = filterState.selectedSinglePoleFilter;
     renderResults();
     document.getElementById("research")?.scrollIntoView({ behavior: "smooth" });
-  });
-
-  document.querySelectorAll("[data-competition-filter]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      competitionFilter = btn.getAttribute("data-competition-filter") || "all";
-      render();
-    });
-  });
-  document.querySelectorAll("[data-competition-search]").forEach((input) => {
-    input.addEventListener("input", () => {
-      competitionSearch = input.value || "";
-      const cursor = input.selectionStart;
-      render();
-      const next = document.querySelector("[data-competition-search]");
-      next?.focus();
-      if (cursor !== null) next?.setSelectionRange(cursor, cursor);
-    });
   });
 
   document.querySelectorAll("[data-principle-idx]").forEach((btn) => {
@@ -2782,7 +2654,6 @@ const SPACE_PATHS = {
   veille: "/veille",
   science: "/etudes-recherche",
   bibliotheque: "/bibliotheque",
-  academy: "/concours-opportunites"
 };
 function getArticleIdFromLocation() {
   const prefix = "/publication/";
@@ -2802,7 +2673,7 @@ function getSpaceFromLocation() {
   const legacyHash = window.location.hash.startsWith("#/")
     ? window.location.hash.slice(2)
     : "";
-  return ["all", "veille", "science", "chiffres", "academy", "bibliotheque"].includes(legacyHash)
+  return ["all", "veille", "science", "chiffres", "bibliotheque"].includes(legacyHash)
     ? legacyHash
     : "all";
 }

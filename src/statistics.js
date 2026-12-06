@@ -192,7 +192,7 @@ export function getStatisticsCategoryNavigationState(currentCategory, nextCatego
 }
 
 // A deliberately small allowlist of national headline indicators.
-// IDs were checked against the 853-indicator snapshot (2026-11-27).
+// IDs were revalidated against the fresh 1,095-indicator CKAN/WDI/HCP/MEF snapshot (2026-12-06).
 // Do not replace this with broad keyword matching: BAM's detailed tables
 // contain many component rows whose labels include "credit", "deposits" or "reserves".
 const CORE_STATISTIC_CODES = new Set([
@@ -206,9 +206,9 @@ const CORE_STATISTIC_CODES = new Set([
   "MEF_TOTAL_CENTRAL_GOV_DEBT", // Central government debt
   "MEF_EXPORTS_FOB", // Goods exports
   "MEF_IMPORTS_CIF", // Goods imports
-  "BAM_CKAN_AGR_GATS_DE_MONNAIE_M3", // Broad money M3
-  "BAM_CKAN_VENTILATION_DU_CR_DIT_BANCAIRE_PAR_SECTEUR_INSTITUTIONNEL_CR_DIT_BANCAIRE", // Total bank credit
-  "BAM_CKAN_CONTREPARTIES_DE_M3_AVOIRS_OFFICIELS_DE_R_SERVE", // Official reserves
+  "BAM_CKAN_AGR_GATS_DE_MONNAIE_AGREGATSDEMONNAIE_SECTION_L24_M3", // Broad money M3
+  "BAM_CKAN_VENTILATION_DU_CR_DIT_BANCAIRE_PAR_SECTEUR_INSTITUTIONNEL_VENTILATIONCR_DITBANCAIRESECT_SECTION_L4_CR_DIT_BANCAIRE", // Total bank credit
+  "BAM_CKAN_CONTREPARTIES_DE_M3_CONTREPARTIES_DE_M3_SECTION_L14_AVOIRS_OFFICIELS_DE_R_SERVE", // Official reserves
 ]);
 
 export function isCoreStatistic(indicator) {

@@ -322,6 +322,20 @@ jobs:
               "total_fetched": report.get("total_fetched"),
               "total_accepted": report.get("total_accepted"),
           }, ensure_ascii=False, sort_keys=True))
+          issues = [
+              {
+                  "source_id": row.get("source_id"),
+                  "source_name": row.get("source_name"),
+                  "status": row.get("status"),
+                  "stage": row.get("stage"),
+                  "fetched": row.get("fetched"),
+                  "accepted": row.get("accepted"),
+                  "error": row.get("error"),
+              }
+              for row in rows
+              if row.get("status") in {"warning", "error"}
+          ]
+          print("SOURCE HEALTH ISSUES:", json.dumps(issues, ensure_ascii=False, sort_keys=True))
           if len(active) != len(rows):
               raise SystemExit("Fresh diagnostics do not cover every active source.")
           PY

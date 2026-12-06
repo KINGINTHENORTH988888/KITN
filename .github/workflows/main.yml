@@ -206,6 +206,7 @@ jobs:
         env:
           BKAM_API_KEY: ${{ secrets.BKAM_API_KEY }}
           OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
+          FIRECRAWL_API_KEY: ${{ secrets.FIRECRAWL_API_KEY }}
         run: PYTHONPATH=. python -m pipeline.run_pipeline
 
       - name: Enforce complete and fresh source health report (final gate)

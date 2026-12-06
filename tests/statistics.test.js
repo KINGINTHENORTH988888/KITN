@@ -213,6 +213,9 @@ test("core statistics use a verified allowlist and exclude BAM component rows", 
     { indicator_code: "BAM_CKAN_CONTREPARTIES_DE_M3_CR_ANCES_DE_BAM", label_fr: "Créances de BAM" },
     { indicator_code: "BAM_CKAN_AGR_GATS_DE_MONNAIE_D_P_TS_VUE_AUPR_S_DES_BANQUES", label_fr: "Dépôts à vue auprès des banques" },
     { indicator_code: "BAM_CKAN_VENTILATION_DU_CR_DIT_BANCAIRE_PAR_OBJET_CONOMIQUE_CR_DIT_BANCAIRE", label_fr: "Crédit bancaire" },
+    { indicator_code: "BAM_CKAN_AGR_GATS_DE_MONNAIE_M3", label_fr: "M3 historique" },
+    { indicator_code: "BAM_CKAN_VENTILATION_DU_CR_DIT_BANCAIRE_PAR_SECTEUR_INSTITUTIONNEL_CR_DIT_BANCAIRE", label_fr: "Crédit bancaire historique" },
+    { indicator_code: "BAM_CKAN_CONTREPARTIES_DE_M3_AVOIRS_OFFICIELS_DE_R_SERVE", label_fr: "Réserves historiques" },
     { indicator_code: "NOT_IN_ALLOWLIST", label_fr: "Taux directeur" },
   ];
   assert.deepEqual(
@@ -220,6 +223,8 @@ test("core statistics use a verified allowlist and exclude BAM component rows", 
     indicators.slice(0, 13).map((item) => item.indicator_code),
   );
   assert.equal(isCoreStatistic({ id: "MEF_TOTAL_CENTRAL_GOV_DEBT" }), true);
+  assert.equal(isCoreStatistic({ indicator_code: "BAM_CKAN_AGR_GATS_DE_MONNAIE_M3" }), true);
+  assert.equal(getCoreStatistics(indicators).length, 13, "legacy BAM aliases must not create duplicate headline KPIs");
   assert.equal(isCoreStatistic(null), false);
   assert.deepEqual(getCoreStatistics(null), []);
 });

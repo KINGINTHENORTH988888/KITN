@@ -8,9 +8,9 @@ Le connecteur Python est optionnel et reste désactivé par défaut. Il utilise 
 
 1. Créer/récupérer une clé API Firecrawl depuis le compte Firecrawl.
 2. Dans GitHub, ouvrir **Settings → Secrets and variables → Actions**.
-3. Ajouter un secret nommé \`FIRECRAWL_API_KEY\`. Ne jamais inscrire la valeur dans Git, les logs, les fichiers de configuration ou une conversation.
-4. Après validation du secret, activer uniquement les entrées \`firecrawl_hcp\`, \`firecrawl_bam\` et \`firecrawl_cese\` dans \`data/sources.json\`.
-5. Lancer le workflow sur une branche de test avant toute activation sur \`main\`.
+3. Ajouter un secret nommé `FIRECRAWL_API_KEY`. Ne jamais inscrire la valeur dans Git, les logs, les fichiers de configuration ou une conversation.
+4. Après validation du secret, activer uniquement les entrées `firecrawl_hcp`, `firecrawl_bam` et `firecrawl_cese` dans `data/sources.json`.
+5. Lancer le workflow sur une branche de test avant toute activation sur `main`.
 
 ## Garde-fous
 

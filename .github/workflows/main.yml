@@ -315,7 +315,7 @@ jobs:
                   raw.connect(sockaddr)
                   with ssl.create_default_context().wrap_socket(raw, server_hostname=host) as conn:
                       conn.settimeout(8)
-                      conn.sendall(("GET /fr/concours-liste HTTP/1.1\\r\\nHost: " + host + "\\r\\nUser-Agent: Mozilla/5.0 KITN-health-check\\r\\nConnection: close\\r\\n\\r\\n").encode())
+                      conn.sendall(("GET /fr/concours-liste HTTP/1.1\r\nHost: " + host + "\r\nUser-Agent: Mozilla/5.0 KITN-health-check\r\nConnection: close\r\n\r\n").encode())
                       print("HTTPS response", sockaddr[0], conn.recv(512).splitlines()[0].decode("latin1", "replace"))
               except Exception as exc:
                   print("HTTPS failure", sockaddr[0], type(exc).__name__, str(exc))

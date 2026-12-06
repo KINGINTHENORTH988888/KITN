@@ -24,23 +24,6 @@
     "max_items": 15
   },
   {
-    "id": "emploi_public_maroc",
-    "name": "Emploi Public — Concours Maroc",
-    "domain": "www.emploi-public.ma",
-    "target_space": "academy",
-    "type": "emploi_public",
-    "url": "https://www.emploi-public.ma/fr/concours-liste?page=1",
-    "enabled": true,
-    "lang_hint": "fr",
-    "default_doc_type": "concours",
-    "max_items": 25,
-    "listing_urls": [
-      "https://www.emploi-public.ma/ar/%D9%82%D8%A7%D8%A6%D9%85%D8%A9-%D8%A7%D9%84%D9%85%D8%A8%D8%A7%D8%B1%D9%8A%D8%A7%D8%AA",
-      "https://www.emploi-public.ma/fr/concours-liste?page=1",
-      "https://www.emploi-public.ma/fr/concours-liste?page=2"
-    ]
-  },
-  {
     "id": "cour_des_comptes_maroc",
     "name": "Cour des comptes — Maroc",
     "domain": "www.courdescomptes.ma",

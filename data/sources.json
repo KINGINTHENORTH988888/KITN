@@ -255,7 +255,7 @@
     "url": "https://www.dgsn.gov.ma/",
     "enabled": false,
     "lang_hint": "fr",
-    "default_doc_type": "concours",
+    "default_doc_type": "rapport_institutionnel",
     "max_items": 15
   },
   {

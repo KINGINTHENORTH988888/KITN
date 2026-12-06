@@ -1,6 +1,9 @@
 """Unit tests for the optional Firecrawl institutional collector."""
+import io
+import json
 import os
 import unittest
+from urllib.error import HTTPError
 from unittest.mock import patch
 
 from pipeline.firecrawl_collector import collect_firecrawl_pages, _firecrawl_scrape_markdown
@@ -94,6 +97,21 @@ class TestFirecrawlCollector(unittest.TestCase):
         request = open_url.call_args.args[0]
         self.assertEqual(request.get_header("Authorization"), "Bearer private-test-key")
         self.assertNotIn("private-test-key", request.full_url)
+
+    def test_redacts_api_key_from_provider_error_bodies(self):
+        secret = "private-test-key"
+        error = HTTPError(
+            "https://api.firecrawl.dev/v2/scrape",
+            401,
+            "Unauthorized",
+            hdrs=None,
+            fp=io.BytesIO(json.dumps({"error": f"invalid token {secret}"}).encode("utf-8")),
+        )
+        with patch("pipeline.firecrawl_collector.urlopen", side_effect=error):
+            with self.assertRaises(RuntimeError) as raised:
+                _firecrawl_scrape_markdown("https://www.cese.ma/avis-et-rapports", secret)
+        self.assertNotIn(secret, str(raised.exception))
+        self.assertIn("[REDACTED]", str(raised.exception))
 
     def test_rejects_http_and_unlisted_external_hosts(self):
         markdown = """

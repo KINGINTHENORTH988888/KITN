@@ -44,10 +44,6 @@ export const DOC_TYPE_LABELS: Record<string, { fr: string; ar: string }> = {
     fr: 'Donnée & Statistique',
     ar: 'معطيات وإحصائيات'
   },
-  concours: {
-    fr: 'Concours de recrutement',
-    ar: 'مباراة توظيف'
-  }
 };
 
 export const UI_TEXT = {
@@ -56,15 +52,15 @@ export const UI_TEXT = {
     navHome: 'Accueil',
     navWatch: 'Veille',
     navLibrary: 'Bibliothèque',
-    navAcademy: 'Concours & opportunités',
+
     navFavorites: 'Favoris',
     switchLang: 'العربية',
     heroBadge: 'OBSERVATOIRE ANALYTIQUE • MAROC',
     heroTitle: 'Comprendre le Maroc. Structurer la décision.',
     heroDesc:
-      'Plateforme bilingue zéro-coût dédiée au suivi documentaire, à l’analyse stratégique, aux indicateurs du Maroc et à la veille personnalisée des concours de recrutement publics.',
+      'Plateforme bilingue zéro-coût dédiée au suivi documentaire, à l’analyse stratégique, aux indicateurs du Maroc et à la veille documentaire sur les politiques publiques.',
     ctaWatch: 'Accéder à la veille',
-    ctaAcademy: 'Voir les concours adaptés',
+
     statTotal: 'Publications indexées',
     statPoles: 'Pôles thématiques',
     statSources: 'Sources opérationnelles',
@@ -114,25 +110,7 @@ export const UI_TEXT = {
     favTitle: 'Mes favoris enregistrés',
     favDesc: 'Retrouvez ici les publications et fiches marquées localement sur votre navigateur.',
     favEmpty: 'Aucun favori enregistré pour le moment.',
-    academyTitle: 'Concours & opportunités',
-    academyDesc:
-      'Avis officiels de recrutement sélectionnés selon les diplômes, spécialités et conditions de votre profil.',
-    competitionSearch: 'Rechercher un concours, une administration ou une spécialité...',
-    competitionProfile: 'Profil de référence : Master MSMCE (Marketing stratégique et Management commercial et d’entreprise) + Licence en Gestion.',
-    competitionAll: 'Toutes',
-    competitionStrong: 'Correspondance forte',
-    competitionReview: 'À vérifier',
-    competitionOpen: 'Candidatures ouvertes',
-    competitionAdmin: 'Administrateur · Échelle 11',
-    competitionIrat: 'IRAT',
-    competitionDgsn: 'Commissaire · DGSN',
-    competitionEmpty: 'Aucune annonce à correspondance forte pour le moment. Les avis ambigus restent en vérification.',
-    competitionNotCertified: 'Les annonces ambiguës restent en vérification et ne sont pas publiées dans ce flux. Une correspondance forte ne constitue pas une certification juridique d’éligibilité.',
-    competitionSource: 'Avis officiel',
-    competitionPdf: 'PDF / Document officiel',
-    competitionExpired: 'Délai expiré',
-    competitionUnknown: 'Échéance à vérifier',
-    competitionOpenLabel: 'Candidature ouverte',
+
     ficheTitle: 'Fiche analytique',
     ficheBack: 'Retour à la veille',
     ficheRelevance: 'Justification pertinence Maroc',
@@ -149,15 +127,15 @@ export const UI_TEXT = {
     navHome: 'الرئيسية',
     navWatch: 'الرصد',
     navLibrary: 'المكتبة',
-    navAcademy: 'مباريات وفرص التوظيف',
+
     navFavorites: 'المفضلة',
     switchLang: 'Français',
     heroBadge: 'منصة تحليلية • المغرب',
     heroTitle: 'فهم المغرب. هيكلة القرار.',
     heroDesc:
-      'منصة ثنائية اللغة مجانية بالكامل مخصصة للرصد الوثائقي والتحليل الاستراتيجي ومؤشرات المغرب والرصد المخصص لمباريات التوظيف العمومي.',
+      'منصة ثنائية اللغة مجانية بالكامل مخصصة للرصد الوثائقي والتحليل الاستراتيجي ومؤشرات المغرب والرصد الوثائقي للسياسات العمومية.',
     ctaWatch: 'الولوج إلى الرصد',
-    ctaAcademy: 'اكتشف المباريات المناسبة',
+
     statTotal: 'المنشورات المفهرسة',
     statPoles: 'الأقطاب الموضوعاتية',
     statSources: 'المصادر العاملة',
@@ -207,25 +185,7 @@ export const UI_TEXT = {
     favTitle: 'العناصر المحفوظة في المفضلة',
     favDesc: 'تجد هنا المنشورات والملفات التي حفظتها محلياً في متصفحك.',
     favEmpty: 'لا توجد عناصر محفوظة في المفضلة حالياً.',
-    academyTitle: 'مباريات وفرص التوظيف',
-    academyDesc:
-      'إعلانات توظيف رسمية مختارة حسب الشهادات والتخصصات والشروط المناسبة لملفك.',
-    competitionSearch: 'ابحث عن مباراة أو إدارة أو تخصص...',
-    competitionProfile: 'الملف المرجعي: ماستر التسويق الاستراتيجي والتدبير التجاري وتسيير المقاولات + الإجازة في التسيير.',
-    competitionAll: 'الكل',
-    competitionStrong: 'توافق قوي',
-    competitionReview: 'يحتاج إلى التحقق',
-    competitionOpen: 'الترشيح مفتوح',
-    competitionAdmin: 'متصرف · السلم 11',
-    competitionIrat: 'المعهد الملكي للإدارة الترابية',
-    competitionDgsn: 'مفوض الشرطة · الأمن الوطني',
-    competitionEmpty: 'لا توجد إعلانات ذات توافق قوي حالياً. الإعلانات الغامضة تبقى قيد التحقق.',
-    competitionNotCertified: 'الإعلانات غير الواضحة تبقى قيد التحقق ولا تُنشر في هذا القسم. التوافق القوي لا يشكل تأكيداً قانونياً للأهلية.',
-    competitionSource: 'الإعلان الرسمي',
-    competitionPdf: 'الوثيقة الرسمية PDF',
-    competitionExpired: 'انتهى الأجل',
-    competitionUnknown: 'الأجل غير مؤكد',
-    competitionOpenLabel: 'الترشيح مفتوح',
+
     ficheTitle: 'البطاقة التحليلية',
     ficheBack: 'العودة إلى الرصد',
     ficheRelevance: 'مبررات الصلة بالمغرب',

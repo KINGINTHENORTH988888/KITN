@@ -2386,52 +2386,6 @@ textarea {
 }
 
 
-/* Targeted public recruitment opportunities */
-.competition-section { max-width: 1120px; margin-inline: auto; }
-.competition-toolbar { display: grid; gap: .75rem; padding: 1.1rem; border: 1px solid var(--line); border-radius: 1rem; background: var(--surface-alt); }
-.competition-search-label { font-size: .88rem; font-weight: 650; }
-.competition-toolbar input { width: 100%; min-height: 2.9rem; padding: .7rem .9rem; border: 1px solid var(--line); border-radius: .65rem; background: var(--surface); }
-.competition-filters { display: flex; flex-wrap: wrap; gap: .5rem; }
-.competition-filters button { padding: .48rem .8rem; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); cursor: pointer; }
-.competition-filters button.is-active { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
-.competition-count { margin: 1rem 0 .65rem; color: var(--muted); font-size: .88rem; }
-.competition-list { display: grid; gap: 1rem; }
-.competition-card { padding: 1.2rem; border: 1px solid var(--line); border-radius: 1rem; background: var(--surface); box-shadow: 0 5px 20px rgba(20, 35, 45, .045); }
-.competition-card-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; }
-.competition-status { display: inline-flex; align-items: center; padding: .32rem .65rem; border-radius: 999px; font-size: .78rem; font-weight: 700; }
-.competition-status.is-strong { background: var(--ok-bg); color: var(--ok-text); }
-.competition-status.is-review { background: var(--warn-bg); color: var(--warn-text); }
-.competition-category, .competition-source-note { color: var(--muted); font-size: .82rem; }
-.competition-card h3 { margin: .85rem 0 .25rem; font-size: 1.15rem; line-height: 1.35; }
-.competition-administration { margin: 0 0 .9rem; color: var(--muted); }
-.competition-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem 1rem; margin: 0; padding: .9rem; border-radius: .75rem; background: var(--surface-alt); }
-.competition-field dt { margin-bottom: .15rem; color: var(--muted); font-size: .77rem; }
-.competition-field dd { margin: 0; font-size: .9rem; font-weight: 550; overflow-wrap: anywhere; }
-.competition-reasons { margin: .85rem 0 .3rem; font-size: .87rem; }
-.competition-disclaimer { color: var(--muted); font-size: .8rem; }
-.competition-links { display: flex; flex-wrap: wrap; gap: .55rem; margin-top: .9rem; }
-.competition-source-note { margin: .75rem 0 0; }
-.competition-empty { padding: 2rem 1rem; border: 1px dashed var(--line); border-radius: 1rem; color: var(--muted); text-align: center; }
-@media (max-width: 640px) {
-  .competition-fields { grid-template-columns: minmax(0, 1fr); }
-  .competition-card { padding: .9rem; }
-  .competition-card-top { align-items: flex-start; flex-direction: column; }
-}
-
-
-.competition-deadline { display: inline-flex; padding: .3rem .6rem; border-radius: 999px; font-size: .76rem; font-weight: 650; }
-.competition-deadline.open { background: var(--ok-bg); color: var(--ok-text); }
-.competition-deadline.expired { background: var(--surface-alt); color: var(--muted); }
-.competition-deadline.unknown { background: var(--warn-bg); color: var(--warn-text); }
-
-.competition-profile { margin: -.35rem 0 1rem; color: var(--muted); font-size: .88rem; }
-
-.competition-only .filters-bar,
-.competition-only .filters-secondary,
-.competition-only #results-grid { display: none !important; }
-
-.competition-pdf-review-note { margin: .5rem 0; font-size: .9rem; color: var(--muted, #667085); }
-
 /* Editorial photography: restrained, contextual, and shared by FR/AR spaces. */
 .hero-art {
   min-height: 0;
@@ -2803,7 +2757,7 @@ h1,h2,h3,.brand { font-family:"Manrope","Cairo",sans-serif; }
 .section-head h2 { letter-spacing:-.035em; }
 .btn.primary { border-radius:999px; background:#174b3a; box-shadow:0 8px 22px rgba(23,75,58,.18); }
 .btn.primary:hover { background:#0f3d2e; transform:translateY(-1px); }
-.home-space-card,.home-featured-card,.competition-card { border-color:rgba(23,43,36,.1); box-shadow:0 12px 34px rgba(23,43,36,.055); }
+.home-space-card,.home-featured-card { border-color:rgba(23,43,36,.1); box-shadow:0 12px 34px rgba(23,43,36,.055); }
 @media(max-width:820px) { .space-cover { min-height:390px; padding:2rem 1.5rem 3.4rem; border-radius:1.1rem; } .space-cover-content { width:100%; } .space-cover-content h1 { font-size:clamp(2.45rem,10vw,4.1rem); } .space-cover-shade { background:linear-gradient(90deg,rgba(9,28,22,.84),rgba(9,28,22,.42)),linear-gradient(0deg,rgba(8,23,18,.65),transparent 85%); } .space-cover-credit { max-width:calc(100% - 2rem); inset-inline-start:1rem; inset-inline-end:1rem; justify-content:flex-start; } }
 @media(max-width:520px) { .topbar { padding:.7rem .85rem; } .space-cover { min-height:360px; padding:1.5rem 1.15rem 3.5rem; } .space-cover-content h1 { font-size:clamp(2.25rem,11vw,3.25rem); } .space-cover-content p { font-size:.92rem; line-height:1.55; } .space-cover-kicker { font-size:.66rem; letter-spacing:.11em; } .space-cover-credit { font-size:.62rem; } }
 @media(prefers-reduced-motion:reduce) { .space-cover-image { transition:none; } .space-cover:hover .space-cover-image { transform:none; } }

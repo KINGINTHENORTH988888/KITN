@@ -293,7 +293,7 @@ jobs:
           test ! -e data/sources-health.json
           test ! -e public/data/sources-health.json
 
-      - name: Run isolated 22-source pipeline
+      - name: Run isolated 21-source pipeline
         env:
           KITN_DOI_ENRICHMENT_LIMIT: "0"
           OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}

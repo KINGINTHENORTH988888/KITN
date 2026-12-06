@@ -190,27 +190,6 @@ class TestPipelineProcessors(unittest.TestCase):
         self.assertEqual(items[1]["statistics_series"]["latest"]["value"], 12709.0)
 
 
-    def test_emploi_public_collector_extracts_official_notice_fields(self):
-        listing = '<a href="/fr/concours/details/5200930a-096d-4d16-b1f6-4f140fc3b9e0">Avis de concours de recrutement de Administrateur 2ème grade - echelle 11 Annonce 2 postes</a>'
-        detail = """<html><body>Administration qui recrute Archives du Maroc
-        Délai de dépôt des candidatures 28 Août 2026 - 16:30
-        Date du concours 27 Septembre 2026 Date de publication 10 Août 2026
-        Téléchargement <a href="/files/arrete.pdf">Arrêté d'ouverture du concours</a>
-        Description Grade : Administrateur 2ème grade - echelle 11
-        Nombre de postes : 2 Type de recrutement : Recrutement régulier
-        Code du concours : C43219/26</body></html>"""
-        source = {"id":"emploi_public_maroc","type":"emploi_public","url":"https://www.emploi-public.ma/fr/concours-liste?page=1","max_items":10}
-        with patch("pipeline.collectors._fetch_text", side_effect=[listing, detail]):
-            items = collect_from_source(source)
-        self.assertEqual(len(items), 1)
-        self.assertEqual(items[0]["title"], "Administrateur 2ème grade - echelle 11")
-        self.assertIn("Archives du Maroc", items[0]["abstract"])
-        self.assertIn("Nombre de postes : 2", items[0]["abstract"])
-        self.assertIn("C43219/26", items[0]["abstract"])
-        self.assertEqual(items[0]["published_date"], "2026-08-10")
-        self.assertEqual(items[0]["pdf_url"], "https://www.emploi-public.ma/files/arrete.pdf")
-        self.assertEqual(items[0]["espace"], "academy")
-
     def test_hespress_collector_filters_topics_and_extracts_metadata(self):
         listing = """<a href="/politique/article/123">Le gouvernement annonce une réforme des finances publiques au Maroc</a>
         <a href="/sport/article/456">Le Maroc gagne un match de football</a>"""
@@ -411,7 +390,7 @@ class TestPipelineProcessors(unittest.TestCase):
         )
         self.assertEqual(sec["pole"], "securite_affaires_interieures")
         self.assertEqual(sec["confiance_classification"], "eleve")
-        self.assertEqual(resolve_space("concours", "institutions_gouvernance"), "academy")
+        self.assertEqual(resolve_space("ressource_pedagogique", "institutions_gouvernance"), "bibliotheque")
         self.assertEqual(resolve_space("statistique", "economie_finances_publiques"), "chiffres")
         self.assertEqual(resolve_space("rapport_institutionnel", "institutions_gouvernance"), "bibliotheque")
 
@@ -970,9 +949,9 @@ class TestPipelineProcessors(unittest.TestCase):
                 json.dumps({
                     "items": [{
                         "id": "kitn_manual_test1",
-                        "title": "Annonce de concours administratif au Maroc",
-                        "type_document": "concours",
-                        "espace": "academy",
+                        "title": "Rapport administratif au Maroc",
+                        "type_document": "rapport",
+                        "espace": "bibliotheque",
                         "pole": "institutions_gouvernance",
                         "published_date": "2026-11-10",
                         "resume": "Conditions et calendrier de préparation.",

@@ -26,7 +26,6 @@ DOCUMENT_TYPES = (
     "document_juridique",
     "article",
     "article_presse",
-    "concours",
     "ressource_pedagogique",
 )
 
@@ -43,7 +42,6 @@ SPACES = (
     "veille",
     "science",
     "chiffres",
-    "academy",
     "bibliotheque",
 )
 

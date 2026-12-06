@@ -4,7 +4,7 @@ import { UI_TEXT, type Lang } from '../lib/i18n';
 interface Props {
   title: string;
   description?: string;
-  activeNav?: 'home' | 'watch' | 'library' | 'academy' | 'favorites';
+  activeNav?: 'home' | 'watch' | 'library' | 'favorites';
 }
 
 const {
@@ -60,7 +60,6 @@ const tAr = UI_TEXT.ar;
           <a href="/" class={activeNav === 'home' ? 'active' : ''} data-i18n="navHome">{tFr.navHome}</a>
           <a href="/veille" class={activeNav === 'watch' ? 'active' : ''} data-i18n="navWatch">{tFr.navWatch}</a>
           <a href="/bibliotheque" class={activeNav === 'library' ? 'active' : ''} data-i18n="navLibrary">{tFr.navLibrary}</a>
-          <a href="/concours-opportunites" class={activeNav === 'academy' ? 'active' : ''} data-i18n="navAcademy">{tFr.navAcademy}</a>
           <a href="/favoris" class={activeNav === 'favorites' ? 'active' : ''} data-i18n="navFavorites">{tFr.navFavorites}</a>
         </nav>
 
@@ -82,7 +81,6 @@ const tAr = UI_TEXT.ar;
         <div class="footer-links">
           <a href="/veille" data-i18n="navWatch">{tFr.navWatch}</a>
           <a href="/bibliotheque" data-i18n="navLibrary">{tFr.navLibrary}</a>
-          <a href="/concours-opportunites" data-i18n="navAcademy">{tFr.navAcademy}</a>
           <a href="/favoris" data-i18n="navFavorites">{tFr.navFavorites}</a>
         </div>
       </div>
@@ -512,17 +510,9 @@ const tAr = UI_TEXT.ar;
 
   .pole-card,
   .doc-card,
-  .competition-card {
-    border-radius: 18px;
-  }
 
   .pole-card:hover,
   .doc-card:hover,
-  .competition-card:hover {
-    transform: translateY(-3px);
-    border-color: #bfdbfe;
-    box-shadow: 0 16px 38px rgba(15, 23, 42, 0.085);
-  }
 
   .page-head {
     margin-bottom: 1.5rem;
@@ -531,24 +521,6 @@ const tAr = UI_TEXT.ar;
   .page-head h1 {
     font-size: clamp(1.9rem, 4vw, 2.8rem);
     font-weight: 800;
-  }
-
-  .competition-tools {
-    border-radius: 20px;
-    background: rgba(255, 255, 255, 0.92);
-  }
-
-  .competition-filters button {
-    border-radius: 999px;
-    transition: background 150ms ease, color 150ms ease, border-color 150ms ease;
-  }
-
-  .competition-list {
-    gap: 1rem;
-  }
-
-  .competition-card {
-    transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
   }
 
   .site-footer {

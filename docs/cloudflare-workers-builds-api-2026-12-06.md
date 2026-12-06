@@ -37,7 +37,7 @@ La Builds API exige un **jeton API appartenant à l'utilisateur Cloudflare**. Un
 
 Il faut également connaître :
 - l'identifiant du compte Cloudflare ;
-- le **Worker tag** (identifiant technique utilisé par Workers Builds), qui n'est pas nécessairement le nom visible `kitn`.
+- le nom du Worker (par défaut `kitn`). Le script retrouve automatiquement son **Worker tag** via l'API Workers Scripts. Si tu connais déjà le tag, tu peux le fournir explicitement dans `CLOUDFLARE_WORKER_TAG`.
 
 Ces valeurs ne sont pas codées en dur dans le script.
 
@@ -47,7 +47,7 @@ Dans un terminal où Python 3 est installé, définir les variables d'environnem
 
 - `CLOUDFLARE_API_TOKEN`
 - `CLOUDFLARE_ACCOUNT_ID`
-- `CLOUDFLARE_WORKER_TAG`
+- `CLOUDFLARE_WORKER_NAME` (facultatif, par défaut `kitn`) ; ou `CLOUDFLARE_WORKER_TAG` (facultatif, prioritaire si fourni)
 
 Puis lancer d'abord le contrôle en lecture seule :
 

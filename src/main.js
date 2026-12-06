@@ -1679,17 +1679,7 @@ const SPACE_VISUALS = {
     altAr: "قاعة مطالعة تضم طاولات خشبية ورفوفاً للكتب",
     credit: "Titchenko Valeria · Pexels",
     url: "https://www.pexels.com/photo/reading-room-in-library-17428653/"
-  },
-  academy: {
-    src: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/88/Moroccan_Parliament_Building.jpg/1280px-Moroccan_Parliament_Building.jpg",
-    altFr: "Le Parlement marocain, symbole des institutions publiques",
-    altAr: "البرلمان المغربي، أحد رموز المؤسسات العمومية",
-    credit: "Fernando Pascullo · Wikimedia Commons · CC BY-SA 4.0",
-    url: "https://commons.wikimedia.org/wiki/File:Moroccan_Parliament_Building.jpg",
-    licenseLabel: "CC BY-SA 4.0",
-    licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/"
-  }
-};
+  },};
 
 function renderSafelyAfterAsync(context) {
   try {

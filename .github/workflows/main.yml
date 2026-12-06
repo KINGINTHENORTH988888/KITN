@@ -353,3 +353,63 @@ jobs:
         run: |
           echo "No git add, commit, push, or deployment command exists in this job."
           git status --short
+
+  firecrawl-institutional-preview:
+    name: Firecrawl institutional preview (read-only)
+    # Manual runs on this exact feature branch only. Never expose the secret to PR code.
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/feat/firecrawl-institutional-ingestion'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout reviewed feature branch
+        uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ github.sha }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v7.1.0
+        with:
+          python-version: "3.11"
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f requirements.txt ]; then python -m pip install -r requirements.txt; fi
+
+      - name: Collect one listing page per institution (read-only, bounded)
+        env:
+          FIRECRAWL_API_KEY: ${{ secrets.FIRECRAWL_API_KEY }}
+        run: |
+          test -n "$FIRECRAWL_API_KEY"
+          PYTHONPATH=. python - <<'PY'
+          import json
+          from pathlib import Path
+          from pipeline.firecrawl_collector import collect_firecrawl_pages
+          from pipeline.processors import process_raw_item
+
+          configured = json.loads(Path("data/sources.json").read_text(encoding="utf-8"))
+          targets = {"firecrawl_hcp", "firecrawl_bam", "firecrawl_cese"}
+          failures = []
+          for source in configured:
+              if source.get("id") not in targets:
+                  continue
+              preview_source = dict(source)
+              preview_source["max_pages"] = 1
+              preview_source["max_items"] = 5
+              raw_items = collect_firecrawl_pages(preview_source)
+              accepted = [process_raw_item(item, preview_source) for item in raw_items]
+              accepted = [item for item in accepted if item]
+              print(json.dumps({
+                  "source": source["id"],
+                  "listing_pages_requested": 1,
+                  "documents_found": len(raw_items),
+                  "documents_accepted_by_kitn": len(accepted),
+                  "sample_titles": [item["titre_original"] for item in accepted[:3]],
+              }, ensure_ascii=False))
+              if not accepted:
+                  failures.append(source["id"])
+          if failures:
+              raise SystemExit("No KITN-accepted documents for: " + ", ".join(failures))
+          PY

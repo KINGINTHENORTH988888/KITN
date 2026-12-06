@@ -18,6 +18,7 @@ import sys
 import urllib.error
 import urllib.parse
 import urllib.request
+from typing import Any
 
 API_BASE = "https://api.cloudflare.com/client/v4"
 EXPECTED_PREVIEW_COMMAND = "npx wrangler preview --config web/wrangler.jsonc"
@@ -28,7 +29,7 @@ class CloudflareAPIError(RuntimeError):
     pass
 
 
-def api_request(url: str, token: str, method: str = "GET", payload: dict | None = None) -> dict:
+def api_request(url: str, token: str, method: str = "GET", payload: dict | None = None) -> Any:
     data = None if payload is None else json.dumps(payload).encode("utf-8")
     request = urllib.request.Request(
         url,

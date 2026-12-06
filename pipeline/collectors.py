@@ -15,7 +15,7 @@ import zipfile
 from email.utils import parsedate_to_datetime
 import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
-from urllib.error import HTTPError
+from urllib.error import HTTPError, URLError
 from urllib.parse import parse_qsl, quote, unquote, urlencode, urljoin, urlsplit, urlunsplit
 from urllib.request import Request, urlopen
 
@@ -248,6 +248,17 @@ def _fetch_text(url: str, timeout: int = 20, referer: str | None = None, extra_h
             if delay is None:
                 raise
             time.sleep(delay)
+        except (URLError, TimeoutError, ConnectionError) as exc:
+            # Read timeouts and dropped connections are transient on public portals.
+            # Retry with a short bounded backoff; never hide the final failure.
+            reason = exc.reason if isinstance(exc, URLError) else exc
+            transient = isinstance(
+                reason,
+                (TimeoutError, ConnectionError, ConnectionResetError, ConnectionAbortedError),
+            )
+            if not transient or attempt == 3:
+                raise
+            time.sleep(min(2 ** attempt, 4))
 
 
 

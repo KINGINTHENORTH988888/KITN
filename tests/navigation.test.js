@@ -700,13 +700,13 @@ test("application shell exposes a keyboard skip link and primary main landmark",
   assert.match(source, /document\.documentElement\.dir = lang === "ar" \? "rtl" : "ltr"/);
 });
 
-test("homepage visible-notice total excludes recruitment notices not published publicly", () => {
-  assert.match(source, /const publicVisibleItems = visibleItems\.filter/);
+test("homepage total counts only active index entries after archived contests are excluded", () => {
+  assert.match(source, /item\?\.source_id === "emploi_public_maroc".*?item\?\.concours/);
   const start = source.indexOf('<div class="principles-grid">');
   const end = source.indexOf('<div class="themes-grid">', start);
   const homeCounters = source.slice(start, end);
-  assert.match(homeCounters, /\$\{publicVisibleItems\.length\}/);
-  assert.doesNotMatch(homeCounters, /\$\{visibleItems\.length\}/);
+  assert.match(homeCounters, /\$\{visibleItems\.length\}/);
+  assert.doesNotMatch(homeCounters, /publicVisibleItems/);
 });
 
 

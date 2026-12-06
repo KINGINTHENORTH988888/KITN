@@ -250,7 +250,7 @@
     "id": "dgsn_portail",
     "name": "Direction Générale de la Sûreté Nationale (DGSN)",
     "domain": "www.dgsn.gov.ma",
-    "target_space": "academy",
+    "target_space": "veille",
     "type": "html_links",
     "url": "https://www.dgsn.gov.ma/",
     "enabled": false,

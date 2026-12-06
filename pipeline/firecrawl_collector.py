@@ -15,11 +15,11 @@ from pipeline.processors import clean_text, sanitize_url
 
 _FIRECRAWL_SCRAPE_ENDPOINT = "https://api.firecrawl.dev/v2/scrape"
 _MARKDOWN_LINK_RE = re.compile(
-    r"(?<!!)\\[([^\\]]{4,300})\\]\\((https?://[^\\s)]+)(?:\\s+[^)]*)?\\)",
+    r"(?<!!)\[([^\]]{4,300})\]\((https?://[^\s)]+)(?:\s+[^)]*)?\)",
     re.IGNORECASE,
 )
-_DOCUMENT_SUFFIX_RE = re.compile(r"\\.(?:pdf|xlsx?|docx?|csv)(?:$|\\?)", re.IGNORECASE)
-_DATE_RE = re.compile(r"\\b(20\\d{2}[-/](?:0[1-9]|1[0-2])(?:[-/](?:0[1-9]|[12]\\d|3[01]))?|20\\d{2})\\b")
+_DOCUMENT_SUFFIX_RE = re.compile(r"\.(?:pdf|xlsx?|docx?|csv)(?:$|\?)", re.IGNORECASE)
+_DATE_RE = re.compile(r"\b(20\d{2}[-/](?:0[1-9]|1[0-2])(?:[-/](?:0[1-9]|[12]\d|3[01]))?|20\d{2})\b")
 
 
 def _date_hint(title: str, url: str) -> str | None:

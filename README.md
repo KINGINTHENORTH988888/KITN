@@ -1,6 +1,6 @@
 # KITN — Centre de veille & de connaissances
 
-Plateforme bilingue français/arabe (avec prise en charge RTL) consacrée à la veille stratégique, aux publications scientifiques, aux données publiques, à la documentation et aux concours de recrutement officiels correspondant au profil de référence.
+Plateforme bilingue français/arabe (avec prise en charge RTL) consacrée à la veille stratégique, aux publications scientifiques, aux données publiques et à la documentation institutionnelle et scientifique.
 
 ## Architecture du dépôt
 
@@ -13,18 +13,13 @@ Plateforme bilingue français/arabe (avec prise en charge RTL) consacrée à la 
 
 Les six pôles de classification sont des catégories de données. Ils ne doivent pas être confondus avec les espaces de navigation de l'application.
 
-## Les six espaces publics
+## Les cinq espaces publics
 
 1. **Accueil** — orientation vers les contenus et les espaces.
 2. **Maroc en chiffres** — indicateurs nationaux, séries historiques et comparaisons régionales.
 3. **Veille** — actualités et publications institutionnelles.
 4. **Études & recherche** — publications scientifiques, auteurs et DOI.
 5. **Bibliothèque** — rapports et documents de référence.
-6. **Concours & opportunités** — avis officiels de recrutement, conditions, échéances et liens de candidature.
-
-### Périmètre de « Concours & opportunités »
-
-Cette rubrique est un service de veille et de qualification d'avis officiels, pas un espace de préparation aux examens. Elle privilégie les concours Emploi Public compatibles avec le profil de référence (Licence en Gestion et Master MSMCE), notamment Administrateur 2e grade / Échelle 11, IRAT et Commissaire DGSN lorsque les conditions publiées le permettent. Chaque avis doit être vérifié à partir de sa page officielle et, lorsque disponible, de son document PDF. Une correspondance algorithmique est un outil de présélection et ne constitue jamais une garantie juridique d'éligibilité. Les annonces incomplètes ou ambiguës restent à vérifier.
 
 ## Les six pôles de classification
 

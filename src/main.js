@@ -491,11 +491,18 @@ function resolveItemSpace(item) {
 
 function getInitialLanguage() {
   const requestedLanguage = new URLSearchParams(window.location.search).get("lang");
-  if (requestedLanguage === "ar" || requestedLanguage === "fr") return requestedLanguage;
   try {
+    if (requestedLanguage === "ar") {
+      localStorage.setItem("kitn_language", "ar");
+      return "ar";
+    }
+    if (requestedLanguage === "fr") {
+      localStorage.removeItem("kitn_language");
+      return "fr";
+    }
     return localStorage.getItem("kitn_language") === "ar" ? "ar" : "fr";
   } catch {
-    return "fr";
+    return requestedLanguage === "ar" ? "ar" : "fr";
   }
 }
 

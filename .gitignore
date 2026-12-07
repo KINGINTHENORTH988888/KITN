@@ -2,6 +2,13 @@
 node_modules/
 dist/
 *.local
+coverage/
+playwright-report/
+test-results/
+.astro/
+.wrangler/
+.vite/
+*.tsbuildinfo
 
 # Python caches & virtualenvs
 __pycache__/

@@ -744,3 +744,14 @@ test("production Vite public directory contains canonical SEO files and legacy r
   }
   assert.doesNotMatch(sitemapSource, /concours-opportunites|\\/academy|\\/ar/);
 });
+
+
+test("Arabic entry route initializes and preserves the selected language", () => {
+  assert.match(source, /function getInitialLanguage\\(\\)/);
+  assert.match(source, /new URLSearchParams\\(window\\.location\\.search\\)\\.get\\("lang"\\)/);
+  assert.match(source, /localStorage\\.getItem\\("kitn_language"\\) === "ar"/);
+  const handler = source.slice(source.indexOf('document.getElementById("lang-toggle")'), source.indexOf('document.getElementById("menu-toggle")'));
+  assert.match(handler, /localStorage\\.setItem\\("kitn_language", "ar"\\)/);
+  assert.match(handler, /languageUrl\\.searchParams\\.set\\("lang", "ar"\\)/);
+  assert.match(handler, /languageUrl\\.searchParams\\.delete\\("lang"\\)/);
+});

@@ -275,6 +275,13 @@ test("content grids cannot force horizontal overflow on narrow phones", () => {
   assert.match(styles, /\.theme-detail,[\s\S]*?grid-template-columns: repeat\(auto-fit, minmax\(min\(100%, 260px\), 1fr\)\)/);
 });
 
+test("statistical indicator cards wrap long bilingual labels on narrow mobile screens", () => {
+  assert.match(styles, /\.stat-card-top\s*\{[^}]*flex-wrap:\s*wrap/s);
+  assert.match(styles, /\.stat-card-top > span:first-child\s*\{[^}]*min-width:\s*0[^}]*overflow-wrap:\s*anywhere/s);
+  assert.match(styles, /\.stat-card-top \.stat-year\s*\{[^}]*white-space:\s*normal/s);
+  assert.match(styles, /\.stats-dashboard,[\s\S]*?\.stats-overview-card\s*\{[^}]*min-width:\s*0/s);
+});
+
 test("monitoring dashboard keeps the public veille page focused on editorial navigation", () => {
   assert.match(source, /function renderWatchDashboard\(\)/);
   assert.match(source, /watch-topic-grid/);

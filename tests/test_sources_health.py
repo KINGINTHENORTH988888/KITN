@@ -223,8 +223,10 @@ class TestSourceHealthCoverage(unittest.TestCase):
         report = json.loads((root / "data" / "sources-health.json").read_text(encoding="utf-8"))
         result = compare_source_health(sources, report)
 
-        self.assertEqual(report["active_sources"], 21)
+        self.assertEqual(report["active_sources"], 20)
         self.assertEqual(report["active_sources"], len(report["sources"]))
+        self.assertNotIn("hespress_ar", {row["source_id"] for row in report["sources"]})
+        self.assertFalse(next(source for source in sources if source["id"] == "hespress_ar")["enabled"])
         self.assertTrue(result["declared_count_matches"])
         self.assertEqual(result["missing_source_ids"], [])
         self.assertEqual(result["unexpected_source_ids"], [])

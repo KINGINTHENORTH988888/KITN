@@ -39,7 +39,13 @@ export function getEditorialSummary(item, language = "fr") {
   const french = String(item?.resume_fr || "").trim();
   const original = String(item?.resume || "").trim();
   const isEnglish = String(item?.langue_originale || "").toLowerCase().startsWith("en");
-  if (language === "ar") return { text: french || original, status: french ? "translated" : original ? "original" : "missing" };
+  const arabic = String(item?.resume_ar || "").trim();
+  if (language === "ar") {
+    return {
+      text: arabic || original,
+      status: arabic ? "translated" : original ? (isEnglish ? "original-en" : "original") : "missing",
+    };
+  }
   if (isEnglish && french) return { text: french, status: "translated" };
   if (original) return { text: original, status: isEnglish ? "original-en" : "original" };
   return { text: "", status: "missing" };

@@ -176,7 +176,7 @@ test("document index only omits external URLs for explicitly manual contribution
 
 test("reviewed French editorial summaries are limited to validated English publications", () => {
   const translated = (searchIndex.items || []).filter((item) => String(item.resume_fr || "").trim());
-  assert.ok(translated.length >= 72, "priority French summaries should be present");
+  assert.ok(translated.length >= 80, "priority French summaries should be present");
   for (const item of translated) {
     assert.equal(item.langue_originale, "en", `${item.id} translation must belong to an English-language publication`);
     assert.equal(item.statut_validation, "valide", `${item.id} must be editorially validated`);

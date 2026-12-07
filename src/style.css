@@ -1122,6 +1122,37 @@ textarea {
   gap: 0.6rem;
 }
 
+/* Keep long bilingual indicator labels inside narrow mobile cards. */
+.stat-card-top {
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.stat-card-top > span:first-child {
+  min-width: 0;
+  flex: 1 1 9rem;
+  overflow-wrap: anywhere;
+}
+.stat-card-top .stat-year {
+  max-width: 100%;
+  white-space: normal;
+}
+.stat-card-foot > span:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.stats-dashboard,
+.regional-stats-dashboard,
+.stats-grid,
+.stats-overview,
+.stats-overview-card {
+  min-width: 0;
+  max-width: 100%;
+}
+.stats-updated {
+  max-width: 100%;
+  white-space: normal;
+}
+
 .stat-card-top > span:first-child,
 .library-source-meta > span:first-child {
   font-weight: 650;

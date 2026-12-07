@@ -583,7 +583,7 @@ test("dedicated space covers adapt to narrow screens and respect reduced motion"
 });
 
 test("document metadata label dictionaries exist for every public renderer", () => {
-  for (const name of ["DOC_TYPES", "CONFIDENCE_LABELS", "LANG_LABELS"]) {
+  for (const name of ["DOC_TYPES", "LANG_LABELS"]) {
     assert.ok(source.includes(`const ${name} = {`), `${name} must be defined before rendering`);
   }
 

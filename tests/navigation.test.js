@@ -11,6 +11,7 @@ const knowledgeSource = await readFile(new URL("../src/knowledge-connections.js"
 const astroLayoutSource = await readFile(new URL("../web/src/layouts/BaseLayout.astro", import.meta.url), "utf8");
 const redirectsSource = await readFile(new URL("../web/public/_redirects", import.meta.url), "utf8");
 const productionRedirectsSource = await readFile(new URL("../public/_redirects", import.meta.url), "utf8");
+const headersSource = await readFile(new URL("../public/_headers", import.meta.url), "utf8");
 const robotsSource = await readFile(new URL("../public/robots.txt", import.meta.url), "utf8");
 const sitemapSource = await readFile(new URL("../public/sitemap.xml", import.meta.url), "utf8");
 const publishedIndex = JSON.parse(await readFile(new URL("../public/data/index/search-index.json", import.meta.url), "utf8"));
@@ -709,6 +710,21 @@ test("production Vite public directory contains canonical SEO files and legacy r
   for (const legacyPath of ["concours-opportunites", "/academy", "/ar"]) {
     assert.equal(sitemapSource.includes(legacyPath), false);
   }
+});
+
+test("production pages expose canonical SEO metadata and baseline security headers", () => {
+  assert.match(htmlShell, /<link rel="canonical" href="https:\/\/kitn\.pages\.dev\/"\s*\/>/);
+  assert.match(source, /canonical\.href = new URL\(window\.location\.pathname, window\.location\.origin\)\.href/);
+  assert.match(source, /description\.content = descriptions\[activeSpace\] \|\| descriptions\.all/);
+  for (const header of [
+    "Content-Security-Policy: default-src",
+    "frame-ancestors 'none'",
+    "Strict-Transport-Security: max-age=31536000",
+    "X-Content-Type-Options: nosniff",
+    "X-Frame-Options: DENY",
+    "Referrer-Policy: strict-origin-when-cross-origin",
+    "Permissions-Policy: camera=(), microphone=(), geolocation=()"
+  ]) assert.ok(headersSource.includes(header), header);
 });
 
 test("Arabic entry route initializes and preserves the selected language", () => {

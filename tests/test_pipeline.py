@@ -1157,7 +1157,7 @@ class TestPipelineProcessors(unittest.TestCase):
                 run()
 
             health = json.loads(health_path.read_text(encoding="utf-8"))
-            self.assertFalse(public_health.exists())
+            self.assertFalse((public_dir / "sources-health.json").exists())
             source_health = health["sources"][0]
             self.assertEqual(source_health["status"], "warning")
             self.assertEqual(source_health["stage"], "collecte_statistique_partielle")

@@ -1690,20 +1690,10 @@ function renderSafelyAfterAsync(context) {
     const notice = document.createElement("p");
     notice.className = "navigation-error";
     notice.setAttribute("role", "alert");
-    notice.dataset.errorName = String(error?.name || "Error").slice(0, 80);
-    notice.dataset.errorMessage = String(error?.message || "Unknown render error").slice(0, 180);
-    notice.dataset.renderStage = String(window.__KITN_RENDER_STAGE || "unknown").slice(0, 80);
-    notice.dataset.asyncRenderContext = String(context || "unknown").slice(0, 80);
-    const diagnostic = [
-      String(error?.name || "Error"),
-      String(error?.message || "Unknown render error"),
-      String(window.__KITN_RENDER_STAGE || "unknown"),
-      String(context || "unknown")
-    ].join(" · ").slice(0, 280);
-    notice.dataset.diagnostic = diagnostic;
+
     notice.textContent = lang === "ar"
-      ? "تعذر تحديث هذا الفضاء. يمكنك متابعة استخدام بقية KITN. تفاصيل تقنية: " + diagnostic
-      : "Une erreur a empêché la mise à jour de cet espace. Les autres fonctions restent disponibles. Diagnostic : " + diagnostic;
+      ? "تعذر تحديث هذا الفضاء. يمكنك متابعة استخدام بقية KITN."
+      : "Une erreur a empêché la mise à jour de cet espace. Les autres fonctions restent disponibles.";
     document.getElementById("app")?.prepend(notice);
     return false;
   }
@@ -1745,7 +1735,7 @@ function renderSpaceVisual(space) {
 }
 
 function render() {
-  window.__KITN_RENDER_STAGE = "render:state";
+
   // Local contribution tools are not a public navigation space; keep old sessions safe.
   if (activeSpace === "contribuer") activeSpace = "all";
   const c = COPY[lang];
@@ -1784,15 +1774,12 @@ function render() {
   const watchCount = visibleItems.filter((it) => resolveItemSpace(it) === "veille").length;
   const hubCards = spaces.filter((s) => s.id !== "all");
 
-  window.__KITN_RENDER_STAGE = "render:derived-data";
-
   document.documentElement.lang = lang;
   document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
 
   const app = document.getElementById("app");
   if (!app) return;
 
-  window.__KITN_RENDER_STAGE = "render:template";
   app.innerHTML = `
     <a class="skip-link" href="#main-content">${lang === "ar" ? "انتقل إلى المحتوى الرئيسي" : "Aller au contenu principal"}</a>
     <header class="topbar">
@@ -2191,7 +2178,6 @@ function render() {
   `;
   document.body.classList.toggle("is-article-view", Boolean(activeArticleItem));
 
-  window.__KITN_RENDER_STAGE = "render:dom-ready";
   document.getElementById("lang-toggle")?.addEventListener("click", () => {
     lang = lang === "fr" ? "ar" : "fr";
     if (Array.isArray(selectedPolesFilter) && selectedPolesFilter.length) {
@@ -2528,7 +2514,6 @@ function render() {
     exportJsonPayload(getFilteredItems(), "kitn-export.json");
   });
 
-  window.__KITN_RENDER_STAGE = "render:results";
   try {
     renderResults();
   } catch (error) {
@@ -2538,7 +2523,7 @@ function render() {
       resultsGrid.innerHTML = `<p class="render-fallback" role="status">${lang === "ar" ? "تعذر عرض النتائج. بقية الفضاء متاحة." : "Les résultats ne peuvent pas être affichés pour le moment. Le reste de l’espace reste disponible."}</p>`;
     }
   }
-  window.__KITN_RENDER_STAGE = "render:modal";
+
   try {
     renderModal();
   } catch (error) {
@@ -2546,7 +2531,6 @@ function render() {
     activeModalItem = null;
   }
 
-  window.__KITN_RENDER_STAGE = "render:statistics-init";
   // Statistical datasets are large: fetch them only when the user opens this space.
   if (activeSpace === "chiffres") {
     if (statisticsView === "regional") {
@@ -2738,18 +2722,10 @@ window.addEventListener("popstate", () => {
     const notice = document.createElement("p");
     notice.className = "navigation-error";
     notice.setAttribute("role", "alert");
-    notice.dataset.errorName = String(error?.name || "Error").slice(0, 80);
-    notice.dataset.errorMessage = String(error?.message || "Unknown render error").slice(0, 180);
-    notice.dataset.renderStage = String(window.__KITN_RENDER_STAGE || "unknown").slice(0, 80);
-    const diagnostic = [
-      String(error?.name || "Error"),
-      String(error?.message || "Unknown render error"),
-      String(window.__KITN_RENDER_STAGE || "unknown")
-    ].join(" · ").slice(0, 280);
-    notice.dataset.diagnostic = diagnostic;
+
     notice.textContent = lang === "ar"
-      ? "تعذر عرض هذا الفضاء. يرجى المحاولة مجدداً. تفاصيل تقنية: " + diagnostic
-      : "Impossible d'afficher cet espace. Réessayez dans un instant. Diagnostic : " + diagnostic;
+      ? "تعذر عرض هذا الفضاء. يرجى المحاولة مجدداً."
+      : "Impossible d'afficher cet espace. Réessayez dans un instant.";
     document.getElementById("app")?.prepend(notice);
   }
 });
@@ -2852,18 +2828,10 @@ document.addEventListener("click", (event) => {
     const notice = document.createElement("p");
     notice.className = "navigation-error";
     notice.setAttribute("role", "alert");
-    notice.dataset.errorName = String(error?.name || "Error").slice(0, 80);
-    notice.dataset.errorMessage = String(error?.message || "Unknown render error").slice(0, 180);
-    notice.dataset.renderStage = String(window.__KITN_RENDER_STAGE || "unknown").slice(0, 80);
-    const diagnostic = [
-      String(error?.name || "Error"),
-      String(error?.message || "Unknown render error"),
-      String(window.__KITN_RENDER_STAGE || "unknown")
-    ].join(" · ").slice(0, 280);
-    notice.dataset.diagnostic = diagnostic;
+
     notice.textContent = lang === "ar"
-      ? "تعذر عرض هذا الفضاء. يرجى المحاولة مجدداً. تفاصيل تقنية: " + diagnostic
-      : "Impossible d'afficher cet espace. Réessayez dans un instant. Diagnostic : " + diagnostic;
+      ? "تعذر عرض هذا الفضاء. يرجى المحاولة مجدداً."
+      : "Impossible d'afficher cet espace. Réessayez dans un instant.";
     document.getElementById("app")?.prepend(notice);
     return;
   }

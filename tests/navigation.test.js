@@ -325,7 +325,7 @@ test("legacy quiz progress controls are not loaded into the public interface", (
   assert.doesNotMatch(source, /getAcademyProgressSummary|mergeAcademyProgress/);
 });
 test("homepage uses the independently tested balanced discovery selector", () => {
-  assert.match(source, /import \{ getHomeFeaturedItems \} from "\.\/home-discovery\.js"/);
+  assert.match(source, /import \{ getHomeFeaturedItems(?:, getEditorialSummary)? \} from "\.\/home-discovery\.js"/);
   assert.match(source, /getHomeFeaturedItems\(visibleItems, \{ getSpace: resolveItemSpace, getKey: getItemKey, limit: 5 \}\)/);
   assert.match(source, /spaces\.find\(\(space\) => space\.id === resolveItemSpace\(item\)\)\?\.label/);
 });

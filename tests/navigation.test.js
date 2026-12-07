@@ -728,30 +728,36 @@ test("statistics category and view controls update the URL and browser history i
 
 
 test("public render failures never expose internal diagnostics", () => {
-  assert.doesNotMatch(source, /__KITN_RENDER_STAGE|dataset\\.diagnostic|dataset\\.errorMessage|dataset\\.errorName/);
-  assert.doesNotMatch(source, /Diagnostic :|تفاصيل تقنية/);
-  assert.match(source, /Les autres fonctions restent disponibles\\./);
+  assert.equal(source.includes("__KITN_RENDER_STAGE"), false);
+  assert.equal(source.includes("dataset.diagnostic"), false);
+  assert.equal(source.includes("dataset.errorMessage"), false);
+  assert.equal(source.includes("dataset.errorName"), false);
+  assert.equal(source.includes("Diagnostic :"), false);
+  assert.equal(source.includes("تفاصيل تقنية"), false);
+  assert.ok(source.includes("Les autres fonctions restent disponibles."));
 });
 
-
 test("production Vite public directory contains canonical SEO files and legacy redirects", () => {
-  assert.match(productionRedirectsSource, /^\\/concours-opportunites \\/veille 301$/m);
-  assert.match(productionRedirectsSource, /^\\/academy \\/bibliotheque 301$/m);
-  assert.match(robotsSource, /User-agent: \\*/);
-  assert.match(robotsSource, /Sitemap: https:\\/\\/kitn\\.pages\\.dev\\/sitemap\\.xml/);
+  assert.ok(productionRedirectsSource.includes("/concours-opportunites /veille 301"));
+  assert.ok(productionRedirectsSource.includes("/academy /bibliotheque 301"));
+  assert.ok(productionRedirectsSource.includes("/ar /?lang=ar 302"));
+  assert.ok(productionRedirectsSource.includes("/ar/ /?lang=ar 302"));
+  assert.ok(robotsSource.includes("User-agent: *"));
+  assert.ok(robotsSource.includes("Sitemap: https://kitn.pages.dev/sitemap.xml"));
   for (const path of ["/", "/veille", "/etudes-recherche", "/maroc-en-chiffres", "/bibliotheque"]) {
     assert.ok(sitemapSource.includes("https://kitn.pages.dev" + path), path);
   }
-  assert.doesNotMatch(sitemapSource, /concours-opportunites|\\/academy|\\/ar/);
+  for (const legacyPath of ["concours-opportunites", "/academy", "/ar"]) {
+    assert.equal(sitemapSource.includes(legacyPath), false);
+  }
 });
 
-
 test("Arabic entry route initializes and preserves the selected language", () => {
-  assert.match(source, /function getInitialLanguage\\(\\)/);
-  assert.match(source, /new URLSearchParams\\(window\\.location\\.search\\)\\.get\\("lang"\\)/);
-  assert.match(source, /localStorage\\.getItem\\("kitn_language"\\) === "ar"/);
+  assert.ok(source.includes("function getInitialLanguage()"));
+  assert.ok(source.includes('new URLSearchParams(window.location.search).get("lang")'));
+  assert.ok(source.includes('localStorage.getItem("kitn_language") === "ar"'));
   const handler = source.slice(source.indexOf('document.getElementById("lang-toggle")'), source.indexOf('document.getElementById("menu-toggle")'));
-  assert.match(handler, /localStorage\\.setItem\\("kitn_language", "ar"\\)/);
-  assert.match(handler, /languageUrl\\.searchParams\\.set\\("lang", "ar"\\)/);
-  assert.match(handler, /languageUrl\\.searchParams\\.delete\\("lang"\\)/);
+  assert.ok(handler.includes('localStorage.setItem("kitn_language", "ar")'));
+  assert.ok(handler.includes('languageUrl.searchParams.set("lang", "ar")'));
+  assert.ok(handler.includes('languageUrl.searchParams.delete("lang")'));
 });

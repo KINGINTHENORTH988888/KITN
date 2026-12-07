@@ -7,6 +7,7 @@ the corresponding source entries in data/sources.json.
 import json
 import os
 import re
+import unicodedata
 from urllib.error import HTTPError, URLError
 from urllib.parse import urljoin, urlsplit
 from urllib.request import Request, urlopen
@@ -20,6 +21,41 @@ _MARKDOWN_LINK_RE = re.compile(
 )
 _DOCUMENT_SUFFIX_RE = re.compile(r"\.(?:pdf|xlsx?|docx?|csv)(?:$|\?)", re.IGNORECASE)
 _DATE_RE = re.compile(r"\b(20\d{2}[-/](?:0[1-9]|1[0-2])(?:[-/](?:0[1-9]|[12]\d|3[01]))?|20\d{2})\b")
+
+
+_IMAGE_SUFFIX_RE = re.compile(r"\.(?:avif|gif|ico|jpe?g|png|svg|webp)(?:$|[?#])", re.IGNORECASE)
+_MARKDOWN_IMAGE_RE = re.compile(r"!\[[^\]]*\]\([^)]*\)")
+
+
+def _clean_anchor_title(raw_title: str) -> str:
+    """Reject image alt text and keep only human-readable publication labels."""
+    raw = str(raw_title or "").strip()
+    # Firecrawl can wrap an image inside a link: [![alt](image)](publication).
+    if _MARKDOWN_IMAGE_RE.search(raw) or raw.startswith("!["):
+        return ""
+    title = clean_text(raw)
+    if not title or title.startswith(("![", "http://", "https://")):
+        return ""
+    if re.match(r"^(?:image|photo|photographie|illustration|visuel)\s*[:—-]", title, re.IGNORECASE):
+        return ""
+    return title
+
+
+def _canonical_document_url(url: str) -> str:
+    """Normalize harmless URL variants before de-duplicating a publication."""
+    parsed = urlsplit(url)
+    path = re.sub(r"/{2,}", "/", parsed.path or "/")
+    if path != "/":
+        path = path.rstrip("/")
+    return parsed._replace(path=path, fragment="").geturl()
+
+
+def _title_dedupe_key(title: str, url: str) -> str:
+    normalized = unicodedata.normalize("NFKD", title.casefold())
+    normalized = "".join(char for char in normalized if not unicodedata.combining(char))
+    normalized = re.sub(r"[^\w]+", " ", normalized, flags=re.UNICODE).strip()
+    # Preserve distinct annual editions while collapsing punctuation/case variants.
+    return f"{normalized}|{_date_hint(title, url) or ''}"
 
 
 def _date_hint(title: str, url: str) -> str | None:
@@ -120,6 +156,7 @@ def collect_firecrawl_pages(source: dict) -> list[dict]:
 
     items = []
     seen_urls = set()
+    seen_titles = set()
     for listing_url in listing_urls[:max_pages]:
         if not isinstance(listing_url, str) or not listing_url.strip():
             continue
@@ -128,19 +165,20 @@ def collect_firecrawl_pages(source: dict) -> list[dict]:
             continue
         markdown = _firecrawl_scrape_markdown(safe_listing_url, api_key)
         for raw_title, raw_url in _MARKDOWN_LINK_RE.findall(markdown):
-            title = clean_text(raw_title)
+            title = _clean_anchor_title(raw_title)
             target_url = sanitize_url(raw_url.rstrip(".,;"))
             if not target_url or len(title) < min_title_length:
-                continue
-            if title.startswith(("http://", "https://")):
                 continue
             parsed = urlsplit(target_url)
             if parsed.scheme != "https" or not _allowed_host(parsed.hostname or "", source):
                 continue
-            canonical_url = target_url.split("#", 1)[0]
-            if canonical_url == safe_listing_url.split("#", 1)[0] or canonical_url in seen_urls:
+            canonical_url = _canonical_document_url(target_url)
+            listing_canonical_url = _canonical_document_url(safe_listing_url)
+            if canonical_url == listing_canonical_url or canonical_url in seen_urls:
                 continue
             path = parsed.path.lower()
+            if _IMAGE_SUFFIX_RE.search(path):
+                continue
             if any(token in path for token in (
                 "/contact", "/mentions-legales", "/plan-du-site", "/login",
                 "/inscription", "/recherche", "/search", "/faq", "/cookies",
@@ -155,7 +193,11 @@ def collect_firecrawl_pages(source: dict) -> list[dict]:
             if exclude_tokens and any(token in probe for token in exclude_tokens):
                 continue
 
+            title_key = _title_dedupe_key(title, canonical_url)
+            if title_key in seen_titles:
+                continue
             seen_urls.add(canonical_url)
+            seen_titles.add(title_key)
             is_document = bool(_DOCUMENT_SUFFIX_RE.search(target_url))
             is_pdf = path.endswith(".pdf")
             items.append({

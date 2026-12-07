@@ -549,7 +549,7 @@ test("browser back and forward navigation rolls back safely when a route cannot 
   assert.match(handler, /window\.history\.replaceState\(previousNavigation\.state, "", previousNavigation\.url\)/);
   assert.doesNotMatch(handler, /const previousHistoryState = window\.history\.state/);
   assert.doesNotMatch(handler, /const previousPath = SPACE_PATHS\[previousSpace\]/);
-  assert.match(handler, /data-render-stage|dataset\.renderStage/);
+  assert.doesNotMatch(handler, /data-render-stage|dataset\.renderStage|Diagnostic :|تفاصيل تقنية/);
 });
 
 test("header section links use immediate SPA navigation without a document reload", () => {
@@ -721,4 +721,11 @@ test("statistics category and view controls update the URL and browser history i
   assert.match(categoryHandler, /statisticsPriorityMode = statisticsCategory === "all" \? "core" : "all"/);
   assert.match(categoryHandler, /statisticsSearch = ""/);
   assert.match(categoryHandler, /render\(\);[\s\S]*commitStatisticsNavigation\(\)/);
+});
+
+
+test("public render failures never expose internal diagnostics", () => {
+  assert.doesNotMatch(source, /__KITN_RENDER_STAGE|dataset\\.diagnostic|dataset\\.errorMessage|dataset\\.errorName/);
+  assert.doesNotMatch(source, /Diagnostic :|تفاصيل تقنية/);
+  assert.match(source, /Les autres fonctions restent disponibles\\./);
 });

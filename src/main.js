@@ -3,7 +3,7 @@ import { filterStatisticsHistory, getLocalizedStatisticField, getStatisticsCateg
 import { buildRegionalStatisticsModel, filterRegionalStatisticOptions } from "./regional-statistics.js";
 import { safeExternalUrl } from "./url-safety.js";
 import { matchesSearchQuery, normalizeSearchText, getSearchResultWindow } from "./search.js";
-import { getHomeFeaturedItems } from "./home-discovery.js";
+import { getHomeFeaturedItems, getEditorialSummary } from "./home-discovery.js";
 import { getPageSlice } from "./pagination.js";
 import { getEffectiveSourceStatus, getSourceHealthFreshness, reconcileSourceHealth } from "./source-health.js";
 import configuredSources from "../data/sources.json";
@@ -968,7 +968,7 @@ function renderStatisticsDashboard() {
           <summary>${isAr ? "عرض البيانات التاريخية" : "Voir les valeurs historiques"}</summary>
           <div class="stat-history-table-wrap"><table class="stat-history-table"><tbody>${historyRows}</tbody></table></div>
         </details>
-        <div class="stat-card-foot"><span>${escapeHtml(sourceLabel)}${indicator.last_updated ? ` · ${isAr ? "تحديث المصدر" : "date indiquée par la source"} ${escapeHtml(indicator.last_updated)}` : ""}${collectionDate ? ` · ${collectionLabel} ${escapeHtml(collectionDate)}` : ""}</span>${sourceUrl ? `<a href="${escapeHtml(sourceUrl)}" target="_blank" rel="noopener noreferrer">${isAr ? "السلسلة الأصلية" : "Série originale"} ↗</a>` : ""}</div>
+        <div class="stat-card-foot"><span>${escapeHtml(sourceLabel)}${indicator.last_updated ? ` · ${isAr ? "آخر تحديث معلن من المصدر" : "mise à jour déclarée par la source"} ${escapeHtml(indicator.last_updated)}` : ""}${collectionDate ? ` · ${collectionLabel} ${escapeHtml(collectionDate)}` : ""}</span>${sourceUrl ? `<a href="${escapeHtml(sourceUrl)}" target="_blank" rel="noopener noreferrer">${isAr ? "السلسلة الأصلية" : "Série originale"} ↗</a>` : ""}</div>
       </article>`;
   }).join("");
   const updateDate = statisticsData.generated_at ? String(statisticsData.generated_at).slice(0,10) : "";
@@ -1311,7 +1311,8 @@ function getRelatedKnowledgeItems(item, limit = 3) {
 function renderArticlePage(item) {
   const isAr = lang === "ar";
   const title = item.titre_original || (isAr ? "منشور" : "Publication");
-  const abstract = String(item.resume || "").trim();
+  const editorialSummary = getEditorialSummary(item, lang);
+  const abstract = editorialSummary.text;
   const analysis = String(item.analyse_strategique || "").trim();
   const sourceUrl = isSafeHttpUrl(item.url_publication) ? item.url_publication.trim() : "";
   const pdfUrl = isSafeHttpUrl(item.pdf_direct) ? item.pdf_direct.trim() : "";
@@ -1333,7 +1334,8 @@ function renderArticlePage(item) {
       <div class="article-reading-body">
         <section>
           <h2>${isAr ? "الملخص المتاح" : "Résumé disponible"}</h2>
-          <p>${escapeHtml(abstract || (isAr ? "لم تقدم قاعدة البيانات ملخصاً لهذا المنشور بعد." : "Aucun résumé n'est actuellement disponible dans les données de KITN pour cette publication."))}</p>
+          <p>${escapeHtml(abstract || (isAr ? "لم يقدم المصدر ملخصاً لهذا المنشور." : c.noAbstract))}</p>
+          ${!isAr && editorialSummary.status === "original-en" ? `<small class="editorial-language-note">Résumé original en anglais — traduction française non encore validée.</small>` : ""}
         </section>
         ${analysis ? `<section><h2>${isAr ? "قراءة تحليلية" : "Éclairage analytique"}</h2><p>${escapeHtml(analysis)}</p></section>` : ""}
         <aside class="article-rights-note">
@@ -2210,7 +2212,7 @@ function render() {
           <article class="home-featured-card">
             <span class="mini-label">${escapeHtml([spaces.find((space) => space.id === resolveItemSpace(item))?.label, formatDocType(item.type_document) || formatPole(item.pole)].filter(Boolean).join(" · ") || (lang === "ar" ? "منشور" : "Publication"))}</span>
             <h3>${escapeHtml(item.titre_original || "")}</h3>
-            <p>${escapeHtml(String(item.resume || "").slice(0, 180))}${String(item.resume || "").length > 180 ? "…" : ""}</p>
+            ${(() => { const summary = getEditorialSummary(item, lang); return `<p>${escapeHtml(summary.text ? summary.text.slice(0, 180) + (summary.text.length > 180 ? "…" : "") : c.noAbstract)}</p>${summary.status === "original-en" ? `<small class="editorial-language-note">Résumé original en anglais — traduction française non encore validée.</small>` : ""}`; })()}
             <button type="button" class="link-btn" data-open-home-item="${escapeHtml(getItemKey(item))}">${lang === "ar" ? "قراءة التفاصيل" : "Lire la suite"}</button>
           </article>
         `).join("")}
@@ -2222,6 +2224,10 @@ function render() {
 
     <footer class="footer">
       <span>${escapeHtml(c.footerCopy)}</span>
+      <nav class="footer-links" aria-label="${lang === "ar" ? "روابط مؤسسية" : "Informations institutionnelles"}">
+        <a href="#method">${lang === "ar" ? "المنهجية" : "Méthodologie"}</a>
+        <a href="#main-content">${lang === "ar" ? "عن KITN" : "À propos de KITN"}</a>
+      </nav>
     </footer>
   `;
   document.body.classList.toggle("is-article-view", Boolean(activeArticleItem));

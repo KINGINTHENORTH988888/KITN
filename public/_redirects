@@ -5,4 +5,4 @@
 /academy/ /bibliotheque 301
 /ar /?lang=ar 302
 /ar/ /?lang=ar 302
-/data/sources-health.json /404.html 404
+/data/sources-health.json /404 404

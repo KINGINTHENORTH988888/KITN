@@ -433,6 +433,28 @@ class TestPipelineProcessors(unittest.TestCase):
         self.assertEqual(merged["auteurs"], existing["auteurs"])
 
 
+    def test_merge_preserves_reviewed_french_translation_when_refresh_has_no_translation(self):
+        existing = {
+            "id": "kitn_test_translation",
+            "resume": "Original English abstract.",
+            "resume_fr": "Résumé français relu.",
+        }
+        incoming = {
+            "id": "kitn_test_translation",
+            "resume": "Updated English abstract.",
+            "resume_fr": "",
+        }
+        merged, _ = _merge_preserving_rich_fields(existing, incoming, "2026-12-07T04:00:00Z")
+        self.assertEqual(merged["resume_fr"], "Résumé français relu.")
+
+
+    def test_merge_accepts_a_new_reviewed_french_translation(self):
+        existing = {"id": "kitn_test_translation", "resume": "Original English abstract."}
+        incoming = {"id": "kitn_test_translation", "resume_fr": "Résumé français relu."}
+        merged, _ = _merge_preserving_rich_fields(existing, incoming, "2026-12-07T04:00:00Z")
+        self.assertEqual(merged["resume_fr"], "Résumé français relu.")
+
+
     def test_merge_prefers_clean_institutional_title_over_listing_label(self):
         existing = {
             "id": "kitn_listing",

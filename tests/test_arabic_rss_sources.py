@@ -93,7 +93,8 @@ class TestArabicPressSources(unittest.TestCase):
         sources = json.loads(config_path.read_text(encoding="utf-8"))
         source = next(item for item in sources if item.get("id") == "hespress_ar")
 
-        self.assertTrue(source["enabled"])
+        self.assertFalse(source["enabled"])
+        self.assertTrue(source.get("suspension_reason"))
         self.assertEqual(source["type"], "rss_atom")
         self.assertEqual(source["url"], "https://www.hespress.com/feed")
         self.assertEqual(source["domain"], "www.hespress.com")

@@ -225,7 +225,7 @@ const COPY = {
     hubSub: "Chaque rubrique dispose de son périmètre, de ses repères et de son filtrage dédié.",
     openSpaceBtn: "Ouvrir l'espace →",
     statTotal: "Notices visibles",
-    statScience: "Articles scientifiques",
+    statScience: "Études & recherche",
     statStats: "Chiffres & données",
     statLibrary: "Bibliothèque & rapports",
     statWatch: "Actualité & veille",
@@ -332,7 +332,7 @@ const COPY = {
     hubSub: "لكل فضاء اختصاصه ومعالمه وآليات التصفية الخاصة به.",
     openSpaceBtn: "فتح الفضاء ←",
     statTotal: "المواد المتاحة",
-    statScience: "المقالات العلمية",
+    statScience: "الدراسات والبحث",
     statStats: "الأرقام والبيانات",
     statLibrary: "المكتبة والتقارير",
     statWatch: "الأخبار والرصد",
@@ -489,7 +489,24 @@ function resolveItemSpace(item) {
   return "veille";
 }
 
-let lang = "fr";
+function getInitialLanguage() {
+  const requestedLanguage = new URLSearchParams(window.location.search).get("lang");
+  try {
+    if (requestedLanguage === "ar") {
+      localStorage.setItem("kitn_language", "ar");
+      return "ar";
+    }
+    if (requestedLanguage === "fr") {
+      localStorage.removeItem("kitn_language");
+      return "fr";
+    }
+    return localStorage.getItem("kitn_language") === "ar" ? "ar" : "fr";
+  } catch {
+    return requestedLanguage === "ar" ? "ar" : "fr";
+  }
+}
+
+let lang = getInitialLanguage();
 let activeSpace = "all";
 let mobileMenuOpen = false;
 let mobileOpenSubmenu = "";
@@ -1123,7 +1140,23 @@ function renderGlobalSearchOverview() {
     const count = visible.filter((item) => matchesSpace(item,space.id)).length;
     return '<button type="button" class="global-search-space" data-space-id="' + space.id + '"><strong>' + count.toLocaleString(isAr ? "ar-MA" : "fr-MA") + '</strong><span>' + escapeHtml(space.label) + '</span></button>';
   }).join("");
-  return '<section class="global-search-overview"><div class="global-search-copy"><span class="mini-label">' + (isAr ? "بحث موحد" : "EXPLORATION TRANSVERSALE") + '</span><h3>' + (isAr ? "ابحث عبر جميع مجالات KITN" : "Une recherche à travers tout KITN") + '</h3><p>' + (isAr ? "ابحث في العناوين والملخصات والمؤلفين والمؤسسات والكلمات المفتاحية والمراجع. يمكنك تضييق النتائج حسب المجال." : "Interrogez les titres, résumés, auteurs, institutions, mots-clés et références, puis affinez par espace.") + '</p></div><div class="global-search-spaces">' + cards + '</div><p class="global-search-note">' + (isAr ? "الأعداد تخص المواد المفهرسة والمتاحة حالياً، قبل تطبيق كلمات البحث." : "Volumes des notices actuellement indexées et non exclues, avant application de votre recherche.") + '</p></section>';
+  return `<section class="global-search-overview">
+    <div class="global-search-copy">
+      <span class="mini-label">${isAr ? "بحث موحد" : "EXPLORATION TRANSVERSALE"}</span>
+      <h3>${isAr ? "ابحث عبر جميع مجالات KITN" : "Une recherche à travers tout KITN"}</h3>
+      <p>${isAr ? "ابحث في العناوين والملخصات والمؤلفين والمؤسسات والكلمات المفتاحية والمراجع، ثم انتقل إلى الفضاء المناسب." : "Interrogez les titres, résumés, auteurs, institutions, mots-clés, références et indicateurs statistiques depuis un seul champ."}</p>
+    </div>
+    <div class="global-search-spaces">${cards}</div>
+    <label class="global-search-input">
+      <span>${isAr ? "البحث في جميع محتويات KITN" : "Rechercher dans toutes les ressources KITN"}</span>
+      <input type="search" id="search-input" placeholder="${escapeHtml(COPY[lang].searchPlaceholder)}" value="${escapeHtml(searchQuery)}" autocomplete="off" />
+    </label>
+    <div class="global-search-results">
+      <span class="count-badge" id="index-count">${visible.length.toLocaleString(isAr ? "ar-MA" : "fr-MA")} ${isAr ? "مادة مفهرسة" : "notices indexées"}</span>
+      <div id="results-grid" class="results-grid"></div>
+    </div>
+    <p class="global-search-note">${isAr ? "تُعرض النتائج بعد إدخال كلمات البحث. الأعداد حسب الفضاء تخص المواد المفهرسة المتاحة حالياً." : "Les résultats apparaissent après la saisie d'une requête. Les volumes par espace correspondent aux notices actuellement indexées et disponibles."}</p>
+  </section>`;
 }
 function renderWatchDashboard() {
   const isAr = lang === "ar";
@@ -1186,7 +1219,9 @@ function renderWatchDashboard() {
           ? (source.status === "ok"
             ? (isAr ? "تقرير الحالة قديم أو تاريخه غير صالح؛ لا يمكن تأكيد أن المصدر ما زال يعمل." : "Le rapport est périmé ou sa date est invalide : le fonctionnement actuel de cette source n’est pas confirmé.")
             : (isAr ? "لا يوجد سجل لهذا المصدر في آخر تقرير؛ لم يتم إثبات تنفيذ الجمع." : "Aucune ligne pour cette source dans le dernier rapport : son exécution n’est pas démontrée."))
-          : String(source.error || source.message || "").trim();
+          : failed
+            ? (isAr ? "تعذر تحديث هذا المصدر خلال آخر دورة. يلزم إجراء تحقق جديد." : "Cette source n’a pas pu être actualisée lors du dernier cycle. Une nouvelle vérification est nécessaire.")
+            : (isAr ? "كانت نتيجة التحديث جزئية. تبقى البيانات المنشورة سابقاً متاحة." : "La collecte a produit un résultat partiel. Les données déjà publiées restent disponibles.");
         const fetched = Number(source.fetched || 0);
         const accepted = Number(source.accepted || 0);
         const counts = unverified
@@ -1498,6 +1533,19 @@ function renderResults() {
     return;
   }
 
+  if (activeSpace === "all" && !searchQuery.trim()) {
+    const visibleCount = indexItems.filter((item) => !isFutureDate(item)).length;
+    countBadge.textContent = lang === "ar"
+      ? `${visibleCount.toLocaleString("ar-MA")} مادة مفهرسة`
+      : `${visibleCount.toLocaleString("fr-MA")} notices indexées`;
+    container.innerHTML = `<p class="empty-results">${escapeHtml(lang === "ar" ? "اكتب كلمة أو عبارة لعرض النتائج من جميع فضاءات KITN." : "Saisissez un mot ou une expression pour afficher les résultats de tous les espaces KITN.")}</p>`;
+    if (poleBanner) {
+      poleBanner.style.display = "none";
+      poleBanner.innerHTML = "";
+    }
+    return;
+  }
+
   const filterKey = JSON.stringify([
     activeSpace, searchQuery, selectedPolesFilter, selectedSinglePoleFilter,
     selectedTypeFilter, selectedConfidenceFilter, selectedDocLangFilter,
@@ -1690,20 +1738,10 @@ function renderSafelyAfterAsync(context) {
     const notice = document.createElement("p");
     notice.className = "navigation-error";
     notice.setAttribute("role", "alert");
-    notice.dataset.errorName = String(error?.name || "Error").slice(0, 80);
-    notice.dataset.errorMessage = String(error?.message || "Unknown render error").slice(0, 180);
-    notice.dataset.renderStage = String(window.__KITN_RENDER_STAGE || "unknown").slice(0, 80);
-    notice.dataset.asyncRenderContext = String(context || "unknown").slice(0, 80);
-    const diagnostic = [
-      String(error?.name || "Error"),
-      String(error?.message || "Unknown render error"),
-      String(window.__KITN_RENDER_STAGE || "unknown"),
-      String(context || "unknown")
-    ].join(" · ").slice(0, 280);
-    notice.dataset.diagnostic = diagnostic;
+
     notice.textContent = lang === "ar"
-      ? "تعذر تحديث هذا الفضاء. يمكنك متابعة استخدام بقية KITN. تفاصيل تقنية: " + diagnostic
-      : "Une erreur a empêché la mise à jour de cet espace. Les autres fonctions restent disponibles. Diagnostic : " + diagnostic;
+      ? "تعذر تحديث هذا الفضاء. يمكنك متابعة استخدام بقية KITN."
+      : "Une erreur a empêché la mise à jour de cet espace. Les autres fonctions restent disponibles.";
     document.getElementById("app")?.prepend(notice);
     return false;
   }
@@ -1745,7 +1783,7 @@ function renderSpaceVisual(space) {
 }
 
 function render() {
-  window.__KITN_RENDER_STAGE = "render:state";
+
   // Local contribution tools are not a public navigation space; keep old sessions safe.
   if (activeSpace === "contribuer") activeSpace = "all";
   const c = COPY[lang];
@@ -1784,15 +1822,12 @@ function render() {
   const watchCount = visibleItems.filter((it) => resolveItemSpace(it) === "veille").length;
   const hubCards = spaces.filter((s) => s.id !== "all");
 
-  window.__KITN_RENDER_STAGE = "render:derived-data";
-
   document.documentElement.lang = lang;
   document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
 
   const app = document.getElementById("app");
   if (!app) return;
 
-  window.__KITN_RENDER_STAGE = "render:template";
   app.innerHTML = `
     <a class="skip-link" href="#main-content">${lang === "ar" ? "انتقل إلى المحتوى الرئيسي" : "Aller au contenu principal"}</a>
     <header class="topbar">
@@ -2011,7 +2046,6 @@ function render() {
       </div>
 
       ${activeSpace === "chiffres" ? renderSectionSafely("statistics", renderStatisticsDashboard) : ""}
-      ${activeSpace === "all" ? renderSectionSafely("global-search", renderGlobalSearchOverview) : ""}
       ${activeSpace === "bibliotheque" ? renderSectionSafely("library", renderLibraryDirectory) : ""}
       ${activeSpace === "veille" ? renderSectionSafely("watch", renderWatchDashboard) : ""}
 
@@ -2165,6 +2199,7 @@ function render() {
       <div id="results-grid" class="results-grid"></div>
     </section>
     ` : `
+    ${renderSectionSafely("global-search", renderGlobalSearchOverview)}
     <section class="section home-discovery">
       <div class="section-head">
         <div><span class="eyebrow">${lang === "ar" ? "آخر المستجدات" : "À LA UNE"}</span><h2>${lang === "ar" ? "مختارات من الرصد" : "Une sélection pour commencer"}</h2></div>
@@ -2191,9 +2226,18 @@ function render() {
   `;
   document.body.classList.toggle("is-article-view", Boolean(activeArticleItem));
 
-  window.__KITN_RENDER_STAGE = "render:dom-ready";
   document.getElementById("lang-toggle")?.addEventListener("click", () => {
     lang = lang === "fr" ? "ar" : "fr";
+    try {
+      if (lang === "ar") localStorage.setItem("kitn_language", "ar");
+      else localStorage.removeItem("kitn_language");
+    } catch {
+      // Language switching remains available when browser storage is restricted.
+    }
+    const languageUrl = new URL(window.location.href);
+    if (lang === "ar") languageUrl.searchParams.set("lang", "ar");
+    else languageUrl.searchParams.delete("lang");
+    window.history.replaceState(window.history.state, "", languageUrl.pathname + languageUrl.search + languageUrl.hash);
     if (Array.isArray(selectedPolesFilter) && selectedPolesFilter.length) {
       const localizedTheme = THEMES[lang].find((theme) =>
         theme.poles.length === selectedPolesFilter.length
@@ -2528,7 +2572,6 @@ function render() {
     exportJsonPayload(getFilteredItems(), "kitn-export.json");
   });
 
-  window.__KITN_RENDER_STAGE = "render:results";
   try {
     renderResults();
   } catch (error) {
@@ -2538,7 +2581,7 @@ function render() {
       resultsGrid.innerHTML = `<p class="render-fallback" role="status">${lang === "ar" ? "تعذر عرض النتائج. بقية الفضاء متاحة." : "Les résultats ne peuvent pas être affichés pour le moment. Le reste de l’espace reste disponible."}</p>`;
     }
   }
-  window.__KITN_RENDER_STAGE = "render:modal";
+
   try {
     renderModal();
   } catch (error) {
@@ -2546,7 +2589,6 @@ function render() {
     activeModalItem = null;
   }
 
-  window.__KITN_RENDER_STAGE = "render:statistics-init";
   // Statistical datasets are large: fetch them only when the user opens this space.
   if (activeSpace === "chiffres") {
     if (statisticsView === "regional") {
@@ -2738,18 +2780,10 @@ window.addEventListener("popstate", () => {
     const notice = document.createElement("p");
     notice.className = "navigation-error";
     notice.setAttribute("role", "alert");
-    notice.dataset.errorName = String(error?.name || "Error").slice(0, 80);
-    notice.dataset.errorMessage = String(error?.message || "Unknown render error").slice(0, 180);
-    notice.dataset.renderStage = String(window.__KITN_RENDER_STAGE || "unknown").slice(0, 80);
-    const diagnostic = [
-      String(error?.name || "Error"),
-      String(error?.message || "Unknown render error"),
-      String(window.__KITN_RENDER_STAGE || "unknown")
-    ].join(" · ").slice(0, 280);
-    notice.dataset.diagnostic = diagnostic;
+
     notice.textContent = lang === "ar"
-      ? "تعذر عرض هذا الفضاء. يرجى المحاولة مجدداً. تفاصيل تقنية: " + diagnostic
-      : "Impossible d'afficher cet espace. Réessayez dans un instant. Diagnostic : " + diagnostic;
+      ? "تعذر عرض هذا الفضاء. يرجى المحاولة مجدداً."
+      : "Impossible d'afficher cet espace. Réessayez dans un instant.";
     document.getElementById("app")?.prepend(notice);
   }
 });
@@ -2852,18 +2886,10 @@ document.addEventListener("click", (event) => {
     const notice = document.createElement("p");
     notice.className = "navigation-error";
     notice.setAttribute("role", "alert");
-    notice.dataset.errorName = String(error?.name || "Error").slice(0, 80);
-    notice.dataset.errorMessage = String(error?.message || "Unknown render error").slice(0, 180);
-    notice.dataset.renderStage = String(window.__KITN_RENDER_STAGE || "unknown").slice(0, 80);
-    const diagnostic = [
-      String(error?.name || "Error"),
-      String(error?.message || "Unknown render error"),
-      String(window.__KITN_RENDER_STAGE || "unknown")
-    ].join(" · ").slice(0, 280);
-    notice.dataset.diagnostic = diagnostic;
+
     notice.textContent = lang === "ar"
-      ? "تعذر عرض هذا الفضاء. يرجى المحاولة مجدداً. تفاصيل تقنية: " + diagnostic
-      : "Impossible d'afficher cet espace. Réessayez dans un instant. Diagnostic : " + diagnostic;
+      ? "تعذر عرض هذا الفضاء. يرجى المحاولة مجدداً."
+      : "Impossible d'afficher cet espace. Réessayez dans un instant.";
     document.getElementById("app")?.prepend(notice);
     return;
   }

@@ -1,0 +1,7 @@
+# Canonical redirects for the production Vite app on Cloudflare Pages
+/concours-opportunites /veille 301
+/concours-opportunites/ /veille 301
+/academy /bibliotheque 301
+/academy/ /bibliotheque 301
+/ar /?lang=ar 302
+/ar/ /?lang=ar 302

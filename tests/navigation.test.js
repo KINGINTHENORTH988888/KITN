@@ -10,6 +10,10 @@ const searchSource = await readFile(new URL("../src/search.js", import.meta.url)
 const knowledgeSource = await readFile(new URL("../src/knowledge-connections.js", import.meta.url), "utf8");
 const astroLayoutSource = await readFile(new URL("../web/src/layouts/BaseLayout.astro", import.meta.url), "utf8");
 const redirectsSource = await readFile(new URL("../web/public/_redirects", import.meta.url), "utf8");
+const productionRedirectsSource = await readFile(new URL("../public/_redirects", import.meta.url), "utf8");
+const robotsSource = await readFile(new URL("../public/robots.txt", import.meta.url), "utf8");
+const sitemapSource = await readFile(new URL("../public/sitemap.xml", import.meta.url), "utf8");
+const publishedIndex = JSON.parse(await readFile(new URL("../public/data/index/search-index.json", import.meta.url), "utf8"));
 const spacesMatch = source.match(/const SPACES = \{([\s\S]*?)\n\};/);
 
 
@@ -279,10 +283,11 @@ test("content grids cannot force horizontal overflow on narrow phones", () => {
 });
 
 
-test("monitoring dashboard exposes individual source failures and diagnostics", () => {
+test("monitoring dashboard summarizes source failures without exposing raw diagnostics", () => {
   assert.match(source, /sourceAttentionItems = enabledSources\.filter/);
   assert.match(source, /source\.source_name \|\| source\.source_id/);
-  assert.match(source, /source\.error \|\| source\.message/);
+  assert.doesNotMatch(source, /source\.error \|\| source\.message/);
+  assert.match(source, /Cette source n’a pas pu être actualisée lors du dernier cycle\./);
   assert.match(source, /watch-source-issues/);
   assert.match(styles, /\.watch-source-issue\.is-error/);
   assert.match(styles, /\.watch-source-issue-heading/);
@@ -444,11 +449,10 @@ test("homepage and dedicated spaces do not inject repeated tourism videos", () =
   assert.doesNotMatch(styles, /\.home-video-grid|\.home-video-frame/);
 });
 
-test("homepage photo overlay and navigation diagnostics remain explicit", () => {
+test("homepage photo overlay remains explicit and public errors hide technical diagnostics", () => {
   assert.match(styles, /\.hero-art::after\s*\{/);
   assert.match(styles, /rgba\(4,17,13,\.92\)/);
-  assert.match(source, /notice\.dataset\.errorName/);
-  assert.match(source, /notice\.dataset\.errorMessage/);
+  assert.doesNotMatch(source, /notice\.dataset\.errorName|notice\.dataset\.errorMessage/);
   assert.match(styles, /\.render-fallback\s*\{/);
 });
 
@@ -469,18 +473,10 @@ test("dedicated spaces use immersive image covers with localized titles and cred
   assert.match(source, /id="index-count"/);
 });
 
-test("navigation failures expose the exact render phase for diagnosis", () => {
-  for (const stage of [
-    "render:state",
-    "render:derived-data",
-    "render:template",
-    "render:dom-ready",
-    "render:results",
-    "render:modal",
-    "render:statistics-init"
-  ]) assert.ok(source.includes('window.__KITN_RENDER_STAGE = "' + stage + '"'), stage);
-  assert.match(source, /notice\.dataset\.renderStage/);
-  assert.match(source, /notice\.dataset\.errorMessage/);
+test("render failures keep technical phases private", () => {
+  assert.doesNotMatch(source, /window\.__KITN_RENDER_STAGE|notice\.dataset\.renderStage/);
+  assert.match(source, /KITN history navigation render failed:/);
+  assert.match(source, /KITN asynchronous render failed/);
 });
 
 test("navigation diagnostics wrap safely on narrow screens", () => {
@@ -490,19 +486,16 @@ test("navigation diagnostics wrap safely on narrow screens", () => {
   assert.match(block, /line-height:\s*1\.55/);
 });
 
-test("navigation failures expose actionable error name, message and render stage", () => {
-  assert.ok((source.match(/notice\.dataset\.diagnostic = diagnostic/g) || []).length >= 2);
-  assert.match(source, /Diagnostic : " \+ diagnostic/);
-  assert.match(source, /data-error-name|notice\.dataset\.errorName/);
-  assert.match(source, /notice\.dataset\.renderStage/);
+test("navigation failures show safe public messages without internal diagnostics", () => {
+  assert.doesNotMatch(source, /notice\.dataset\.diagnostic|Diagnostic : " \+ diagnostic|data-error-name|notice\.dataset\.errorName/);
+  assert.match(source, /Impossible d'afficher cet espace\. Réessayez dans un instant\./);
 });
 
-test("asynchronous data loaders surface rerender exceptions instead of leaking rejected promises", () => {
+test("asynchronous data loaders keep error details in logs, not in the public interface", () => {
   assert.match(source, /function renderSafelyAfterAsync\(context\)/);
-  assert.match(source, /notice\.dataset\.asyncRenderContext/);
-  assert.match(source, /notice\.dataset\.diagnostic = diagnostic/);
-  assert.match(source, /Diagnostic : " \+ diagnostic/);
-  assert.match(source, /String\(context \|\| "unknown"\)/);
+  assert.doesNotMatch(source, /notice\.dataset\.asyncRenderContext|notice\.dataset\.diagnostic/);
+  assert.doesNotMatch(source, /Diagnostic : " \+ diagnostic/);
+  assert.match(source, /KITN asynchronous render failed/);
   for (const context of [
     "statistics-loading",
     "statistics-loaded",
@@ -511,7 +504,6 @@ test("asynchronous data loaders surface rerender exceptions instead of leaking r
     "source-health-loaded",
     "search-index-loaded"
   ]) assert.ok(source.includes('renderSafelyAfterAsync("' + context + '")'), context);
-  assert.match(source, /KITN asynchronous render failed/);
 });
 
 test("dedicated space renderers are isolated so a component failure cannot blank navigation", () => {
@@ -549,7 +541,7 @@ test("browser back and forward navigation rolls back safely when a route cannot 
   assert.match(handler, /window\.history\.replaceState\(previousNavigation\.state, "", previousNavigation\.url\)/);
   assert.doesNotMatch(handler, /const previousHistoryState = window\.history\.state/);
   assert.doesNotMatch(handler, /const previousPath = SPACE_PATHS\[previousSpace\]/);
-  assert.match(handler, /data-render-stage|dataset\.renderStage/);
+  assert.doesNotMatch(handler, /data-render-stage|dataset\.renderStage|Diagnostic :|تفاصيل تقنية/);
 });
 
 test("header section links use immediate SPA navigation without a document reload", () => {
@@ -721,4 +713,78 @@ test("statistics category and view controls update the URL and browser history i
   assert.match(categoryHandler, /statisticsPriorityMode = statisticsCategory === "all" \? "core" : "all"/);
   assert.match(categoryHandler, /statisticsSearch = ""/);
   assert.match(categoryHandler, /render\(\);[\s\S]*commitStatisticsNavigation\(\)/);
+});
+
+
+test("public render failures never expose internal diagnostics", () => {
+  assert.equal(source.includes("__KITN_RENDER_STAGE"), false);
+  assert.equal(source.includes("dataset.diagnostic"), false);
+  assert.equal(source.includes("dataset.errorMessage"), false);
+  assert.equal(source.includes("dataset.errorName"), false);
+  assert.equal(source.includes("Diagnostic :"), false);
+  assert.equal(source.includes("تفاصيل تقنية"), false);
+  assert.ok(source.includes("Les autres fonctions restent disponibles."));
+});
+
+test("production Vite public directory contains canonical SEO files and legacy redirects", () => {
+  assert.ok(productionRedirectsSource.includes("/concours-opportunites /veille 301"));
+  assert.ok(productionRedirectsSource.includes("/concours-opportunites/ /veille 301"));
+  assert.ok(productionRedirectsSource.includes("/academy /bibliotheque 301"));
+  assert.ok(productionRedirectsSource.includes("/academy/ /bibliotheque 301"));
+  assert.ok(productionRedirectsSource.includes("/ar /?lang=ar 302"));
+  assert.ok(productionRedirectsSource.includes("/ar/ /?lang=ar 302"));
+  assert.ok(robotsSource.includes("User-agent: *"));
+  assert.ok(robotsSource.includes("Sitemap: https://kitn.pages.dev/sitemap.xml"));
+  for (const path of ["/", "/veille", "/etudes-recherche", "/maroc-en-chiffres", "/bibliotheque"]) {
+    assert.ok(sitemapSource.includes("https://kitn.pages.dev" + path), path);
+  }
+  for (const legacyPath of ["concours-opportunites", "/academy", "/ar"]) {
+    assert.equal(sitemapSource.includes(legacyPath), false);
+  }
+});
+
+test("Arabic entry route initializes and preserves the selected language", () => {
+  assert.ok(source.includes("function getInitialLanguage()"));
+  assert.ok(source.includes('new URLSearchParams(window.location.search).get("lang")'));
+  assert.ok(source.includes('localStorage.setItem("kitn_language", "ar")'));
+  assert.ok(source.includes('localStorage.getItem("kitn_language") === "ar"'));
+  const handler = source.slice(source.indexOf('document.getElementById("lang-toggle")'), source.indexOf('document.getElementById("menu-toggle")'));
+  assert.ok(handler.includes('localStorage.setItem("kitn_language", "ar")'));
+  assert.ok(handler.includes('languageUrl.searchParams.set("lang", "ar")'));
+  assert.ok(handler.includes('languageUrl.searchParams.delete("lang")'));
+});
+
+
+test("homepage document counters reconcile with the publicly visible catalogue", () => {
+  const dateParts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Africa/Casablanca", year: "numeric", month: "2-digit", day: "2-digit"
+  }).formatToParts(new Date());
+  const dateValues = Object.fromEntries(dateParts.map((part) => [part.type, part.value]));
+  const referenceDate = `${dateValues.year}-${dateValues.month}-${dateValues.day}`;
+  const publicItems = publishedIndex.items.filter((item) =>
+    item?.source_id !== "emploi_public_maroc" && item?.type_document !== "concours" && !item?.concours
+  );
+  const visibleItems = publicItems.filter((item) => {
+    const date = String(item?.date_publication || "").slice(0, 10);
+    const future = item?.date_anomalie === true || item?.date_statut === "date_future_a_verifier"
+      || (/^\d{4}-\d{2}-\d{2}$/.test(date) && date > referenceDate);
+    return !future;
+  });
+  const counts = Object.fromEntries(["science", "veille", "chiffres", "bibliotheque"].map((space) => [
+    space,
+    visibleItems.filter((item) => (item.espace || "veille") === space).length
+  ]));
+  assert.equal(Object.values(counts).reduce((sum, count) => sum + count, 0), visibleItems.length);
+  assert.ok(source.includes('statScience: "Études & recherche"'));
+  assert.ok(source.includes('statScience: "الدراسات والبحث"'));
+});
+
+
+test("public source health warnings never display raw internal error details", () => {
+  const start = source.indexOf("function renderWatchDashboard()");
+  const end = source.indexOf("\nfunction ", start + 1);
+  const renderer = source.slice(start, end);
+  assert.equal(renderer.includes("String(source.error || source.message ||"), false);
+  assert.ok(renderer.includes("Cette source n’a pas pu être actualisée lors du dernier cycle."));
+  assert.ok(renderer.includes("La collecte a produit un résultat partiel."));
 });

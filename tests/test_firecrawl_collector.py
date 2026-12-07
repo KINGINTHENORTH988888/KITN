@@ -69,6 +69,21 @@ class TestFirecrawlCollector(unittest.TestCase):
         self.assertEqual(len(items), 1)
         self.assertEqual(items[0]["title"], "Rapport sur l'emploi au Maroc")
 
+    def test_hcp_style_include_tokens_reject_generic_navigation_labels(self):
+        self.source["include_title_tokens"] = ["chiffres", "publication", "rapport", "statistique"]
+        markdown = """
+[Nos méthodologies](https://www.cese.ma/ressources/methodologies/)
+[Concepts et définitions](https://www.cese.ma/ressources/concepts-definitions/)
+[Le Maroc en chiffres 2026](https://www.cese.ma/publications/maroc-en-chiffres-2026/)
+"""
+        with patch.dict(os.environ, {"FIRECRAWL_API_KEY": "key"}), patch(
+            "pipeline.firecrawl_collector._firecrawl_scrape_markdown",
+            return_value=markdown,
+        ):
+            items = collect_firecrawl_pages(self.source)
+
+        self.assertEqual([item["title"] for item in items], ["Le Maroc en chiffres 2026"])
+
     def test_rejects_nested_image_alt_text_and_image_asset_links(self):
         markdown = """
 [![Photo illustrative du rapport annuel](https://www.cese.ma/wp-content/uploads/photo.jpg)](https://www.cese.ma/avis/rapport-annuel/)

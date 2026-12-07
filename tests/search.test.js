@@ -1,5 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const mainSource = await readFile(new URL("../src/main.js", import.meta.url), "utf8");
 import { matchesSearchQuery, normalizeSearchText } from "../src/search.js";
 
 test("French searches ignore accents and punctuation", () => {
@@ -64,4 +67,25 @@ test("search result windows safely handle invalid inputs and limits", async () =
   const { getSearchResultWindow } = await import("../src/search.js");
   assert.deepEqual(getSearchResultWindow(null), { items: [], total: 0 });
   assert.deepEqual(getSearchResultWindow([1, 2], 0), { items: [1, 2], total: 2 });
+});
+
+
+test("transversal search is rendered on the homepage with a live results target", () => {
+  const start = mainSource.indexOf("function renderGlobalSearchOverview()");
+  const end = mainSource.indexOf("\\nfunction renderWatchDashboard()", start);
+  assert.ok(start >= 0 && end > start, "global search renderer must exist");
+  const overview = mainSource.slice(start, end);
+  assert.match(overview, /id="search-input"/);
+  assert.match(overview, /id="index-count"/);
+  assert.match(overview, /id="results-grid"/);
+  assert.match(mainSource, /\\$\\{renderSectionSafely\\("global-search", renderGlobalSearchOverview\\)\\}/);
+  assert.doesNotMatch(mainSource, /activeSpace === "all" \\? renderSectionSafely\\("global-search"/);
+});
+
+test("homepage transversal search waits for a query and loads statistical data on demand", () => {
+  const start = mainSource.indexOf("function renderResults()");
+  const end = mainSource.indexOf("\\nfunction ", start + 1);
+  const renderer = mainSource.slice(start, end);
+  assert.match(renderer, /activeSpace === "all" && !searchQuery\\.trim\\(\\)/);
+  assert.match(mainSource, /activeSpace === "all" && searchQuery\\.trim\\(\\) && !statisticsLoaded && !statisticsLoading/);
 });

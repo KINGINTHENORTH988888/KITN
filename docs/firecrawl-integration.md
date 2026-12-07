@@ -15,7 +15,7 @@ Le connecteur Python est optionnel et reste désactivé par défaut. Il utilise 
 ## Garde-fous
 
 - Les trois sources sont désactivées par défaut.
-- Le collecteur ne scrape que les pages de listing configurées, avec un maximum de 8 pages par source.
+- Le collecteur ne scrape que les pages de listing configurées, avec un maximum de 5 documents acceptés par source lors de la prévisualisation manuelle actuelle (une page de listing par source).
 - Les liens extraits sont limités aux domaines institutionnels autorisés.
 - Les PDF ne sont pas téléchargés par ce connecteur : seuls leurs liens et métadonnées sont indexés.
 - Les doublons sont filtrés avant le pipeline commun, qui applique ensuite sa déduplication par DOI, titre/date et URL.

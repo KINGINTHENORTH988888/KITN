@@ -11,16 +11,11 @@ const knowledgeSource = await readFile(new URL("../src/knowledge-connections.js"
 const astroLayoutSource = await readFile(new URL("../web/src/layouts/BaseLayout.astro", import.meta.url), "utf8");
 const redirectsSource = await readFile(new URL("../web/public/_redirects", import.meta.url), "utf8");
 const productionRedirectsSource = await readFile(new URL("../public/_redirects", import.meta.url), "utf8");
+const headersSource = await readFile(new URL("../public/_headers", import.meta.url), "utf8");
 const robotsSource = await readFile(new URL("../public/robots.txt", import.meta.url), "utf8");
 const sitemapSource = await readFile(new URL("../public/sitemap.xml", import.meta.url), "utf8");
 const publishedIndex = JSON.parse(await readFile(new URL("../public/data/index/search-index.json", import.meta.url), "utf8"));
 const spacesMatch = source.match(/const SPACES = \{([\s\S]*?)\n\};/);
-
-
-
-
-
-
 
 test("competition monitoring is retired from public navigation and active indexing", () => {
   assert.doesNotMatch(source, /renderCompetitionNotices|data-competition-search|data-competition-filter|Concours & opportunités/);
@@ -48,7 +43,6 @@ test("legacy contribution-space sessions fall back to the public portal", () => 
   assert.match(source, /if \(activeSpace === "contribuer"\) activeSpace = "all";/);
 });
 
-
 test("header exposes the four dedicated spaces and useful dropdown shortcuts", () => {
   assert.match(source, /data-space-id="chiffres"/);
   assert.match(source, /data-space-id="veille"/);
@@ -74,7 +68,6 @@ test("dedicated spaces have clean URLs and browser history navigation", () => {
   assert.match(source, /function getSpaceFromLocation\(\)/);
 });
 
-
 test("dedicated views do not repeat the full spaces navigation inside the page", () => {
   assert.ok(!source.includes('class="spaces-bar"'));
 });
@@ -84,7 +77,6 @@ test("national statistics expose transparent counts before indicator detail", ()
   assert.ok(source.includes("sourceCount"));
   assert.ok(source.includes("stats-overview"));
 });
-
 
 test("homepage provides direct access cards for the five non-home spaces", () => {
   assert.ok(source.includes("home-space-grid"));
@@ -102,7 +94,6 @@ test("legacy dashboard sections are no longer displayed on the homepage", () => 
   assert.ok(styles.includes("#portal-hub, #themes { display: none; }"));
 });
 
-
 test("each dedicated space updates the browser document title", () => {
   assert.ok(source.includes("document.title = activeArticleItem"));
   assert.ok(source.includes('${activeSpaceObj.label} | KITN'));
@@ -114,7 +105,6 @@ test("returning to the home space also restores the root URL through guarded nav
   assert.match(source, /buildStatisticsNavigationUrl\(navigationPath, \{ category: statisticsCategory, view: statisticsView \}\)/);
   assert.match(source, /window\.history\.pushState\(\{ kitnSpace: activeSpace \}, "", navigationUrl\)/);
 });
-
 
 test("homepage and transversal search show loading or failure states instead of false zero counts", () => {
   assert.ok(source.includes("let indexLoading = true;"));
@@ -142,7 +132,6 @@ test("direct publication URLs are restored after the index loads and browser nav
   assert.ok(source.includes('activeArticleId = getArticleIdFromLocation()'));
   assert.ok(source.includes('document.body.classList.toggle("is-article-view", Boolean(activeArticleItem))'));
 });
-
 
 test("national statistics make unclassified indicators discoverable instead of hiding them", () => {
   assert.ok(source.includes('id: "unclassified"'));
@@ -207,7 +196,6 @@ test("library source cards reflect the real indexed institutional and internal s
   assert.doesNotMatch(source, /id:"world_bank_maroc"/);
 });
 
-
 test("global search includes national statistical indicators and opens their dedicated view", () => {
   assert.match(source, /const globalStatisticWindow = getSearchResultWindow\(allGlobalStatisticMatches, 12\)/);
   assert.match(source, /const globalStatisticMatches = globalStatisticWindow\.items/);
@@ -226,7 +214,7 @@ test("global statistic shortcuts use the guarded delegated navigation path", () 
   assert.match(source, /statisticsSearch = statSearchCode/);
   assert.match(source, /render\(\)[\s\S]*window\.history\.pushState/);
   assert.doesNotMatch(source, /querySelectorAll\("\[data-global-stat\]"\)/);
-  const delegatedHandler = source.slice(source.indexOf('document.addEventListener("click", (event) => {'), source.indexOf('render();\\ninitSourceHealth();'));
+  const delegatedHandler = source.slice(source.indexOf('document.addEventListener("click", (event) => {'), source.indexOf('render();\n// Legacy Academy'));
   assert.doesNotMatch(delegatedHandler, /window\.history\.pushState\(\{ kitnSpace: "chiffres" \}/);
 });
 
@@ -257,15 +245,11 @@ test("mobile header wraps navigation onto a full-width row", () => {
   assert.match(mobile, /\.nav\s*\{[\s\S]*?min-width:\s*0/);
 });
 
-test("veille dashboard exposes source-collection transparency without assuming live availability", () => {
-  assert.match(source, /fetch\("\/data\/sources-health\.json"\)/);
-  assert.doesNotMatch(source, /fetch\("\/data\/sources-health\.json", \{ cache: "no-store" \}\)/);
-  assert.match(source, /sourceHealthData\?\.sources/);
-  assert.match(source, /Dernière mise à jour/);
-  assert.match(source, /ne garantit pas la disponibilité en temps réel/);
-  assert.match(styles, /\.watch-source-health/);
-});
+test("public veille interface does not expose internal source-health diagnostics", () => {
+  assert.doesNotMatch(source, /sources-health\.json/);
+  assert.doesNotMatch(source, /sourceHealthData|sourceAttentionItems|watch-source-health/);
 
+});
 
 test("mobile top-level category buttons navigate immediately and submenus have separate controls", () => {
   for (const id of ["chiffres", "veille", "science"]) {
@@ -273,7 +257,7 @@ test("mobile top-level category buttons navigate immediately and submenus have s
     assert.ok(source.includes(`data-submenu-toggle="${id}"`));
     assert.ok(source.includes(`aria-controls="nav-submenu-${id}"`));
   }
-  const handler = source.slice(source.indexOf('document.addEventListener("click", (event) => {'), source.indexOf('render();\ninitSourceHealth();'));
+  const handler = source.slice(source.indexOf('document.addEventListener("click", (event) => {'), source.indexOf('render();\n// Legacy Academy'));
   assert.match(handler, /event\.target\?\.closest\?\.\("\[data-space-id\], \[data-jump-space\]"\)/);
   assert.match(handler, /activeSpace = jumpTarget\?\.space \|\| btn\.getAttribute\("data-space-id"\)/);
   assert.ok(!handler.includes("mobileSubmenu"));
@@ -286,21 +270,24 @@ test("mobile submenus stay collapsed until their parent is opened", () => {
   assert.ok(styles.includes(".nav-group.is-open .nav-dropdown { display: grid; }"));
 });
 
-
 test("content grids cannot force horizontal overflow on narrow phones", () => {
   assert.match(styles, /\.results-grid\s*\{[^}]*minmax\(min\(100%, 290px\), 1fr\)/s);
   assert.match(styles, /\.theme-detail,[\s\S]*?grid-template-columns: repeat\(auto-fit, minmax\(min\(100%, 260px\), 1fr\)\)/);
+  assert.ok(styles.includes("#app,") && styles.includes(".regional-stats-dashboard") && styles.includes("max-width: 100%"));
+  assert.ok(styles.includes(".nav-link") && styles.includes("white-space: normal"));
 });
 
+test("statistical indicator cards wrap long bilingual labels on narrow mobile screens", () => {
+  assert.match(styles, /\.stat-card-top\s*\{[^}]*flex-wrap:\s*wrap/s);
+  assert.match(styles, /\.stat-card-top > span:first-child\s*\{[^}]*min-width:\s*0[^}]*overflow-wrap:\s*anywhere/s);
+  assert.match(styles, /\.stat-card-top \.stat-year\s*\{[^}]*white-space:\s*normal/s);
+  assert.match(styles, /\.stats-dashboard,[\s\S]*?\.stats-overview-card\s*\{[^}]*min-width:\s*0/s);
+});
 
-test("monitoring dashboard summarizes source failures without exposing raw diagnostics", () => {
-  assert.match(source, /sourceAttentionItems = enabledSources\.filter/);
-  assert.match(source, /source\.source_name \|\| source\.source_id/);
-  assert.doesNotMatch(source, /source\.error \|\| source\.message/);
-  assert.match(source, /Cette source n’a pas pu être actualisée lors du dernier cycle\./);
-  assert.match(source, /watch-source-issues/);
-  assert.match(styles, /\.watch-source-issue\.is-error/);
-  assert.match(styles, /\.watch-source-issue-heading/);
+test("monitoring dashboard keeps the public veille page focused on editorial navigation", () => {
+  assert.match(source, /function renderWatchDashboard\(\)/);
+  assert.match(source, /watch-topic-grid/);
+  assert.doesNotMatch(source, /sourceAttentionItems|watch-source-issues|sources-health\.json/);
 });
 
 test("homepage space cards explain the purpose of all five spaces in French and Arabic", () => {
@@ -322,13 +309,6 @@ test("all document search fields use accent-insensitive normalized matching", ()
   assert.match(source, /matchesSearchQuery\(authorsForFilter, authorQuery\)/);
   assert.match(source, /matchesSearchQuery\(disciplineText, disciplineQuery\)/);
 });
-
-
-
-
-
-
-
 
 test("legacy quiz progress controls are not loaded into the public interface", () => {
   assert.doesNotMatch(source, /data-academy-export|data-academy-import|kitn-academy-progress|data-quiz-reset|ACADEMY_PROGRESS_KEY/);
@@ -357,12 +337,10 @@ test("publication pages recommend related knowledge across KITN spaces", () => {
   assert.match(styles, /\.related-knowledge-card\s*\{/);
 });
 
-
 test("global statistical indicator search uses accent-insensitive token matching", () => {
   assert.match(source, /return matchesSearchQuery\(searchable, globalQuery\)/);
   assert.match(source, /const globalQuery = normalizeSearchText\(searchQuery\)/);
 });
-
 
 test("document detail modal lets readers follow a related item into its full page", () => {
   const modal = source.slice(source.indexOf("function renderModal"), source.indexOf("function renderResults"));
@@ -380,9 +358,8 @@ test("document detail modal lets readers follow a related item into its full pag
   assert.match(modal, /modalReturnFocus\?\.isConnected/);
 });
 
-
 test("home space shortcuts update the canonical URL through guarded navigation", () => {
-  const handler = source.slice(source.indexOf('document.addEventListener("click", (event) => {'), source.indexOf('render();\ninitSourceHealth();'));
+  const handler = source.slice(source.indexOf('document.addEventListener("click", (event) => {'), source.indexOf('render();\n// Legacy Academy'));
   assert.match(handler, /getSpaceNavigationTarget\(btn\.getAttribute\("data-jump-space"\), SPACE_PATHS\)/);
   assert.match(handler, /buildStatisticsNavigationUrl\(navigationPath, \{ category: statisticsCategory, view: statisticsView \}\)/);
   assert.match(handler, /window\.history\.pushState\(\{ kitnSpace: activeSpace \}, "", navigationUrl\)/);
@@ -410,7 +387,6 @@ test("space navigation resolves known routes and safely rejects unknown keys", (
   });
 });
 
-
 test("theme filters replace a previous single-pole filter", () => {
   const state = getThemePoleFilterState(
     ["institutions_gouvernance", "economie_finances_publiques"],
@@ -437,14 +413,12 @@ test("applying a theme explicitly clears the single-pole selector", () => {
   assert.match(handler, /selectedSinglePoleFilter = filterState\.selectedSinglePoleFilter/);
 });
 
-
 test("active theme filter label follows the selected interface language", () => {
   const handler = source.slice(source.indexOf('document.getElementById("lang-toggle")'), source.indexOf('document.getElementById("menu-toggle")'));
   assert.match(handler, /lang = lang === "fr" \? "ar" : "fr"/);
   assert.match(handler, /THEMES\[lang\]\.find/);
   assert.match(handler, /activePoleLabel = localizedTheme\.title/);
 });
-
 
 test("homepage space cards use editorial photography for all five destinations", () => {
   assert.match(source, /class="home-space-image"/);
@@ -471,7 +445,6 @@ test("homepage hero is a full-bleed visual feature with responsive overlays", ()
   assert.match(styles, /\.hero-photo::after\s*\{[\s\S]*?linear-gradient/);
   assert.match(styles, /\.hero-photo img\s*\{[\s\S]*?object-fit:\s*cover/);
 });
-
 
 test("dedicated spaces use immersive image covers with localized titles and credited sources", () => {
   assert.match(source, /function renderSpaceVisual\(space\)/);
@@ -511,7 +484,6 @@ test("asynchronous data loaders keep error details in logs, not in the public in
     "statistics-loaded",
     "regional-statistics-loading",
     "regional-statistics-loaded",
-    "source-health-loaded",
     "search-index-loaded"
   ]) assert.ok(source.includes('renderSafelyAfterAsync("' + context + '")'), context);
 });
@@ -564,7 +536,7 @@ test("header section links use immediate SPA navigation without a document reloa
   ]) {
     assert.ok(source.includes('href="' + path + '" data-space-id="' + id + '"'));
   }
-  const handler = source.slice(source.indexOf('document.addEventListener("click", (event) => {'), source.indexOf('render();\ninitSourceHealth();'));
+  const handler = source.slice(source.indexOf('document.addEventListener("click", (event) => {'), source.indexOf('render();\n// Legacy Academy'));
   assert.ok(handler.includes("event.preventDefault()"));
   assert.ok(handler.includes('btn.tagName === "A" && btn.target'));
   assert.ok(!handler.includes('if (btn.tagName === "A") return'));
@@ -601,7 +573,7 @@ test("brand, back-to-portal and homepage jump cards share the guarded navigation
 });
 
 test("space navigation is delegated and renders before committing the URL", () => {
-  const handler = source.slice(source.indexOf('document.addEventListener("click", (event) => {'), source.indexOf('render();\ninitSourceHealth();'));
+  const handler = source.slice(source.indexOf('document.addEventListener("click", (event) => {'), source.indexOf('render();\n// Legacy Academy'));
   assert.match(handler, /event\.target\?\.closest\?\.\("\[data-space-id\], \[data-jump-space\]"\)/);
   assert.match(handler, /event\.preventDefault\(\)/);
   assert.match(handler, /event\.metaKey \|\| event\.ctrlKey \|\| event\.shiftKey \|\| event\.altKey/);
@@ -620,7 +592,7 @@ test("dedicated space covers adapt to narrow screens and respect reduced motion"
 });
 
 test("document metadata label dictionaries exist for every public renderer", () => {
-  for (const name of ["DOC_TYPES", "CONFIDENCE_LABELS", "LANG_LABELS"]) {
+  for (const name of ["DOC_TYPES", "LANG_LABELS"]) {
     assert.ok(source.includes(`const ${name} = {`), `${name} must be defined before rendering`);
   }
 
@@ -638,11 +610,9 @@ test("document metadata label dictionaries exist for every public renderer", () 
   }
 });
 
-
 test("homepage metadata describes KITN without recruitment monitoring", () => {
   assert.doesNotMatch(htmlShell, /concours de recrutement|opportunités de recrutement/i);
 });
-
 
 test("popstate rollback restores the last successfully rendered entry, not the activated destination", () => {
   assert.match(source, /let lastSuccessfulNavigation = \{[\s\S]*?state: window\.history\.state,[\s\S]*?url: window\.location\.pathname/);
@@ -686,7 +656,7 @@ test("statistics category and view shortcuts remain addressable after refresh", 
   );
 });
 test("header statistics shortcuts switch to the intended view and clear stale filters", () => {
-  const handler = source.slice(source.indexOf('document.addEventListener("click", (event) => {'), source.indexOf('render();\ninitSourceHealth();'));
+  const handler = source.slice(source.indexOf('document.addEventListener("click", (event) => {'), source.indexOf('render();\n// Legacy Academy'));
   assert.match(handler, /if \(activeSpace === "chiffres"\)/);
   assert.match(handler, /statisticsView = "national"/);
   assert.match(handler, /statisticsPriorityMode = "all"/);
@@ -711,7 +681,6 @@ test("homepage total counts only active index entries after archived contests ar
   assert.doesNotMatch(homeCounters, /publicVisibleItems/);
 });
 
-
 test("statistics category and view controls update the URL and browser history immediately", () => {
   assert.match(source, /function commitStatisticsNavigation\(\)/);
   assert.match(source, /buildStatisticsNavigationUrl\(SPACE_PATHS\.chiffres, \{/);
@@ -724,7 +693,6 @@ test("statistics category and view controls update the URL and browser history i
   assert.match(categoryHandler, /statisticsSearch = ""/);
   assert.match(categoryHandler, /render\(\);[\s\S]*commitStatisticsNavigation\(\)/);
 });
-
 
 test("public render failures never expose internal diagnostics", () => {
   assert.equal(source.includes("__KITN_RENDER_STAGE"), false);
@@ -753,6 +721,21 @@ test("production Vite public directory contains canonical SEO files and legacy r
   }
 });
 
+test("production pages expose canonical SEO metadata and baseline security headers", () => {
+  assert.match(htmlShell, /<link rel="canonical" href="https:\/\/kitn\.pages\.dev\/"\s*\/>/);
+  assert.match(source, /canonical\.href = new URL\(window\.location\.pathname, window\.location\.origin\)\.href/);
+  assert.match(source, /description\.content = descriptions\[activeSpace\] \|\| descriptions\.all/);
+  for (const header of [
+    "Content-Security-Policy: default-src",
+    "frame-ancestors 'none'",
+    "Strict-Transport-Security: max-age=31536000",
+    "X-Content-Type-Options: nosniff",
+    "X-Frame-Options: DENY",
+    "Referrer-Policy: strict-origin-when-cross-origin",
+    "Permissions-Policy: camera=(), microphone=(), geolocation=()"
+  ]) assert.ok(headersSource.includes(header), header);
+});
+
 test("Arabic entry route initializes and preserves the selected language", () => {
   assert.ok(source.includes("function getInitialLanguage()"));
   assert.ok(source.includes('new URLSearchParams(window.location.search).get("lang")'));
@@ -763,7 +746,6 @@ test("Arabic entry route initializes and preserves the selected language", () =>
   assert.ok(handler.includes('languageUrl.searchParams.set("lang", "ar")'));
   assert.ok(handler.includes('languageUrl.searchParams.delete("lang")'));
 });
-
 
 test("homepage document counters reconcile with the publicly visible catalogue", () => {
   const dateParts = new Intl.DateTimeFormat("en-CA", {
@@ -789,12 +771,6 @@ test("homepage document counters reconcile with the publicly visible catalogue",
   assert.ok(source.includes('statScience: "الدراسات والبحث"'));
 });
 
-
-test("public source health warnings never display raw internal error details", () => {
-  const start = source.indexOf("function renderWatchDashboard()");
-  const end = source.indexOf("\nfunction ", start + 1);
-  const renderer = source.slice(start, end);
-  assert.equal(renderer.includes("String(source.error || source.message ||"), false);
-  assert.ok(renderer.includes("Cette source n’a pas pu être actualisée lors du dernier cycle."));
-  assert.ok(renderer.includes("La collecte a produit un résultat partiel."));
+test("public content controls omit internal confidence and raw JSON export tools", () => {
+  assert.doesNotMatch(source, /id="conf-select"|id="export-json"|Toutes confiances|Toutes les confiances/);
 });

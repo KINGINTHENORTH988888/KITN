@@ -273,6 +273,8 @@ test("mobile submenus stay collapsed until their parent is opened", () => {
 test("content grids cannot force horizontal overflow on narrow phones", () => {
   assert.match(styles, /\.results-grid\s*\{[^}]*minmax\(min\(100%, 290px\), 1fr\)/s);
   assert.match(styles, /\.theme-detail,[\s\S]*?grid-template-columns: repeat\(auto-fit, minmax\(min\(100%, 260px\), 1fr\)\)/);
+  assert.match(styles, /#app,[\\s\\S]*?\.regional-stats-dashboard\\s*\\{[^}]*max-width:\\s*100%/s);
+  assert.match(styles, /\.nav-link\\s*\\{[^}]*white-space:\\s*normal/s);
 });
 
 test("statistical indicator cards wrap long bilingual labels on narrow mobile screens", () => {

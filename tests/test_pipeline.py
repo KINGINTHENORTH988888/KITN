@@ -78,7 +78,6 @@ class TestPipelineProcessors(unittest.TestCase):
                 "MANUAL_CONTRIBUTIONS_FILE": root / "manual.json",
                 "PUBLIC_INDEX_FILE": root / "public" / "index" / "search-index.json",
                 "SOURCES_HEALTH_FILE": root / "data" / "sources-health.json",
-                "PUBLIC_SOURCES_HEALTH_FILE": root / "public" / "data" / "sources-health.json",
                 "STATISTICS_FILE": root / "data" / "statistics.json",
                 "PUBLIC_STATISTICS_FILE": root / "public" / "data" / "statistics.json",
                 "REGIONAL_STATISTICS_FILE": root / "data" / "regional-statistics.json",
@@ -102,10 +101,7 @@ class TestPipelineProcessors(unittest.TestCase):
             self.assertEqual(row["fetched"], 1)
             self.assertEqual(row["accepted"], 0)
             self.assertTrue(any("aucune publication reconnue" in warning for warning in row["statistics_warnings"]))
-            self.assertEqual(
-                json.loads(paths["PUBLIC_SOURCES_HEALTH_FILE"].read_text(encoding="utf-8")),
-                health,
-            )
+            self.assertFalse((root / "public" / "data" / "sources-health.json").exists())
 
     def test_hcp_labour_statistics_extracts_latest_official_indicators(self):
         listing = '<a href="/Situation-du-marche-du-travail-au-Maroc-au-troisieme-trimestre-2026_a4364.html">Lire la suite</a>'
@@ -974,7 +970,6 @@ class TestPipelineProcessors(unittest.TestCase):
             manual_path = data_dir / "manual_contributions.json"
             index_path = idx_dir / "search-index.json"
             health_path = data_dir / "sources-health.json"
-            public_health_path = public_data_dir / "sources-health.json"
             statistics_path = data_dir / "statistics.json"
             public_statistics_path = public_data_dir / "statistics.json"
             regional_statistics_path = data_dir / "regional-statistics.json"
@@ -1052,7 +1047,6 @@ class TestPipelineProcessors(unittest.TestCase):
                 patch("pipeline.run_pipeline.INDEX_FILE", index_path),
                 patch("pipeline.run_pipeline.PUBLIC_INDEX_FILE", pub_idx),
                 patch("pipeline.run_pipeline.SOURCES_HEALTH_FILE", health_path),
-                patch("pipeline.run_pipeline.PUBLIC_SOURCES_HEALTH_FILE", public_health_path),
                 patch("pipeline.run_pipeline.STATISTICS_FILE", statistics_path),
                 patch("pipeline.run_pipeline.PUBLIC_STATISTICS_FILE", public_statistics_path),
                 patch("pipeline.run_pipeline.REGIONAL_STATISTICS_FILE", regional_statistics_path),
@@ -1106,7 +1100,6 @@ class TestPipelineProcessors(unittest.TestCase):
             manual_path = data_dir / "manual_contributions.json"
             index_path = index_dir / "search-index.json"
             health_path = data_dir / "sources-health.json"
-            public_health = public_dir / "sources-health.json"
             statistics_path = data_dir / "statistics.json"
             regional_statistics_path = data_dir / "regional-statistics.json"
             public_index = public_dir / "index" / "search-index.json"
@@ -1154,7 +1147,6 @@ class TestPipelineProcessors(unittest.TestCase):
                 patch("pipeline.run_pipeline.INDEX_FILE", index_path),
                 patch("pipeline.run_pipeline.PUBLIC_INDEX_FILE", public_index),
                 patch("pipeline.run_pipeline.SOURCES_HEALTH_FILE", health_path),
-                patch("pipeline.run_pipeline.PUBLIC_SOURCES_HEALTH_FILE", public_health),
                 patch("pipeline.run_pipeline.STATISTICS_FILE", statistics_path),
                 patch("pipeline.run_pipeline.PUBLIC_STATISTICS_FILE", public_statistics),
                 patch("pipeline.run_pipeline.REGIONAL_STATISTICS_FILE", regional_statistics_path),
@@ -1165,8 +1157,7 @@ class TestPipelineProcessors(unittest.TestCase):
                 run()
 
             health = json.loads(health_path.read_text(encoding="utf-8"))
-            public_health_data = json.loads(public_health.read_text(encoding="utf-8"))
-            self.assertEqual(public_health_data, health)
+            self.assertFalse(public_health.exists())
             source_health = health["sources"][0]
             self.assertEqual(source_health["status"], "warning")
             self.assertEqual(source_health["stage"], "collecte_statistique_partielle")

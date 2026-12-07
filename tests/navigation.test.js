@@ -283,10 +283,11 @@ test("content grids cannot force horizontal overflow on narrow phones", () => {
 });
 
 
-test("monitoring dashboard exposes individual source failures and diagnostics", () => {
+test("monitoring dashboard summarizes source failures without exposing raw diagnostics", () => {
   assert.match(source, /sourceAttentionItems = enabledSources\.filter/);
   assert.match(source, /source\.source_name \|\| source\.source_id/);
-  assert.match(source, /source\.error \|\| source\.message/);
+  assert.doesNotMatch(source, /source\.error \|\| source\.message/);
+  assert.match(source, /Cette source n’a pas pu être actualisée lors du dernier cycle\./);
   assert.match(source, /watch-source-issues/);
   assert.match(styles, /\.watch-source-issue\.is-error/);
   assert.match(styles, /\.watch-source-issue-heading/);

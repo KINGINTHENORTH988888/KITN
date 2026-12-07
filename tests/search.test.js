@@ -72,20 +72,20 @@ test("search result windows safely handle invalid inputs and limits", async () =
 
 test("transversal search is rendered on the homepage with a live results target", () => {
   const start = mainSource.indexOf("function renderGlobalSearchOverview()");
-  const end = mainSource.indexOf("\\nfunction renderWatchDashboard()", start);
+  const end = mainSource.indexOf("\nfunction renderWatchDashboard()", start);
   assert.ok(start >= 0 && end > start, "global search renderer must exist");
   const overview = mainSource.slice(start, end);
-  assert.match(overview, /id="search-input"/);
-  assert.match(overview, /id="index-count"/);
-  assert.match(overview, /id="results-grid"/);
-  assert.match(mainSource, /\\$\\{renderSectionSafely\\("global-search", renderGlobalSearchOverview\\)\\}/);
-  assert.doesNotMatch(mainSource, /activeSpace === "all" \\? renderSectionSafely\\("global-search"/);
+  assert.ok(overview.includes('id="search-input"'));
+  assert.ok(overview.includes('id="index-count"'));
+  assert.ok(overview.includes('id="results-grid"'));
+  assert.ok(mainSource.includes('\${renderSectionSafely("global-search", renderGlobalSearchOverview)}'));
+  assert.equal(mainSource.includes('activeSpace === "all" ? renderSectionSafely("global-search"'), false);
 });
 
 test("homepage transversal search waits for a query and loads statistical data on demand", () => {
   const start = mainSource.indexOf("function renderResults()");
-  const end = mainSource.indexOf("\\nfunction ", start + 1);
+  const end = mainSource.indexOf("\nfunction ", start + 1);
   const renderer = mainSource.slice(start, end);
-  assert.match(renderer, /activeSpace === "all" && !searchQuery\\.trim\\(\\)/);
-  assert.match(mainSource, /activeSpace === "all" && searchQuery\\.trim\\(\\) && !statisticsLoaded && !statisticsLoading/);
+  assert.ok(renderer.includes('activeSpace === "all" && !searchQuery.trim()'));
+  assert.ok(mainSource.includes('activeSpace === "all" && searchQuery.trim() && !statisticsLoaded && !statisticsLoading'));
 });

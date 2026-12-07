@@ -213,7 +213,7 @@ test("global statistic shortcuts use the guarded delegated navigation path", () 
   assert.match(source, /statisticsSearch = statSearchCode/);
   assert.match(source, /render\(\)[\s\S]*window\.history\.pushState/);
   assert.doesNotMatch(source, /querySelectorAll\("\[data-global-stat\]"\)/);
-  const delegatedHandler = source.slice(source.indexOf('document.addEventListener("click", (event) => {'), source.indexOf('render();\\n// Legacy Academy'));
+  const delegatedHandler = source.slice(source.indexOf('document.addEventListener("click", (event) => {'), source.indexOf('render();\n// Legacy Academy'));
   assert.doesNotMatch(delegatedHandler, /window\.history\.pushState\(\{ kitnSpace: "chiffres" \}/);
 });
 
@@ -256,7 +256,7 @@ test("mobile top-level category buttons navigate immediately and submenus have s
     assert.ok(source.includes(`data-submenu-toggle="${id}"`));
     assert.ok(source.includes(`aria-controls="nav-submenu-${id}"`));
   }
-  const handler = source.slice(source.indexOf('document.addEventListener("click", (event) => {'), source.indexOf('render();\\n// Legacy Academy'));
+  const handler = source.slice(source.indexOf('document.addEventListener("click", (event) => {'), source.indexOf('render();\n// Legacy Academy'));
   assert.match(handler, /event\.target\?\.closest\?\.\("\[data-space-id\], \[data-jump-space\]"\)/);
   assert.match(handler, /activeSpace = jumpTarget\?\.space \|\| btn\.getAttribute\("data-space-id"\)/);
   assert.ok(!handler.includes("mobileSubmenu"));
@@ -353,7 +353,7 @@ test("document detail modal lets readers follow a related item into its full pag
 });
 
 test("home space shortcuts update the canonical URL through guarded navigation", () => {
-  const handler = source.slice(source.indexOf('document.addEventListener("click", (event) => {'), source.indexOf('render();\\n// Legacy Academy'));
+  const handler = source.slice(source.indexOf('document.addEventListener("click", (event) => {'), source.indexOf('render();\n// Legacy Academy'));
   assert.match(handler, /getSpaceNavigationTarget\(btn\.getAttribute\("data-jump-space"\), SPACE_PATHS\)/);
   assert.match(handler, /buildStatisticsNavigationUrl\(navigationPath, \{ category: statisticsCategory, view: statisticsView \}\)/);
   assert.match(handler, /window\.history\.pushState\(\{ kitnSpace: activeSpace \}, "", navigationUrl\)/);
@@ -531,7 +531,7 @@ test("header section links use immediate SPA navigation without a document reloa
   ]) {
     assert.ok(source.includes('href="' + path + '" data-space-id="' + id + '"'));
   }
-  const handler = source.slice(source.indexOf('document.addEventListener("click", (event) => {'), source.indexOf('render();\\n// Legacy Academy'));
+  const handler = source.slice(source.indexOf('document.addEventListener("click", (event) => {'), source.indexOf('render();\n// Legacy Academy'));
   assert.ok(handler.includes("event.preventDefault()"));
   assert.ok(handler.includes('btn.tagName === "A" && btn.target'));
   assert.ok(!handler.includes('if (btn.tagName === "A") return'));
@@ -568,7 +568,7 @@ test("brand, back-to-portal and homepage jump cards share the guarded navigation
 });
 
 test("space navigation is delegated and renders before committing the URL", () => {
-  const handler = source.slice(source.indexOf('document.addEventListener("click", (event) => {'), source.indexOf('render();\\n// Legacy Academy'));
+  const handler = source.slice(source.indexOf('document.addEventListener("click", (event) => {'), source.indexOf('render();\n// Legacy Academy'));
   assert.match(handler, /event\.target\?\.closest\?\.\("\[data-space-id\], \[data-jump-space\]"\)/);
   assert.match(handler, /event\.preventDefault\(\)/);
   assert.match(handler, /event\.metaKey \|\| event\.ctrlKey \|\| event\.shiftKey \|\| event\.altKey/);
@@ -651,7 +651,7 @@ test("statistics category and view shortcuts remain addressable after refresh", 
   );
 });
 test("header statistics shortcuts switch to the intended view and clear stale filters", () => {
-  const handler = source.slice(source.indexOf('document.addEventListener("click", (event) => {'), source.indexOf('render();\\n// Legacy Academy'));
+  const handler = source.slice(source.indexOf('document.addEventListener("click", (event) => {'), source.indexOf('render();\n// Legacy Academy'));
   assert.match(handler, /if \(activeSpace === "chiffres"\)/);
   assert.match(handler, /statisticsView = "national"/);
   assert.match(handler, /statisticsPriorityMode = "all"/);

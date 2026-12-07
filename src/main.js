@@ -5,8 +5,6 @@ import { safeExternalUrl } from "./url-safety.js";
 import { matchesSearchQuery, normalizeSearchText, getSearchResultWindow } from "./search.js";
 import { getHomeFeaturedItems, getEditorialSummary } from "./home-discovery.js";
 import { getPageSlice } from "./pagination.js";
-import { getEffectiveSourceStatus, getSourceHealthFreshness, reconcileSourceHealth } from "./source-health.js";
-import configuredSources from "../data/sources.json";
 import { getLibraryQualitySummary } from "./library-quality.js";
 import { findRelatedKnowledgeItems } from "./knowledge-connections.js";
 import { buildStatisticsNavigationUrl, getSpaceNavigationTarget, getStatisticsNavigationState, getThemePoleFilterState } from "./navigation.js";
@@ -519,7 +517,6 @@ let selectedPolesFilter = null;
 let activePoleLabel = "";
 let selectedSinglePoleFilter = "";
 let selectedTypeFilter = "";
-let selectedConfidenceFilter = "";
 let selectedDocLangFilter = "";
 let dateFromFilter = "";
 let dateToFilter = "";
@@ -559,7 +556,6 @@ let statisticsLoadFailed = false;
 let regionalStatisticsLoading = false;
 let regionalStatisticsLoaded = false;
 let regionalStatisticsLoadFailed = false;
-let sourceHealthData = null;
 let regionalIndicatorCode = "HCP_EMO_REGIONAL_STRICT_UNEMPLOYMENT";
 let regionalPriorityMode = "core";
 let regionalResidenceScope = "all";
@@ -702,7 +698,6 @@ function resetAllFilters() {
   activePoleLabel = "";
   selectedSinglePoleFilter = "";
   selectedTypeFilter = "";
-  selectedConfidenceFilter = "";
   selectedDocLangFilter = "";
   dateFromFilter = "";
   dateToFilter = "";
@@ -739,7 +734,6 @@ function getFilteredItems() {
     if (!matchesThemePoles) return false;
     if (selectedSinglePoleFilter && item.pole !== selectedSinglePoleFilter) return false;
     if (selectedTypeFilter && item.type_document !== selectedTypeFilter) return false;
-    if (selectedConfidenceFilter && item.confiance_classification !== selectedConfidenceFilter) return false;
     if (selectedDocLangFilter && item.langue_originale !== selectedDocLangFilter) return false;
     if (!matchesDateRange(item)) return false;
     if (futureDatesOnly) {
@@ -1195,72 +1189,14 @@ function renderWatchDashboard() {
   });
   const topTypes = [...types.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4);
   const typeLabels = topTypes.map(([type, count]) => '<span class="watch-type-chip">' + escapeHtml(formatDocType(type) || (isAr ? "غير مصنف" : "Non classé")) + ' <strong>' + count + '</strong></span>').join("");
-  const sourceRows = Array.isArray(sourceHealthData?.sources) ? sourceHealthData.sources : [];
-  const enabledSources = reconcileSourceHealth(configuredSources, sourceRows);
-  const sourceFreshness = getSourceHealthFreshness(sourceHealthData?.updated_at);
-  const getDisplayedSourceStatus = (source) => getEffectiveSourceStatus(source.status, sourceFreshness);
-  const sourceOk = enabledSources.filter((source) => getDisplayedSourceStatus(source) === "ok").length;
-  const sourceAttention = enabledSources.length - sourceOk;
-  const sourceTimestamp = sourceHealthData?.updated_at ? Date.parse(sourceHealthData.updated_at) : Number.NaN;
-  const sourceDate = Number.isFinite(sourceTimestamp)
-    ? new Intl.DateTimeFormat(isAr ? "ar-MA" : "fr-MA", { dateStyle: "medium", timeStyle: "short" }).format(new Date(sourceTimestamp))
-    : "";
-  const sourceStaleNotice = sourceFreshness === "stale"
-    ? '<p class="watch-source-stale" role="status">' + (isAr
-      ? "تنبيه: تقرير المصادر أقدم من 24 ساعة؛ تحقق من آخر تشغيل لعملية الجمع قبل اعتبار هذه الحالة حديثة."
-      : "Attention : ce rapport date de plus de 24 heures. Vérifiez la dernière exécution du pipeline avant de considérer cet état comme récent.") + '</p>'
-    : sourceFreshness === "unknown"
-      ? '<p class="watch-source-stale" role="status">' + (isAr
-        ? "تعذر التحقق من تاريخ التقرير؛ قد تكون حالة المصادر غير محدثة."
-        : "Date du rapport absente ou invalide : impossible de confirmer la fraîcheur de l’état des sources.") + '</p>'
-      : "";
-  const sourceAttentionItems = enabledSources.filter((source) => getDisplayedSourceStatus(source) !== "ok");
-  const sourceAttentionMarkup = sourceAttentionItems.length
-    ? '<div class="watch-source-issues"><h5>' + (isAr ? "مصادر تحتاج إلى متابعة" : "Sources à examiner") + '</h5><ul>' +
-      sourceAttentionItems.map((source) => {
-        const displayedStatus = getDisplayedSourceStatus(source);
-        const failed = displayedStatus === "error";
-        const unverified = displayedStatus === "unknown";
-        const statusLabel = failed
-          ? (isAr ? "فشل الجمع" : "Échec de collecte")
-          : unverified
-            ? (isAr ? "غير متحقق منه" : "Non vérifiée")
-            : (isAr ? "نتيجة جزئية" : "Résultat partiel");
-        const detail = unverified
-          ? (source.status === "ok"
-            ? (isAr ? "تقرير الحالة قديم أو تاريخه غير صالح؛ لا يمكن تأكيد أن المصدر ما زال يعمل." : "Le rapport est périmé ou sa date est invalide : le fonctionnement actuel de cette source n’est pas confirmé.")
-            : (isAr ? "لا يوجد سجل لهذا المصدر في آخر تقرير؛ لم يتم إثبات تنفيذ الجمع." : "Aucune ligne pour cette source dans le dernier rapport : son exécution n’est pas démontrée."))
-          : failed
-            ? (isAr ? "تعذر تحديث هذا المصدر خلال آخر دورة. يلزم إجراء تحقق جديد." : "Cette source n’a pas pu être actualisée lors du dernier cycle. Une nouvelle vérification est nécessaire.")
-            : (isAr ? "كانت نتيجة التحديث جزئية. تبقى البيانات المنشورة سابقاً متاحة." : "La collecte a produit un résultat partiel. Les données déjà publiées restent disponibles.");
-        const fetched = Number(source.fetched || 0);
-        const accepted = Number(source.accepted || 0);
-        const counts = unverified
-          ? (isAr ? "لا توجد بيانات تنفيذ في التقرير" : "Aucune donnée d’exécution dans le rapport")
-          : (isAr ? "تم فحص " : "Examinés : ") + fetched + (isAr ? " · مقبولة " : " · retenus : ") + accepted;
-        return '<li class="watch-source-issue ' + (failed ? "is-error" : "is-warning") + '">' +
-          '<div class="watch-source-issue-heading"><strong>' + escapeHtml(source.source_name || source.source_id || (isAr ? "مصدر غير معروف" : "Source inconnue")) + '</strong><span>' + statusLabel + '</span></div>' +
-          '<small>' + escapeHtml(counts) + '</small>' +
-          (detail ? '<p>' + escapeHtml(detail.slice(0, 220)) + '</p>' : "") +
-          '</li>';
-      }).join("") +
-      '</ul></div>'
-    : '<p class="watch-source-all-ok">' + (isAr ? "لا توجد مصادر مفعلة تحتاج إلى متابعة في آخر تقرير." : "Aucune source activée en anomalie dans le dernier rapport.") + '</p>';
-  const sourceHealthMarkup = enabledSources.length
-    ? '<section class="watch-source-health" aria-label="' + (isAr ? "حالة مصادر الرصد" : "État des sources de veille") + '">' +
-      '<div class="watch-source-heading"><div><span class="mini-label">' + (isAr ? "شفافية الجمع" : "TRANSPARENCE DE LA COLLECTE") + '</span><h4>' + (isAr ? "حالة مصادر المعلومات" : "État des sources d’information") + '</h4></div><span class="watch-source-updated">' + (isAr ? "آخر تحديث" : "Dernière mise à jour") + (sourceDate ? " · " + escapeHtml(sourceDate) : "") + '</span></div>' +
-      '<div class="watch-source-metrics"><div><strong>' + sourceOk + '/' + enabledSources.length + '</strong><span>' + (isAr ? "مصادر تعمل" : "sources opérationnelles") + '</span></div><div><strong>' + sourceAttention + '</strong><span>' + (isAr ? "مصادر تحتاج إلى متابعة" : "sources à surveiller") + '</span></div><div><strong>' + Number(sourceHealthData?.total_fetched || 0).toLocaleString(isAr ? "ar-MA" : "fr-MA") + '</strong><span>' + (isAr ? "عناصر جرى فحصها" : "éléments examinés") + '</span></div></div>' +
-      '<p>' + (isAr ? "تعكس هذه الحالة آخر تقرير آلي متاح، ولا تعني أن جميع المصادر الخارجية متاحة في الوقت الفعلي." : "Cet état reflète le dernier rapport automatisé disponible ; il ne garantit pas la disponibilité en temps réel de chaque site externe.") + '</p>' + sourceStaleNotice + sourceAttentionMarkup + '</section>'
-    : '<p class="watch-source-unavailable">' + (isAr ? "تقرير حالة المصادر غير متاح حالياً." : "Le rapport d’état des sources n’est pas disponible pour le moment.") + '</p>';
   return '<section class="watch-dashboard">' +
     '<div class="watch-intro"><div><span class="mini-label">' + (isAr ? "رصد متعدد المجالات" : "VEILLE MULTITHÉMATIQUE") + '</span>' +
     '<h3>' + (isAr ? "متابعة المستجدات وفهمها" : "Suivre les évolutions, comprendre les enjeux") + '</h3>' +
-    '<p>' + (isAr ? "استكشف المحتوى المفهرس حسب المجالات. كل بطاقة تفتح notices المطابقة ويمكنك مواصلة التصفية والبحث." : "Parcourez les notices indexées par grand domaine. Chaque rubrique ouvre les contenus correspondants, avec les filtres et la recherche documentaire.") + '</p></div>' +
+    '<p>' + (isAr ? "استكشف المحتوى المفهرس حسب المجالات. كل بطاقة تفتح المحتويات المطابقة ويمكنك مواصلة التصفية والبحث." : "Parcourez les notices indexées par grand domaine. Chaque rubrique ouvre les contenus correspondants, avec les filtres et la recherche documentaire.") + '</p></div>' +
     '<div class="watch-total"><strong>' + watchItems.length.toLocaleString(isAr ? "ar-MA" : "fr-MA") + '</strong><span>' + (isAr ? "مادة مفهرسة" : "notices indexées") + '</span></div></div>' +
     '<div class="watch-quality-row"><span>' + (isAr ? "تم التحقق" : "Validées") + ' <strong>' + reviewedItems.length + '</strong></span><span>' + (isAr ? "تحتاج إلى المراجعة" : "À vérifier") + ' <strong>' + reviewItems.length + '</strong></span><span>' + (isAr ? "أنواع الوثائق الأكثر حضوراً" : "Types documentaires les plus présents") + '</span>' + typeLabels + '</div>' +
     '<div class="watch-topic-grid">' + cards + '</div>' +
-    sourceHealthMarkup +
-    '<p class="watch-footnote">' + (isAr ? "الأعداد تمثل les notices actuellement indexées dans KITN، وليست قياساً شاملاً لكل الأخبار المنشورة." : "Les volumes correspondent aux notices actuellement indexées dans KITN ; ils ne représentent pas un recensement exhaustif de toute l’actualité.") + '</p>' +
+    '<p class="watch-footnote">' + (isAr ? "الأعداد تمثل المواد المفهرسة المتاحة حالياً في KITN، وليست قياساً شاملاً لكل الأخبار المنشورة." : "Les volumes correspondent aux notices actuellement indexées dans KITN ; ils ne représentent pas un recensement exhaustif de toute l’actualité.") + '</p>' +
     '</section>';
 }
 
@@ -1565,7 +1501,7 @@ function renderResults() {
 
   const filterKey = JSON.stringify([
     activeSpace, searchQuery, selectedPolesFilter, selectedSinglePoleFilter,
-    selectedTypeFilter, selectedConfidenceFilter, selectedDocLangFilter,
+    selectedTypeFilter, selectedDocLangFilter,
     dateFromFilter, dateToFilter, sortOrder, futureDatesOnly, favoritesOnly,
     favoritesOnly ? favorites : []
   ]);
@@ -1818,7 +1754,6 @@ function render() {
   const isDedicatedSpace = activeSpace !== "all";
   const allPoleKeys = Object.keys(POLE_LABELS[lang]);
   const availableTypes = [...new Set(indexItems.map((it) => it.type_document).filter(Boolean))];
-  const availableConfidence = [...new Set(indexItems.map((it) => it.confiance_classification).filter(Boolean))];
   const availableDocLangs = [...new Set(indexItems.map((it) => it.langue_originale).filter(Boolean))];
   const scienceItems = indexItems.filter((it) => resolveItemSpace(it) === "science");
   const scienceYears = [...new Set(scienceItems
@@ -2185,10 +2120,6 @@ function render() {
           <option value="">${escapeHtml(c.allTypes)}</option>
           ${availableTypes.map((dt) => `<option value="${dt}" ${selectedTypeFilter === dt ? "selected" : ""}>${escapeHtml(formatDocType(dt))}</option>`).join("")}
         </select>
-        <select id="conf-select">
-          <option value="">${escapeHtml(c.allConfidence)}</option>
-          ${availableConfidence.map((cf) => `<option value="${cf}" ${selectedConfidenceFilter === cf ? "selected" : ""}>${escapeHtml(formatConfidence(cf))}</option>`).join("")}
-        </select>
         <select id="lang-doc-select">
           <option value="">${escapeHtml(c.allDocLangs)}</option>
           ${availableDocLangs.map((dl) => `<option value="${dl}" ${selectedDocLangFilter === dl ? "selected" : ""}>${escapeHtml(formatDocLang(dl))}</option>`).join("")}
@@ -2210,7 +2141,6 @@ function render() {
           <span>${escapeHtml(c.futureOnly)}</span>
         </label>
         <button type="button" class="link-btn" id="reset-filters">${escapeHtml(c.resetFilters)}</button>
-        <button type="button" class="link-btn" id="export-json">${escapeHtml(c.exportJson)}</button>
       </div>
 
       <div id="results-grid" class="results-grid"></div>
@@ -2570,11 +2500,6 @@ function render() {
     renderResults();
   });
 
-  document.getElementById("conf-select")?.addEventListener("change", (e) => {
-    selectedConfidenceFilter = e.target.value || "";
-    renderResults();
-  });
-
   document.getElementById("lang-doc-select")?.addEventListener("change", (e) => {
     selectedDocLangFilter = e.target.value || "";
     renderResults();
@@ -2596,9 +2521,6 @@ function render() {
   });
 
   document.getElementById("reset-filters")?.addEventListener("click", resetAllFilters);
-  document.getElementById("export-json")?.addEventListener("click", () => {
-    exportJsonPayload(getFilteredItems(), "kitn-export.json");
-  });
 
   try {
     renderResults();
@@ -2680,17 +2602,6 @@ async function initRegionalStatistics() {
   }
 }
 
-async function initSourceHealth() {
-  try {
-    const res = await fetch("/data/sources-health.json");
-    if (!res.ok) throw new Error("Source health report unavailable");
-    const data = await res.json();
-    sourceHealthData = data && Array.isArray(data.sources) ? data : null;
-  } catch {
-    sourceHealthData = null;
-  }
-  if (activeSpace === "veille") renderSafelyAfterAsync("source-health-loaded");
-}
 
 async function initIndex() {
   indexLoading = true;
@@ -2940,6 +2851,5 @@ document.addEventListener("click", (event) => {
   window.scrollTo({ top: 0, behavior: "smooth" });
 });
 render();
-initSourceHealth();
 // Legacy Academy catalogue is retained in the repository but is no longer loaded in the public UI.
 initIndex();

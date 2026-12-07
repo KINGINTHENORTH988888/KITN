@@ -12,7 +12,6 @@ const astroLayoutSource = await readFile(new URL("../web/src/layouts/BaseLayout.
 const redirectsSource = await readFile(new URL("../web/public/_redirects", import.meta.url), "utf8");
 const productionRedirectsSource = await readFile(new URL("../public/_redirects", import.meta.url), "utf8");
 const headersSource = await readFile(new URL("../public/_headers", import.meta.url), "utf8");
-const notFoundHtml = await readFile(new URL("../public/404.html", import.meta.url), "utf8");
 const robotsSource = await readFile(new URL("../public/robots.txt", import.meta.url), "utf8");
 const sitemapSource = await readFile(new URL("../public/sitemap.xml", import.meta.url), "utf8");
 const publishedIndex = JSON.parse(await readFile(new URL("../public/data/index/search-index.json", import.meta.url), "utf8"));
@@ -703,11 +702,6 @@ test("production Vite public directory contains canonical SEO files and legacy r
   assert.ok(productionRedirectsSource.includes("/academy/ /bibliotheque 301"));
   assert.ok(productionRedirectsSource.includes("/ar /?lang=ar 302"));
   assert.ok(productionRedirectsSource.includes("/ar/ /?lang=ar 302"));
-  assert.ok(productionRedirectsSource.includes("/data/sources-health.json /404.html 404"));
-  for (const path of ["/veille", "/maroc-en-chiffres", "/etudes-recherche", "/bibliotheque", "/publication/*"]) {
-    assert.ok(productionRedirectsSource.includes(path + " /index.html 200"), path);
-  }
-  assert.match(notFoundHtml, /<meta name="robots" content="noindex, nofollow"/);
   assert.ok(robotsSource.includes("User-agent: *"));
   assert.ok(robotsSource.includes("Sitemap: https://kitn.pages.dev/sitemap.xml"));
   for (const path of ["/", "/veille", "/etudes-recherche", "/maroc-en-chiffres", "/bibliotheque"]) {

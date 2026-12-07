@@ -25,6 +25,11 @@ from pipeline.collectors import collect_crossref_by_doi, collect_from_source
 from pipeline.processors import clean_text, normalize_doi, process_raw_item, resolve_space, sanitize_url
 
 
+def _compact_json(payload: object) -> str:
+    """Serialize large public snapshots compactly without changing their data."""
+    return json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
+
+
 def _load_json_list(path: Path) -> list[dict]:
     if not path.exists():
         return []
@@ -1085,7 +1090,7 @@ def run() -> dict:
         "doi_enrichment_updated": enrichment_updated,
         "items": final_items,
     }
-    INDEX_FILE.write_text(json.dumps(index_payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    INDEX_FILE.write_text(_compact_json(index_payload) + "\n", encoding="utf-8")
 
     health_payload = {
         "updated_at": now_iso,
@@ -1136,7 +1141,7 @@ def run() -> dict:
         "indicators": list(statistics_series.values()),
     }
     STATISTICS_FILE.parent.mkdir(parents=True, exist_ok=True)
-    STATISTICS_FILE.write_text(json.dumps(statistics_payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    STATISTICS_FILE.write_text(_compact_json(statistics_payload) + "\n", encoding="utf-8")
     _sync_public_index(STATISTICS_FILE, PUBLIC_STATISTICS_FILE)
 
     # Regional series are stored separately so they do not flood the national indicator dashboard.
@@ -1179,7 +1184,7 @@ def run() -> dict:
     }
     REGIONAL_STATISTICS_FILE.parent.mkdir(parents=True, exist_ok=True)
     REGIONAL_STATISTICS_FILE.write_text(
-        json.dumps(regional_payload, ensure_ascii=False, indent=2) + "\n",
+        _compact_json(regional_payload) + "\n",
         encoding="utf-8",
     )
     _sync_public_index(REGIONAL_STATISTICS_FILE, PUBLIC_REGIONAL_STATISTICS_FILE)
@@ -1274,7 +1279,7 @@ def run() -> dict:
             "indicators": list(statistics_series.values()),
         }
         STATISTICS_FILE.write_text(
-            json.dumps(statistics_payload, ensure_ascii=False, indent=2) + "\n",
+            _compact_json(statistics_payload) + "\n",
             encoding="utf-8",
         )
         _sync_public_index(STATISTICS_FILE, PUBLIC_STATISTICS_FILE)

@@ -2633,7 +2633,7 @@ async function initStatistics({ renderOnStart = true } = {}) {
   statisticsLoadFailed = false;
   if (renderOnStart) renderSafelyAfterAsync("statistics-loading");
   try {
-    const res = await fetch("/data/statistics.json", { cache: "no-store" });
+    const res = await fetch("/data/statistics.json");
     if (!res.ok) throw new Error(`Statistics request failed: ${res.status}`);
     const payload = await res.json();
     if (!Array.isArray(payload?.indicators) || !payload.indicators.length) {
@@ -2663,7 +2663,7 @@ async function initRegionalStatistics() {
   regionalStatisticsLoadFailed = false;
   renderSafelyAfterAsync("regional-statistics-loading");
   try {
-    const res = await fetch("/data/regional-statistics.json", { cache: "no-store" });
+    const res = await fetch("/data/regional-statistics.json");
     if (!res.ok) throw new Error(`Regional statistics request failed: ${res.status}`);
     const payload = await res.json();
     if (!Array.isArray(payload?.series) || !payload.series.length) {
@@ -2682,7 +2682,7 @@ async function initRegionalStatistics() {
 
 async function initSourceHealth() {
   try {
-    const res = await fetch("/data/sources-health.json", { cache: "no-store" });
+    const res = await fetch("/data/sources-health.json");
     if (!res.ok) throw new Error("Source health report unavailable");
     const data = await res.json();
     sourceHealthData = data && Array.isArray(data.sources) ? data : null;
@@ -2696,7 +2696,7 @@ async function initIndex() {
   indexLoading = true;
   indexLoadFailed = false;
   try {
-    const res = await fetch("/data/index/search-index.json", { cache: "no-store" });
+    const res = await fetch("/data/index/search-index.json");
     if (!res.ok) throw new Error(`Search index request failed: ${res.status}`);
     const data = await res.json();
     if (!Array.isArray(data?.items)) throw new Error("Search index payload is invalid");

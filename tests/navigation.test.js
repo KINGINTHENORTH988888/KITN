@@ -258,7 +258,8 @@ test("mobile header wraps navigation onto a full-width row", () => {
 });
 
 test("veille dashboard exposes source-collection transparency without assuming live availability", () => {
-  assert.match(source, /fetch\("\/data\/sources-health\.json", \{ cache: "no-store" \}\)/);
+  assert.match(source, /fetch\("\/data\/sources-health\.json"\)/);
+  assert.doesNotMatch(source, /fetch\("\/data\/sources-health\.json", \{ cache: "no-store" \}\)/);
   assert.match(source, /sourceHealthData\?\.sources/);
   assert.match(source, /Dernière mise à jour/);
   assert.match(source, /ne garantit pas la disponibilité en temps réel/);

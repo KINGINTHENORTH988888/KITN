@@ -10,6 +10,9 @@ const searchSource = await readFile(new URL("../src/search.js", import.meta.url)
 const knowledgeSource = await readFile(new URL("../src/knowledge-connections.js", import.meta.url), "utf8");
 const astroLayoutSource = await readFile(new URL("../web/src/layouts/BaseLayout.astro", import.meta.url), "utf8");
 const redirectsSource = await readFile(new URL("../web/public/_redirects", import.meta.url), "utf8");
+const productionRedirectsSource = await readFile(new URL("../public/_redirects", import.meta.url), "utf8");
+const robotsSource = await readFile(new URL("../public/robots.txt", import.meta.url), "utf8");
+const sitemapSource = await readFile(new URL("../public/sitemap.xml", import.meta.url), "utf8");
 const spacesMatch = source.match(/const SPACES = \{([\s\S]*?)\n\};/);
 
 
@@ -728,4 +731,16 @@ test("public render failures never expose internal diagnostics", () => {
   assert.doesNotMatch(source, /__KITN_RENDER_STAGE|dataset\\.diagnostic|dataset\\.errorMessage|dataset\\.errorName/);
   assert.doesNotMatch(source, /Diagnostic :|تفاصيل تقنية/);
   assert.match(source, /Les autres fonctions restent disponibles\\./);
+});
+
+
+test("production Vite public directory contains canonical SEO files and legacy redirects", () => {
+  assert.match(productionRedirectsSource, /^\\/concours-opportunites \\/veille 301$/m);
+  assert.match(productionRedirectsSource, /^\\/academy \\/bibliotheque 301$/m);
+  assert.match(robotsSource, /User-agent: \\*/);
+  assert.match(robotsSource, /Sitemap: https:\\/\\/kitn\\.pages\\.dev\\/sitemap\\.xml/);
+  for (const path of ["/", "/veille", "/etudes-recherche", "/maroc-en-chiffres", "/bibliotheque"]) {
+    assert.ok(sitemapSource.includes("https://kitn.pages.dev" + path), path);
+  }
+  assert.doesNotMatch(sitemapSource, /concours-opportunites|\\/academy|\\/ar/);
 });

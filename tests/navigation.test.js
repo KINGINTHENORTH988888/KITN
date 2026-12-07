@@ -116,6 +116,15 @@ test("returning to the home space also restores the root URL through guarded nav
 });
 
 
+test("homepage and transversal search show loading or failure states instead of false zero counts", () => {
+  assert.match(source, /let indexLoading = true;/);
+  assert.match(source, /let indexLoadFailed = false;/);
+  assert.match(source, /indexLoading \\? c\\.indexLoading : indexLoadFailed \\? c\\.indexUnavailable/);
+  assert.match(source, /if \\(!res\\.ok\\) throw new Error/);
+  assert.match(source, /if \\(!Array\\.isArray\\(data\\?\\.items\\)\\) throw new Error/);
+  assert.match(source, /finally \\{\\s*indexLoading = false;/);
+  assert.match(source, /COPY\\[lang\\]\\.indexLoading/);
+});
 test("homepage publication links open internal reading pages", () => {
   assert.ok(source.includes('"/publication/" + encodeURIComponent(key)'));
   assert.ok(source.includes("function renderArticlePage(item)"));

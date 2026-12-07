@@ -1548,9 +1548,13 @@ function renderResults() {
 
   if (activeSpace === "all" && !searchQuery.trim()) {
     const visibleCount = indexItems.filter((item) => !isFutureDate(item)).length;
-    countBadge.textContent = lang === "ar"
-      ? `${visibleCount.toLocaleString("ar-MA")} مادة مفهرسة`
-      : `${visibleCount.toLocaleString("fr-MA")} notices indexées`;
+    countBadge.textContent = indexLoading
+      ? COPY[lang].indexLoading
+      : indexLoadFailed
+        ? COPY[lang].indexUnavailable
+        : lang === "ar"
+          ? `${visibleCount.toLocaleString("ar-MA")} مادة مفهرسة`
+          : `${visibleCount.toLocaleString("fr-MA")} notices indexées`;
     container.innerHTML = `<p class="empty-results">${escapeHtml(lang === "ar" ? "اكتب كلمة أو عبارة لعرض النتائج من جميع فضاءات KITN." : "Saisissez un mot ou une expression pour afficher les résultats de tous les espaces KITN.")}</p>`;
     if (poleBanner) {
       poleBanner.style.display = "none";

@@ -78,7 +78,7 @@ test("transversal search is rendered on the homepage with a live results target"
   assert.ok(overview.includes('id="search-input"'));
   assert.ok(overview.includes('id="index-count"'));
   assert.ok(overview.includes('id="results-grid"'));
-  assert.ok(mainSource.includes('\${renderSectionSafely("global-search", renderGlobalSearchOverview)}'));
+  assert.ok(mainSource.includes('${renderSectionSafely("global-search", renderGlobalSearchOverview)}'));
   assert.equal(mainSource.includes('activeSpace === "all" ? renderSectionSafely("global-search"'), false);
 });
 

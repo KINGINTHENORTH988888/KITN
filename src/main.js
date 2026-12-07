@@ -489,7 +489,17 @@ function resolveItemSpace(item) {
   return "veille";
 }
 
-let lang = "fr";
+function getInitialLanguage() {
+  const requestedLanguage = new URLSearchParams(window.location.search).get("lang");
+  if (requestedLanguage === "ar" || requestedLanguage === "fr") return requestedLanguage;
+  try {
+    return localStorage.getItem("kitn_language") === "ar" ? "ar" : "fr";
+  } catch {
+    return "fr";
+  }
+}
+
+let lang = getInitialLanguage();
 let activeSpace = "all";
 let mobileMenuOpen = false;
 let mobileOpenSubmenu = "";
@@ -2180,6 +2190,16 @@ function render() {
 
   document.getElementById("lang-toggle")?.addEventListener("click", () => {
     lang = lang === "fr" ? "ar" : "fr";
+    try {
+      if (lang === "ar") localStorage.setItem("kitn_language", "ar");
+      else localStorage.removeItem("kitn_language");
+    } catch {
+      // Language switching remains available when browser storage is restricted.
+    }
+    const languageUrl = new URL(window.location.href);
+    if (lang === "ar") languageUrl.searchParams.set("lang", "ar");
+    else languageUrl.searchParams.delete("lang");
+    window.history.replaceState(window.history.state, "", languageUrl.pathname + languageUrl.search + languageUrl.hash);
     if (Array.isArray(selectedPolesFilter) && selectedPolesFilter.length) {
       const localizedTheme = THEMES[lang].find((theme) =>
         theme.poles.length === selectedPolesFilter.length

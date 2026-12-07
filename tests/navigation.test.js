@@ -226,7 +226,7 @@ test("global statistic shortcuts use the guarded delegated navigation path", () 
   assert.match(source, /statisticsSearch = statSearchCode/);
   assert.match(source, /render\(\)[\s\S]*window\.history\.pushState/);
   assert.doesNotMatch(source, /querySelectorAll\("\[data-global-stat\]"\)/);
-  const delegatedHandler = source.slice(source.indexOf('document.addEventListener("click", (event) => {'), source.indexOf('render();\\ninitSourceHealth();'));
+  const delegatedHandler = source.slice(source.indexOf('document.addEventListener("click", (event) => {'), source.indexOf('render();\\n// Legacy Academy'));
   assert.doesNotMatch(delegatedHandler, /window\.history\.pushState\(\{ kitnSpace: "chiffres" \}/);
 });
 
@@ -257,15 +257,11 @@ test("mobile header wraps navigation onto a full-width row", () => {
   assert.match(mobile, /\.nav\s*\{[\s\S]*?min-width:\s*0/);
 });
 
-test("veille dashboard exposes source-collection transparency without assuming live availability", () => {
-  assert.match(source, /fetch\("\/data\/sources-health\.json"\)/);
-  assert.doesNotMatch(source, /fetch\("\/data\/sources-health\.json", \{ cache: "no-store" \}\)/);
-  assert.match(source, /sourceHealthData\?\.sources/);
-  assert.match(source, /Dernière mise à jour/);
-  assert.match(source, /ne garantit pas la disponibilité en temps réel/);
-  assert.match(styles, /\.watch-source-health/);
+test("public veille interface does not expose internal source-health diagnostics", () => {
+  assert.doesNotMatch(source, /sources-health\\.json/);
+  assert.doesNotMatch(source, /sourceHealthData|sourceAttentionItems|watch-source-health/);
+  assert.doesNotMatch(styles, /\\.watch-source-health/);
 });
-
 
 test("mobile top-level category buttons navigate immediately and submenus have separate controls", () => {
   for (const id of ["chiffres", "veille", "science"]) {
@@ -273,7 +269,7 @@ test("mobile top-level category buttons navigate immediately and submenus have s
     assert.ok(source.includes(`data-submenu-toggle="${id}"`));
     assert.ok(source.includes(`aria-controls="nav-submenu-${id}"`));
   }
-  const handler = source.slice(source.indexOf('document.addEventListener("click", (event) => {'), source.indexOf('render();\ninitSourceHealth();'));
+  const handler = source.slice(source.indexOf('document.addEventListener("click", (event) => {'), source.indexOf('render();\n// Legacy Academy'));
   assert.match(handler, /event\.target\?\.closest\?\.\("\[data-space-id\], \[data-jump-space\]"\)/);
   assert.match(handler, /activeSpace = jumpTarget\?\.space \|\| btn\.getAttribute\("data-space-id"\)/);
   assert.ok(!handler.includes("mobileSubmenu"));
@@ -382,7 +378,7 @@ test("document detail modal lets readers follow a related item into its full pag
 
 
 test("home space shortcuts update the canonical URL through guarded navigation", () => {
-  const handler = source.slice(source.indexOf('document.addEventListener("click", (event) => {'), source.indexOf('render();\ninitSourceHealth();'));
+  const handler = source.slice(source.indexOf('document.addEventListener("click", (event) => {'), source.indexOf('render();\n// Legacy Academy'));
   assert.match(handler, /getSpaceNavigationTarget\(btn\.getAttribute\("data-jump-space"\), SPACE_PATHS\)/);
   assert.match(handler, /buildStatisticsNavigationUrl\(navigationPath, \{ category: statisticsCategory, view: statisticsView \}\)/);
   assert.match(handler, /window\.history\.pushState\(\{ kitnSpace: activeSpace \}, "", navigationUrl\)/);
@@ -564,7 +560,7 @@ test("header section links use immediate SPA navigation without a document reloa
   ]) {
     assert.ok(source.includes('href="' + path + '" data-space-id="' + id + '"'));
   }
-  const handler = source.slice(source.indexOf('document.addEventListener("click", (event) => {'), source.indexOf('render();\ninitSourceHealth();'));
+  const handler = source.slice(source.indexOf('document.addEventListener("click", (event) => {'), source.indexOf('render();\n// Legacy Academy'));
   assert.ok(handler.includes("event.preventDefault()"));
   assert.ok(handler.includes('btn.tagName === "A" && btn.target'));
   assert.ok(!handler.includes('if (btn.tagName === "A") return'));
@@ -601,7 +597,7 @@ test("brand, back-to-portal and homepage jump cards share the guarded navigation
 });
 
 test("space navigation is delegated and renders before committing the URL", () => {
-  const handler = source.slice(source.indexOf('document.addEventListener("click", (event) => {'), source.indexOf('render();\ninitSourceHealth();'));
+  const handler = source.slice(source.indexOf('document.addEventListener("click", (event) => {'), source.indexOf('render();\n// Legacy Academy'));
   assert.match(handler, /event\.target\?\.closest\?\.\("\[data-space-id\], \[data-jump-space\]"\)/);
   assert.match(handler, /event\.preventDefault\(\)/);
   assert.match(handler, /event\.metaKey \|\| event\.ctrlKey \|\| event\.shiftKey \|\| event\.altKey/);
@@ -686,7 +682,7 @@ test("statistics category and view shortcuts remain addressable after refresh", 
   );
 });
 test("header statistics shortcuts switch to the intended view and clear stale filters", () => {
-  const handler = source.slice(source.indexOf('document.addEventListener("click", (event) => {'), source.indexOf('render();\ninitSourceHealth();'));
+  const handler = source.slice(source.indexOf('document.addEventListener("click", (event) => {'), source.indexOf('render();\n// Legacy Academy'));
   assert.match(handler, /if \(activeSpace === "chiffres"\)/);
   assert.match(handler, /statisticsView = "national"/);
   assert.match(handler, /statisticsPriorityMode = "all"/);
@@ -790,11 +786,6 @@ test("homepage document counters reconcile with the publicly visible catalogue",
 });
 
 
-test("public source health warnings never display raw internal error details", () => {
-  const start = source.indexOf("function renderWatchDashboard()");
-  const end = source.indexOf("\nfunction ", start + 1);
-  const renderer = source.slice(start, end);
-  assert.equal(renderer.includes("String(source.error || source.message ||"), false);
-  assert.ok(renderer.includes("Cette source n’a pas pu être actualisée lors du dernier cycle."));
-  assert.ok(renderer.includes("La collecte a produit un résultat partiel."));
+test("public content controls omit internal confidence and raw JSON export tools", () => {
+  assert.doesNotMatch(source, /id="conf-select"|id="export-json"|Toutes confiances|Toutes les confiances/);
 });

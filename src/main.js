@@ -1219,7 +1219,9 @@ function renderWatchDashboard() {
           ? (source.status === "ok"
             ? (isAr ? "تقرير الحالة قديم أو تاريخه غير صالح؛ لا يمكن تأكيد أن المصدر ما زال يعمل." : "Le rapport est périmé ou sa date est invalide : le fonctionnement actuel de cette source n’est pas confirmé.")
             : (isAr ? "لا يوجد سجل لهذا المصدر في آخر تقرير؛ لم يتم إثبات تنفيذ الجمع." : "Aucune ligne pour cette source dans le dernier rapport : son exécution n’est pas démontrée."))
-          : String(source.error || source.message || "").trim();
+          : failed
+            ? (isAr ? "تعذر تحديث هذا المصدر خلال آخر دورة. يلزم إجراء تحقق جديد." : "Cette source n’a pas pu être actualisée lors du dernier cycle. Une nouvelle vérification est nécessaire.")
+            : (isAr ? "كانت نتيجة التحديث جزئية. تبقى البيانات المنشورة سابقاً متاحة." : "La collecte a produit un résultat partiel. Les données déjà publiées restent disponibles.");
         const fetched = Number(source.fetched || 0);
         const accepted = Number(source.accepted || 0);
         const counts = unverified

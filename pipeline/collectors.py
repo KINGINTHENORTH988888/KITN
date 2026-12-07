@@ -20,6 +20,7 @@ from urllib.parse import parse_qsl, quote, unquote, urlencode, urljoin, urlsplit
 from urllib.request import Request, urlopen
 
 from pipeline.processors import clean_text, normalize_doi, sanitize_url
+from pipeline.firecrawl_collector import collect_firecrawl_pages
 from pipeline.hcp_regional import HCP_EMO_REGIONS, HCP_EMO_REGIONAL_INDICATORS, parse_hcp_emo_regional_tables
 from pipeline.hcp_social import parse_hcp_social_indicators, parse_hcp_social_regional_indicators
 from pypdf import PdfReader
@@ -2881,6 +2882,8 @@ def collect_hcp_social_indicators(source: dict) -> list[dict]:
 
 def collect_from_source(source: dict) -> list[dict]:
     stype = (source.get("type") or "").lower()
+    if stype == "firecrawl_pages":
+        return collect_firecrawl_pages(source)
     if stype == "openalex":
         return collect_openalex(source)
     if stype == "crossref":

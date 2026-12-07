@@ -1751,6 +1751,19 @@ function render() {
     : activeSpace === "all"
       ? "KITN — De l'information à la maîtrise"
       : `${activeSpaceObj.label} | KITN`;
+  const canonical = document.querySelector('link[rel="canonical"]');
+  if (canonical) canonical.href = new URL(window.location.pathname, window.location.origin).href;
+  const description = document.querySelector('meta[name="description"]');
+  if (description) {
+    const descriptions = {
+      all: "KITN — Observatoire indépendant : veille stratégique, recherche, statistiques du Maroc et bibliothèque documentaire.",
+      chiffres: "Explorer les indicateurs économiques et sociaux du Maroc, leurs évolutions et les comparaisons régionales documentées.",
+      veille: "Suivre les actualités, les institutions et les transformations du Maroc à travers une veille documentaire sourcée.",
+      science: "Consulter les publications scientifiques, leurs résumés français, auteurs, références et DOI sur le Maroc.",
+      bibliotheque: "Retrouver les rapports, études et documents institutionnels de référence consacrés au Maroc."
+    };
+    description.content = descriptions[activeSpace] || descriptions.all;
+  }
   const isDedicatedSpace = activeSpace !== "all";
   const allPoleKeys = Object.keys(POLE_LABELS[lang]);
   const availableTypes = [...new Set(indexItems.map((it) => it.type_document).filter(Boolean))];

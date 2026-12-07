@@ -110,6 +110,7 @@ def _content_fingerprint(item: dict) -> str:
         "metadata_source_enrichissement": item.get("metadata_source_enrichissement"),
         "pdf_direct": item.get("pdf_direct"),
         "resume": item.get("resume"),
+        "resume_fr": item.get("resume_fr"),
         "analyse_strategique": item.get("analyse_strategique"),
     }
     raw = json.dumps(payload, ensure_ascii=False, sort_keys=True)
@@ -134,6 +135,7 @@ def _merge_preserving_rich_fields(existing: dict, incoming: dict, now_iso: str) 
         "url_publication",
         "pdf_direct",
         "resume",
+        "resume_fr",
         "analyse_strategique",
     )
     for sf in scalar_fields:

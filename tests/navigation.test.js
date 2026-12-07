@@ -752,13 +752,18 @@ test("Arabic entry route initializes and preserves the selected language", () =>
 
 
 test("homepage document counters reconcile with the publicly visible catalogue", () => {
+  const dateParts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Africa/Casablanca", year: "numeric", month: "2-digit", day: "2-digit"
+  }).formatToParts(new Date());
+  const dateValues = Object.fromEntries(dateParts.map((part) => [part.type, part.value]));
+  const referenceDate = `${dateValues.year}-${dateValues.month}-${dateValues.day}`;
   const publicItems = publishedIndex.items.filter((item) =>
     item?.source_id !== "emploi_public_maroc" && item?.type_document !== "concours" && !item?.concours
   );
   const visibleItems = publicItems.filter((item) => {
     const date = String(item?.date_publication || "").slice(0, 10);
     const future = item?.date_anomalie === true || item?.date_statut === "date_future_a_verifier"
-      || (/^\d{4}-\d{2}-\d{2}$/.test(date) && date > "2026-12-07");
+      || (/^\d{4}-\d{2}-\d{2}$/.test(date) && date > referenceDate);
     return !future;
   });
   const counts = Object.fromEntries(["science", "veille", "chiffres", "bibliotheque"].map((space) => [

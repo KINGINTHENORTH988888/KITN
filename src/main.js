@@ -1335,7 +1335,7 @@ function renderArticlePage(item) {
         <section>
           <h2>${isAr ? "الملخص المتاح" : "Résumé disponible"}</h2>
           <p>${escapeHtml(abstract || (isAr ? "لم يقدم المصدر ملخصاً لهذا المنشور." : c.noAbstract))}</p>
-          ${!isAr && editorialSummary.status === "original-en" ? `<small class="editorial-language-note">Résumé original en anglais — traduction française non encore validée.</small>` : ""}
+          ${editorialSummary.status === "original-en" ? `<small class="editorial-language-note">${isAr ? "الملخص الأصلي باللغة الإنجليزية — لم تعتمد ترجمة عربية بعد." : "Résumé original en anglais — traduction française non encore validée."}</small>` : ""}
         </section>
         ${analysis ? `<section><h2>${isAr ? "قراءة تحليلية" : "Éclairage analytique"}</h2><p>${escapeHtml(analysis)}</p></section>` : ""}
         <aside class="article-rights-note">
@@ -2212,7 +2212,7 @@ function render() {
           <article class="home-featured-card">
             <span class="mini-label">${escapeHtml([spaces.find((space) => space.id === resolveItemSpace(item))?.label, formatDocType(item.type_document) || formatPole(item.pole)].filter(Boolean).join(" · ") || (lang === "ar" ? "منشور" : "Publication"))}</span>
             <h3>${escapeHtml(item.titre_original || "")}</h3>
-            ${(() => { const summary = getEditorialSummary(item, lang); return `<p>${escapeHtml(summary.text ? summary.text.slice(0, 180) + (summary.text.length > 180 ? "…" : "") : c.noAbstract)}</p>${summary.status === "original-en" ? `<small class="editorial-language-note">Résumé original en anglais — traduction française non encore validée.</small>` : ""}`; })()}
+            ${(() => { const summary = getEditorialSummary(item, lang); return `<p>${escapeHtml(summary.text ? summary.text.slice(0, 180) + (summary.text.length > 180 ? "…" : "") : c.noAbstract)}</p>${summary.status === "original-en" ? `<small class="editorial-language-note">${lang === "ar" ? "الملخص الأصلي باللغة الإنجليزية — لم تعتمد ترجمة عربية بعد." : "Résumé original en anglais — traduction française non encore validée."}</small>` : ""}`; })()}
             <button type="button" class="link-btn" data-open-home-item="${escapeHtml(getItemKey(item))}">${lang === "ar" ? "قراءة التفاصيل" : "Lire la suite"}</button>
           </article>
         `).join("")}

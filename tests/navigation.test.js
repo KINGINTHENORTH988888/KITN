@@ -116,6 +116,15 @@ test("returning to the home space also restores the root URL through guarded nav
 });
 
 
+test("homepage and transversal search show loading or failure states instead of false zero counts", () => {
+  assert.ok(source.includes("let indexLoading = true;"));
+  assert.ok(source.includes("let indexLoadFailed = false;"));
+  assert.ok(source.includes("indexLoading ? c.indexLoading : indexLoadFailed ? c.indexUnavailable"));
+  assert.ok(source.includes("if (!res.ok) throw new Error(`Search index request failed: ${res.status}`)"));
+  assert.ok(source.includes('if (!Array.isArray(data?.items)) throw new Error("Search index payload is invalid")'));
+  assert.ok(source.includes("indexLoading = false;"));
+  assert.ok(source.includes("COPY[lang].indexLoading"));
+});
 test("homepage publication links open internal reading pages", () => {
   assert.ok(source.includes('"/publication/" + encodeURIComponent(key)'));
   assert.ok(source.includes("function renderArticlePage(item)"));
@@ -325,7 +334,7 @@ test("legacy quiz progress controls are not loaded into the public interface", (
   assert.doesNotMatch(source, /getAcademyProgressSummary|mergeAcademyProgress/);
 });
 test("homepage uses the independently tested balanced discovery selector", () => {
-  assert.match(source, /import \{ getHomeFeaturedItems \} from "\.\/home-discovery\.js"/);
+  assert.match(source, /import \{ getHomeFeaturedItems(?:, getEditorialSummary)? \} from "\.\/home-discovery\.js"/);
   assert.match(source, /getHomeFeaturedItems\(visibleItems, \{ getSpace: resolveItemSpace, getKey: getItemKey, limit: 5 \}\)/);
   assert.match(source, /spaces\.find\(\(space\) => space\.id === resolveItemSpace\(item\)\)\?\.label/);
 });
@@ -697,7 +706,7 @@ test("homepage total counts only active index entries after archived contests ar
   const start = source.indexOf('<div class="principles-grid">');
   const end = source.indexOf('<div class="themes-grid">', start);
   const homeCounters = source.slice(start, end);
-  assert.match(homeCounters, /\$\{visibleItems\.length\}/);
+  assert.match(homeCounters, /visibleItems\.length\.toLocaleString/);
   assert.doesNotMatch(homeCounters, /publicVisibleItems/);
 });
 

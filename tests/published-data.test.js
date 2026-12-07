@@ -174,6 +174,17 @@ test("document index only omits external URLs for explicitly manual contribution
 });
 
 
+test("reviewed French editorial summaries are limited to validated English publications", () => {
+  const translated = (searchIndex.items || []).filter((item) => String(item.resume_fr || "").trim());
+  assert.ok(translated.length >= 167, "priority French summaries should be present");
+  for (const item of translated) {
+    assert.equal(item.langue_originale, "en", `${item.id} translation must belong to an English-language publication`);
+    assert.equal(item.statut_validation, "valide", `${item.id} must be editorially validated`);
+    assert.equal(Boolean(item.date_anomalie), false, `${item.id} must not have an anomalous date`);
+    assert.ok(String(item.resume_fr).trim().length >= 100, `${item.id} needs a substantive French summary`);
+  }
+});
+
 test("document index preserves stable identity and flags future-dated records for review", () => {
   const items = searchIndex.items || [];
   assert.equal(searchIndex.total, items.length, "document index total must match the actual item count");

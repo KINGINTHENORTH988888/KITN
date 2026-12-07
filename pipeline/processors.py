@@ -405,6 +405,7 @@ def process_raw_item(raw: dict, source: dict, now_iso: str | None = None, bypass
         "pdf_direct": pdf_url,
         "texte_integral_disponible": bool(pdf_url or raw.get("texte_integral_disponible")),
         "resume": abstract,
+        "resume_fr": clean_text(raw.get("resume_fr")),
         "analyse_strategique": clean_text(raw.get("analyse_strategique")),
         "origine": clean_text(raw.get("origine")) or "automatique",
     }

@@ -3,7 +3,7 @@ import { filterStatisticsHistory, getLocalizedStatisticField, getStatisticsCateg
 import { buildRegionalStatisticsModel, filterRegionalStatisticOptions } from "./regional-statistics.js";
 import { safeExternalUrl } from "./url-safety.js";
 import { matchesSearchQuery, normalizeSearchText, getSearchResultWindow } from "./search.js";
-import { getHomeFeaturedItems } from "./home-discovery.js";
+import { getHomeFeaturedItems, getEditorialSummary } from "./home-discovery.js";
 import { getPageSlice } from "./pagination.js";
 import { getEffectiveSourceStatus, getSourceHealthFreshness, reconcileSourceHealth } from "./source-health.js";
 import configuredSources from "../data/sources.json";
@@ -229,6 +229,8 @@ const COPY = {
     statStats: "Chiffres & données",
     statLibrary: "Bibliothèque & rapports",
     statWatch: "Actualité & veille",
+    indexLoading: "Chargement…",
+    indexUnavailable: "Données indisponibles",
     themesEyebrow: "Les grands enjeux",
     themesTitle: "Explorer par thématique",
     themesSub: "Des sujets essentiels, organisés pour aller au-delà de l'actualité et comprendre les dynamiques de fond.",
@@ -336,6 +338,8 @@ const COPY = {
     statStats: "الأرقام والبيانات",
     statLibrary: "المكتبة والتقارير",
     statWatch: "الأخبار والرصد",
+    indexLoading: "جارٍ تحميل البيانات…",
+    indexUnavailable: "البيانات غير متاحة",
     themesEyebrow: "القضايا الكبرى",
     themesTitle: "الاستكشاف حسب المحور",
     themesSub: "مواضيع أساسية منظمة لتجاوز الأخبار اليومية وفهم الديناميات العميقة.",
@@ -545,6 +549,8 @@ let modalReturnFocus = null;
 let activeArticleId = null;
 let remoteItems = [];
 let indexItems = [];
+let indexLoading = true;
+let indexLoadFailed = false;
 let statisticsData = null;
 let regionalStatisticsData = null;
 let statisticsLoading = false;
@@ -952,7 +958,7 @@ function renderStatisticsDashboard() {
     const chartTitle = isAr ? "التطور التاريخي للمؤشر" : "Évolution historique de l'indicateur";
     return `
       <article class="stat-card">
-        <div class="stat-card-top"><span>${escapeHtml(label)}</span><span class="stat-year">${escapeHtml(String(latest?.year || "—"))}</span></div>
+        <div class="stat-card-top"><span>${escapeHtml(label)}</span><span class="stat-year">${isAr ? "الفترة المرجعية" : "Période de référence"} : ${escapeHtml(String(latest?.year || "—"))}</span></div>
         <div class="stat-value">${escapeHtml(latest ? formatStatisticValue(indicator, latest.value) : "—")}<small>${escapeHtml(unit || "")}</small></div>
         <p class="stat-description">${escapeHtml(description || "")}</p>
         ${methodologyNote ? `<p class="stat-methodology-note">${escapeHtml(methodologyNote)}</p>` : ""}
@@ -968,7 +974,7 @@ function renderStatisticsDashboard() {
           <summary>${isAr ? "عرض البيانات التاريخية" : "Voir les valeurs historiques"}</summary>
           <div class="stat-history-table-wrap"><table class="stat-history-table"><tbody>${historyRows}</tbody></table></div>
         </details>
-        <div class="stat-card-foot"><span>${escapeHtml(sourceLabel)}${indicator.last_updated ? ` · ${isAr ? "تحديث المصدر" : "date indiquée par la source"} ${escapeHtml(indicator.last_updated)}` : ""}${collectionDate ? ` · ${collectionLabel} ${escapeHtml(collectionDate)}` : ""}</span>${sourceUrl ? `<a href="${escapeHtml(sourceUrl)}" target="_blank" rel="noopener noreferrer">${isAr ? "السلسلة الأصلية" : "Série originale"} ↗</a>` : ""}</div>
+        <div class="stat-card-foot"><span>${escapeHtml(sourceLabel)}${indicator.last_updated ? ` · ${isAr ? "آخر تحديث معلن من المصدر" : "mise à jour déclarée par la source"} ${escapeHtml(indicator.last_updated)}` : ""}${collectionDate ? ` · ${collectionLabel} ${escapeHtml(collectionDate)}` : ""}</span>${sourceUrl ? `<a href="${escapeHtml(sourceUrl)}" target="_blank" rel="noopener noreferrer">${isAr ? "السلسلة الأصلية" : "Série originale"} ↗</a>` : ""}</div>
       </article>`;
   }).join("");
   const updateDate = statisticsData.generated_at ? String(statisticsData.generated_at).slice(0,10) : "";
@@ -1136,9 +1142,14 @@ function renderGlobalSearchOverview() {
     {id:"bibliotheque",label:isAr ? "المكتبة" : "Bibliothèque"},
   ];
   const visible = indexItems.filter((item) => !isFutureDate(item));
+  const countLabel = (count) => indexLoading
+    ? COPY[lang].indexLoading
+    : indexLoadFailed
+      ? COPY[lang].indexUnavailable
+      : count.toLocaleString(isAr ? "ar-MA" : "fr-MA");
   const cards = spaces.map((space) => {
     const count = visible.filter((item) => matchesSpace(item,space.id)).length;
-    return '<button type="button" class="global-search-space" data-space-id="' + space.id + '"><strong>' + count.toLocaleString(isAr ? "ar-MA" : "fr-MA") + '</strong><span>' + escapeHtml(space.label) + '</span></button>';
+    return '<button type="button" class="global-search-space" data-space-id="' + space.id + '"><strong>' + escapeHtml(countLabel(count)) + '</strong><span>' + escapeHtml(space.label) + '</span></button>';
   }).join("");
   return `<section class="global-search-overview">
     <div class="global-search-copy">
@@ -1152,7 +1163,7 @@ function renderGlobalSearchOverview() {
       <input type="search" id="search-input" placeholder="${escapeHtml(COPY[lang].searchPlaceholder)}" value="${escapeHtml(searchQuery)}" autocomplete="off" />
     </label>
     <div class="global-search-results">
-      <span class="count-badge" id="index-count">${visible.length.toLocaleString(isAr ? "ar-MA" : "fr-MA")} ${isAr ? "مادة مفهرسة" : "notices indexées"}</span>
+      <span class="count-badge" id="index-count">${escapeHtml(countLabel(visible.length))} ${isAr ? "مادة مفهرسة" : "notices indexées"}</span>
       <div id="results-grid" class="results-grid"></div>
     </div>
     <p class="global-search-note">${isAr ? "تُعرض النتائج بعد إدخال كلمات البحث. الأعداد حسب الفضاء تخص المواد المفهرسة المتاحة حالياً." : "Les résultats apparaissent après la saisie d'une requête. Les volumes par espace correspondent aux notices actuellement indexées et disponibles."}</p>
@@ -1311,7 +1322,8 @@ function getRelatedKnowledgeItems(item, limit = 3) {
 function renderArticlePage(item) {
   const isAr = lang === "ar";
   const title = item.titre_original || (isAr ? "منشور" : "Publication");
-  const abstract = String(item.resume || "").trim();
+  const editorialSummary = getEditorialSummary(item, lang);
+  const abstract = editorialSummary.text;
   const analysis = String(item.analyse_strategique || "").trim();
   const sourceUrl = isSafeHttpUrl(item.url_publication) ? item.url_publication.trim() : "";
   const pdfUrl = isSafeHttpUrl(item.pdf_direct) ? item.pdf_direct.trim() : "";
@@ -1333,7 +1345,8 @@ function renderArticlePage(item) {
       <div class="article-reading-body">
         <section>
           <h2>${isAr ? "الملخص المتاح" : "Résumé disponible"}</h2>
-          <p>${escapeHtml(abstract || (isAr ? "لم تقدم قاعدة البيانات ملخصاً لهذا المنشور بعد." : "Aucun résumé n'est actuellement disponible dans les données de KITN pour cette publication."))}</p>
+          <p>${escapeHtml(abstract || (isAr ? "لم يقدم المصدر ملخصاً لهذا المنشور." : c.noAbstract))}</p>
+          ${editorialSummary.status === "original-en" ? `<small class="editorial-language-note">${isAr ? "الملخص الأصلي باللغة الإنجليزية — لم تعتمد ترجمة عربية بعد." : "Résumé original en anglais — traduction française non encore validée."}</small>` : ""}
         </section>
         ${analysis ? `<section><h2>${isAr ? "قراءة تحليلية" : "Éclairage analytique"}</h2><p>${escapeHtml(analysis)}</p></section>` : ""}
         <aside class="article-rights-note">
@@ -1535,9 +1548,13 @@ function renderResults() {
 
   if (activeSpace === "all" && !searchQuery.trim()) {
     const visibleCount = indexItems.filter((item) => !isFutureDate(item)).length;
-    countBadge.textContent = lang === "ar"
-      ? `${visibleCount.toLocaleString("ar-MA")} مادة مفهرسة`
-      : `${visibleCount.toLocaleString("fr-MA")} notices indexées`;
+    countBadge.textContent = indexLoading
+      ? COPY[lang].indexLoading
+      : indexLoadFailed
+        ? COPY[lang].indexUnavailable
+        : lang === "ar"
+          ? `${visibleCount.toLocaleString("ar-MA")} مادة مفهرسة`
+          : `${visibleCount.toLocaleString("fr-MA")} notices indexées`;
     container.innerHTML = `<p class="empty-results">${escapeHtml(lang === "ar" ? "اكتب كلمة أو عبارة لعرض النتائج من جميع فضاءات KITN." : "Saisissez un mot ou une expression pour afficher les résultats de tous les espaces KITN.")}</p>`;
     if (poleBanner) {
       poleBanner.style.display = "none";
@@ -1927,23 +1944,23 @@ function render() {
 
         <div class="principles-grid">
           <div class="principle-card is-active">
-            <span>${visibleItems.length}</span>
+            <span>${escapeHtml(indexLoading ? c.indexLoading : indexLoadFailed ? c.indexUnavailable : visibleItems.length.toLocaleString(lang === "ar" ? "ar-MA" : "fr-MA"))}</span>
             <h3>${escapeHtml(c.statTotal)}</h3>
           </div>
           <div class="principle-card">
-            <span>${scienceCount}</span>
+            <span>${escapeHtml(indexLoading ? c.indexLoading : indexLoadFailed ? c.indexUnavailable : scienceCount.toLocaleString(lang === "ar" ? "ar-MA" : "fr-MA"))}</span>
             <h3>${escapeHtml(c.statScience)}</h3>
           </div>
           <div class="principle-card">
-            <span>${statsCount}</span>
+            <span>${escapeHtml(indexLoading ? c.indexLoading : indexLoadFailed ? c.indexUnavailable : statsCount.toLocaleString(lang === "ar" ? "ar-MA" : "fr-MA"))}</span>
             <h3>${escapeHtml(c.statStats)}</h3>
           </div>
           <div class="principle-card">
-            <span>${libraryCount}</span>
+            <span>${escapeHtml(indexLoading ? c.indexLoading : indexLoadFailed ? c.indexUnavailable : libraryCount.toLocaleString(lang === "ar" ? "ar-MA" : "fr-MA"))}</span>
             <h3>${escapeHtml(c.statLibrary)}</h3>
           </div>
           <div class="principle-card">
-            <span>${watchCount}</span>
+            <span>${escapeHtml(indexLoading ? c.indexLoading : indexLoadFailed ? c.indexUnavailable : watchCount.toLocaleString(lang === "ar" ? "ar-MA" : "fr-MA"))}</span>
             <h3>${escapeHtml(c.statWatch)}</h3>
           </div>
         </div>
@@ -2206,11 +2223,15 @@ function render() {
         <p>${lang === "ar" ? "اكتشف أحدث الموارد داخل فضاءات KITN." : "Quelques publications récentes, sans surcharger votre espace d'accueil."}</p>
       </div>
       <div class="home-featured-grid">
-        ${homeFeaturedItems.map((item) => `
+        ${indexLoading
+          ? `<p class="empty-results">${escapeHtml(c.indexLoading)}</p>`
+          : indexLoadFailed
+            ? `<p class="empty-results">${escapeHtml(c.indexUnavailable)}</p>`
+            : homeFeaturedItems.map((item) => `
           <article class="home-featured-card">
             <span class="mini-label">${escapeHtml([spaces.find((space) => space.id === resolveItemSpace(item))?.label, formatDocType(item.type_document) || formatPole(item.pole)].filter(Boolean).join(" · ") || (lang === "ar" ? "منشور" : "Publication"))}</span>
             <h3>${escapeHtml(item.titre_original || "")}</h3>
-            <p>${escapeHtml(String(item.resume || "").slice(0, 180))}${String(item.resume || "").length > 180 ? "…" : ""}</p>
+            ${(() => { const summary = getEditorialSummary(item, lang); return `<p>${escapeHtml(summary.text ? summary.text.slice(0, 180) + (summary.text.length > 180 ? "…" : "") : c.noAbstract)}</p>${summary.status === "original-en" ? `<small class="editorial-language-note">${lang === "ar" ? "الملخص الأصلي باللغة الإنجليزية — لم تعتمد ترجمة عربية بعد." : "Résumé original en anglais — traduction française non encore validée."}</small>` : ""}`; })()}
             <button type="button" class="link-btn" data-open-home-item="${escapeHtml(getItemKey(item))}">${lang === "ar" ? "قراءة التفاصيل" : "Lire la suite"}</button>
           </article>
         `).join("")}
@@ -2222,6 +2243,13 @@ function render() {
 
     <footer class="footer">
       <span>${escapeHtml(c.footerCopy)}</span>
+      <nav class="footer-links" aria-label="${lang === "ar" ? "روابط مؤسسية" : "Informations institutionnelles"}">
+        <a href="/a-propos.html">${lang === "ar" ? "عن KITN" : "À propos"}</a>
+        <a href="/methodologie.html">${lang === "ar" ? "المنهجية" : "Méthodologie"}</a>
+        <a href="/confidentialite.html">${lang === "ar" ? "الخصوصية" : "Confidentialité"}</a>
+        <a href="/mentions-legales.html">${lang === "ar" ? "إشعارات قانونية" : "Mentions légales"}</a>
+        <a href="/contact.html">${lang === "ar" ? "اتصل بنا" : "Contact"}</a>
+      </nav>
     </footer>
   `;
   document.body.classList.toggle("is-article-view", Boolean(activeArticleItem));
@@ -2665,14 +2693,20 @@ async function initSourceHealth() {
 }
 
 async function initIndex() {
+  indexLoading = true;
+  indexLoadFailed = false;
   try {
     const res = await fetch("/data/index/search-index.json", { cache: "no-store" });
-    if (res.ok) {
-      const data = await res.json();
-      remoteItems = Array.isArray(data?.items) ? data.items : [];
-    }
+    if (!res.ok) throw new Error(`Search index request failed: ${res.status}`);
+    const data = await res.json();
+    if (!Array.isArray(data?.items)) throw new Error("Search index payload is invalid");
+    remoteItems = data.items;
+    indexLoadFailed = false;
   } catch {
     remoteItems = [];
+    indexLoadFailed = true;
+  } finally {
+    indexLoading = false;
   }
   rebuildCombinedIndex();
   // Refresh the full portal after remote data arrives so its summary counters

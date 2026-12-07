@@ -952,7 +952,7 @@ function renderStatisticsDashboard() {
     const chartTitle = isAr ? "التطور التاريخي للمؤشر" : "Évolution historique de l'indicateur";
     return `
       <article class="stat-card">
-        <div class="stat-card-top"><span>${escapeHtml(label)}</span><span class="stat-year">${escapeHtml(String(latest?.year || "—"))}</span></div>
+        <div class="stat-card-top"><span>${escapeHtml(label)}</span><span class="stat-year">${isAr ? "الفترة المرجعية" : "Période de référence"} : ${escapeHtml(String(latest?.year || "—"))}</span></div>
         <div class="stat-value">${escapeHtml(latest ? formatStatisticValue(indicator, latest.value) : "—")}<small>${escapeHtml(unit || "")}</small></div>
         <p class="stat-description">${escapeHtml(description || "")}</p>
         ${methodologyNote ? `<p class="stat-methodology-note">${escapeHtml(methodologyNote)}</p>` : ""}

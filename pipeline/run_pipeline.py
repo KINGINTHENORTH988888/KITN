@@ -754,6 +754,7 @@ def run() -> dict:
         normalized = dict(item)
         normalized["titre_original"] = clean_text(normalized.get("titre_original"))
         normalized["resume"] = clean_text(normalized.get("resume"))
+        normalized["resume_fr"] = clean_text(normalized.get("resume_fr"))
         normalized["url_publication"] = sanitize_url(normalized.get("url_publication"))
         normalized["pdf_direct"] = sanitize_url(normalized.get("pdf_direct"))
         if not normalized.get("espace"):

@@ -342,7 +342,6 @@ jobs:
             data/index/search-index.json
             public/data/statistics.json
             public/data/regional-statistics.json
-            public/data/sources-health.json
             public/data/index/search-index.json
           if-no-files-found: warn
           retention-days: 3

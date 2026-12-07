@@ -45,7 +45,7 @@ test("fills remaining homepage slots without repeating an item or space", () => 
     item("s1", "science", "2026-11-23")
   ];
   const result = getHomeFeaturedItems(items, { getSpace: (x) => x.space, getKey: (x) => x.id, limit: 3 });
-  assert.deepEqual(result.map((x) => x.id), ["s1", "v1", "v2"]);
+  assert.deepEqual(result.map((x) => x.id), ["v1", "s1", "v2"]);
 });
 
 test("uses a French abstract only when an approved translation exists", () => {

@@ -229,6 +229,8 @@ const COPY = {
     statStats: "Chiffres & données",
     statLibrary: "Bibliothèque & rapports",
     statWatch: "Actualité & veille",
+    indexLoading: "Chargement…",
+    indexUnavailable: "Données indisponibles",
     themesEyebrow: "Les grands enjeux",
     themesTitle: "Explorer par thématique",
     themesSub: "Des sujets essentiels, organisés pour aller au-delà de l'actualité et comprendre les dynamiques de fond.",
@@ -336,6 +338,8 @@ const COPY = {
     statStats: "الأرقام والبيانات",
     statLibrary: "المكتبة والتقارير",
     statWatch: "الأخبار والرصد",
+    indexLoading: "جارٍ تحميل البيانات…",
+    indexUnavailable: "البيانات غير متاحة",
     themesEyebrow: "القضايا الكبرى",
     themesTitle: "الاستكشاف حسب المحور",
     themesSub: "مواضيع أساسية منظمة لتجاوز الأخبار اليومية وفهم الديناميات العميقة.",
@@ -545,6 +549,8 @@ let modalReturnFocus = null;
 let activeArticleId = null;
 let remoteItems = [];
 let indexItems = [];
+let indexLoading = true;
+let indexLoadFailed = false;
 let statisticsData = null;
 let regionalStatisticsData = null;
 let statisticsLoading = false;
@@ -1136,9 +1142,14 @@ function renderGlobalSearchOverview() {
     {id:"bibliotheque",label:isAr ? "المكتبة" : "Bibliothèque"},
   ];
   const visible = indexItems.filter((item) => !isFutureDate(item));
+  const countLabel = (count) => indexLoading
+    ? COPY[lang].indexLoading
+    : indexLoadFailed
+      ? COPY[lang].indexUnavailable
+      : count.toLocaleString(isAr ? "ar-MA" : "fr-MA");
   const cards = spaces.map((space) => {
     const count = visible.filter((item) => matchesSpace(item,space.id)).length;
-    return '<button type="button" class="global-search-space" data-space-id="' + space.id + '"><strong>' + count.toLocaleString(isAr ? "ar-MA" : "fr-MA") + '</strong><span>' + escapeHtml(space.label) + '</span></button>';
+    return '<button type="button" class="global-search-space" data-space-id="' + space.id + '"><strong>' + escapeHtml(countLabel(count)) + '</strong><span>' + escapeHtml(space.label) + '</span></button>';
   }).join("");
   return `<section class="global-search-overview">
     <div class="global-search-copy">
@@ -1152,7 +1163,7 @@ function renderGlobalSearchOverview() {
       <input type="search" id="search-input" placeholder="${escapeHtml(COPY[lang].searchPlaceholder)}" value="${escapeHtml(searchQuery)}" autocomplete="off" />
     </label>
     <div class="global-search-results">
-      <span class="count-badge" id="index-count">${visible.length.toLocaleString(isAr ? "ar-MA" : "fr-MA")} ${isAr ? "مادة مفهرسة" : "notices indexées"}</span>
+      <span class="count-badge" id="index-count">${escapeHtml(countLabel(visible.length))} ${isAr ? "مادة مفهرسة" : "notices indexées"}</span>
       <div id="results-grid" class="results-grid"></div>
     </div>
     <p class="global-search-note">${isAr ? "تُعرض النتائج بعد إدخال كلمات البحث. الأعداد حسب الفضاء تخص المواد المفهرسة المتاحة حالياً." : "Les résultats apparaissent après la saisie d'une requête. Les volumes par espace correspondent aux notices actuellement indexées et disponibles."}</p>
@@ -1929,23 +1940,23 @@ function render() {
 
         <div class="principles-grid">
           <div class="principle-card is-active">
-            <span>${visibleItems.length}</span>
+            <span>${escapeHtml(indexLoading ? c.indexLoading : indexLoadFailed ? c.indexUnavailable : visibleItems.length.toLocaleString(lang === "ar" ? "ar-MA" : "fr-MA"))}</span>
             <h3>${escapeHtml(c.statTotal)}</h3>
           </div>
           <div class="principle-card">
-            <span>${scienceCount}</span>
+            <span>${escapeHtml(indexLoading ? c.indexLoading : indexLoadFailed ? c.indexUnavailable : scienceCount.toLocaleString(lang === "ar" ? "ar-MA" : "fr-MA"))}</span>
             <h3>${escapeHtml(c.statScience)}</h3>
           </div>
           <div class="principle-card">
-            <span>${statsCount}</span>
+            <span>${escapeHtml(indexLoading ? c.indexLoading : indexLoadFailed ? c.indexUnavailable : statsCount.toLocaleString(lang === "ar" ? "ar-MA" : "fr-MA"))}</span>
             <h3>${escapeHtml(c.statStats)}</h3>
           </div>
           <div class="principle-card">
-            <span>${libraryCount}</span>
+            <span>${escapeHtml(indexLoading ? c.indexLoading : indexLoadFailed ? c.indexUnavailable : libraryCount.toLocaleString(lang === "ar" ? "ar-MA" : "fr-MA"))}</span>
             <h3>${escapeHtml(c.statLibrary)}</h3>
           </div>
           <div class="principle-card">
-            <span>${watchCount}</span>
+            <span>${escapeHtml(indexLoading ? c.indexLoading : indexLoadFailed ? c.indexUnavailable : watchCount.toLocaleString(lang === "ar" ? "ar-MA" : "fr-MA"))}</span>
             <h3>${escapeHtml(c.statWatch)}</h3>
           </div>
         </div>
@@ -2208,7 +2219,11 @@ function render() {
         <p>${lang === "ar" ? "اكتشف أحدث الموارد داخل فضاءات KITN." : "Quelques publications récentes, sans surcharger votre espace d'accueil."}</p>
       </div>
       <div class="home-featured-grid">
-        ${homeFeaturedItems.map((item) => `
+        ${indexLoading
+          ? `<p class="empty-results">${escapeHtml(c.indexLoading)}</p>`
+          : indexLoadFailed
+            ? `<p class="empty-results">${escapeHtml(c.indexUnavailable)}</p>`
+            : homeFeaturedItems.map((item) => `
           <article class="home-featured-card">
             <span class="mini-label">${escapeHtml([spaces.find((space) => space.id === resolveItemSpace(item))?.label, formatDocType(item.type_document) || formatPole(item.pole)].filter(Boolean).join(" · ") || (lang === "ar" ? "منشور" : "Publication"))}</span>
             <h3>${escapeHtml(item.titre_original || "")}</h3>
@@ -2674,14 +2689,20 @@ async function initSourceHealth() {
 }
 
 async function initIndex() {
+  indexLoading = true;
+  indexLoadFailed = false;
   try {
     const res = await fetch("/data/index/search-index.json", { cache: "no-store" });
-    if (res.ok) {
-      const data = await res.json();
-      remoteItems = Array.isArray(data?.items) ? data.items : [];
-    }
+    if (!res.ok) throw new Error(`Search index request failed: ${res.status}`);
+    const data = await res.json();
+    if (!Array.isArray(data?.items)) throw new Error("Search index payload is invalid");
+    remoteItems = data.items;
+    indexLoadFailed = false;
   } catch {
     remoteItems = [];
+    indexLoadFailed = true;
+  } finally {
+    indexLoading = false;
   }
   rebuildCombinedIndex();
   // Refresh the full portal after remote data arrives so its summary counters

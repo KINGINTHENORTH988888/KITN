@@ -743,6 +743,7 @@ test("production Vite public directory contains canonical SEO files and legacy r
 test("Arabic entry route initializes and preserves the selected language", () => {
   assert.ok(source.includes("function getInitialLanguage()"));
   assert.ok(source.includes('new URLSearchParams(window.location.search).get("lang")'));
+  assert.ok(source.includes('localStorage.setItem("kitn_language", "ar")'));
   assert.ok(source.includes('localStorage.getItem("kitn_language") === "ar"'));
   const handler = source.slice(source.indexOf('document.getElementById("lang-toggle")'), source.indexOf('document.getElementById("menu-toggle")'));
   assert.ok(handler.includes('localStorage.setItem("kitn_language", "ar")'));

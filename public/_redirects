@@ -5,14 +5,3 @@
 /academy/ /bibliotheque 301
 /ar /?lang=ar 302
 /ar/ /?lang=ar 302
-/data/sources-health.json /404.html 404
-# Explicit SPA rewrites keep the five public application routes available with a custom 404 page.
-/veille /index.html 200
-/veille/ /index.html 200
-/maroc-en-chiffres /index.html 200
-/maroc-en-chiffres/ /index.html 200
-/etudes-recherche /index.html 200
-/etudes-recherche/ /index.html 200
-/bibliotheque /index.html 200
-/bibliotheque/ /index.html 200
-/publication/* /index.html 200

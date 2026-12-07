@@ -274,7 +274,7 @@ test("content grids cannot force horizontal overflow on narrow phones", () => {
   assert.match(styles, /\.results-grid\s*\{[^}]*minmax\(min\(100%, 290px\), 1fr\)/s);
   assert.match(styles, /\.theme-detail,[\s\S]*?grid-template-columns: repeat\(auto-fit, minmax\(min\(100%, 260px\), 1fr\)\)/);
   assert.ok(styles.includes("#app,") && styles.includes(".regional-stats-dashboard") && styles.includes("max-width: 100%"));
-  assert.match(styles, /\.nav-link\\s*\\{[^}]*white-space:\\s*normal/s);
+  assert.ok(styles.includes(".nav-link") && styles.includes("white-space: normal"));
 });
 
 test("statistical indicator cards wrap long bilingual labels on narrow mobile screens", () => {

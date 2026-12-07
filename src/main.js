@@ -276,7 +276,6 @@ const COPY = {
     labelStatus: "Statut éditorial",
     labelType: "Type de document",
     labelDocLang: "Langue",
-    labelScore: "Score",
     labelDoi: "DOI",
     labelAnalysis: "Analyse stratégique",
     labelAbstract: "Résumé",
@@ -1369,7 +1368,6 @@ function renderModal() {
         <div><dt>${escapeHtml(c.labelPole)}</dt><dd>${escapeHtml(formatPole(item.pole) || "—")}</dd></div>
         <div><dt>${escapeHtml(c.labelStatus)}</dt><dd>${escapeHtml(statusLabel)}</dd></div>
         ${item.langue_originale ? `<div><dt>${escapeHtml(c.labelDocLang)}</dt><dd>${escapeHtml(formatDocLang(item.langue_originale))}</dd></div>` : ""}
-        ${typeof item.score_pertinence === "number" ? `<div><dt>${escapeHtml(c.labelScore)}</dt><dd>${escapeHtml(String(item.score_pertinence))}</dd></div>` : ""}
         ${item.doi ? `<div><dt>${escapeHtml(c.labelDoi)}</dt><dd>${doiUrl ? `<a href="${escapeHtml(doiUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.doi)}</a>` : escapeHtml(item.doi)} ${item.doi_statut === "invalide" ? `<span class="flag-warn">${lang === "ar" ? "معرّف غير صالح — للتحقق" : "Identifiant invalide — à vérifier"}</span>` : ""}</dd></div>` : ""}
         ${keywordsText ? `<div><dt>${escapeHtml(c.labelKeywords)}</dt><dd>${escapeHtml(keywordsText)}</dd></div>` : ""}
       </dl>

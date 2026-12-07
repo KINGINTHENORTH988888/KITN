@@ -781,7 +781,7 @@ test("public source health warnings never display raw internal error details", (
   const start = source.indexOf("function renderWatchDashboard()");
   const end = source.indexOf("\nfunction ", start + 1);
   const renderer = source.slice(start, end);
-  assert.equal(renderer.includes("String(source.error || source.message ||").trim()), false);
+  assert.equal(renderer.includes("String(source.error || source.message ||")), false);
   assert.ok(renderer.includes("Cette source n’a pas pu être actualisée lors du dernier cycle."));
   assert.ok(renderer.includes("La collecte a produit un résultat partiel."));
 });

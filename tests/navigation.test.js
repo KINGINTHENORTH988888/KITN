@@ -728,7 +728,9 @@ test("public render failures never expose internal diagnostics", () => {
 
 test("production Vite public directory contains canonical SEO files and legacy redirects", () => {
   assert.ok(productionRedirectsSource.includes("/concours-opportunites /veille 301"));
+  assert.ok(productionRedirectsSource.includes("/concours-opportunites/ /veille 301"));
   assert.ok(productionRedirectsSource.includes("/academy /bibliotheque 301"));
+  assert.ok(productionRedirectsSource.includes("/academy/ /bibliotheque 301"));
   assert.ok(productionRedirectsSource.includes("/ar /?lang=ar 302"));
   assert.ok(productionRedirectsSource.includes("/ar/ /?lang=ar 302"));
   assert.ok(robotsSource.includes("User-agent: *"));

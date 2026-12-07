@@ -1133,7 +1133,23 @@ function renderGlobalSearchOverview() {
     const count = visible.filter((item) => matchesSpace(item,space.id)).length;
     return '<button type="button" class="global-search-space" data-space-id="' + space.id + '"><strong>' + count.toLocaleString(isAr ? "ar-MA" : "fr-MA") + '</strong><span>' + escapeHtml(space.label) + '</span></button>';
   }).join("");
-  return '<section class="global-search-overview"><div class="global-search-copy"><span class="mini-label">' + (isAr ? "بحث موحد" : "EXPLORATION TRANSVERSALE") + '</span><h3>' + (isAr ? "ابحث عبر جميع مجالات KITN" : "Une recherche à travers tout KITN") + '</h3><p>' + (isAr ? "ابحث في العناوين والملخصات والمؤلفين والمؤسسات والكلمات المفتاحية والمراجع. يمكنك تضييق النتائج حسب المجال." : "Interrogez les titres, résumés, auteurs, institutions, mots-clés et références, puis affinez par espace.") + '</p></div><div class="global-search-spaces">' + cards + '</div><p class="global-search-note">' + (isAr ? "الأعداد تخص المواد المفهرسة والمتاحة حالياً، قبل تطبيق كلمات البحث." : "Volumes des notices actuellement indexées et non exclues, avant application de votre recherche.") + '</p></section>';
+  return `<section class="global-search-overview">
+    <div class="global-search-copy">
+      <span class="mini-label">${isAr ? "بحث موحد" : "EXPLORATION TRANSVERSALE"}</span>
+      <h3>${isAr ? "ابحث عبر جميع مجالات KITN" : "Une recherche à travers tout KITN"}</h3>
+      <p>${isAr ? "ابحث في العناوين والملخصات والمؤلفين والمؤسسات والكلمات المفتاحية والمراجع، ثم انتقل إلى الفضاء المناسب." : "Interrogez les titres, résumés, auteurs, institutions, mots-clés, références et indicateurs statistiques depuis un seul champ."}</p>
+    </div>
+    <div class="global-search-spaces">${cards}</div>
+    <label class="global-search-input">
+      <span>${isAr ? "البحث في جميع محتويات KITN" : "Rechercher dans toutes les ressources KITN"}</span>
+      <input type="search" id="search-input" placeholder="${escapeHtml(COPY[lang].searchPlaceholder)}" value="${escapeHtml(searchQuery)}" autocomplete="off" />
+    </label>
+    <div class="global-search-results">
+      <span class="count-badge" id="index-count">${visible.length.toLocaleString(isAr ? "ar-MA" : "fr-MA")} ${isAr ? "مادة مفهرسة" : "notices indexées"}</span>
+      <div id="results-grid" class="results-grid"></div>
+    </div>
+    <p class="global-search-note">${isAr ? "تُعرض النتائج بعد إدخال كلمات البحث. الأعداد حسب الفضاء تخص المواد المفهرسة المتاحة حالياً." : "Les résultats apparaissent après la saisie d'une requête. Les volumes par espace correspondent aux notices actuellement indexées et disponibles."}</p>
+  </section>`;
 }
 function renderWatchDashboard() {
   const isAr = lang === "ar";
@@ -1505,6 +1521,19 @@ function renderResults() {
       poleBanner.innerHTML = "";
     }
     container.innerHTML = "";
+    return;
+  }
+
+  if (activeSpace === "all" && !searchQuery.trim()) {
+    const visibleCount = indexItems.filter((item) => !isFutureDate(item)).length;
+    countBadge.textContent = lang === "ar"
+      ? `${visibleCount.toLocaleString("ar-MA")} مادة مفهرسة`
+      : `${visibleCount.toLocaleString("fr-MA")} notices indexées`;
+    container.innerHTML = `<p class="empty-results">${escapeHtml(lang === "ar" ? "اكتب كلمة أو عبارة لعرض النتائج من جميع فضاءات KITN." : "Saisissez un mot ou une expression pour afficher les résultats de tous les espaces KITN.")}</p>`;
+    if (poleBanner) {
+      poleBanner.style.display = "none";
+      poleBanner.innerHTML = "";
+    }
     return;
   }
 
@@ -2008,7 +2037,6 @@ function render() {
       </div>
 
       ${activeSpace === "chiffres" ? renderSectionSafely("statistics", renderStatisticsDashboard) : ""}
-      ${activeSpace === "all" ? renderSectionSafely("global-search", renderGlobalSearchOverview) : ""}
       ${activeSpace === "bibliotheque" ? renderSectionSafely("library", renderLibraryDirectory) : ""}
       ${activeSpace === "veille" ? renderSectionSafely("watch", renderWatchDashboard) : ""}
 
@@ -2162,6 +2190,7 @@ function render() {
       <div id="results-grid" class="results-grid"></div>
     </section>
     ` : `
+    ${renderSectionSafely("global-search", renderGlobalSearchOverview)}
     <section class="section home-discovery">
       <div class="section-head">
         <div><span class="eyebrow">${lang === "ar" ? "آخر المستجدات" : "À LA UNE"}</span><h2>${lang === "ar" ? "مختارات من الرصد" : "Une sélection pour commencer"}</h2></div>

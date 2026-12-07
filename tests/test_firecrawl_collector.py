@@ -69,6 +69,41 @@ class TestFirecrawlCollector(unittest.TestCase):
         self.assertEqual(len(items), 1)
         self.assertEqual(items[0]["title"], "Rapport sur l'emploi au Maroc")
 
+    def test_rejects_nested_image_alt_text_and_image_asset_links(self):
+        markdown = """
+[![Photo illustrative du rapport annuel](https://www.cese.ma/wp-content/uploads/photo.jpg)](https://www.cese.ma/avis/rapport-annuel/)
+[Image: couverture du rapport](https://www.cese.ma/images/couverture.png)
+[Rapport annuel 2025](https://www.cese.ma/avis/rapport-annuel/)
+"""
+        with patch.dict(os.environ, {"FIRECRAWL_API_KEY": "key"}), patch(
+            "pipeline.firecrawl_collector._firecrawl_scrape_markdown",
+            return_value=markdown,
+        ):
+            items = collect_firecrawl_pages(self.source)
+
+        self.assertEqual(len(items), 1)
+        self.assertEqual(items[0]["title"], "Rapport annuel 2025")
+        self.assertFalse(items[0]["title"].startswith("!["))
+
+    def test_deduplicates_canonical_urls_and_title_variants_across_pages(self):
+        self.source["listing_urls"] = [
+            "https://www.cese.ma/avis-et-rapports",
+            "https://www.cese.ma/actualites",
+        ]
+        first_page = "[Rapport annuel 2025](https://www.cese.ma/publications/rapport-annuel-2025/)"
+        second_page = """
+[Rapport annuel 2025](https://www.cese.ma/publications/rapport-annuel-2025)
+[Rapport annuel 2025](https://www.cese.ma/publications/rapport-annuel-2025/?utm_source=newsletter)
+"""
+        with patch.dict(os.environ, {"FIRECRAWL_API_KEY": "key"}), patch(
+            "pipeline.firecrawl_collector._firecrawl_scrape_markdown",
+            side_effect=[first_page, second_page],
+        ):
+            items = collect_firecrawl_pages(self.source)
+
+        self.assertEqual(len(items), 1)
+        self.assertEqual(items[0]["url"], "https://www.cese.ma/publications/rapport-annuel-2025")
+
     def test_uses_configured_secret_name_and_multiple_listing_pages(self):
         self.source["api_key_env"] = "KITN_TEST_FIRECRAWL_KEY"
         self.source["listing_urls"] = [

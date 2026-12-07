@@ -177,11 +177,6 @@ const DOC_TYPES = {
   }
 };
 
-const CONFIDENCE_LABELS = {
-  fr: { eleve: "Élevée", moyen: "Moyenne", faible: "Faible" },
-  ar: { eleve: "مرتفعة", moyen: "متوسطة", faible: "ضعيفة" }
-};
-
 const LANG_LABELS = {
   fr: { fr: "Français", ar: "Arabe", en: "Anglais" },
   ar: { fr: "الفرنسية", ar: "العربية", en: "الإنجليزية" }
@@ -245,7 +240,6 @@ const COPY = {
     dateFromLabel: "Du",
     dateToLabel: "Au",
     allTypes: "Tous les types",
-    allConfidence: "Toutes confiances",
     allDocLangs: "Toutes langues",
     sortNewest: "Date : plus récent",
     sortOldest: "Date : plus ancien",
@@ -352,7 +346,6 @@ const COPY = {
     dateFromLabel: "من",
     dateToLabel: "إلى",
     allTypes: "كل الأنواع",
-    allConfidence: "كل مستويات الموثوقية",
     allDocLangs: "كل اللغات",
     sortNewest: "التاريخ: الأحدث",
     sortOldest: "التاريخ: الأقدم",
@@ -610,10 +603,6 @@ function formatDocType(type) {
   return DOC_TYPES[lang]?.[type] || type;
 }
 
-function formatConfidence(conf) {
-  if (!conf) return "";
-  return CONFIDENCE_LABELS[lang]?.[conf] || conf;
-}
 
 function formatDocLang(code) {
   if (!code) return "";

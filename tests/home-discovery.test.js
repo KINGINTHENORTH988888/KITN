@@ -57,6 +57,20 @@ test("uses a French abstract only when an approved translation exists", () => {
   });
 });
 
+test("does not display a French summary as an Arabic translation", () => {
+  assert.deepEqual(getEditorialSummary({
+    langue_originale: "en",
+    resume: "Original English abstract",
+    resume_fr: "Résumé français"
+  }, "ar"), { text: "Original English abstract", status: "original-en" });
+  assert.deepEqual(getEditorialSummary({
+    langue_originale: "en",
+    resume: "Original English abstract",
+    resume_fr: "Résumé français",
+    resume_ar: "ملخص عربي"
+  }, "ar"), { text: "ملخص عربي", status: "translated" });
+});
+
 test("returns an explicit missing-summary state instead of fabricated prose", () => {
   assert.deepEqual(getEditorialSummary({ langue_originale: "en", resume: "" }), { text: "", status: "missing" });
 });

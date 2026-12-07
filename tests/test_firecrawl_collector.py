@@ -102,7 +102,7 @@ class TestFirecrawlCollector(unittest.TestCase):
             items = collect_firecrawl_pages(self.source)
 
         self.assertEqual(len(items), 1)
-        self.assertEqual(items[0]["url"], "https://www.cese.ma/publications/rapport-annuel-2025")
+        self.assertEqual(items[0]["url"], "https://www.cese.ma/publications/rapport-annuel-2025/")
 
     def test_uses_configured_secret_name_and_multiple_listing_pages(self):
         self.source["api_key_env"] = "KITN_TEST_FIRECRAWL_KEY"

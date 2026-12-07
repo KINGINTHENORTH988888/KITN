@@ -30,13 +30,14 @@ class TestPipelineProcessors(unittest.TestCase):
             "indicator_code": "BAM_MONIA_RATE",
             "history": [
                 {"year": str(year), "value": 1.0}
-                for year in range(1000, 2000)
+                for offset in range(1000)
+                for year in [f"{1900 + offset // 12:04d}-{offset % 12 + 1:02d}"]
             ],
         }
         incoming = {
             "id": "BAM_MONIA_RATE",
             "indicator_code": "BAM_MONIA_RATE",
-            "history": [{"year": "2000", "value": 2.0}],
+            "history": [{"year": "1983-05", "value": 2.0}],
         }
 
         merged = _merge_statistics_series(
@@ -44,7 +45,7 @@ class TestPipelineProcessors(unittest.TestCase):
         )
 
         self.assertEqual(len(merged["history"]), 1001)
-        self.assertEqual(merged["history"][0]["year"], "1000")
+        self.assertEqual(merged["history"][0]["year"], "1900-01")
         self.assertEqual(merged["history"][-1], {"year": "2000", "value": 2.0})
         self.assertEqual(merged["latest"], merged["history"][-1])
         self.assertEqual(merged["previous"], merged["history"][-2])

@@ -447,11 +447,10 @@ test("homepage and dedicated spaces do not inject repeated tourism videos", () =
   assert.doesNotMatch(styles, /\.home-video-grid|\.home-video-frame/);
 });
 
-test("homepage photo overlay and navigation diagnostics remain explicit", () => {
+test("homepage photo overlay remains explicit and public errors hide technical diagnostics", () => {
   assert.match(styles, /\.hero-art::after\s*\{/);
   assert.match(styles, /rgba\(4,17,13,\.92\)/);
-  assert.match(source, /notice\.dataset\.errorName/);
-  assert.match(source, /notice\.dataset\.errorMessage/);
+  assert.doesNotMatch(source, /notice\.dataset\.errorName|notice\.dataset\.errorMessage/);
   assert.match(styles, /\.render-fallback\s*\{/);
 });
 
@@ -472,18 +471,10 @@ test("dedicated spaces use immersive image covers with localized titles and cred
   assert.match(source, /id="index-count"/);
 });
 
-test("navigation failures expose the exact render phase for diagnosis", () => {
-  for (const stage of [
-    "render:state",
-    "render:derived-data",
-    "render:template",
-    "render:dom-ready",
-    "render:results",
-    "render:modal",
-    "render:statistics-init"
-  ]) assert.ok(source.includes('window.__KITN_RENDER_STAGE = "' + stage + '"'), stage);
-  assert.match(source, /notice\.dataset\.renderStage/);
-  assert.match(source, /notice\.dataset\.errorMessage/);
+test("render failures keep technical phases private", () => {
+  assert.doesNotMatch(source, /window\.__KITN_RENDER_STAGE|notice\.dataset\.renderStage/);
+  assert.match(source, /KITN history navigation render failed:/);
+  assert.match(source, /KITN asynchronous render failed/);
 });
 
 test("navigation diagnostics wrap safely on narrow screens", () => {
@@ -493,19 +484,16 @@ test("navigation diagnostics wrap safely on narrow screens", () => {
   assert.match(block, /line-height:\s*1\.55/);
 });
 
-test("navigation failures expose actionable error name, message and render stage", () => {
-  assert.ok((source.match(/notice\.dataset\.diagnostic = diagnostic/g) || []).length >= 2);
-  assert.match(source, /Diagnostic : " \+ diagnostic/);
-  assert.match(source, /data-error-name|notice\.dataset\.errorName/);
-  assert.match(source, /notice\.dataset\.renderStage/);
+test("navigation failures show safe public messages without internal diagnostics", () => {
+  assert.doesNotMatch(source, /notice\.dataset\.diagnostic|Diagnostic : " \+ diagnostic|data-error-name|notice\.dataset\.errorName/);
+  assert.match(source, /Impossible d'afficher cet espace\. Réessayez dans un instant\./);
 });
 
-test("asynchronous data loaders surface rerender exceptions instead of leaking rejected promises", () => {
+test("asynchronous data loaders keep error details in logs, not in the public interface", () => {
   assert.match(source, /function renderSafelyAfterAsync\(context\)/);
-  assert.match(source, /notice\.dataset\.asyncRenderContext/);
-  assert.match(source, /notice\.dataset\.diagnostic = diagnostic/);
-  assert.match(source, /Diagnostic : " \+ diagnostic/);
-  assert.match(source, /String\(context \|\| "unknown"\)/);
+  assert.doesNotMatch(source, /notice\.dataset\.asyncRenderContext|notice\.dataset\.diagnostic/);
+  assert.doesNotMatch(source, /Diagnostic : " \+ diagnostic/);
+  assert.match(source, /KITN asynchronous render failed/);
   for (const context of [
     "statistics-loading",
     "statistics-loaded",
@@ -514,7 +502,6 @@ test("asynchronous data loaders surface rerender exceptions instead of leaking r
     "source-health-loaded",
     "search-index-loaded"
   ]) assert.ok(source.includes('renderSafelyAfterAsync("' + context + '")'), context);
-  assert.match(source, /KITN asynchronous render failed/);
 });
 
 test("dedicated space renderers are isolated so a component failure cannot blank navigation", () => {

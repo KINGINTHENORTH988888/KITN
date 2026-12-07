@@ -274,14 +274,10 @@ test("content grids cannot force horizontal overflow on narrow phones", () => {
   assert.match(styles, /\.theme-detail,[\s\S]*?grid-template-columns: repeat\(auto-fit, minmax\(min\(100%, 260px\), 1fr\)\)/);
 });
 
-test("monitoring dashboard summarizes source failures without exposing raw diagnostics", () => {
-  assert.match(source, /sourceAttentionItems = enabledSources\.filter/);
-  assert.match(source, /source\.source_name \|\| source\.source_id/);
-  assert.doesNotMatch(source, /source\.error \|\| source\.message/);
-  assert.match(source, /Cette source n’a pas pu être actualisée lors du dernier cycle\./);
-  assert.match(source, /watch-source-issues/);
-  assert.match(styles, /\.watch-source-issue\.is-error/);
-  assert.match(styles, /\.watch-source-issue-heading/);
+test("monitoring dashboard keeps the public veille page focused on editorial navigation", () => {
+  assert.match(source, /function renderWatchDashboard\(\)/);
+  assert.match(source, /watch-topic-grid/);
+  assert.doesNotMatch(source, /sourceAttentionItems|watch-source-issues|sources-health\.json/);
 });
 
 test("homepage space cards explain the purpose of all five spaces in French and Arabic", () => {
@@ -478,7 +474,6 @@ test("asynchronous data loaders keep error details in logs, not in the public in
     "statistics-loaded",
     "regional-statistics-loading",
     "regional-statistics-loaded",
-    "source-health-loaded",
     "search-index-loaded"
   ]) assert.ok(source.includes('renderSafelyAfterAsync("' + context + '")'), context);
 });

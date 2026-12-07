@@ -46,7 +46,7 @@ class TestPipelineProcessors(unittest.TestCase):
 
         self.assertEqual(len(merged["history"]), 1001)
         self.assertEqual(merged["history"][0]["year"], "1900-01")
-        self.assertEqual(merged["history"][-1], {"year": "2000", "value": 2.0})
+        self.assertEqual(merged["history"][-1], {"year": "1983-05", "value": 2.0})
         self.assertEqual(merged["latest"], merged["history"][-1])
         self.assertEqual(merged["previous"], merged["history"][-2])
 

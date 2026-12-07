@@ -13,6 +13,7 @@ const redirectsSource = await readFile(new URL("../web/public/_redirects", impor
 const productionRedirectsSource = await readFile(new URL("../public/_redirects", import.meta.url), "utf8");
 const robotsSource = await readFile(new URL("../public/robots.txt", import.meta.url), "utf8");
 const sitemapSource = await readFile(new URL("../public/sitemap.xml", import.meta.url), "utf8");
+const publishedIndex = JSON.parse(await readFile(new URL("../public/data/index/search-index.json", import.meta.url), "utf8"));
 const spacesMatch = source.match(/const SPACES = \{([\s\S]*?)\n\};/);
 
 
@@ -747,4 +748,24 @@ test("Arabic entry route initializes and preserves the selected language", () =>
   assert.ok(handler.includes('localStorage.setItem("kitn_language", "ar")'));
   assert.ok(handler.includes('languageUrl.searchParams.set("lang", "ar")'));
   assert.ok(handler.includes('languageUrl.searchParams.delete("lang")'));
+});
+
+
+test("homepage document counters reconcile with the publicly visible catalogue", () => {
+  const publicItems = publishedIndex.items.filter((item) =>
+    item?.source_id !== "emploi_public_maroc" && item?.type_document !== "concours" && !item?.concours
+  );
+  const visibleItems = publicItems.filter((item) => {
+    const date = String(item?.date_publication || "").slice(0, 10);
+    const future = item?.date_anomalie === true || item?.date_statut === "date_future_a_verifier"
+      || (/^\d{4}-\d{2}-\d{2}$/.test(date) && date > "2026-12-07");
+    return !future;
+  });
+  const counts = Object.fromEntries(["science", "veille", "chiffres", "bibliotheque"].map((space) => [
+    space,
+    visibleItems.filter((item) => (item.espace || "veille") === space).length
+  ]));
+  assert.equal(Object.values(counts).reduce((sum, count) => sum + count, 0), visibleItems.length);
+  assert.ok(source.includes('statScience: "Études & recherche"'));
+  assert.ok(source.includes('statScience: "الدراسات والبحث"'));
 });

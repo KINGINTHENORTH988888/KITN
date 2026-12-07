@@ -2225,8 +2225,8 @@ function render() {
     <footer class="footer">
       <span>${escapeHtml(c.footerCopy)}</span>
       <nav class="footer-links" aria-label="${lang === "ar" ? "روابط مؤسسية" : "Informations institutionnelles"}">
-        <a href="#method">${lang === "ar" ? "المنهجية" : "Méthodologie"}</a>
-        <a href="#main-content">${lang === "ar" ? "عن KITN" : "À propos de KITN"}</a>
+        <a href="/#method">${lang === "ar" ? "المنهجية" : "Méthodologie"}</a>
+        <a href="/">${lang === "ar" ? "الرئيسية" : "Accueil"}</a>
       </nav>
     </footer>
   `;

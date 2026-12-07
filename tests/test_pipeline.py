@@ -20,10 +20,35 @@ from pipeline.processors import (
     validate_publication_date,
 )
 pipeline_runner = importlib.import_module("pipeline.run_pipeline")
-from pipeline.run_pipeline import _content_fingerprint, _doi_key, _merge_preserving_rich_fields, _statistics_warning_stage, run
+from pipeline.run_pipeline import _content_fingerprint, _doi_key, _merge_preserving_rich_fields, _merge_statistics_series, _statistics_warning_stage, run
 
 
 class TestPipelineProcessors(unittest.TestCase):
+    def test_statistics_merge_preserves_history_beyond_one_thousand_observations(self):
+        existing = {
+            "id": "BAM_MONIA_RATE",
+            "indicator_code": "BAM_MONIA_RATE",
+            "history": [
+                {"year": str(year), "value": 1.0}
+                for year in range(1000, 2000)
+            ],
+        }
+        incoming = {
+            "id": "BAM_MONIA_RATE",
+            "indicator_code": "BAM_MONIA_RATE",
+            "history": [{"year": "2000", "value": 2.0}],
+        }
+
+        merged = _merge_statistics_series(
+            existing, incoming, "2026-12-07T12:00:00Z"
+        )
+
+        self.assertEqual(len(merged["history"]), 1001)
+        self.assertEqual(merged["history"][0]["year"], "1000")
+        self.assertEqual(merged["history"][-1], {"year": "2000", "value": 2.0})
+        self.assertEqual(merged["latest"], merged["history"][-1])
+        self.assertEqual(merged["previous"], merged["history"][-2])
+
     def test_statistics_warning_stage_distinguishes_zero_from_partial_series(self):
         self.assertEqual(_statistics_warning_stage(0), "collecte_statistique_sans_serie")
         self.assertEqual(_statistics_warning_stage(1), "collecte_statistique_partielle")

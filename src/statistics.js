@@ -240,6 +240,12 @@ export function getCoreStatistics(indicators) {
 }
 
 
+export function getStatisticFreshnessNote(indicator, language = "fr") {
+  if (indicator?.collection_status !== "carried_forward" || indicator?.last_successful_collection_at) return "";
+  return language === "ar"
+    ? "تم الاحتفاظ بآخر قيمة متاحة؛ لم تُحدّث السلسلة في آخر عملية جمع."
+    : "Dernière valeur connue conservée : la série n’a pas été actualisée lors de la dernière collecte.";
+}
 export function getStatisticComparisonLabel(indicator, language = "fr") {
   const explicit = language === "ar"
     ? indicator?.comparison_label_ar

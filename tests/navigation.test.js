@@ -265,6 +265,35 @@ test("mobile top-level category buttons navigate immediately and submenus have s
   assert.match(source, /data-submenu-toggle/);
 });
 
+test("primary navigation announces the current page without mislabeling article detail as home", () => {
+  assert.match(source, /data-space-id="all" \$\{activeSpace === "all" && !activeArticleItem \? 'aria-current="page"' : ""\}/);
+  assert.match(source, /data-space-id="bibliotheque" \$\{activeSpace === "bibliotheque" \? 'aria-current="page"' : ""\}/);
+  assert.doesNotMatch(source, /data-space-id="(?:chiffres|veille|science)" aria-haspopup="true"/);
+  assert.match(source, /class="nav-submenu-toggle"[^>]*aria-expanded="\$\{mobileOpenSubmenu === "chiffres"\}" aria-controls="nav-submenu-chiffres"/);
+});
+
+test("Escape closes the mobile menu after its submenu has already been dismissed", () => {
+  assert.match(source, /if \(focusedGroup && mobileOpenSubmenu\) \{/);
+  assert.match(source, /if \(mobileMenuOpen\) \{[\s\S]*?mobileMenuOpen = false/);
+  assert.match(source, /mobileOpenSubmenu = ""\;[\s\S]*?document\.getElementById\("menu-toggle"\)\?\.focus\(\)/);
+});
+
+test("outside-click dismissal closes navigation without rebuilding or losing the clicked page control", () => {
+  const start = source.indexOf("// Dismiss the compact navigation");
+  const end = source.indexOf("render();", start);
+  const handler = source.slice(start, end);
+  assert.ok(start >= 0 && end > start);
+  assert.match(handler, /classList\.remove\("is-open"\)/);
+  assert.match(handler, /setAttribute\("aria-expanded", "false"\)/);
+  assert.doesNotMatch(handler, /render\(\)/);
+});
+test("navigation supports Escape dismissal with focus restoration and outside-click dismissal", () => {
+  assert.match(source, /document\.addEventListener\("keydown", \(event\) => \{[\s\S]*?event\.key !== "Escape"/);
+  assert.match(source, /document\.querySelector\('#main-nav \.nav-parent\[data-space-id="/);
+  assert.match(source, /document\.getElementById\("menu-toggle"\)\?\.focus\(\)/);
+  assert.match(source, /document\.addEventListener\("click", \(event\) => \{[\s\S]*?event\.target\?\.closest\?\.\("\.topbar"\)/);
+});
+
 test("mobile submenus stay collapsed until their parent is opened", () => {
   assert.ok(styles.includes(".nav-group:not(.is-open) .nav-dropdown { display: none; }"));
   assert.ok(styles.includes(".nav-group.is-open .nav-dropdown { display: grid; }"));

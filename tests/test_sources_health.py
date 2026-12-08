@@ -205,38 +205,21 @@ class TestSourceHealthCoverage(unittest.TestCase):
         )
         self.assertEqual(result["aggregate_count_mismatches"], ["total_fetched"])
 
-    def test_internal_health_snapshot_is_not_published_as_a_public_asset(self):
-        from pathlib import Path
-
+    def test_source_health_diagnostics_are_generated_internally_and_not_committed_or_published(self):
         root = Path(__file__).resolve().parents[1]
-        self.assertTrue((root / "data" / "sources-health.json").is_file())
+        gitignore = (root / ".gitignore").read_text(encoding="utf-8")
+        pipeline = (root / "pipeline" / "run_pipeline.py").read_text(encoding="utf-8")
+
+        self.assertIn("data/sources-health.json", gitignore.splitlines())
+        self.assertFalse((root / "data" / "sources-health.json").exists())
         self.assertFalse((root / "public" / "data" / "sources-health.json").exists())
+        self.assertIn("SOURCES_HEALTH_FILE.write_text", pipeline)
 
-    def test_repository_snapshot_declared_count_matches_report_rows(self):
-        import json
-        from pathlib import Path
-
+    def test_source_health_report_is_not_committed_as_a_stale_repository_snapshot(self):
         root = Path(__file__).resolve().parents[1]
         sources = json.loads((root / "data" / "sources.json").read_text(encoding="utf-8"))
-        report = json.loads((root / "data" / "sources-health.json").read_text(encoding="utf-8"))
-        result = compare_source_health(sources, report)
-
-        self.assertEqual(report["active_sources"], 20)
-        self.assertEqual(report["active_sources"], len(report["sources"]))
-        self.assertNotIn("hespress_ar", {row["source_id"] for row in report["sources"]})
+        self.assertFalse((root / "data" / "sources-health.json").exists())
         self.assertFalse(next(source for source in sources if source["id"] == "hespress_ar")["enabled"])
-        self.assertTrue(result["declared_count_matches"])
-        self.assertEqual(result["missing_source_ids"], [])
-        self.assertEqual(result["unexpected_source_ids"], [])
-        self.assertTrue(result["coverage_complete"])
-        self.assertEqual(
-            report["total_fetched"],
-            sum(row["fetched"] for row in report["sources"]),
-        )
-        self.assertEqual(
-            report["total_accepted"],
-            sum(row["accepted"] for row in report["sources"]),
-        )
 
     def test_rejects_non_string_source_identifiers(self):
         result = compare_source_health(

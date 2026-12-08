@@ -22,16 +22,16 @@ test("competition monitoring is retired from public navigation and active indexi
   assert.match(source, /item\?\.source_id === "emploi_public_maroc".*?item\?\.concours/);
   assert.doesNotMatch(astroLayoutSource, /concours-opportunites|navAcademy/);
   assert.match(redirectsSource, /^\/concours-opportunites \/veille 301$/m);
-  assert.match(redirectsSource, /^\/academy \/bibliotheque 301$/m);
+  assert.doesNotMatch(redirectsSource, /^\/academy \/bibliotheque 301$/m);
 });
 
-test("public navigation exposes exactly five spaces in French and Arabic", () => {
+test("public navigation exposes exactly six spaces in French and Arabic", () => {
   assert.ok(spacesMatch, "SPACES configuration must exist");
   const spaces = spacesMatch[1];
   const french = spaces.match(/fr:\s*\[([\s\S]*?)\],\s*ar:/)?.[1] || "";
   const arabic = spaces.match(/ar:\s*\[([\s\S]*?)\]\s*$/)?.[1] || "";
-  assert.equal((french.match(/\{ id:/g) || []).length, 5);
-  assert.equal((arabic.match(/\{ id:/g) || []).length, 5);
+  assert.equal((french.match(/\{ id:/g) || []).length, 6);
+  assert.equal((arabic.match(/\{ id:/g) || []).length, 6);
 });
 
 test("administration and local contribution tools are not public navigation spaces", () => {
@@ -43,11 +43,11 @@ test("legacy contribution-space sessions fall back to the public portal", () => 
   assert.match(source, /if \(activeSpace === "contribuer"\) activeSpace = "all";/);
 });
 
-test("header exposes the four dedicated spaces and useful dropdown shortcuts", () => {
+test("header exposes the dedicated spaces and useful dropdown shortcuts", () => {
   assert.match(source, /data-space-id="chiffres"/);
   assert.match(source, /data-space-id="veille"/);
   assert.match(source, /data-space-id="science"/);
-  assert.match(source, /data-space-id="bibliotheque"/);
+  assert.match(source, /data-space-id="bibliotheque"/);\n  assert.match(source, /data-space-id="academy"/);
   assert.match(source, /data-stat-view-shortcut="regional"/);
   assert.match(source, /data-pole-shortcut="institutions_gouvernance"/);
 });
@@ -62,7 +62,7 @@ test("homepage keeps the full research index out of the landing view and no long
 test("dedicated spaces have clean URLs and browser history navigation", () => {
   assert.ok(source.includes('chiffres: "/maroc-en-chiffres"'));
   assert.ok(source.includes('science: "/etudes-recherche"'));
-  assert.ok(source.includes('bibliotheque: "/bibliotheque"'));
+  assert.ok(source.includes('bibliotheque: "/bibliotheque"'));\n  assert.ok(source.includes('academy: "/academy"'));
   assert.match(source, /window\.history\.pushState/);
   assert.match(source, /window\.addEventListener\("popstate"/);
   assert.match(source, /function getSpaceFromLocation\(\)/);
@@ -81,7 +81,7 @@ test("national statistics expose transparent counts before indicator detail", ()
 test("homepage provides direct access cards for the five non-home spaces", () => {
   assert.ok(source.includes("home-space-grid"));
   assert.ok(source.includes('spaces.filter((sp) => !["all", "contribuer"].includes(sp.id))'));
-  assert.ok(source.includes('data-space-id="chiffres"'));
+  assert.ok(source.includes('data-space-id="chiffres"'));\n  assert.ok(source.includes('data-space-id="academy"'));
 });
 
 test("homepage hero actions lead to useful KITN spaces rather than dead anchors", () => {
@@ -707,16 +707,16 @@ test("public render failures never expose internal diagnostics", () => {
 test("production Vite public directory contains canonical SEO files and legacy redirects", () => {
   assert.ok(productionRedirectsSource.includes("/concours-opportunites /veille 301"));
   assert.ok(productionRedirectsSource.includes("/concours-opportunites/ /veille 301"));
-  assert.ok(productionRedirectsSource.includes("/academy /bibliotheque 301"));
-  assert.ok(productionRedirectsSource.includes("/academy/ /bibliotheque 301"));
+  assert.ok(!productionRedirectsSource.includes("/academy /bibliotheque 301"));
+  assert.ok(!productionRedirectsSource.includes("/academy/ /bibliotheque 301"));
   assert.ok(productionRedirectsSource.includes("/ar /?lang=ar 302"));
   assert.ok(productionRedirectsSource.includes("/ar/ /?lang=ar 302"));
   assert.ok(robotsSource.includes("User-agent: *"));
   assert.ok(robotsSource.includes("Sitemap: https://kitn.pages.dev/sitemap.xml"));
-  for (const path of ["/", "/veille", "/etudes-recherche", "/maroc-en-chiffres", "/bibliotheque"]) {
+  for (const path of ["/", "/veille", "/etudes-recherche", "/maroc-en-chiffres", "/bibliotheque", "/academy"]) {
     assert.ok(sitemapSource.includes("https://kitn.pages.dev" + path), path);
   }
-  for (const legacyPath of ["concours-opportunites", "/academy", "/ar"]) {
+  for (const legacyPath of ["concours-opportunites", "/ar"]) {
     assert.equal(sitemapSource.includes(legacyPath), false);
   }
 });

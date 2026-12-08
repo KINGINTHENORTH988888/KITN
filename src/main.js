@@ -2877,7 +2877,10 @@ document.addEventListener("click", (event) => {
   if (!mobileMenuOpen || event.target?.closest?.(".topbar")) return;
   mobileMenuOpen = false;
   mobileOpenSubmenu = "";
-  render();
+  document.getElementById("main-nav")?.classList.remove("is-open");
+  document.getElementById("menu-toggle")?.setAttribute("aria-expanded", "false");
+  document.querySelectorAll(".nav-group.is-open").forEach((group) => group.classList.remove("is-open"));
+  document.querySelectorAll(".nav-submenu-toggle").forEach((toggle) => toggle.setAttribute("aria-expanded", "false"));
 });
 
 render();

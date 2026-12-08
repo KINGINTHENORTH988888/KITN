@@ -1,8 +1,8 @@
 {
-  "updated_at": "2026-12-07T21:20:40Z",
+  "updated_at": "2026-12-08T04:33:09Z",
   "active_sources": 20,
-  "total_fetched": 1356,
-  "total_accepted": 264,
+  "total_fetched": 1376,
+  "total_accepted": 283,
   "sources": [
     {
       "source_id": "openalex_morocco_policy",
@@ -23,7 +23,7 @@
       "statistics_missing_indicators": [],
       "statistics_warnings": [],
       "error": null,
-      "checked_at": "2026-12-07T21:20:40Z"
+      "checked_at": "2026-12-08T04:33:09Z"
     },
     {
       "source_id": "cour_des_comptes_maroc",
@@ -44,7 +44,7 @@
       "statistics_missing_indicators": [],
       "statistics_warnings": [],
       "error": null,
-      "checked_at": "2026-12-07T21:20:40Z"
+      "checked_at": "2026-12-08T04:33:09Z"
     },
     {
       "source_id": "hcp_maroc",
@@ -65,7 +65,7 @@
       "statistics_missing_indicators": [],
       "statistics_warnings": [],
       "error": null,
-      "checked_at": "2026-12-07T21:20:40Z"
+      "checked_at": "2026-12-08T04:33:09Z"
     },
     {
       "source_id": "cese_maroc",
@@ -86,7 +86,7 @@
       "statistics_missing_indicators": [],
       "statistics_warnings": [],
       "error": null,
-      "checked_at": "2026-12-07T21:20:40Z"
+      "checked_at": "2026-12-08T04:33:09Z"
     },
     {
       "source_id": "ires_maroc",
@@ -107,7 +107,7 @@
       "statistics_missing_indicators": [],
       "statistics_warnings": [],
       "error": null,
-      "checked_at": "2026-12-07T21:20:40Z"
+      "checked_at": "2026-12-08T04:33:09Z"
     },
     {
       "source_id": "hal_science_morocco",
@@ -116,10 +116,10 @@
       "target_space": "science",
       "type": "hal_api",
       "enabled": true,
-      "status": "error",
-      "stage": "erreur_collecte",
-      "fetched": 0,
-      "accepted": 0,
+      "status": "ok",
+      "stage": "collecte_effectuee",
+      "fetched": 20,
+      "accepted": 20,
       "statistics_configured": 0,
       "statistics_configured_indicators": [],
       "statistics_collected": 0,
@@ -127,8 +127,8 @@
       "statistics_indicators": [],
       "statistics_missing_indicators": [],
       "statistics_warnings": [],
-      "error": "<urlopen error timed out>",
-      "checked_at": "2026-12-07T21:20:40Z"
+      "error": null,
+      "checked_at": "2026-12-08T04:33:09Z"
     },
     {
       "source_id": "alalam_ar",
@@ -149,7 +149,7 @@
       "statistics_missing_indicators": [],
       "statistics_warnings": [],
       "error": null,
-      "checked_at": "2026-12-07T21:20:40Z"
+      "checked_at": "2026-12-08T04:33:09Z"
     },
     {
       "source_id": "aujourdhui_maroc",
@@ -170,7 +170,7 @@
       "statistics_missing_indicators": [],
       "statistics_warnings": [],
       "error": null,
-      "checked_at": "2026-12-07T21:20:40Z"
+      "checked_at": "2026-12-08T04:33:09Z"
     },
     {
       "source_id": "crossref_maroc",
@@ -191,7 +191,7 @@
       "statistics_missing_indicators": [],
       "statistics_warnings": [],
       "error": null,
-      "checked_at": "2026-12-07T21:20:40Z"
+      "checked_at": "2026-12-08T04:33:09Z"
     },
     {
       "source_id": "world_bank_maroc",
@@ -242,7 +242,7 @@
       "statistics_missing_indicators": [],
       "statistics_warnings": [],
       "error": null,
-      "checked_at": "2026-12-07T21:20:40Z"
+      "checked_at": "2026-12-08T04:33:09Z"
     },
     {
       "source_id": "openalex_morocco_governance",
@@ -263,7 +263,7 @@
       "statistics_missing_indicators": [],
       "statistics_warnings": [],
       "error": null,
-      "checked_at": "2026-12-07T21:20:40Z"
+      "checked_at": "2026-12-08T04:33:09Z"
     },
     {
       "source_id": "openalex_morocco_economy",
@@ -284,7 +284,7 @@
       "statistics_missing_indicators": [],
       "statistics_warnings": [],
       "error": null,
-      "checked_at": "2026-12-07T21:20:40Z"
+      "checked_at": "2026-12-08T04:33:09Z"
     },
     {
       "source_id": "openalex_morocco_security",
@@ -296,7 +296,7 @@
       "status": "ok",
       "stage": "collecte_effectuee",
       "fetched": 30,
-      "accepted": 25,
+      "accepted": 24,
       "statistics_configured": 0,
       "statistics_configured_indicators": [],
       "statistics_collected": 0,
@@ -305,7 +305,7 @@
       "statistics_missing_indicators": [],
       "statistics_warnings": [],
       "error": null,
-      "checked_at": "2026-12-07T21:20:40Z"
+      "checked_at": "2026-12-08T04:33:09Z"
     },
     {
       "source_id": "openalex_morocco_social",
@@ -326,7 +326,7 @@
       "statistics_missing_indicators": [],
       "statistics_warnings": [],
       "error": null,
-      "checked_at": "2026-12-07T21:20:40Z"
+      "checked_at": "2026-12-08T04:33:09Z"
     },
     {
       "source_id": "openalex_morocco_geopolitics",
@@ -347,7 +347,7 @@
       "statistics_missing_indicators": [],
       "statistics_warnings": [],
       "error": null,
-      "checked_at": "2026-12-07T21:20:40Z"
+      "checked_at": "2026-12-08T04:33:09Z"
     },
     {
       "source_id": "bank_al_maghrib_monia",
@@ -370,7 +370,7 @@
         "BAM MONIA : accès refusé par le serveur officiel (tableau officiel HTTP 403). Les dernières observations déjà publiées sont conservées ; aucune valeur de remplacement n'est inventée."
       ],
       "error": "BAM MONIA : accès refusé par le serveur officiel (tableau officiel HTTP 403). Les dernières observations déjà publiées sont conservées ; aucune valeur de remplacement n'est inventée.",
-      "checked_at": "2026-12-07T21:20:40Z"
+      "checked_at": "2026-12-08T04:33:09Z"
     },
     {
       "source_id": "hcp_labour_statistics",
@@ -400,7 +400,7 @@
       "statistics_missing_indicators": [],
       "statistics_warnings": [],
       "error": null,
-      "checked_at": "2026-12-07T21:20:40Z"
+      "checked_at": "2026-12-08T04:33:09Z"
     },
     {
       "source_id": "hcp_social_indicators_2026",
@@ -430,7 +430,7 @@
       "statistics_missing_indicators": [],
       "statistics_warnings": [],
       "error": null,
-      "checked_at": "2026-12-07T21:20:40Z"
+      "checked_at": "2026-12-08T04:33:09Z"
     },
     {
       "source_id": "mef_tand_statistics",
@@ -461,7 +461,7 @@
       "statistics_missing_indicators": [],
       "statistics_warnings": [],
       "error": null,
-      "checked_at": "2026-12-07T21:20:40Z"
+      "checked_at": "2026-12-08T04:33:09Z"
     },
     {
       "source_id": "bank_al_maghrib_ckan",
@@ -1531,7 +1531,7 @@
       "statistics_missing_indicators": [],
       "statistics_warnings": [],
       "error": null,
-      "checked_at": "2026-12-07T21:20:40Z"
+      "checked_at": "2026-12-08T04:33:09Z"
     }
   ]
 }

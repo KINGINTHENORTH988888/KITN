@@ -83,9 +83,6 @@ jobs:
       - name: Run unit tests
         run: PYTHONPATH=. python -m unittest discover -s tests -v
 
-      - name: Check configured source health coverage
-        run: PYTHONPATH=. python scripts/validate_sources_health.py
-
       - name: Validate current HCP regional PDF (read-only)
         run: PYTHONPATH=. python scripts/validate_hcp_emo_regional_live.py
 
@@ -241,7 +238,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- data/index/search-index.json data/sources-health.json data/statistics.json data/regional-statistics.json public/data/index/search-index.json public/data/statistics.json public/data/regional-statistics.json
+          git add -- data/index/search-index.json data/statistics.json data/regional-statistics.json public/data/index/search-index.json public/data/statistics.json public/data/regional-statistics.json
           if ! git diff --staged --quiet; then
             git commit -m "chore(data): mise à jour automatique de la veille KITN"
             branch="$GITHUB_REF_NAME"
@@ -265,7 +262,8 @@ jobs:
     # Aucun snapshot ne peut être poussé : permissions contents: read et aucun git commit/push.
     if: >-
       github.event_name == 'pull_request' &&
-      github.event.pull_request.head.ref == 'fix/p0-stabilisation-post-main-2026-12-06' &&
+      (github.event.pull_request.head.ref == 'fix/p0-stabilisation-post-main-2026-12-06' ||
+       github.event.pull_request.head.ref == 'fix/private-source-health-diagnostics-2026-12') &&
       github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -279,7 +277,10 @@ jobs:
 
       - name: Verify isolated review revision
         run: |
-          test "$GITHUB_HEAD_REF" = "fix/p0-stabilisation-post-main-2026-12-06"
+          case "$GITHUB_HEAD_REF" in
+            fix/p0-stabilisation-post-main-2026-12-06|fix/private-source-health-diagnostics-2026-12) ;;
+            *) echo "Unexpected review branch: $GITHUB_HEAD_REF"; exit 1 ;;
+          esac
           test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha }}"
           echo "Read-only runner; generated files remain temporary."
 

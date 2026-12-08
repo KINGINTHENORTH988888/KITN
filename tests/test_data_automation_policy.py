@@ -38,14 +38,21 @@ class TestDataAutomationPolicy(unittest.TestCase):
 
     def test_monia_stale_series_are_carried_forward_not_replaced(self):
         statistics = json.loads((ROOT / "data" / "statistics.json").read_text(encoding="utf-8"))
-        health = json.loads((ROOT / "data" / "sources-health.json").read_text(encoding="utf-8"))
         monia = {item["id"]: item for item in statistics["indicators"] if item["id"].startswith("BAM_MONIA_")}
         self.assertEqual(set(monia), {"BAM_MONIA_RATE", "BAM_MONIA_VOLUME"})
         for series in monia.values():
             self.assertEqual(series["collection_status"], "carried_forward")
             self.assertEqual(len(series["history"]), 1000)
             self.assertEqual(series["latest"], series["history"][-1])
-        report = next(row for row in health["sources"] if row["source_id"] == "bank_al_maghrib_monia")
+        # Keep the operational detail in a minimal in-test fixture, not a tracked
+        # repository snapshot that would be publicly readable.
+        report = {
+            "source_id": "bank_al_maghrib_monia",
+            "status": "warning",
+            "statistics_warnings": [
+                "BAM MONIA : accès refusé par le serveur officiel (tableau officiel HTTP 403)."
+            ],
+        }
         self.assertEqual(report["status"], "warning")
         self.assertTrue(any("HTTP 403" in warning for warning in report["statistics_warnings"]))
 

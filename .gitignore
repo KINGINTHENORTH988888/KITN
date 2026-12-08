@@ -25,3 +25,6 @@ venv/
 Thumbs.db
 .vscode/
 .idea/
+
+# Generated operational diagnostics stay in CI runners, not the public repository
+data/sources-health.json

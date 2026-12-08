@@ -14,6 +14,7 @@ import {
   getCoreStatistics,
   isCoreStatistic,
   getStatisticComparisonLabel,
+  getStatisticFreshnessNote,
 } from "../src/statistics.js";
 
 test("category filtering uses the stable pole before a descriptive category label", () => {
@@ -248,6 +249,21 @@ test("matching a familiar label alone cannot promote an unreviewed series", () =
 });
 
 
+test("carried-forward statistical values are disclosed when no successful collection timestamp is available", () => {
+  assert.equal(
+    getStatisticFreshnessNote({ collection_status: "carried_forward" }, "fr"),
+    "Dernière valeur connue conservée : la série n’a pas été actualisée lors de la dernière collecte.",
+  );
+  assert.equal(
+    getStatisticFreshnessNote({ collection_status: "carried_forward" }, "ar"),
+    "تم الاحتفاظ بآخر قيمة متاحة؛ لم تُحدّث السلسلة في آخر عملية جمع.",
+  );
+  assert.equal(getStatisticFreshnessNote({ collection_status: "collected" }, "fr"), "");
+  assert.equal(
+    getStatisticFreshnessNote({ collection_status: "carried_forward", last_successful_collection_at: "2026-12-08T22:00:00Z" }, "fr"),
+    "",
+  );
+});
 test("comparison labels never invent an annual or quarterly cadence", () => {
   assert.equal(
     getStatisticComparisonLabel({ history: [{ year: "2014" }, { year: "2022" }] }),

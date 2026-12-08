@@ -10,13 +10,14 @@ Branche de référence : `main`
 - Documents de bibliothèque à vérifier : 8.
 - Publications scientifiques à vérifier : 28.
 - Les historiques nationaux et régionaux ont été comparés au snapshot antérieur : aucune perte d'indicateurs, de séries ou d'observations n'a été détectée dans cette comparaison.
-- Les index `data/index/search-index.json` et `public/data/index/search-index.json` doivent rester strictement identiques.
+- Les index `data/index/search-index.json` et `public/data/index/search-index.json` sont identiques après synchronisation.
 
 ## Corrections éditoriales effectuées
 
-- Ajout de résumés français à 10 notices arabophones de veille signalées pour vérification. Les notices conservent leur statut `a_verifier` : la traduction ne vaut pas validation éditoriale.
-- Ajout de résumés français à 12 publications scientifiques dont l'abstract anglais était disponible. Les abstracts d'origine sont conservés.
-- Les publications sans résumé source n'ont pas reçu de contenu inventé.
+- Le contrôle CI a confirmé que `resume_fr` doit rester réservé aux publications anglophones déjà validées éditorialement.
+- Les 22 traductions préparées pour des notices encore `a_verifier` ont été retirées avant fusion ; aucun contenu de ces notices n'a été promu comme validé.
+- Les 167 résumés français déjà validés ont été conservés. Les abstracts d'origine restent intacts.
+- Les publications sans résumé source n'ont reçu aucun contenu inventé.
 - Ajout de six liens PDF issus des pages officielles de la Cour des comptes, du HCP et de l'IRES. Les URL ont été relevées sur les pages institutionnelles. Le téléchargement binaire de tous les PDF n'a pas pu être vérifié individuellement dans cet audit.
 
 ## Contrôle des notices de veille
@@ -34,7 +35,7 @@ Les pages consultées correspondent aux titres de leurs notices. La liste contie
 
 La PR #67, qui réévalue les statuts des dates de publication conservées à chaque collecte, a été fusionnée après succès des tests Python, frontend, des builds Vite et Astro et de la validation de PR.
 
-Une exécution automatique de collecte déclenchée pendant les mises à jour manuelles des deux index a rencontré un conflit Git lors de son rebase. Les données n'ont pas été écrasées par ce conflit. Une nouvelle tentative a été lancée ; son résultat doit être contrôlé avant de déclarer la collecte verte.
+Une exécution automatique de collecte déclenchée pendant les mises à jour manuelles des deux index a rencontré un conflit Git lors de son rebase. Une exécution suivante sur un commit antérieur a échoué au contrôle frontend parce que 22 résumés non validés avaient été ajoutés ; ces champs ont été rétablis à vide dans la PR #68, puis les tests Python, frontend, le build Vite et le build Astro ont réussi. La collecte de production doit encore être confirmée sur le dernier commit.
 
 ## Dépôt et sécurité
 

@@ -273,6 +273,12 @@ test("primary navigation announces the current page and grouped spaces expose su
   }
 });
 
+test("Escape closes the mobile menu after its submenu has already been dismissed", () => {
+  assert.match(source, /if \(focusedGroup && mobileOpenSubmenu\) \{/);
+  assert.match(source, /if \(mobileMenuOpen\) \{[\s\S]*?mobileMenuOpen = false/);
+  assert.match(source, /mobileOpenSubmenu = ""\;[\s\S]*?document\.getElementById\("menu-toggle"\)\?\.focus\(\)/);
+});
+
 test("navigation supports Escape dismissal with focus restoration and outside-click dismissal", () => {
   assert.match(source, /document\.addEventListener\("keydown", \(event\) => \{[\s\S]*?event\.key !== "Escape"/);
   assert.match(source, /document\.querySelector\('#main-nav \.nav-parent\[data-space-id="/);

@@ -47,7 +47,8 @@ test("header exposes the dedicated spaces and useful dropdown shortcuts", () => 
   assert.match(source, /data-space-id="chiffres"/);
   assert.match(source, /data-space-id="veille"/);
   assert.match(source, /data-space-id="science"/);
-  assert.match(source, /data-space-id="bibliotheque"/);\n  assert.match(source, /data-space-id="academy"/);
+  assert.match(source, /data-space-id="bibliotheque"/);
+  assert.match(source, /data-space-id="academy"/);
   assert.match(source, /data-stat-view-shortcut="regional"/);
   assert.match(source, /data-pole-shortcut="institutions_gouvernance"/);
 });
@@ -62,7 +63,8 @@ test("homepage keeps the full research index out of the landing view and no long
 test("dedicated spaces have clean URLs and browser history navigation", () => {
   assert.ok(source.includes('chiffres: "/maroc-en-chiffres"'));
   assert.ok(source.includes('science: "/etudes-recherche"'));
-  assert.ok(source.includes('bibliotheque: "/bibliotheque"'));\n  assert.ok(source.includes('academy: "/academy"'));
+  assert.ok(source.includes('bibliotheque: "/bibliotheque"'));
+  assert.ok(source.includes('academy: "/academy"'));
   assert.match(source, /window\.history\.pushState/);
   assert.match(source, /window\.addEventListener\("popstate"/);
   assert.match(source, /function getSpaceFromLocation\(\)/);
@@ -81,7 +83,8 @@ test("national statistics expose transparent counts before indicator detail", ()
 test("homepage provides direct access cards for the five non-home spaces", () => {
   assert.ok(source.includes("home-space-grid"));
   assert.ok(source.includes('spaces.filter((sp) => !["all", "contribuer"].includes(sp.id))'));
-  assert.ok(source.includes('data-space-id="chiffres"'));\n  assert.ok(source.includes('data-space-id="academy"'));
+  assert.ok(source.includes('data-space-id="chiffres"'));
+  assert.ok(source.includes('data-space-id="academy"'));
 });
 
 test("homepage hero actions lead to useful KITN spaces rather than dead anchors", () => {

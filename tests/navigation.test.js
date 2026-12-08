@@ -265,12 +265,11 @@ test("mobile top-level category buttons navigate immediately and submenus have s
   assert.match(source, /data-submenu-toggle/);
 });
 
-test("primary navigation announces the current page and grouped spaces expose submenu semantics", () => {
-  assert.match(source, /data-space-id="all" \$\{activeSpace === "all" \? 'aria-current="page"' : ""\}/);
+test("primary navigation announces the current page without mislabeling article detail as home", () => {
+  assert.match(source, /data-space-id="all" \$\{activeSpace === "all" && !activeArticleItem \? 'aria-current="page"' : ""\}/);
   assert.match(source, /data-space-id="bibliotheque" \$\{activeSpace === "bibliotheque" \? 'aria-current="page"' : ""\}/);
-  for (const id of ["chiffres", "veille", "science"]) {
-    assert.match(source, new RegExp('data-space-id="' + id + '" aria-haspopup="true"'));
-  }
+  assert.doesNotMatch(source, /data-space-id="(?:chiffres|veille|science)" aria-haspopup="true"/);
+  assert.match(source, /class="nav-submenu-toggle"[^>]*aria-expanded="\$\{mobileOpenSubmenu === "chiffres"\}" aria-controls="nav-submenu-chiffres"/);
 });
 
 test("Escape closes the mobile menu after its submenu has already been dismissed", () => {

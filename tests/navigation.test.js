@@ -278,6 +278,15 @@ test("Escape closes the mobile menu after its submenu has already been dismissed
   assert.match(source, /mobileOpenSubmenu = ""\;[\s\S]*?document\.getElementById\("menu-toggle"\)\?\.focus\(\)/);
 });
 
+test("outside-click dismissal closes navigation without rebuilding or losing the clicked page control", () => {
+  const start = source.indexOf("// Dismiss the compact navigation");
+  const end = source.indexOf("\\nrender();\\n// Legacy Academy", start);
+  const handler = source.slice(start, end);
+  assert.ok(start >= 0 && end > start);
+  assert.match(handler, /classList\\.remove\\("is-open"\\)/);
+  assert.match(handler, /setAttribute\\("aria-expanded", "false"\\)/);
+  assert.doesNotMatch(handler, /render\\(\\)/);
+});
 test("navigation supports Escape dismissal with focus restoration and outside-click dismissal", () => {
   assert.match(source, /document\.addEventListener\("keydown", \(event\) => \{[\s\S]*?event\.key !== "Escape"/);
   assert.match(source, /document\.querySelector\('#main-nav \.nav-parent\[data-space-id="/);

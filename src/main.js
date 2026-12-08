@@ -3,6 +3,7 @@ import { filterStatisticsHistory, getLocalizedStatisticField, getStatisticsCateg
 import { buildRegionalStatisticsModel, filterRegionalStatisticOptions } from "./regional-statistics.js";
 import { safeExternalUrl } from "./url-safety.js";
 import { matchesSearchQuery, normalizeSearchText, getSearchResultWindow } from "./search.js";
+import { getLocalizedSummary } from "./localized-summary.js";
 import { getHomeFeaturedItems, getEditorialSummary } from "./home-discovery.js";
 import { getPageSlice } from "./pagination.js";
 import { getLibraryQualitySummary } from "./library-quality.js";
@@ -710,6 +711,7 @@ function getFilteredItems() {
         item.pole || "",
         item.revue_ou_institution || "",
         item.titre_original || "",
+        item.resume_fr || "",
         item.resume || ""
       ].join(" ");
       if (authorQuery && !matchesSearchQuery(authorsForFilter, authorQuery)) return false;
@@ -741,6 +743,7 @@ function getFilteredItems() {
       formatPole(item.pole),
       item.type_document || "",
       formatDocType(item.type_document),
+      item.resume_fr || "",
       item.resume || "",
       item.analyse_strategique || ""
     ].join(" ");
@@ -1308,9 +1311,8 @@ function renderModal() {
   const keywordsText = Array.isArray(item.mots_cles) && item.mots_cles.length
     ? item.mots_cles.join(" · ")
     : "";
-  const resumeText = item.resume && String(item.resume).trim()
-    ? item.resume
-    : c.noAbstract;
+  const localizedSummary = getLocalizedSummary(item, lang);
+  const resumeText = localizedSummary || c.noAbstract;
   const statusLabel = st === "archive"
     ? c.statusArchived
     : (st === "valide" && !isFutureDate(item) ? c.statusValid : c.statusReview);
@@ -1552,8 +1554,9 @@ function renderResults() {
             : (st === "a_verifier"
                 ? `<span class="flag-warn">${escapeHtml(COPY[lang].unverifiedBadge)}</span>`
                 : ""));
-      const resumeSnippet = item.resume && String(item.resume).trim()
-        ? `<p class="result-resume">${escapeHtml(item.resume)}</p>`
+      const localizedSummary = getLocalizedSummary(item, lang);
+      const resumeSnippet = localizedSummary
+        ? `<p class="result-resume">${escapeHtml(localizedSummary)}</p>`
         : "";
       const safePdf = isSafeHttpUrl(item.pdf_direct) ? item.pdf_direct.trim() : "";
       const safeUrl = isSafeHttpUrl(item.url_publication) ? item.url_publication.trim() : "";

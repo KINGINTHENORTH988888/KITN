@@ -4,7 +4,7 @@ import math
 import re
 import shutil
 import os
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -21,7 +21,7 @@ from pipeline.config import (
     PUBLIC_REGIONAL_STATISTICS_FILE,
 )
 from pipeline.collectors import collect_crossref_by_doi, collect_from_source
-from pipeline.processors import clean_text, normalize_doi, process_raw_item, resolve_space, sanitize_url
+from pipeline.processors import clean_text, normalize_doi, process_raw_item, resolve_space, sanitize_url, validate_publication_date
 
 
 def _compact_json(payload: object) -> str:
@@ -53,6 +53,27 @@ def _load_existing_items(path: Path) -> list[dict]:
     except Exception:
         return []
     return []
+
+
+def _refresh_publication_date_status(items: list[dict], reference_date: date | None = None) -> int:
+    """Re-evaluate stored publication dates so old future flags do not persist."""
+    updated = 0
+    for item in items:
+        if not isinstance(item, dict):
+            continue
+        publication_date = item.get("date_publication")
+        if not isinstance(publication_date, str) or not publication_date.strip():
+            continue
+        date_info = validate_publication_date(publication_date, reference_date=reference_date)
+        if (
+            item.get("date_statut") == date_info["date_statut"]
+            and item.get("date_anomalie") == date_info["date_anomalie"]
+        ):
+            continue
+        item["date_statut"] = date_info["date_statut"]
+        item["date_anomalie"] = date_info["date_anomalie"]
+        updated += 1
+    return updated
 
 
 def _title_date_key(item: dict) -> str:
@@ -1074,6 +1095,7 @@ def run() -> dict:
             continue
 
     final_items = [by_id[iid] for iid in order_ids if iid in by_id]
+    _refresh_publication_date_status(final_items)
     final_items.sort(key=lambda it: str(it.get("date_publication") or ""), reverse=True)
 
     INDEX_DIR.mkdir(parents=True, exist_ok=True)

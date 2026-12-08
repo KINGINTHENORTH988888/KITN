@@ -20,7 +20,7 @@ from pipeline.processors import (
     validate_publication_date,
 )
 pipeline_runner = importlib.import_module("pipeline.run_pipeline")
-from pipeline.run_pipeline import _content_fingerprint, _doi_key, _merge_preserving_rich_fields, _merge_statistics_series, _statistics_warning_stage, run
+from pipeline.run_pipeline import _content_fingerprint, _doi_key, _merge_preserving_rich_fields, _merge_statistics_series, _refresh_publication_date_status, _statistics_warning_stage, run
 
 
 class TestPipelineProcessors(unittest.TestCase):
@@ -308,6 +308,23 @@ class TestPipelineProcessors(unittest.TestCase):
             validate_publication_date("not-a-date", reference_date=ref),
             {"date_statut": "date_invalide", "date_anomalie": True},
         )
+
+    def test_refresh_publication_date_status_clears_stale_future_flags(self):
+        items = [
+            {"date_publication": "2026-12", "date_statut": "date_future_a_verifier", "date_anomalie": True},
+            {"date_publication": "2026-11-30", "date_statut": "date_future_a_verifier", "date_anomalie": True},
+            {"date_publication": "2027-03", "date_statut": "date_future_a_verifier", "date_anomalie": True},
+            {"date_publication": "2025-01-01", "date_statut": "date_confirmee", "date_anomalie": False},
+        ]
+        updated = _refresh_publication_date_status(items, reference_date=date(2026, 12, 8))
+        self.assertEqual(updated, 2)
+        self.assertEqual(items[0]["date_statut"], "date_partielle")
+        self.assertFalse(items[0]["date_anomalie"])
+        self.assertEqual(items[1]["date_statut"], "date_confirmee")
+        self.assertFalse(items[1]["date_anomalie"])
+        self.assertEqual(items[2]["date_statut"], "date_future_a_verifier")
+        self.assertTrue(items[2]["date_anomalie"])
+        self.assertEqual(items[3]["date_statut"], "date_confirmee")
 
     def test_clean_text_and_sanitize_url(self):
         cleaned = clean_text("<p>Les m\ufb01tiers du Care &amp; \u200b\u202e\u201cd\u2019analyse\u201d</p>")

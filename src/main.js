@@ -1789,10 +1789,10 @@ function render() {
         <span class="brand-author">by Hamza</span>
       </a>
       <nav class="nav ${mobileMenuOpen ? "is-open" : ""}" id="main-nav" aria-label="${lang === "ar" ? "التنقل الرئيسي" : "Navigation principale"}">
-        <a class="nav-link ${activeSpace === "all" ? "is-active" : ""}" href="/" data-space-id="all">${lang === "ar" ? "الرئيسية" : "Accueil"}</a>
+        <a class="nav-link ${activeSpace === "all" ? "is-active" : ""}" href="/" data-space-id="all" ${activeSpace === "all" ? 'aria-current="page"' : ""}>${lang === "ar" ? "الرئيسية" : "Accueil"}</a>
         <div class="nav-group ${mobileOpenSubmenu === "chiffres" ? "is-open" : ""}">
           <div class="nav-group-header">
-            <a class="nav-link nav-parent ${activeSpace === "chiffres" ? "is-active" : ""}" href="/maroc-en-chiffres" data-space-id="chiffres">${lang === "ar" ? "المغرب بالأرقام" : "Maroc en chiffres"}</a>
+            <a class="nav-link nav-parent ${activeSpace === "chiffres" ? "is-active" : ""}" href="/maroc-en-chiffres" data-space-id="chiffres" aria-haspopup="true" ${activeSpace === "chiffres" ? 'aria-current="page"' : ""}>${lang === "ar" ? "المغرب بالأرقام" : "Maroc en chiffres"}</a>
             <button type="button" class="nav-submenu-toggle" data-submenu-toggle="chiffres" aria-label="${lang === "ar" ? "فتح القائمة الفرعية" : "Ouvrir le sous-menu"}" aria-expanded="${mobileOpenSubmenu === "chiffres"}" aria-controls="nav-submenu-chiffres"><span aria-hidden="true">⌄</span></button>
           </div>
           <div class="nav-dropdown" id="nav-submenu-chiffres">
@@ -1804,7 +1804,7 @@ function render() {
         </div>
         <div class="nav-group ${mobileOpenSubmenu === "veille" ? "is-open" : ""}">
           <div class="nav-group-header">
-            <a class="nav-link nav-parent ${activeSpace === "veille" ? "is-active" : ""}" href="/veille" data-space-id="veille">${lang === "ar" ? "الرصد" : "Veille"}</a>
+            <a class="nav-link nav-parent ${activeSpace === "veille" ? "is-active" : ""}" href="/veille" data-space-id="veille" aria-haspopup="true" ${activeSpace === "veille" ? 'aria-current="page"' : ""}>${lang === "ar" ? "الرصد" : "Veille"}</a>
             <button type="button" class="nav-submenu-toggle" data-submenu-toggle="veille" aria-label="${lang === "ar" ? "فتح القائمة الفرعية" : "Ouvrir le sous-menu"}" aria-expanded="${mobileOpenSubmenu === "veille"}" aria-controls="nav-submenu-veille"><span aria-hidden="true">⌄</span></button>
           </div>
           <div class="nav-dropdown" id="nav-submenu-veille">
@@ -1815,7 +1815,7 @@ function render() {
         </div>
         <div class="nav-group ${mobileOpenSubmenu === "science" ? "is-open" : ""}">
           <div class="nav-group-header">
-            <a class="nav-link nav-parent ${activeSpace === "science" ? "is-active" : ""}" href="/etudes-recherche" data-space-id="science">${lang === "ar" ? "الدراسات والبحث" : "Études & recherche"}</a>
+            <a class="nav-link nav-parent ${activeSpace === "science" ? "is-active" : ""}" href="/etudes-recherche" data-space-id="science" aria-haspopup="true" ${activeSpace === "science" ? 'aria-current="page"' : ""}>${lang === "ar" ? "الدراسات والبحث" : "Études & recherche"}</a>
             <button type="button" class="nav-submenu-toggle" data-submenu-toggle="science" aria-label="${lang === "ar" ? "فتح القائمة الفرعية" : "Ouvrir le sous-menu"}" aria-expanded="${mobileOpenSubmenu === "science"}" aria-controls="nav-submenu-science"><span aria-hidden="true">⌄</span></button>
           </div>
           <div class="nav-dropdown" id="nav-submenu-science">
@@ -1823,7 +1823,7 @@ function render() {
             <button type="button" data-space-id="science" data-pole-shortcut="recherche_scientifique">${lang === "ar" ? "البحث العلمي" : "Recherche scientifique"}</button>
           </div>
         </div>
-        <a class="nav-link ${activeSpace === "bibliotheque" ? "is-active" : ""}" href="/bibliotheque" data-space-id="bibliotheque">${lang === "ar" ? "المكتبة" : "Bibliothèque"}</a>
+        <a class="nav-link ${activeSpace === "bibliotheque" ? "is-active" : ""}" href="/bibliotheque" data-space-id="bibliotheque" ${activeSpace === "bibliotheque" ? 'aria-current="page"' : ""}>${lang === "ar" ? "المكتبة" : "Bibliothèque"}</a>
       </nav>
       <div class="topbar-actions">
         ${isDedicatedSpace ? `<button type="button" class="lang" id="back-portal-top" data-space-id="all">${escapeHtml(c.backPortalBtn)}</button>` : ""}
@@ -2850,6 +2850,36 @@ document.addEventListener("click", (event) => {
   };
   window.scrollTo({ top: 0, behavior: "smooth" });
 });
+// Escape closes an open navigation layer and returns focus to its trigger.
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape") return;
+  const focusedGroup = document.activeElement?.closest?.(".nav-group");
+  if (focusedGroup) {
+    const parentSpace = focusedGroup.querySelector(".nav-parent")?.getAttribute("data-space-id") || "";
+    if (!parentSpace) return;
+    event.preventDefault();
+    mobileOpenSubmenu = "";
+    render();
+    document.querySelector('#main-nav .nav-parent[data-space-id="' + parentSpace + '"]')?.focus();
+    return;
+  }
+  if (mobileMenuOpen) {
+    event.preventDefault();
+    mobileMenuOpen = false;
+    mobileOpenSubmenu = "";
+    render();
+    document.getElementById("menu-toggle")?.focus();
+  }
+});
+
+// Dismiss the compact navigation when the reader clicks outside the header.
+document.addEventListener("click", (event) => {
+  if (!mobileMenuOpen || event.target?.closest?.(".topbar")) return;
+  mobileMenuOpen = false;
+  mobileOpenSubmenu = "";
+  render();
+});
+
 render();
 // Legacy Academy catalogue is retained in the repository but is no longer loaded in the public UI.
 initIndex();

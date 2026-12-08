@@ -277,7 +277,10 @@ jobs:
 
       - name: Verify isolated review revision
         run: |
-          test "$GITHUB_HEAD_REF" = "fix/private-source-health-diagnostics-2026-12"
+          case "$GITHUB_HEAD_REF" in
+            fix/p0-stabilisation-post-main-2026-12-06|fix/private-source-health-diagnostics-2026-12) ;;
+            *) echo "Unexpected review branch: $GITHUB_HEAD_REF"; exit 1 ;;
+          esac
           test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha }}"
           echo "Read-only runner; generated files remain temporary."
 

@@ -2854,7 +2854,7 @@ document.addEventListener("click", (event) => {
 document.addEventListener("keydown", (event) => {
   if (event.key !== "Escape") return;
   const focusedGroup = document.activeElement?.closest?.(".nav-group");
-  if (focusedGroup) {
+  if (focusedGroup && mobileOpenSubmenu) {
     const parentSpace = focusedGroup.querySelector(".nav-parent")?.getAttribute("data-space-id") || "";
     if (!parentSpace) return;
     event.preventDefault();

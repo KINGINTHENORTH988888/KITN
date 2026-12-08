@@ -265,6 +265,21 @@ test("mobile top-level category buttons navigate immediately and submenus have s
   assert.match(source, /data-submenu-toggle/);
 });
 
+test("primary navigation announces the current page and grouped spaces expose submenu semantics", () => {
+  assert.match(source, /data-space-id="all" \$\{activeSpace === "all" \? 'aria-current="page"' : ""\}/);
+  assert.match(source, /data-space-id="bibliotheque" \$\{activeSpace === "bibliotheque" \? 'aria-current="page"' : ""\}/);
+  for (const id of ["chiffres", "veille", "science"]) {
+    assert.match(source, new RegExp('data-space-id="' + id + '" aria-haspopup="true"'));
+  }
+});
+
+test("navigation supports Escape dismissal with focus restoration and outside-click dismissal", () => {
+  assert.match(source, /document\.addEventListener\("keydown", \(event\) => \{[\s\S]*?event\.key !== "Escape"/);
+  assert.match(source, /document\.querySelector\('#main-nav \.nav-parent\[data-space-id="/);
+  assert.match(source, /document\.getElementById\("menu-toggle"\)\?\.focus\(\)/);
+  assert.match(source, /document\.addEventListener\("click", \(event\) => \{[\s\S]*?event\.target\?\.closest\?\.\("\.topbar"\)/);
+});
+
 test("mobile submenus stay collapsed until their parent is opened", () => {
   assert.ok(styles.includes(".nav-group:not(.is-open) .nav-dropdown { display: none; }"));
   assert.ok(styles.includes(".nav-group.is-open .nav-dropdown { display: grid; }"));

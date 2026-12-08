@@ -3070,3 +3070,98 @@ html, body { width: 100%; min-width: 0; overflow-x: clip; }
     font-size: clamp(2.55rem, 10.5vw, 3.7rem);
   }
 }
+
+
+/* KITN Academy — public pedagogical space */
+.academy-page {
+  width: min(100% - 3rem, 1120px);
+  margin: 0 auto;
+  padding: clamp(2.5rem, 6vw, 5.5rem) 0 5rem;
+}
+.academy-intro {
+  max-width: 850px;
+  padding: clamp(1.5rem, 4vw, 3.5rem) 0 clamp(2rem, 4vw, 3.5rem);
+  border-bottom: 1px solid var(--line);
+}
+.academy-eyebrow, .academy-editorial-label {
+  color: var(--accent);
+  font-size: .76rem;
+  font-weight: 750;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+}
+.academy-intro h1 {
+  max-width: 15ch;
+  margin: .9rem 0 1rem;
+  font-size: clamp(2.5rem, 6vw, 5.2rem);
+  line-height: 1.02;
+  letter-spacing: -.055em;
+  text-wrap: balance;
+}
+.academy-lead {
+  max-width: 68ch;
+  color: var(--muted);
+  font-size: clamp(1.02rem, 1.5vw, 1.2rem);
+  line-height: 1.8;
+}
+.academy-note {
+  display: inline-flex;
+  align-items: center;
+  gap: .6rem;
+  margin: 1rem 0 0;
+  color: var(--accent);
+  font-size: .9rem;
+  font-weight: 650;
+}
+.academy-section-list { display: grid; }
+.academy-section {
+  display: grid;
+  grid-template-columns: 4rem minmax(0, 1fr) 2rem;
+  gap: clamp(1rem, 3vw, 2.5rem);
+  align-items: start;
+  padding: clamp(1.5rem, 3.5vw, 2.8rem) 0;
+  border-bottom: 1px solid var(--line);
+}
+.academy-section-number {
+  padding-top: .4rem;
+  color: var(--accent);
+  font-size: .82rem;
+  font-weight: 750;
+  letter-spacing: .08em;
+}
+.academy-section-copy h2 {
+  margin: 0 0 .5rem;
+  font-size: clamp(1.45rem, 3vw, 2.25rem);
+  letter-spacing: -.035em;
+}
+.academy-section-copy p {
+  max-width: 70ch;
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.75;
+}
+.academy-empty {
+  display: inline-block;
+  margin-top: 1rem;
+  padding: .35rem .7rem;
+  border-inline-start: 2px solid var(--accent);
+  color: var(--muted);
+  font-size: .82rem;
+}
+.academy-section-mark { color: var(--accent); font-size: 1.25rem; }
+.academy-editorial-note {
+  display: grid;
+  grid-template-columns: minmax(9rem, .35fr) 1fr;
+  gap: 1.5rem;
+  margin-top: 2.5rem;
+  padding: 1.5rem;
+  background: var(--surface-alt);
+  border-radius: .9rem;
+}
+.academy-editorial-note p { margin: 0; color: var(--muted); line-height: 1.75; }
+html[dir="rtl"] .academy-intro h1 { letter-spacing: 0; }
+@media (max-width: 600px) {
+  .academy-page { width: min(100% - 2rem, 1120px); }
+  .academy-section { grid-template-columns: 2.2rem minmax(0, 1fr) 1rem; gap: .8rem; }
+  .academy-editorial-note { grid-template-columns: 1fr; gap: .6rem; }
+}

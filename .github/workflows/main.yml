@@ -262,7 +262,8 @@ jobs:
     # Aucun snapshot ne peut être poussé : permissions contents: read et aucun git commit/push.
     if: >-
       github.event_name == 'pull_request' &&
-      github.event.pull_request.head.ref == 'fix/p0-stabilisation-post-main-2026-12-06' &&
+      (github.event.pull_request.head.ref == 'fix/p0-stabilisation-post-main-2026-12-06' ||
+       github.event.pull_request.head.ref == 'fix/private-source-health-diagnostics-2026-12') &&
       github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -276,7 +277,7 @@ jobs:
 
       - name: Verify isolated review revision
         run: |
-          test "$GITHUB_HEAD_REF" = "fix/p0-stabilisation-post-main-2026-12-06"
+          test "$GITHUB_HEAD_REF" = "fix/private-source-health-diagnostics-2026-12"
           test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha }}"
           echo "Read-only runner; generated files remain temporary."
 

@@ -1,4 +1,5 @@
 import "./style.css";
+import { renderAcademyPage } from "./academy-page.js";
 import { filterStatisticsHistory, getLocalizedStatisticField, getStatisticsCategory, getStatisticsCategoryNavigationState, isFiniteStatisticValue, normalizeStatisticFormatting, countValidStatisticObservations, getCoreStatistics, getStatisticComparisonLabel } from "./statistics.js";
 import { buildRegionalStatisticsModel, filterRegionalStatisticOptions } from "./regional-statistics.js";
 import { safeExternalUrl } from "./url-safety.js";
@@ -33,14 +34,16 @@ const SPACES = {
     { id: "veille", label: "Actualité & veille" },
     { id: "science", label: "Études & recherche" },
     { id: "chiffres", label: "Maroc en chiffres" },
-    { id: "bibliotheque", label: "Bibliothèque" }
+    { id: "bibliotheque", label: "Bibliothèque" },
+    { id: "academy", label: "KITN Academy" }
   ],
   ar: [
     { id: "all", label: "الرئيسية" },
     { id: "veille", label: "الأخبار والرصد" },
     { id: "science", label: "الدراسات والبحث" },
     { id: "chiffres", label: "المغرب بالأرقام" },
-    { id: "bibliotheque", label: "المكتبة الوثائقية" }
+    { id: "bibliotheque", label: "المكتبة الوثائقية" },
+    { id: "academy", label: "أكاديمية KITN" }
   ]
 };
 
@@ -50,12 +53,14 @@ const SPACE_DESCRIPTIONS = {
     veille: "Suivre les actualités et les institutions, repérer les évolutions importantes et contrôler la fraîcheur des sources.",
     science: "Retrouver des publications, consulter leurs résumés et DOI, puis explorer les travaux par thème et discipline.",
     bibliotheque: "Consulter rapports, études et documents de référence avec des repères sur leur date, leur source et leur qualité.",
+    academy: "Un espace pédagogique indépendant consacré aux concours, aux cours, aux QCM interactifs et aux évaluations publiés par KITN.",
   },
   ar: {
     chiffres: "استكشاف المؤشرات الوطنية وتتبع تطورها ومقارنة الجهات انطلاقاً من بيانات موثقة.",
     veille: "متابعة الأخبار والمؤسسات ورصد التحولات المهمة والتحقق من حداثة المصادر.",
     science: "البحث عن المنشورات العلمية وقراءة ملخصاتها ومعرفات DOI واستكشاف الدراسات حسب الموضوع والتخصص.",
     bibliotheque: "الاطلاع على التقارير والدراسات والوثائق المرجعية مع معلومات عن التاريخ والمصدر والجودة.",
+    academy: "فضاء تعليمي مستقل يضم المباريات والدروس والاختبارات التفاعلية والتقييمات التي تنشرها KITN.",
   }
 };
 const THEMES = {
@@ -1664,7 +1669,15 @@ const SPACE_VISUALS = {
     altAr: "قاعة مطالعة تضم طاولات خشبية ورفوفاً للكتب",
     credit: "Titchenko Valeria · Pexels",
     url: "https://www.pexels.com/photo/reading-room-in-library-17428653/"
-  },};
+  },
+  academy: {
+    src: "https://images.pexels.com/photos/5428012/pexels-photo-5428012.jpeg?auto=compress&cs=tinysrgb&w=1200",
+    altFr: "Espace de travail et de formation avec livres et ordinateur",
+    altAr: "فضاء للتعلم والعمل يضم كتباً وحاسوباً",
+    credit: "Pexels",
+    url: "https://www.pexels.com/"
+  }
+};
 
 function renderSafelyAfterAsync(context) {
   try {
@@ -1744,7 +1757,8 @@ function render() {
       chiffres: "Explorer les indicateurs économiques et sociaux du Maroc, leurs évolutions et les comparaisons régionales documentées.",
       veille: "Suivre les actualités, les institutions et les transformations du Maroc à travers une veille documentaire sourcée.",
       science: "Consulter les publications scientifiques, leurs résumés français, auteurs, références et DOI sur le Maroc.",
-      bibliotheque: "Retrouver les rapports, études et documents institutionnels de référence consacrés au Maroc."
+      bibliotheque: "Retrouver les rapports, études et documents institutionnels de référence consacrés au Maroc.",
+      academy: "Découvrir les concours, cours, QCM interactifs et évaluations pédagogiques publiés par KITN."
     };
     description.content = descriptions[activeSpace] || descriptions.all;
   }
@@ -1821,6 +1835,7 @@ function render() {
           </div>
         </div>
         <a class="nav-link ${activeSpace === "bibliotheque" ? "is-active" : ""}" href="/bibliotheque" data-space-id="bibliotheque">${lang === "ar" ? "المكتبة" : "Bibliothèque"}</a>
+        <a class="nav-link ${activeSpace === "academy" ? "is-active" : ""}" href="/academy" data-space-id="academy">${lang === "ar" ? "الأكاديمية" : "Academy"}</a>
       </nav>
       <div class="topbar-actions">
         ${isDedicatedSpace ? `<button type="button" class="lang" id="back-portal-top" data-space-id="all">${escapeHtml(c.backPortalBtn)}</button>` : ""}
@@ -1996,6 +2011,7 @@ function render() {
 
       ${activeSpace === "chiffres" ? renderSectionSafely("statistics", renderStatisticsDashboard) : ""}
       ${activeSpace === "bibliotheque" ? renderSectionSafely("library", renderLibraryDirectory) : ""}
+      ${activeSpace === "academy" ? renderSectionSafely("academy", () => renderAcademyPage(lang)) : ""}
       ${activeSpace === "veille" ? renderSectionSafely("watch", renderWatchDashboard) : ""}
 
       ${activeSpace === "contribuer" ? `
@@ -2628,6 +2644,7 @@ const SPACE_PATHS = {
   veille: "/veille",
   science: "/etudes-recherche",
   bibliotheque: "/bibliotheque",
+  academy: "/academy",
 };
 function getArticleIdFromLocation() {
   const prefix = "/publication/";
@@ -2647,7 +2664,7 @@ function getSpaceFromLocation() {
   const legacyHash = window.location.hash.startsWith("#/")
     ? window.location.hash.slice(2)
     : "";
-  return ["all", "veille", "science", "chiffres", "bibliotheque"].includes(legacyHash)
+  return ["all", "veille", "science", "chiffres", "bibliotheque", "academy"].includes(legacyHash)
     ? legacyHash
     : "all";
 }

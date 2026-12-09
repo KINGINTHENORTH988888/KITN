@@ -268,3 +268,46 @@ Ces vérifications montrent que les 22 alertes ne doivent pas être traitées co
 - Les 131 PDF scientifiques restent à vérifier individuellement ; les pages de métadonnées ci-dessus ne constituent pas une vérification de leurs fichiers PDF.
 
 La Phase 3 reste en cours. Cet addendum documente une première vérification ciblée et ne clôt pas la revue des 22 notices.
+
+
+## 11. Premier audit automatique des 131 URL PDF scientifiques — 9 décembre 2026
+
+Le workflow en lecture seule `KITN Scientific PDF Link Audit` a été fusionné via la PR #76 et exécuté avec succès sur `main`.
+
+- Exécution GitHub Actions : https://github.com/KINGINTHENORTH988888/KITN/actions/runs/48200026084
+- Rapport JSON : artefact `kitn-scientific-pdf-link-audit` (rétention annoncée de 14 jours).
+- Date du rapport : 2026-12-09T00:54:10Z.
+- Horodatage de l'index contrôlé : 2026-12-09T00:49:22Z.
+- URL scientifiques testées : 131.
+- Durée du contrôle : 42,7 secondes.
+
+### 11.1 Résultats
+
+| Classification technique | Nombre | Interprétation |
+|---|---:|---|
+| `reachable_pdf` | 87 | Réponse HTTP positive et signature binaire PDF `%PDF-` détectée dans les premiers octets |
+| `http_error` | 30 | Réponse HTTP non réussie |
+| `reachable_non_pdf` | 8 | URL accessible, mais réponse HTML / page non-PDF |
+| `network_error` | 6 | Échec réseau ou délai dépassé ; résultat non concluant |
+
+Dans les 30 erreurs HTTP, les codes observés sont : 14 réponses 403, 8 réponses 405, 7 réponses 404 et 1 réponse 401.
+
+### 11.2 Interprétation prudente
+
+- Les **87** liens sont techniquement accessibles comme PDF au moment du contrôle. Cela ne vérifie ni l'intégralité du téléchargement, ni la qualité scientifique, ni la pertinence éditoriale du document.
+- Les **14 réponses 403**, la réponse 401 et les **8 réponses 405** ne prouvent pas que les fichiers ont disparu : elles peuvent refléter des restrictions d'accès ou de méthode HTTP. Elles nécessitent une vérification alternative.
+- Les **7 réponses 404** sont prioritaires pour rechercher une nouvelle URL officielle ou confirmer la disparition du document.
+- Les **8 réponses HTML** nécessitent de corriger le champ `pdf_direct` vers le vrai fichier PDF, ou de le laisser non renseigné si aucun PDF direct n'est proposé.
+- Les **6 erreurs réseau** doivent être retestées avant toute conclusion.
+
+### 11.3 Décision de traitement
+
+Aucune notice et aucune URL n'ont été modifiées automatiquement à partir de ce seul test. Aucun statut éditorial n'a été promu ou dégradé. Le rapport est une photographie technique horodatée, pas une validation documentaire.
+
+Ordre de reprise recommandé :
+1. examiner les 7 erreurs 404 et les 8 réponses HTML ;
+2. retester les 6 erreurs réseau ;
+3. traiter les réponses 401/403/405 par recherche d'une URL alternative officielle ou d'un accès ouvert ;
+4. conserver `reachable_pdf` comme preuve de disponibilité technique datée, pas comme validation scientifique.
+
+Le contrôle automatique est désormais intégré à GitHub Actions, en exécution hebdomadaire et à chaque mise à jour de l'index. La Phase 3 reste ouverte jusqu'à la résolution ou la qualification explicite des cas en anomalie, à la revue des notices à vérifier et à la protection de `main`.

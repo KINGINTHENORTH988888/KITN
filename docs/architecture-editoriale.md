@@ -23,7 +23,6 @@ Version : Phase B, 9 décembre 2026
 ## Sous-pages prévues
 ### Maroc en chiffres
 - /maroc-en-chiffres/indicateurs-nationaux
-- /maroc-en-chiffres/indicateurs-nationaux
 - /maroc-en-chiffres/regions
 - /maroc-en-chiffres/economie-finances
 - /maroc-en-chiffres/developpement-humain

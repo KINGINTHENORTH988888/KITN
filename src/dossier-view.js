@@ -78,7 +78,7 @@ export function renderDossierPage(ctx) {
       '<span>' + escape(indicator.latest && indicator.latest.year || "", ctx.escapeHtml) + '</span><strong>' + escape(latest, ctx.escapeHtml) + ' ' + escape(unit, ctx.escapeHtml) + '</strong>' +
       '<em>' + escape(label, ctx.escapeHtml) + '</em><small>' + escape(indicator.source_name || "", ctx.escapeHtml) + '</small></button>';
   }).join("") + '</div>' : '<p class="dossier-empty-note">' + (ctx.statisticsLoading ? (isAr ? "جارٍ تحميل المؤشرات..." : "Chargement des indicateurs…") : (isAr ? "لا توجد مؤشرات محددة لهذا الملف في الفهرس الحالي." : "Aucun indicateur spécifiquement rattaché à ce dossier dans le catalogue actuel.")) + '</p>';
-  const regionalMarkup = counts.regional ? '<div class="dossier-regional-note"><div><strong>' + number(counts.regional, ctx.lang) + '</strong><span>' + (isAr ? "سلسلة جهوية مرتبطة" : "séries régionales liées") + '</span></div>' +
+  const regionalMarkup = ctx.regionalStatisticsLoading ? '<p class="dossier-empty-note">' + (isAr ? "جارٍ تحميل السلاسل الجهوية..." : "Chargement des séries régionales…") + '</p>' : counts.regional ? '<div class="dossier-regional-note"><div><strong>' + number(counts.regional, ctx.lang) + '</strong><span>' + (isAr ? "سلسلة جهوية مرتبطة" : "séries régionales liées") + '</span></div>' +
     '<a href="/maroc-en-chiffres/regions" data-space-id="chiffres" data-editorial-route="/maroc-en-chiffres/regions">' + (isAr ? "استكشاف المقارنة الجهوية" : "Explorer les comparaisons régionales") + ' ↗</a></div>' : "";
   const related = ctx.dossiers.filter((entry) => entry.id !== dossier.id).slice(0, 3);
   return '<article class="dossier-page"><nav class="dossier-breadcrumb" aria-label="' + (isAr ? "مسار التنقل" : "Fil d’Ariane") + '">' +
@@ -86,8 +86,8 @@ export function renderDossierPage(ctx) {
     '<header class="dossier-hero"><span class="dossier-eyebrow">KITN / ' + escape(dossier.eyebrow[ctx.lang] || dossier.eyebrow.fr, ctx.escapeHtml) + '</span><span class="dossier-number">' + dossier.number + '</span>' +
     '<h1>' + escape(dossier.title[ctx.lang] || dossier.title.fr, ctx.escapeHtml) + '</h1><p>' + escape(dossier.deck[ctx.lang] || dossier.deck.fr, ctx.escapeHtml) + '</p>' +
     '<div class="dossier-stats"><div><strong>' + number(counts.total, ctx.lang) + '</strong><span>' + (isAr ? "موارد وثائقية" : "ressources documentaires") + '</span></div>' +
-    '<div><strong>' + number(counts.statistics, ctx.lang) + '</strong><span>' + (isAr ? "مؤشرات مرتبطة" : "indicateurs liés") + '</span></div>' +
-    '<div><strong>' + number(counts.regional, ctx.lang) + '</strong><span>' + (isAr ? "سلاسل جهوية" : "séries régionales") + '</span></div></div></header>' +
+    '<div><strong>' + (ctx.statisticsLoading ? '…' : number(counts.statistics, ctx.lang)) + '</strong><span>' + (isAr ? "مؤشرات مرتبطة" : "indicateurs liés") + '</span></div>' +
+    '<div><strong>' + (ctx.regionalStatisticsLoading ? '…' : number(counts.regional, ctx.lang)) + '</strong><span>' + (isAr ? "سلاسل جهوية" : "séries régionales") + '</span></div></div></header>' +
     '<section class="dossier-reading"><div><span class="dossier-section-kicker">' + (isAr ? "زاوية القراءة" : "SYNTHÈSE DE LECTURE · KITN") + '</span><h2>' + (isAr ? "ما الذي ينبغي ربطه؟" : "Lire les dimensions ensemble.") + '</h2></div>' +
     '<div><p>' + escape(dossier.synthesis[ctx.lang] || dossier.synthesis.fr, ctx.escapeHtml) + '</p><blockquote>' + escape(dossier.question[ctx.lang] || dossier.question.fr, ctx.escapeHtml) + '</blockquote></div></section>' +
     '<section class="dossier-statistics"><div class="dossier-section-heading"><span>' + (isAr ? "مؤشرات وبيانات" : "INDICATEURS & DONNÉES") + '</span><a href="/maroc-en-chiffres" data-space-id="chiffres">' + (isAr ? "كل البيانات" : "Toutes les données") + ' ↗</a></div>' + indicatorMarkup + regionalMarkup + '</section>' +

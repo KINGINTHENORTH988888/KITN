@@ -1825,7 +1825,7 @@ function render() {
       bibliotheque: "Retrouver les rapports, études et documents institutionnels de référence consacrés au Maroc.",
       academy: "Découvrir les ressources pédagogiques, fiches de révision et supports de préparation de KITN Academy."
     };
-    description.content = descriptions[activeSpace] || descriptions.all;
+    description.content = activeDossier ? (activeDossier.deck[lang] || activeDossier.deck.fr) : (isDossierPage ? (lang === "ar" ? "ملفات موضوعاتية تربط البيانات والرصد والأبحاث والتقارير." : "Dossiers thématiques reliant données, veille, recherche et rapports.") : (descriptions[activeSpace] || descriptions.all));
   }
   const isDedicatedSpace = activeSpace !== "all";
   const allPoleKeys = Object.keys(POLE_LABELS[lang]);

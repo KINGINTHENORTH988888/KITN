@@ -3536,8 +3536,8 @@ body.is-home-view .observatory-hero {
   gap: 1.8rem;
 }
 
-.observatory-primary,
-.observatory-secondary,
+.observatory-hero .btn.primary,
+.observatory-hero .text-link,
 .observatory-text-link {
   display: inline-flex;
   align-items: center;
@@ -3552,22 +3552,22 @@ body.is-home-view .observatory-hero {
   transition: background .25s ease, color .25s ease, border-color .25s ease, transform .25s ease;
 }
 
-.observatory-primary {
+.observatory-hero .btn.primary {
   color: #1b2a22;
   background: #f3ecdf;
 }
 
-.observatory-primary:hover {
+.observatory-hero .btn.primary:hover {
   background: #fff;
   transform: translateY(-2px);
 }
 
-.observatory-primary span,
-.observatory-secondary span {
+.observatory-hero .btn.primary span,
+.observatory-hero .text-link span {
   font-size: 1.05rem;
 }
 
-.observatory-secondary {
+.observatory-hero .text-link {
   min-height: auto;
   padding: .65rem 0;
   color: #fff;
@@ -3576,7 +3576,7 @@ body.is-home-view .observatory-hero {
   border-bottom: 1px solid rgba(255,255,255,.55);
 }
 
-.observatory-secondary:hover {
+.observatory-hero .text-link:hover {
   border-color: #e5cfaa;
   color: #e5cfaa;
 }
@@ -3771,7 +3771,7 @@ body.is-home-view .observatory-hero {
   grid-column: span 5;
 }
 
-.observatory-space-image {
+.home-space-image {
   position: relative;
   display: block;
   height: clamp(230px, 27vw, 370px);
@@ -3779,14 +3779,14 @@ body.is-home-view .observatory-hero {
   background: #d9d5cb;
 }
 
-.observatory-space-image::after {
+.home-space-image::after {
   content: "";
   position: absolute;
   inset: 35% 0 0;
   background: linear-gradient(0deg, rgba(9,23,17,.38), transparent);
 }
 
-.observatory-space-image img {
+.home-space-image img {
   display: block;
   width: 100%;
   height: 100%;
@@ -3794,18 +3794,18 @@ body.is-home-view .observatory-hero {
   transition: transform .9s cubic-bezier(.2,.8,.2,1);
 }
 
-.observatory-space:hover .observatory-space-image img {
+.observatory-space:hover .home-space-image img {
   transform: scale(1.045);
 }
 
-.observatory-space-index,
+.home-space-image-index,
 .observatory-space-arrow {
   position: absolute;
   z-index: 1;
   color: #fff;
 }
 
-.observatory-space-index {
+.home-space-image-index {
   inset-inline-start: 1.35rem;
   bottom: 1.1rem;
   font: 400 2.5rem "Cormorant Garamond", Georgia, serif;
@@ -3831,7 +3831,7 @@ body.is-home-view .observatory-hero {
 }
 
 .observatory-space-meta,
-.observatory-space-description,
+.home-space-card p,
 .observatory-space-link {
   grid-column: 1 / -1;
 }
@@ -3848,7 +3848,7 @@ body.is-home-view .observatory-hero {
   font: 500 clamp(1.7rem, 2.7vw, 2.7rem)/1.05 "Cormorant Garamond", Georgia, serif;
 }
 
-.observatory-space-description {
+.home-space-card p {
   max-width: 54ch;
   color: #686b65;
   font-size: .78rem;
@@ -4179,7 +4179,7 @@ html[dir="rtl"] .observatory-motto {
   .observatory-space--bibliotheque {
     grid-column: 1;
   }
-  .observatory-space-image {
+  .home-space-image {
     height: 260px;
   }
   .observatory-story {
@@ -4203,7 +4203,7 @@ html[dir="rtl"] .observatory-motto {
 
 @media (prefers-reduced-motion: reduce) {
   .observatory-hero-image img,
-  .observatory-space-image img {
+  .home-space-image img {
     animation: none;
     transition: none;
   }

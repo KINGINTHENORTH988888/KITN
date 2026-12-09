@@ -34,14 +34,16 @@ const SPACES = {
     { id: "veille", label: "Actualité & veille" },
     { id: "science", label: "Études & recherche" },
     { id: "chiffres", label: "Maroc en chiffres" },
-    { id: "bibliotheque", label: "Bibliothèque" }
+    { id: "bibliotheque", label: "Bibliothèque" },
+    { id: "academy", label: "KITN Academy" }
   ],
   ar: [
     { id: "all", label: "الرئيسية" },
     { id: "veille", label: "الأخبار والرصد" },
     { id: "science", label: "الدراسات والبحث" },
     { id: "chiffres", label: "المغرب بالأرقام" },
-    { id: "bibliotheque", label: "المكتبة الوثائقية" }
+    { id: "bibliotheque", label: "المكتبة الوثائقية" },
+    { id: "academy", label: "أكاديمية KITN" }
   ]
 };
 
@@ -51,12 +53,14 @@ const SPACE_DESCRIPTIONS = {
     veille: "Suivre les actualités et les institutions, repérer les évolutions importantes et contrôler la fraîcheur des sources.",
     science: "Retrouver des publications, consulter leurs résumés et DOI, puis explorer les travaux par thème et discipline.",
     bibliotheque: "Consulter rapports, études et documents de référence avec des repères sur leur date, leur source et leur qualité.",
+    academy: "Retrouver les ressources pédagogiques, fiches de révision et supports de préparation proposés par KITN Academy.",
   },
   ar: {
     chiffres: "استكشاف المؤشرات الوطنية وتتبع تطورها ومقارنة الجهات انطلاقاً من بيانات موثقة.",
     veille: "متابعة الأخبار والمؤسسات ورصد التحولات المهمة والتحقق من حداثة المصادر.",
     science: "البحث عن المنشورات العلمية وقراءة ملخصاتها ومعرفات DOI واستكشاف الدراسات حسب الموضوع والتخصص.",
     bibliotheque: "الاطلاع على التقارير والدراسات والوثائق المرجعية مع معلومات عن التاريخ والمصدر والجودة.",
+    academy: "اكتشاف الموارد التعليمية وملخصات المراجعة ومواد الاستعداد التي تقدمها أكاديمية KITN.",
   }
 };
 const THEMES = {
@@ -472,10 +476,10 @@ function getItemKey(item) {
 }
 
 function resolveItemSpace(item) {
-  if (item?.espace) return String(item.espace);
   const t = String(item?.type_document || "").toLowerCase();
   const p = String(item?.pole || "").toLowerCase();
-  if (t === "ressource_pedagogique") return "bibliotheque";
+  if (t === "ressource_pedagogique") return "academy";
+  if (item?.espace) return String(item.espace);
   if (t === "publication_scientifique" || p === "recherche_scientifique") return "science";
   if (t === "statistique") return "chiffres";
   if (["rapport", "rapport_institutionnel", "document_juridique"].includes(t)) return "bibliotheque";
@@ -1124,6 +1128,7 @@ function renderGlobalSearchOverview() {
     {id:"veille",label:isAr ? "الرصد" : "Veille"},
     {id:"science",label:isAr ? "الدراسات والبحث" : "Études & recherche"},
     {id:"bibliotheque",label:isAr ? "المكتبة" : "Bibliothèque"},
+    {id:"academy",label:isAr ? "أكاديمية KITN" : "KITN Academy"},
   ];
   const visible = indexItems.filter((item) => !isFutureDate(item));
   const countLabel = (count) => indexLoading
@@ -1545,7 +1550,7 @@ function renderResults() {
         : (lang === "ar" ? "مؤلف غير مذكور" : "Auteur non renseigné");
       const venueText = item.revue_ou_institution || item.source_nom || "";
       const metaLeft = escapeHtml(item.date_publication || "");
-      const spaceLabels = { chiffres: lang === "ar" ? "المغرب بالأرقام" : "Maroc en chiffres", veille: lang === "ar" ? "الرصد" : "Veille", science: lang === "ar" ? "الدراسات والبحث" : "Études & recherche", bibliotheque: lang === "ar" ? "المكتبة" : "Bibliothèque" };
+      const spaceLabels = { chiffres: lang === "ar" ? "المغرب بالأرقام" : "Maroc en chiffres", veille: lang === "ar" ? "الرصد" : "Veille", science: lang === "ar" ? "الدراسات والبحث" : "Études & recherche", bibliotheque: lang === "ar" ? "المكتبة" : "Bibliothèque", academy: lang === "ar" ? "أكاديمية KITN" : "KITN Academy" };
       const itemSpaceLabel = spaceLabels[resolveItemSpace(item)] || "";
       const metaRight = escapeHtml(activeSpace === "all" ? itemSpaceLabel + " · " + (formatDocType(item.type_document) || formatPole(item.pole) || "") : (formatDocType(item.type_document) || formatPole(item.pole) || ""));
       const statusFlag = st === "archive"
@@ -1847,6 +1852,7 @@ function render() {
           </div>
         </div>
         <a class="nav-link ${activeSpace === "bibliotheque" ? "is-active" : ""}" href="/bibliotheque" data-space-id="bibliotheque" ${activeSpace === "bibliotheque" ? 'aria-current="page"' : ""}>${lang === "ar" ? "المكتبة" : "Bibliothèque"}</a>
+        <a class="nav-link ${activeSpace === "academy" ? "is-active" : ""}" href="/academy" data-space-id="academy" ${activeSpace === "academy" ? 'aria-current="page"' : ""}>${lang === "ar" ? "أكاديمية KITN" : "KITN Academy"}</a>
       </nav>
       <div class="topbar-actions">
         ${isDedicatedSpace ? `<button type="button" class="lang" id="back-portal-top" data-space-id="all">${escapeHtml(c.backPortalBtn)}</button>` : ""}
@@ -2026,6 +2032,7 @@ function render() {
       ${activeSpace === "chiffres" ? renderSectionSafely("statistics", renderStatisticsDashboard) : ""}
       ${activeSpace === "bibliotheque" ? renderSectionSafely("library", renderLibraryDirectory) : ""}
       ${activeSpace === "veille" ? renderSectionSafely("watch", renderWatchDashboard) : ""}
+      ${activeSpace === "academy" ? renderSectionSafely("academy", renderAcademyDirectory) : ""}
 
       ${activeSpace === "contribuer" ? `
         <form class="manual-form" id="manual-form">
@@ -2640,6 +2647,7 @@ const SPACE_PATHS = {
   veille: "/veille",
   science: "/etudes-recherche",
   bibliotheque: "/bibliotheque",
+  academy: "/academy",
 };
 function getArticleIdFromLocation() {
   const prefix = "/publication/";
@@ -2659,7 +2667,7 @@ function getSpaceFromLocation() {
   const legacyHash = window.location.hash.startsWith("#/")
     ? window.location.hash.slice(2)
     : "";
-  return ["all", "veille", "science", "chiffres", "bibliotheque"].includes(legacyHash)
+  return ["all", "veille", "science", "chiffres", "bibliotheque", "academy"].includes(legacyHash)
     ? legacyHash
     : "all";
 }

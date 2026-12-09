@@ -4208,3 +4208,136 @@ html[dir="rtl"] .observatory-motto {
     transition: none;
   }
 }
+
+
+
+/* Search stays useful without reverting to a dashboard visual. */
+body.is-home-view .global-search-overview {
+  width: min(1180px, 90%);
+  margin: 0 auto;
+  padding: clamp(4rem, 7vw, 6.5rem) 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 1.5rem 3rem;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+body.is-home-view .global-search-copy .mini-label {
+  color: #94764d;
+  font-size: .62rem;
+  letter-spacing: .15em;
+}
+
+body.is-home-view .global-search-copy h3 {
+  margin: .8rem 0;
+  color: #1a2821;
+  font: 400 clamp(2.1rem, 3.4vw, 3.5rem)/1.04 "Cormorant Garamond", Georgia, serif;
+}
+
+body.is-home-view .global-search-copy p,
+body.is-home-view .global-search-note {
+  color: #696c65;
+  font-size: .78rem;
+  line-height: 1.85;
+}
+
+body.is-home-view .global-search-spaces {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: start;
+  gap: .45rem;
+}
+
+body.is-home-view .global-search-space {
+  min-width: 145px;
+  padding: .8rem .9rem;
+  text-align: start;
+  color: #264536;
+  background: #f0ede6;
+  border: 0;
+  border-bottom: 1px solid rgba(23,27,24,.15);
+  border-radius: 0;
+  cursor: pointer;
+  transition: background .2s ease, transform .2s ease;
+}
+
+body.is-home-view .global-search-space:hover {
+  background: #e9e3d7;
+  transform: translateY(-2px);
+}
+
+body.is-home-view .global-search-space strong {
+  display: block;
+  font: 500 1.55rem "Cormorant Garamond", Georgia, serif;
+}
+
+body.is-home-view .global-search-space span {
+  color: #77786f;
+  font-size: .65rem;
+}
+
+body.is-home-view .global-search-input {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: .65rem;
+  margin-top: .6rem;
+  color: #8a704f;
+  font-size: .64rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+body.is-home-view .global-search-input input {
+  width: 100%;
+  min-height: 58px;
+  padding: .8rem 0;
+  color: #1a2821;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid rgba(23,27,24,.35);
+  border-radius: 0;
+  outline-offset: 5px;
+  font: 400 1.25rem "Plus Jakarta Sans", sans-serif;
+}
+
+body.is-home-view .global-search-input input::placeholder {
+  color: #96978e;
+  font-size: .9rem;
+}
+
+body.is-home-view .global-search-results,
+body.is-home-view .global-search-note {
+  grid-column: 1 / -1;
+}
+
+body.is-home-view .global-search-results .count-badge {
+  padding: 0;
+  color: #77786f;
+  background: transparent;
+  border: 0;
+  font-size: .67rem;
+}
+
+body.is-home-view .global-search-note {
+  margin: 0;
+  font-size: .68rem;
+}
+
+@media (max-width: 700px) {
+  body.is-home-view .global-search-overview {
+    grid-template-columns: 1fr;
+    gap: 1.2rem;
+    padding: 4rem 0;
+  }
+  body.is-home-view .global-search-input {
+    grid-column: 1;
+  }
+  body.is-home-view .global-search-results,
+  body.is-home-view .global-search-note {
+    grid-column: 1;
+  }
+}

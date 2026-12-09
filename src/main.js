@@ -1872,7 +1872,7 @@ function render() {
       <section class="section" id="portal-hub">
         <div class="section-head">
           <div>
-            <span class="eyebrow">${escapeHtml(c.hubTitle)}</span>
+            <span class="eyebrow">${lang === "ar" ? "فضاءات KITN" : "LES ESPACES KITN"}</span>
             <h2>${escapeHtml(c.hubTitle)}</h2>
           </div>
           <p>${escapeHtml(c.hubSub)}</p>

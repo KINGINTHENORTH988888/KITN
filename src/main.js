@@ -2739,7 +2739,8 @@ function buildDossierViewContext() {
     resolveItemSpace,
     getLocalizedStatisticField,
     formatStatisticValue,
-    statisticsLoading
+    statisticsLoading,
+    regionalStatisticsLoading
   };
 }
 function renderDossierHomeCards() {

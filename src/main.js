@@ -1914,7 +1914,7 @@ function render() {
           <div><span class="observatory-kicker">${lang === "ar" ? "من قاعدة KITN" : "DANS LES RESSOURCES · 02"}</span><h2>${lang === "ar" ? "لفهم ما يتغير." : "Pour comprendre ce qui change."}</h2></div>
           <button type="button" class="observatory-text-link" data-space-id="bibliotheque">${lang === "ar" ? "كل الوثائق" : "Toute la bibliothèque"} ↗</button>
         </div>
-        <div class="observatory-stories">
+        <div class="observatory-stories home-featured-grid">
           ${indexLoading
             ? `<p class="empty-results">${escapeHtml(c.indexLoading)}</p>`
             : indexLoadFailed

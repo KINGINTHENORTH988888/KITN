@@ -1,0 +1,44 @@
+name: KITN Scientific PDF Link Audit
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "20 5 * * 1"
+  push:
+    branches:
+      - main
+    paths:
+      - "scripts/audit_scientific_pdf_links.py"
+      - ".github/workflows/scientific-pdf-link-audit.yml"
+      - "data/index/search-index.json"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kitn-scientific-pdf-link-audit-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+      - name: Set up Python
+        uses: actions/setup-python@v7.1.0
+        with:
+          python-version: "3.11"
+      - name: Test audit selection and classification
+        run: PYTHONPATH=. python -m unittest discover -s tests -p 'test_scientific_pdf_audit.py' -v
+      - name: Audit scientific PDF links (read-only)
+        run: PYTHONPATH=. python scripts/audit_scientific_pdf_links.py
+      - name: Publish JSON audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kitn-scientific-pdf-link-audit
+          path: artifacts/scientific-pdf-link-audit.json
+          if-no-files-found: warn
+          retention-days: 14

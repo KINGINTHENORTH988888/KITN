@@ -22,7 +22,7 @@ test("competition monitoring is retired from public navigation and active indexi
   assert.match(source, /item\?\.source_id === "emploi_public_maroc".*?item\?\.concours/);
   assert.doesNotMatch(astroLayoutSource, /concours-opportunites|navAcademy/);
   assert.match(redirectsSource, /^\/concours-opportunites \/veille 301$/m);
-  assert.doesNotMatch(redirectsSource, /^\/academy\/? \/bibliotheque 301$/m);
+  assert.doesNotMatch(productionRedirectsSource, /^\/academy\/? \/bibliotheque 301$/m);
 });
 
 test("public navigation exposes six spaces in French and Arabic", () => {
@@ -748,16 +748,16 @@ test("public render failures never expose internal diagnostics", () => {
 test("production Vite public directory contains canonical SEO files and legacy redirects", () => {
   assert.ok(productionRedirectsSource.includes("/concours-opportunites /veille 301"));
   assert.ok(productionRedirectsSource.includes("/concours-opportunites/ /veille 301"));
-  assert.ok(productionRedirectsSource.includes("/academy /bibliotheque 301"));
-  assert.ok(productionRedirectsSource.includes("/academy/ /bibliotheque 301"));
+  assert.equal(productionRedirectsSource.includes("/academy /bibliotheque 301"), false);
+  assert.equal(productionRedirectsSource.includes("/academy/ /bibliotheque 301"), false);
   assert.ok(productionRedirectsSource.includes("/ar /?lang=ar 302"));
   assert.ok(productionRedirectsSource.includes("/ar/ /?lang=ar 302"));
   assert.ok(robotsSource.includes("User-agent: *"));
   assert.ok(robotsSource.includes("Sitemap: https://kitn.pages.dev/sitemap.xml"));
-  for (const path of ["/", "/veille", "/etudes-recherche", "/maroc-en-chiffres", "/bibliotheque"]) {
+  for (const path of ["/", "/veille", "/etudes-recherche", "/maroc-en-chiffres", "/bibliotheque", "/academy"]) {
     assert.ok(sitemapSource.includes("https://kitn.pages.dev" + path), path);
   }
-  for (const legacyPath of ["concours-opportunites", "/academy", "/ar"]) {
+  for (const legacyPath of ["concours-opportunites", "/ar"]) {
     assert.equal(sitemapSource.includes(legacyPath), false);
   }
 });

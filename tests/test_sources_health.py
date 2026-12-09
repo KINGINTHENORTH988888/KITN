@@ -19,14 +19,16 @@ class TestSourceHealthCoverage(unittest.TestCase):
         collection_start = workflow.index("\n  collect-and-update:")
         pipeline_step = workflow.index("- name: Run KITN pipeline", collection_start)
         gate_step = workflow.index(gate_name, collection_start)
-        commit_step = workflow.index("- name: Commit and push generated data only", collection_start)
+        prepare_step = workflow.index("- name: Prepare generated data update", collection_start)
+        publish_step = workflow.index("- name: Publish generated data through a pull request", collection_start)
 
         self.assertLess(pipeline_step, gate_step)
-        self.assertLess(gate_step, commit_step)
+        self.assertLess(gate_step, prepare_step)
+        self.assertLess(prepare_step, publish_step)
         self.assertNotIn(gate_name, workflow[:collection_start])
         self.assertIn(
             "run: PYTHONPATH=. python scripts/validate_sources_health.py --strict",
-            workflow[gate_step:commit_step],
+            workflow[gate_step:prepare_step],
         )
 
     def test_detects_enabled_sources_missing_from_stale_report(self):

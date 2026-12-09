@@ -1195,6 +1195,39 @@ function renderWatchDashboard() {
     '</section>';
 }
 
+function renderAcademyDirectory() {
+  const isAr = lang === "ar";
+  const resources = indexItems
+    .filter((item) => matchesSpace(item, "academy") && !isFutureDate(item))
+    .sort((a, b) => String(b.date_publication || "").localeCompare(String(a.date_publication || "")));
+  const withAbstract = resources.filter((item) => String(item.resume_fr || item.resume || "").trim()).length;
+  const types = new Map();
+  resources.forEach((item) => {
+    const type = item.type_document || "ressource_pedagogique";
+    types.set(type, (types.get(type) || 0) + 1);
+  });
+  const typeMarkup = [...types.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .map(([type, count]) => '<span class="library-type-chip">' + escapeHtml(formatDocType(type) || (isAr ? "مورد تعليمي" : "Ressource pédagogique")) + '<strong>' + count + '</strong></span>')
+    .join("");
+  const recentMarkup = resources.slice(0, 6).map((item) =>
+    '<button type="button" class="library-recent-item" data-open-home-item="' + escapeHtml(getItemKey(item)) + '">' +
+    '<span>' + escapeHtml(item.date_publication || (isAr ? "التاريخ غير محدد" : "Date non renseignée")) + ' · ' + escapeHtml(item.source_nom || "") + '</span>' +
+    '<strong>' + escapeHtml(item.titre_original || (isAr ? "مورد تعليمي" : "Ressource pédagogique")) + '</strong>' +
+    '<small>' + escapeHtml(String(item.resume_fr || item.resume || "").slice(0, 190)) + '</small></button>'
+  ).join("");
+  return '<section class="academy-directory">' +
+    '<div class="academy-card"><div><span class="mini-label">' + (isAr ? "التعلم والاستعداد" : "APPRENDRE · RÉVISER · PROGRESSER") + '</span>' +
+    '<h2>' + (isAr ? "المعرفة المنظمة لخدمة أهدافك" : "Des ressources pour apprendre et se préparer") + '</h2>' +
+    '<p>' + (isAr ? "فضاء تعليمي مستقل يجمع الموارد التربوية والملخصات والوثائق المفيدة للمراجعة والاستعداد للمباريات. تُعرض المواد المتاحة في الفهرس دون اختلاق محتوى غير موجود." : "Un espace pédagogique indépendant qui rassemble les ressources éducatives, supports de révision et documents utiles à la préparation. Seuls les contenus réellement présents dans l’index sont affichés.") + '</p></div>' +
+    '<div class="academy-metrics"><div><strong>' + resources.length.toLocaleString(isAr ? "ar-MA" : "fr-MA") + '</strong><span>' + (isAr ? "مورد متاح" : "ressources disponibles") + '</span></div>' +
+    '<div><strong>' + withAbstract.toLocaleString(isAr ? "ar-MA" : "fr-MA") + '</strong><span>' + (isAr ? "ملخص متاح" : "résumés disponibles") + '</span></div></div></div>' +
+    (typeMarkup ? '<div class="academy-learning-block"><h3>' + (isAr ? "حسب نوع المورد" : "Explorer par type de ressource") + '</h3><div class="theme-tags">' + typeMarkup + '</div></div>' : "") +
+    '<div class="library-recent-list"><div class="section-head"><h3>' + (isAr ? "الموارد المتاحة" : "Ressources disponibles") + '</h3><p>' + (isAr ? "المحتويات المستخرجة من الفهرس الوثائقي الحالي." : "Contenus issus de l’index documentaire actuel.") + '</p></div>' +
+    (recentMarkup || '<p class="empty-results">' + (isAr ? "لا توجد موارد تعليمية منشورة حالياً." : "Aucune ressource pédagogique publiée pour le moment.") + '</p>') +
+    '</div></section>';
+}
+
 function renderLibraryDirectory() {
   const isAr = lang === "ar";
   const sourceDefinitions = [

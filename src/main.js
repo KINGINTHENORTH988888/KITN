@@ -10,6 +10,7 @@ import { getLibraryQualitySummary } from "./library-quality.js";
 import { findRelatedKnowledgeItems } from "./knowledge-connections.js";
 import { buildStatisticsNavigationUrl, getSpaceNavigationTarget, getStatisticsNavigationState, getThemePoleFilterState } from "./navigation.js";
 import { getFavoriteStorageKey, hasFavorite, normalizeFavoriteEntries, removeFavorite } from "./favorites.js";
+import { renderDossierPage as renderDossierView } from "./dossier-view.js";
 
 const FAVORITES_KEY = "kitn_favorites_v1";
 const LEGACY_FAVORITES_KEY = "kitn_favorites";
@@ -539,6 +540,7 @@ let statusOverrides = {};
 let activeModalItem = null;
 let modalReturnFocus = null;
 let activeArticleId = null;
+let activeDossierId = null;
 let remoteItems = [];
 let indexItems = [];
 let indexLoading = true;
@@ -1794,11 +1796,17 @@ function render() {
   const activeTheme = themes[selectedThemeIndex] || themes[0];
   const activeSpaceObj = spaces.find((s) => s.id === activeSpace) || spaces[0];
   const activeArticleItem = activeArticleId ? indexItems.find((item) => getItemKey(item) === activeArticleId) || null : null;
+  const activeDossier = activeDossierId && activeDossierId !== "index" ? findDossierById(activeDossierId) : null;
+  const isDossierPage = Boolean(activeDossierId);
   document.title = activeArticleItem
     ? `${activeArticleItem.titre_original || "Publication"} | KITN`
-    : activeSpace === "all"
-      ? "KITN — De l'information à la maîtrise"
-      : `${activeSpaceObj.label} | KITN`;
+    : activeDossier
+      ? `${activeDossier.title[lang] || activeDossier.title.fr} | KITN`
+      : activeDossierId === "index"
+        ? (lang === "ar" ? "الملفات الموضوعاتية | KITN" : "Dossiers thématiques | KITN")
+        : activeSpace === "all"
+          ? "KITN — De l'information à la maîtrise"
+          : `${activeSpaceObj.label} | KITN`;
   const canonical = document.querySelector('link[rel="canonical"]');
   if (canonical) canonical.href = new URL(window.location.pathname, window.location.origin).href;
   const description = document.querySelector('meta[name="description"]');
@@ -1887,9 +1895,10 @@ function render() {
         </div>
         <a class="nav-link ${activeSpace === "bibliotheque" ? "is-active" : ""}" href="/bibliotheque" data-space-id="bibliotheque" ${activeSpace === "bibliotheque" ? 'aria-current="page"' : ""}>${lang === "ar" ? "المكتبة" : "Bibliothèque"}</a>
         <a class="nav-link ${activeSpace === "academy" ? "is-active" : ""}" href="/academy" data-space-id="academy" ${activeSpace === "academy" ? 'aria-current="page"' : ""}>${lang === "ar" ? "أكاديمية KITN" : "KITN Academy"}</a>
+        <a class="nav-link ${isDossierPage ? "is-active" : ""}" href="/dossiers" data-dossier-route="/dossiers" ${isDossierPage ? "aria-current=\"page\"" : ""}>${lang === "ar" ? "الملفات" : "Dossiers"}</a>
       </nav>
       <div class="topbar-actions">
-        ${isDedicatedSpace ? `<button type="button" class="lang" id="back-portal-top" data-space-id="all">${escapeHtml(c.backPortalBtn)}</button>` : ""}
+        ${isDedicatedSpace || isDossierPage ? `<button type="button" class="lang" id="back-portal-top" data-space-id="all">${escapeHtml(c.backPortalBtn)}</button>` : ""}
         <button type="button" class="menu-toggle" id="menu-toggle" aria-expanded="${mobileMenuOpen}" aria-controls="main-nav">${c.menuBtn}</button>
         <button type="button" class="lang" id="lang-toggle">${c.langBtn}</button>
       </div>
@@ -1897,7 +1906,8 @@ function render() {
 
     <main id="main-content" tabindex="-1">
     ${activeArticleItem ? renderArticlePage(activeArticleItem) : ""}
-    ${!isDedicatedSpace ? `
+    ${isDossierPage && !activeArticleItem ? renderDossierView(buildDossierViewContext()) : ""}
+    ${!isDedicatedSpace && !isDossierPage ? `
       <section class="observatory-hero" aria-labelledby="home-title">
         <div class="observatory-hero-image" data-space-id="veille">
           <img data-fallback-src="https://images.pexels.com/photos/35024220/pexels-photo-35024220.jpeg?auto=compress&cs=tinysrgb&w=2000" src="https://images.pexels.com/photos/29735561/pexels-photo-29735561.jpeg?auto=compress&cs=tinysrgb&w=2400" alt="${lang === "ar" ? "أفق الدار البيضاء ومركزها المالي على المحيط الأطلسي" : "Casablanca, son quartier financier et l’Atlantique"}" fetchpriority="high" decoding="async" />
@@ -2053,7 +2063,7 @@ function render() {
         </div>
       </section>
     ` : ""}
-    ${isDedicatedSpace ? `
+    ${isDedicatedSpace && !isDossierPage ? `
     <section class="section" id="research">
       <div class="space-page-heading">
         ${renderSectionSafely("cover", () => renderSpaceVisual(activeSpace))}
@@ -2231,8 +2241,9 @@ function render() {
     </footer>
   `;
   document.body.classList.toggle("is-article-view", Boolean(activeArticleItem));
-  document.body.classList.toggle("is-home-view", activeSpace === "all" && !activeArticleItem);
-  document.body.classList.toggle("is-dedicated-view", isDedicatedSpace && !activeArticleItem);
+  document.body.classList.toggle("is-home-view", activeSpace === "all" && !activeArticleItem && !isDossierPage);
+  document.body.classList.toggle("is-dedicated-view", isDedicatedSpace && !activeArticleItem && !isDossierPage);
+  document.body.classList.toggle("is-dossier-view", isDossierPage && !activeArticleItem);
 
   document.getElementById("lang-toggle")?.addEventListener("click", () => {
     lang = lang === "fr" ? "ar" : "fr";
@@ -2683,6 +2694,9 @@ const SPACE_PATHS = {
   bibliotheque: "/bibliotheque",
   academy: "/academy",
 };
+function getDossierIdFromLocation(pathname = window.location.pathname) {
+  return findDossierByPath(pathname);
+}
 function getArticleIdFromLocation() {
   const prefix = "/publication/";
   const pathname = window.location.pathname;
@@ -2731,6 +2745,7 @@ function getSpaceFromLocation() {
 }
 activeSpace = getSpaceFromLocation();
 activeArticleId = getArticleIdFromLocation();
+activeDossierId = getDossierIdFromLocation();
 const initialStatisticsNavigation = getStatisticsNavigationState(window.location.search);
 statisticsCategory = initialStatisticsNavigation.category;
 statisticsView = initialStatisticsNavigation.view;
@@ -2762,6 +2777,7 @@ function commitStatisticsNavigation() {
 window.addEventListener("popstate", () => {
   const previousSpace = activeSpace;
   const previousArticleId = activeArticleId;
+  const previousDossierId = activeDossierId;
   const previousStatisticsState = {
     statisticsView,
     statisticsCategory,
@@ -2777,6 +2793,7 @@ window.addEventListener("popstate", () => {
   const previousNavigation = lastSuccessfulNavigation;
   activeSpace = getSpaceFromLocation();
   activeArticleId = getArticleIdFromLocation();
+  activeDossierId = getDossierIdFromLocation();
   const nextStatisticsNavigation = getStatisticsNavigationState(window.location.search);
   statisticsCategory = nextStatisticsNavigation.category;
   statisticsView = nextStatisticsNavigation.view;
@@ -2794,6 +2811,7 @@ window.addEventListener("popstate", () => {
   } catch (error) {
     activeSpace = previousSpace;
     activeArticleId = previousArticleId;
+    activeDossierId = previousDossierId;
     statisticsView = previousStatisticsState.statisticsView;
     statisticsCategory = previousStatisticsState.statisticsCategory;
     statisticsPriorityMode = previousStatisticsState.statisticsPriorityMode;
@@ -2821,7 +2839,7 @@ window.addEventListener("popstate", () => {
 // Delegate navigation from the stable document root. The app shell is rebuilt on
 // every render, so navigation must not depend on listeners attached to old nodes.
 document.addEventListener("click", (event) => {
-  const btn = event.target?.closest?.("[data-space-id], [data-jump-space]");
+  const btn = event.target?.closest?.("[data-space-id], [data-jump-space], [data-dossier-route]");
   if (!btn) return;
   // Keep first-party space navigation inside the SPA. A full document reload
   // was leaving the URL updated while the dedicated view could remain blank on
@@ -2834,6 +2852,7 @@ document.addEventListener("click", (event) => {
   const previousNavigationState = {
     activeSpace,
     activeArticleId,
+    activeDossierId,
     statisticsView,
     statisticsCategory,
     statisticsPriorityMode,
@@ -2848,6 +2867,7 @@ document.addEventListener("click", (event) => {
   const jumpTarget = btn.hasAttribute("data-jump-space")
     ? getSpaceNavigationTarget(btn.getAttribute("data-jump-space"), SPACE_PATHS)
     : null;
+  const dossierRoutePath = btn.getAttribute("data-dossier-route") || "";
   const statSearchCode = btn.getAttribute("data-stat-search-code") || "";
   if (
     btn.hasAttribute("data-stat-search-code")
@@ -2856,6 +2876,7 @@ document.addEventListener("click", (event) => {
   ) return;
   activeSpace = jumpTarget?.space || btn.getAttribute("data-space-id") || "all";
   activeArticleId = null;
+  activeDossierId = dossierRoutePath ? getDossierIdFromLocation(dossierRoutePath) : null;
   const editorialRoutePath = btn.getAttribute("data-editorial-route") || "";
   if (editorialRoutePath) applyEditorialSubroute(editorialRoutePath);
   if (btn.hasAttribute("data-stat-search-code")) {
@@ -2904,6 +2925,7 @@ document.addEventListener("click", (event) => {
   } catch (error) {
     activeSpace = previousNavigationState.activeSpace;
     activeArticleId = previousNavigationState.activeArticleId;
+    activeDossierId = previousNavigationState.activeDossierId;
     statisticsView = previousNavigationState.statisticsView;
     statisticsCategory = previousNavigationState.statisticsCategory;
     statisticsPriorityMode = previousNavigationState.statisticsPriorityMode;
@@ -2930,7 +2952,7 @@ document.addEventListener("click", (event) => {
     return;
   }
 
-  const navigationPath = editorialRoutePath || jumpTarget?.path || SPACE_PATHS[activeSpace] || "/";
+  const navigationPath = dossierRoutePath || editorialRoutePath || jumpTarget?.path || SPACE_PATHS[activeSpace] || "/";
   const navigationUrl = activeSpace === "chiffres"
     ? buildStatisticsNavigationUrl(navigationPath, { category: statisticsCategory, view: statisticsView })
     : navigationPath;

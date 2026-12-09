@@ -178,6 +178,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      pull-requests: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7.0.1
@@ -234,27 +235,46 @@ jobs:
           npm run test:frontend
           npm run build
 
-      - name: Commit and push generated data only
+      - name: Prepare generated data update
+        id: generated-data
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -- data/index/search-index.json data/statistics.json data/regional-statistics.json public/data/index/search-index.json public/data/statistics.json public/data/regional-statistics.json
-          if ! git diff --staged --quiet; then
-            git commit -m "chore(data): mise à jour automatique de la veille KITN"
-            branch="$GITHUB_REF_NAME"
-            for attempt in 1 2 3; do
-              git fetch origin "$branch"
-              git pull --rebase --autostash origin "$branch"
-              if git push origin "HEAD:$branch"; then
-                exit 0
-              fi
-              echo "Push concurrent détecté (tentative $attempt/3)."
-              sleep $((attempt * 2))
-            done
-            echo "Impossible de pousser les données après trois tentatives."
-            exit 1
+          if git diff --staged --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "Aucun changement de données à publier."
           else
-            echo "Aucun changement détecté à pousser."
+            git commit -m "chore(data): mise à jour automatique de la veille KITN"
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Publish generated data through a pull request
+        if: steps.generated-data.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          branch="automation/kitn-data-refresh"
+          if git ls-remote --exit-code --heads origin "$branch" >/dev/null 2>&1; then
+            remote_sha="$(git ls-remote origin "refs/heads/$branch" | awk 'NR == 1 {print $1}')"
+            git push --force-with-lease="refs/heads/$branch:$remote_sha" origin "HEAD:refs/heads/$branch"
+          else
+            git push origin "HEAD:refs/heads/$branch"
+          fi
+
+          open_pr="$(gh pr list --base main --head "$branch" --state open --json number --jq '.[0].number // empty')"
+          if [ -n "$open_pr" ]; then
+            gh pr edit "$open_pr" --title "chore(data): actualisation automatique des données KITN" --body "Mise à jour automatique des instantanés documentaires et statistiques KITN. Les fichiers sources et leurs miroirs publics sont inclus. Cette PR passe par les contrôles habituels avant toute intégration dans main."
+            echo "Pull request existante mise à jour : #$open_pr"
+          else
+            closed_pr="$(gh pr list --base main --head "$branch" --state closed --json number,mergedAt --jq '[.[] | select(.mergedAt == null)][0].number // empty')"
+            if [ -n "$closed_pr" ]; then
+              gh pr reopen "$closed_pr"
+              gh pr edit "$closed_pr" --title "chore(data): actualisation automatique des données KITN" --body "Mise à jour automatique des instantanés documentaires et statistiques KITN. Les fichiers sources et leurs miroirs publics sont inclus. Cette PR passe par les contrôles habituels avant toute intégration dans main."
+              echo "Pull request fermée réouverte : #$closed_pr"
+            else
+              gh pr create --base main --head "$branch" --title "chore(data): actualisation automatique des données KITN" --body "Mise à jour automatique des instantanés documentaires et statistiques KITN. Les fichiers sources et leurs miroirs publics sont inclus. Cette PR passe par les contrôles habituels avant toute intégration dans main."
+            fi
           fi
 
   audit-source-health-preview:

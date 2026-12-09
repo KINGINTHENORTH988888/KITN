@@ -62,6 +62,16 @@ test("audit pushes run integrated checks for frontend and test changes without c
   assert.doesNotMatch(pushBlock, /- "public\/data\/\*\*"/);
 });
 
+test("scheduled data snapshots are published through a protected-branch pull request", () => {
+  const collectionJob = workflow.slice(workflow.indexOf("  collect-and-update:"));
+  assert.ok(collectionJob.includes("pull-requests: write"));
+  assert.ok(collectionJob.includes("automation/kitn-data-refresh"));
+  assert.ok(collectionJob.includes("gh pr create"));
+  assert.ok(collectionJob.includes("gh pr edit"));
+  assert.ok(collectionJob.includes("git push --force-with-lease"));
+  assert.doesNotMatch(collectionJob, /git push origin "HEAD:\\$branch"/);
+});
+
 test("generated data pushes do not recursively trigger another collection", () => {
   const pushBlock = workflow.match(/  push:\n([\s\S]*?)\n\n# Les vérifications/)?.[1] || "";
   assert.ok(pushBlock, "main workflow must define a push trigger");

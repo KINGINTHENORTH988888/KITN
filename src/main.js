@@ -1804,6 +1804,8 @@ function render() {
   const activeArticleItem = activeArticleId ? indexItems.find((item) => getItemKey(item) === activeArticleId) || null : null;
   const activeDossier = activeDossierId && activeDossierId !== "index" ? findDossierById(activeDossierId) : null;
   const isDossierPage = Boolean(activeDossierId);
+  if (isDossierPage && !statisticsLoaded && !statisticsLoading) initStatistics({ renderOnStart: false });
+  if (isDossierPage && activeDossier?.regionalCodes?.length && !regionalStatisticsLoaded && !regionalStatisticsLoading) initRegionalStatistics();
   document.title = activeArticleItem
     ? `${activeArticleItem.titre_original || "Publication"} | KITN`
     : activeDossier
@@ -2643,7 +2645,7 @@ async function initStatistics({ renderOnStart = true } = {}) {
   } finally {
     statisticsLoading = false;
     statisticsLoaded = true;
-    if (renderOnStart || activeSpace === "chiffres") renderSafelyAfterAsync("statistics-loaded");
+    if (renderOnStart || activeSpace === "chiffres" || activeDossierId) renderSafelyAfterAsync("statistics-loaded");
     else {
       try { renderResults(); }
       catch (error) {

@@ -416,3 +416,20 @@ Les deux 404 persistants à traiter :
 Artefact et logs : https://github.com/KINGINTHENORTH988888/KITN/actions/runs/48214723249.
 
 Cette mise à jour est documentaire uniquement : aucun index, lien, statut éditorial ou notice n'est modifié. Les deux index restent à 405 notices. Les 404 QMUL/Exeter et les cas HTTP 403/405 restent ouverts pour vérification humaine ou nouvelle source fiable.
+
+
+## 16. Remplacement des deux dépôts institutionnels 404 par les endpoints PDF éditeur — 9 décembre 2026
+
+Les deux dépôts institutionnels (QMUL et Exeter) répondent toujours HTTP 404 au contrôle automatisé. Les pages de l'éditeur Taylor & Francis confirment que les deux articles possèdent un fichier PDF associé dans leurs numéros respectifs :
+- *Urban Geopolitics and the Decentring of Migration Diplomacy in EU-Moroccan Affairs* — Geopolitics, 27(3), pages 703–728, DOI 10.1080/14650045.2020.1843438 ; PDF éditeur annoncé à 389,9 KB.
+- *Migration diplomacy in a de facto destination country* — Mediterranean Politics, 27(2), pages 212–235, DOI 10.1080/13629395.2020.1758449 ; PDF éditeur annoncé à 1,8 MB.
+
+Les champs `pdf_direct` des deux notices pointent maintenant vers les endpoints PDF officiels Taylor & Francis. Ces URL sont des routes de téléchargement éditeur, pas une garantie d'accès libre : une authentification ou un abonnement peut être requis. Ne pas présenter ces deux documents comme open access sans preuve distincte.
+
+Sources éditeur :
+- Geopolitics, numéro 27(3) : https://www.tandfonline.com/toc/fgeo20/27/3
+- Article Urban Geopolitics : https://doi.org/10.1080/14650045.2020.1843438
+- Mediterranean Politics, numéro 27(2) : https://www.tandfonline.com/toc/fmed20/27/2
+- Article Migration diplomacy : https://doi.org/10.1080/13629395.2020.1758449
+
+La prochaine exécution automatique déterminera si les endpoints répondent comme PDF, renvoient une erreur d'accès (par exemple 403) ou redirigent vers une page HTML. Aucun statut éditorial n'est modifié.

@@ -18,7 +18,7 @@ class ScientificPdfAuditTests(unittest.TestCase):
             select_scientific_pdf_records({"items": {}})
 
     def test_classifies_pdf_by_content_type_or_magic_bytes(self):
-        self.assertEqual(classify_pdf_response(200, "application/pdf; charset=binary", b""), "reachable_pdf")
+        self.assertEqual(classify_pdf_response(200, "application/pdf; charset=binary", b""), "pdf_content_type_unconfirmed")
         self.assertEqual(classify_pdf_response(206, "application/octet-stream", b"%PDF-1.7"), "reachable_pdf")
 
     def test_does_not_confuse_html_reachability_with_pdf(self):

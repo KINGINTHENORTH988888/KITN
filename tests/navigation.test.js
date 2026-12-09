@@ -51,8 +51,8 @@ test("header exposes the five dedicated spaces and useful dropdown shortcuts", (
   assert.match(source, /data-space-id="science"/);
   assert.match(source, /data-space-id="bibliotheque"/);
   assert.match(source, /href="\/academy" data-space-id="academy"/);
-  assert.match(source, /data-stat-view-shortcut="regional"/);
-  assert.match(source, /data-pole-shortcut="institutions_gouvernance"/);
+  assert.match(source, /data-editorial-route="\\/maroc-en-chiffres\\/regions"/);
+  assert.match(source, /data-editorial-route="\\/veille\\/gouvernance"/);
 });
 
 test("homepage keeps the full research index out of the landing view and no longer renders recruitment notices", () => {

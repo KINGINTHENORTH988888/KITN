@@ -352,3 +352,31 @@ Sources de rapprochement :
 - Un hébergeur peut encore limiter les requêtes automatisées ; le prochain audit reste le contrôle technique de référence.
 
 La revue des 404 est en cours : cinq liens corrigés dans la branche de travail, deux cas laissés volontairement en attente de preuve supplémentaire.
+
+
+## 13. Résultat du contrôle après PR #78 et seconde reprise — 9 décembre 2026
+
+L'audit automatique déclenché après la fusion de la PR #78 a terminé avec succès (exécution GitHub Actions 48214281424).
+
+- Index contrôlé : 405 notices ; 131 URL PDF scientifiques sélectionnées.
+- Résultats : 90 `reachable_pdf`, 29 `http_error`, 8 `reachable_non_pdf`, 4 `network_error`.
+- Comparaison au premier audit : +3 PDF confirmés, -1 erreur HTTP, -2 erreurs réseau.
+- Parmi les cinq URL modifiées dans la PR #78, deux sont confirmées PDF par le test live : l'article IJES sur la dette extérieure (HTTP 200, `application/pdf`) et l'article sur la sécurité nucléaire (HTTP 206, `application/pdf`).
+- Trois URL restent en 404 : galley JIPS « BOUALAM », Scholink « Budget Profile » et le nouvel hôte New Medit.
+
+### 13.1 Seconde reprise préparée
+
+| ID notice | Décision dans cette branche |
+|---|---|
+| `kitn_ccfb01a5d95ff1a5` | Retrait du champ `pdf_direct` non fonctionnel. Le lien de publication officiel reste présent comme point d'entrée ; aucun lien HTML n'est présenté comme un PDF. Le statut de la notice n'est pas modifié. |
+| `kitn_a52dd32234f5b780` | Remplacement par le lien de fichier PDF direct ResearchGate, dont la page de dépôt identifie le texte intégral public et la licence CC BY 4.0 : https://www.researchgate.net/publication/publication/337606574_Budget_Profile_and_Fiscal_Policy_in_Morocco/fulltext/5de0060e92851c836451c2a0/Budget-Profile-and-Fiscal-Policy-in-Morocco.pdf |
+| `kitn_26dff15ce5b62926` | Remplacement par le PDF du dépôt documentaire CIHEAM/Sebina : https://sebina.iamb.it/sebina/repository/catalogazione/immagini/pdf/12_Akesbi.pdf ; le document identifié correspond à Najib Akesbi, New Medit 2/2012, pages 12–23. |
+
+Sources de contrôle :
+- Rapport live après PR #78 : https://github.com/KINGINTHENORTH988888/KITN/actions/runs/48214281424
+- IJES, PDF et DOI confirmés : https://ijes-journal.org/journal/article/download/106/104/333
+- Nuclear Security, PDF confirmé : https://pdfs.semanticscholar.org/d952/f5f747cada0e10239a197ff1719d16b03cf0.pdf
+- ResearchGate, notice et texte intégral de Budget Profile : https://www.researchgate.net/publication/337606574_Budget_Profile_and_Fiscal_Policy_in_Morocco
+- CIHEAM/Sebina, PDF d'Akesbi : https://sebina.iamb.it/sebina/repository/catalogazione/immagini/pdf/12_Akesbi.pdf
+
+La seconde reprise reste soumise au prochain audit live après fusion. Les deux autres 404 initiaux (QMUL et Exeter) demeurent inchangés en attente d'une solution vérifiée. Aucun statut éditorial n'a été changé et aucune notice n'a été supprimée.

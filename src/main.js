@@ -1642,18 +1642,18 @@ function renderResults() {
 
 const SPACE_VISUALS = {
   chiffres: {
-    src: "https://image.kkday.com/v2/image/get/c_fill%2Ch_400%2Cq_55%2Ct_webp%2Cw_500/s1.kkday.com/product_826507/20261003223819_23dgD/jpg",
+    src: "https://images.pexels.com/photos/37401852/pexels-photo-37401852.jpeg?auto=compress&cs=tinysrgb&w=2000",
     altFr: "Vallée verdoyante de l’Ourika et villages du Haut Atlas",
     altAr: "وادي أوريكا الأخضر وقرى الأطلس الكبير",
-    credit: "KKday · vallée de l’Ourika",
-    url: "https://www.kkday.com/zh-hk/product/826507"
+    credit: "pierre matile · Pexels",
+    url: "https://www.pexels.com/photo/breathtaking-landscape-of-the-atlas-mountains-morocco-37401852/"
   },
   veille: {
-    src: "https://citytoursmorocco.com/images/photo-bab-boujloud-fes.webp",
+    src: "https://images.pexels.com/photos/35024220/pexels-photo-35024220.jpeg?auto=compress&cs=tinysrgb&w=2000",
     altFr: "Bab Boujloud, porte bleue de Fès et entrée de la médina",
     altAr: "باب بوجلود، البوابة الزرقاء لمدينة فاس",
-    credit: "City Tours Morocco",
-    url: "https://citytoursmorocco.com/fes-guide"
+    credit: "Abderrahmane Habibi · Pexels",
+    url: "https://www.pexels.com/photo/vibrant-street-scene-in-fes-medina-morocco-35024220/"
   },
   science: {
     src: "https://ueuromed.org/_next/image?q=75&url=https%3A%2F%2Fbackendtest.ueuromed.org%2Fuploads%2FBibliotheque_cac61ffcd8.webp&w=3840",
@@ -1663,11 +1663,11 @@ const SPACE_VISUALS = {
     url: "https://ueuromed.org/explorer-euromed/notre-universite/notre-campus"
   },
   bibliotheque: {
-    src: "https://media.artregions.com/4d7f24ae-vibrant-moroccan-riad-courtyard-intricate-zellige-compressed.jpg",
+    src: "https://images.pexels.com/photos/36733635/pexels-photo-36733635.jpeg?auto=compress&cs=tinysrgb&w=2000",
     altFr: "Patio marocain lumineux aux zelliges bleus et ocres",
     altAr: "باحة مغربية مضيئة بزليج أزرق وألوان دافئة",
-    credit: "ArtRegions · architecture marocaine",
-    url: "https://artregions.com/p/4piRFRSgBnM14AmWGr03/vibrant-moroccan-riad-courtyard"
+    credit: "ilayda 0700 · Pexels",
+    url: "https://www.pexels.com/photo/cozy-sunlit-reading-room-with-bookshelf-36733635/"
   },
 };
 
@@ -1839,7 +1839,7 @@ function render() {
     ${!isDedicatedSpace ? `
       <section class="observatory-hero" aria-labelledby="home-title">
         <div class="observatory-hero-image">
-          <img src="https://assets.asharqbusiness.com/images/articles/original/16-9/xrCIbGvpfl_1721522496.jpg" alt="${lang === "ar" ? "أفق الدار البيضاء ومركزها المالي على المحيط الأطلسي" : "Casablanca, son quartier financier et l’Atlantique"}" fetchpriority="high" decoding="async" />
+          <img src="https://images.pexels.com/photos/29735561/pexels-photo-29735561.jpeg?auto=compress&cs=tinysrgb&w=2400" alt="${lang === "ar" ? "أفق الدار البيضاء ومركزها المالي على المحيط الأطلسي" : "Casablanca, son quartier financier et l’Atlantique"}" fetchpriority="high" decoding="async" />
         </div>
         <div class="observatory-hero-shade"></div>
         <div class="observatory-hero-content">
@@ -1854,7 +1854,7 @@ function render() {
         </div>
         <div class="observatory-hero-foot">
           <span>${lang === "ar" ? "الدار البيضاء · المحيط الأطلسي" : "CASABLANCA · ATLANTIQUE"}</span>
-          <a href="https://www.asharqbusiness.com/" target="_blank" rel="noopener noreferrer">Wikimedia Commons · CC0</a>
+          <a href="https://www.pexels.com/photo/modern-skyline-of-casablanca-with-moroccan-flags-29735561/" target="_blank" rel="noopener noreferrer">Rahib Oussama · Pexels</a>
         </div>
         <div class="observatory-scroll" aria-hidden="true"><span></span>${lang === "ar" ? "اكتشف" : "DÉCOUVRIR"}</div>
         <nav class="observatory-chapters" aria-label="${lang === "ar" ? "استكشف فضاءات KITN" : "Explorer les espaces KITN"}">
@@ -1902,17 +1902,17 @@ function render() {
         </div>
         <div class="observatory-atlas-grid">
           <button type="button" class="atlas-tile atlas-tile--territory" data-space-id="chiffres">
-            <img src="https://www.go-viaggio.com/images/incontournables/maroc-atlas.jpg" alt="${lang === "ar" ? "قرية في جبال الأطلس وسط مناظر خضراء" : "Village du Haut Atlas au milieu des paysages verdoyants"}" loading="lazy" decoding="async" />
+            <img src="https://images.pexels.com/photos/37700545/pexels-photo-37700545.jpeg?auto=compress&cs=tinysrgb&w=2000" alt="${lang === "ar" ? "قرية في جبال الأطلس وسط مناظر خضراء" : "Village du Haut Atlas au milieu des paysages verdoyants"}" loading="lazy" decoding="async" />
             <span class="atlas-tile-overlay"></span>
             <span class="atlas-tile-content"><small>01 · ${lang === "ar" ? "المجال" : "TERRITOIRES"}</small><strong>${lang === "ar" ? "المغرب بكل جهاته" : "Le Maroc, dans toutes ses régions"}</strong><em>${lang === "ar" ? "المؤشرات والفوارق المجالية" : "Indicateurs et réalités territoriales"} ↗</em></span>
           </button>
           <button type="button" class="atlas-tile atlas-tile--institutions" data-space-id="veille">
-            <img src="https://www.ccmm.ca/~/media/25-26/img/events/affaires-en-tandem/at26-web-casablanca-1160x771.jpg" alt="${lang === "ar" ? "مشهد حضري للدار البيضاء على المحيط الأطلسي" : "Panorama urbain de Casablanca face à l’Atlantique"}" loading="lazy" decoding="async" />
+            <img src="https://images.pexels.com/photos/34357216/pexels-photo-34357216.jpeg?auto=compress&cs=tinysrgb&w=2000" alt="${lang === "ar" ? "مشهد حضري للدار البيضاء على المحيط الأطلسي" : "Panorama urbain de Casablanca face à l’Atlantique"}" loading="lazy" decoding="async" />
             <span class="atlas-tile-overlay"></span>
             <span class="atlas-tile-content"><small>02 · ${lang === "ar" ? "المؤسسات" : "INSTITUTIONS"}</small><strong>${lang === "ar" ? "قراءة التحولات والقرارات" : "Comprendre les choix publics"}</strong><em>${lang === "ar" ? "الحكامة والسياسات العمومية" : "Gouvernance et politiques publiques"} ↗</em></span>
           </button>
           <button type="button" class="atlas-tile atlas-tile--knowledge" data-space-id="science">
-            <img src="https://media.artregions.com/4d7f24ae-vibrant-moroccan-riad-courtyard-intricate-zellige-compressed.jpg" alt="${lang === "ar" ? "باحة مغربية بزليج ملون" : "Patio marocain aux zelliges colorés"}" loading="lazy" decoding="async" />
+            <img src="https://images.pexels.com/photos/36733635/pexels-photo-36733635.jpeg?auto=compress&cs=tinysrgb&w=2000" alt="${lang === "ar" ? "باحة مغربية بزليج ملون" : "Patio marocain aux zelliges colorés"}" loading="lazy" decoding="async" />
             <span class="atlas-tile-overlay"></span>
             <span class="atlas-tile-content"><small>03 · ${lang === "ar" ? "المعرفة" : "CONNAISSANCES"}</small><strong>${lang === "ar" ? "ربط البحث بالواقع" : "Relier la recherche au réel"}</strong><em>${lang === "ar" ? "دراسات وتحليلات موثقة" : "Études et analyses documentées"} ↗</em></span>
           </button>

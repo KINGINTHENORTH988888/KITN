@@ -1919,10 +1919,10 @@ function render() {
             <button type="button" class="nav-submenu-toggle" data-submenu-toggle="chiffres" aria-label="${lang === "ar" ? "فتح القائمة الفرعية" : "Ouvrir le sous-menu"}" aria-expanded="${mobileOpenSubmenu === "chiffres"}" aria-controls="nav-submenu-chiffres"><span aria-hidden="true">⌄</span></button>
           </div>
           <div class="nav-dropdown" id="nav-submenu-chiffres">
-            <button type="button" data-space-id="chiffres">${lang === "ar" ? "المؤشرات الوطنية" : "Indicateurs nationaux"}</button>
+            <a href="/maroc-en-chiffres/indicateurs-nationaux" data-space-id="chiffres" data-editorial-route="/maroc-en-chiffres/indicateurs-nationaux">${lang === "ar" ? "المؤشرات الوطنية" : "Indicateurs nationaux"}</a>
             <a href="/maroc-en-chiffres/regions" data-space-id="chiffres" data-editorial-route="/maroc-en-chiffres/regions">${lang === "ar" ? "المقارنة الجهوية" : "Comparaison régionale"}</a>
             <a href="/maroc-en-chiffres/economie-finances" data-space-id="chiffres" data-editorial-route="/maroc-en-chiffres/economie-finances">${lang === "ar" ? "الاقتصاد والمالية" : "Économie & finances publiques"}</a>
-            <button type="button" data-space-id="chiffres" data-stat-category-shortcut="societe_developpement_humain">${lang === "ar" ? "المجتمع والتنمية" : "Société & développement humain"}</button>
+            <a href="/maroc-en-chiffres/developpement-humain" data-space-id="chiffres" data-editorial-route="/maroc-en-chiffres/developpement-humain">${lang === "ar" ? "المجتمع والتنمية" : "Société & développement humain"}</a>
           </div>
         </div>
         <div class="nav-group ${mobileOpenSubmenu === "veille" ? "is-open" : ""}">
@@ -1931,9 +1931,10 @@ function render() {
             <button type="button" class="nav-submenu-toggle" data-submenu-toggle="veille" aria-label="${lang === "ar" ? "فتح القائمة الفرعية" : "Ouvrir le sous-menu"}" aria-expanded="${mobileOpenSubmenu === "veille"}" aria-controls="nav-submenu-veille"><span aria-hidden="true">⌄</span></button>
           </div>
           <div class="nav-dropdown" id="nav-submenu-veille">
-            <button type="button" data-space-id="veille">${lang === "ar" ? "الأخبار والمؤسسات" : "Actualités & institutions"}</button>
+            <a href="/veille/actualites-institutions" data-space-id="veille" data-editorial-route="/veille/actualites-institutions">${lang === "ar" ? "الأخبار والمؤسسات" : "Actualités & institutions"}</a>
             <a href="/veille/gouvernance" data-space-id="veille" data-editorial-route="/veille/gouvernance">${lang === "ar" ? "المؤسسات والحكامة" : "Institutions & gouvernance"}</a>
             <a href="/veille/securite-affaires-interieures" data-space-id="veille" data-editorial-route="/veille/securite-affaires-interieures">${lang === "ar" ? "الأمن والشؤون الداخلية" : "Sécurité & affaires intérieures"}</a>
+                      <a href="/veille/relations-internationales" data-space-id="veille" data-editorial-route="/veille/relations-internationales">${lang === "ar" ? "العلاقات الدولية" : "Relations internationales"}</a>
           </div>
         </div>
         <div class="nav-group ${mobileOpenSubmenu === "science" ? "is-open" : ""}">
@@ -1948,7 +1949,17 @@ function render() {
             <a href="/etudes-recherche/disciplines" data-space-id="science" data-editorial-route="/etudes-recherche/disciplines">${lang === "ar" ? "مجالات البحث" : "Domaines de recherche"}</a>
           </div>
         </div>
-        <a class="nav-link ${activeSpace === "bibliotheque" ? "is-active" : ""}" href="/bibliotheque" data-space-id="bibliotheque" ${activeSpace === "bibliotheque" ? 'aria-current="page"' : ""}>${lang === "ar" ? "المكتبة" : "Bibliothèque"}</a>
+        <div class="nav-group ${mobileOpenSubmenu === "bibliotheque" ? "is-open" : ""}">
+          <div class="nav-group-header">
+            <a class="nav-link nav-parent ${activeSpace === "bibliotheque" ? "is-active" : ""}" href="/bibliotheque" data-space-id="bibliotheque" ${activeSpace === "bibliotheque" ? 'aria-current="page"' : ""}>${lang === "ar" ? "المكتبة" : "Bibliothèque"}</a>
+            <button type="button" class="nav-submenu-toggle" data-submenu-toggle="bibliotheque" aria-label="${lang === "ar" ? "فتح القائمة الفرعية" : "Ouvrir le sous-menu"}" aria-expanded="${mobileOpenSubmenu === "bibliotheque"}" aria-controls="nav-submenu-bibliotheque"><span aria-hidden="true">⌄</span></button>
+          </div>
+          <div class="nav-dropdown" id="nav-submenu-bibliotheque">
+            <a href="/bibliotheque/rapports" data-space-id="bibliotheque" data-editorial-route="/bibliotheque/rapports">${lang === "ar" ? "التقارير" : "Rapports"}</a>
+            <a href="/bibliotheque/documents-institutionnels" data-space-id="bibliotheque" data-editorial-route="/bibliotheque/documents-institutionnels">${lang === "ar" ? "الوثائق المؤسساتية" : "Documents institutionnels"}</a>
+            <a href="/bibliotheque/archives" data-space-id="bibliotheque" data-editorial-route="/bibliotheque/archives">${lang === "ar" ? "الأرشيف" : "Archives"}</a>
+          </div>
+        </div>
         <a class="nav-link ${activeSpace === "academy" ? "is-active" : ""}" href="/academy" data-space-id="academy" ${activeSpace === "academy" ? 'aria-current="page"' : ""}>${lang === "ar" ? "أكاديمية KITN" : "KITN Academy"}</a>
         <a class="nav-link ${isDossierPage ? "is-active" : ""}" href="/dossiers" data-dossier-route="/dossiers" ${isDossierPage ? "aria-current=\"page\"" : ""}>${lang === "ar" ? "الملفات" : "Dossiers"}</a>
       </nav>

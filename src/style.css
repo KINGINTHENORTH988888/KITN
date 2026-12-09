@@ -3438,7 +3438,8 @@ body.is-home-view .nav-dropdown {
   box-shadow: 0 18px 45px rgba(0,0,0,.16);
 }
 
-body.is-home-view .nav-dropdown button {
+body.is-home-view .nav-dropdown button,
+body.is-home-view .nav-dropdown a {
   color: #27352e;
 }
 

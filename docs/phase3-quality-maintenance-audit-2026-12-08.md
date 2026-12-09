@@ -433,3 +433,15 @@ Sources éditeur :
 - Article Migration diplomacy : https://doi.org/10.1080/13629395.2020.1758449
 
 La prochaine exécution automatique déterminera si les endpoints répondent comme PDF, renvoient une erreur d'accès (par exemple 403) ou redirigent vers une page HTML. Aucun statut éditorial n'est modifié.
+
+
+## 17. Nouvelle galley identifiée pour Supporter Typologies — 9 décembre 2026
+
+La revue de la page courante du Journal of International and Prospective Studies a permis d'identifier une nouvelle galley pour la notice `kitn_ccfb01a5d95ff1a5` :
+- Page officielle de l'article : https://oj.uit.ac.ma/index.php/jips/article/view/102
+- Page galley référencée : https://oj.uit.ac.ma/index.php/jips/article/view/102/42
+- Endpoint PDF direct retenu pour le prochain test : https://oj.uit.ac.ma/index.php/jips/article/download/102/42
+
+La page de l'éditeur confirme le titre, l'auteur Mohamed Boualam, le DOI 10.5281/tvhx9q02 et la licence. Une page de dépôt secondaire référence également la galley `/article/view/102/42`. L'ancien endpoint `/article/download/102/46` reste celui qui échoue au test automatisé.
+
+Le nouvel endpoint est une correction candidate fondée sur la galley actuelle ; il ne sera déclaré accessible qu'après confirmation de la signature PDF par le prochain audit GitHub Actions. Aucun statut éditorial n'est modifié.

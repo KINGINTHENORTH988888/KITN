@@ -13,13 +13,16 @@ Plateforme bilingue français/arabe (avec prise en charge RTL) consacrée à la 
 
 Les six pôles de classification sont des catégories de données. Ils ne doivent pas être confondus avec les espaces de navigation de l'application.
 
-## Les cinq espaces publics
+## Les six espaces publics
 
-1. **Accueil** — orientation vers les contenus et les espaces.
+1. **Accueil** — orientation vers les contenus, dossiers et espaces.
 2. **Maroc en chiffres** — indicateurs nationaux, séries historiques et comparaisons régionales.
-3. **Veille** — actualités et publications institutionnelles.
+3. **Veille** — actualités, institutions et évolutions publiques.
 4. **Études & recherche** — publications scientifiques, auteurs et DOI.
-5. **Bibliothèque** — rapports et documents de référence.
+5. **Bibliothèque** — rapports, documents de référence et archives.
+6. **KITN Academy** — ressources pédagogiques, fiches de révision et préparation.
+
+Les espaces publics sont distincts des six pôles de classification documentaire. Les ressources de type ressource_pedagogique relèvent de KITN Academy.
 
 ## Les six pôles de classification
 

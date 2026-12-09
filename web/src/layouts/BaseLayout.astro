@@ -27,7 +27,7 @@ const tAr = UI_TEXT.ar;
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Alexandria:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
     <script is:inline>
@@ -122,6 +122,10 @@ const tAr = UI_TEXT.ar;
           el.textContent = el.getAttribute(`data-${cleanLang}`) || '';
         });
 
+        document.querySelectorAll('[data-fr-aria-label][data-ar-aria-label]').forEach((el) => {
+          el.setAttribute('aria-label', el.getAttribute(`data-${cleanLang}-aria-label`) || '');
+        });
+
         window.dispatchEvent(new CustomEvent('kitn:lang-change', { detail: { lang: cleanLang } }));
       }
 
@@ -175,8 +179,43 @@ const tAr = UI_TEXT.ar;
 
   html[dir='rtl'],
   html[dir='rtl'] body {
-    font-family: 'Cairo', 'Plus Jakarta Sans', sans-serif;
+    font-family: 'Alexandria', 'IBM Plex Sans Arabic', 'Plus Jakarta Sans', sans-serif;
+    line-height: 1.9;
+    letter-spacing: 0;
   }
+
+  html[dir='rtl'] h1,
+  html[dir='rtl'] h2,
+  html[dir='rtl'] h3,
+  html[dir='rtl'] button,
+  html[dir='rtl'] input,
+  html[dir='rtl'] select,
+  html[dir='rtl'] textarea {
+    font-family: 'Alexandria', 'IBM Plex Sans Arabic', 'Plus Jakarta Sans', sans-serif;
+    letter-spacing: 0;
+  }
+
+  html[dir='rtl'] .hero h1,
+  html[dir='rtl'] .intro-copy h2,
+  html[dir='rtl'] .section-heading h2,
+  html[dir='rtl'] .research-inner h2 {
+    line-height: 1.55;
+    letter-spacing: 0;
+    font-weight: 600;
+  }
+
+  html[dir='rtl'] .hero-desc,
+  html[dir='rtl'] .intro-copy p,
+  html[dir='rtl'] .section-heading p {
+    line-height: 2;
+  }
+
+  html[dir='rtl'] .hero-content,
+  html[dir='rtl'] .research-inner { text-align: right; }
+  html[dir='rtl'] .hero-index { right: auto; left: 5%; }
+  html[dir='rtl'] .hero-signature,
+  html[dir='rtl'] .section-topline,
+  html[dir='rtl'] .intro-label { letter-spacing: 0; }
 
   a {
     color: inherit;
@@ -608,6 +647,53 @@ const tAr = UI_TEXT.ar;
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
     }
+  }
+
+
+  /* KITN editorial design system — December 2026 */
+  :root {
+    --bg: #f7f5f0;
+    --surface: #fbfaf7;
+    --surface-alt: #efede7;
+    --text: #1c1917;
+    --muted: #706b63;
+    --border: rgba(28,25,23,.10);
+    --primary: #14362b;
+    --primary-dark: #0d281f;
+    --accent: #b48a55;
+    --radius: 3px;
+    --shadow: none;
+    --serif: 'Cormorant Garamond', Georgia, serif;
+    --sans: 'Plus Jakarta Sans', sans-serif;
+  }
+  html, body { background: var(--bg); color: var(--text); font-family: var(--sans); }
+  html[dir='rtl'], html[dir='rtl'] body { font-family: 'IBM Plex Sans Arabic', sans-serif; }
+  .container { width: min(1320px, 90%); }
+  .site-header { background: rgba(247,245,240,.92); backdrop-filter: blur(16px); border-bottom: 1px solid var(--border); }
+  .header-inner { min-height: 82px; }
+  .brand { gap: .85rem; }
+  .brand-mark { width: 42px; height: 42px; border-radius: 2px; background: var(--primary); font-family: var(--serif); font-size: 1.65rem; font-weight: 500; }
+  .brand-text strong { font-family: var(--serif); font-size: 1.45rem; letter-spacing: .08em; }
+  .brand-text small { font-size: .62rem; letter-spacing: .08em; text-transform: uppercase; }
+  .main-nav { gap: .7rem; }
+  .main-nav a { padding: .55rem .65rem; border-radius: 0; font-size: .78rem; letter-spacing: .025em; color: #514d46; }
+  .main-nav a:hover, .main-nav a.active { color: var(--primary); background: transparent; font-weight: 700; }
+  .main-nav a.active:after { content:''; display:block; height:1px; background:var(--accent); margin-top:5px; }
+  .lang-btn { border: 1px solid var(--border); border-radius: 2px; background: transparent; padding: .55rem .85rem; color:var(--primary); }
+  .site-main { padding-block: 0 5rem; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 2px; padding: 1.5rem; box-shadow:none; }
+  .btn-primary, .btn-secondary { border-radius: 2px; padding: .85rem 1.25rem; letter-spacing:.02em; font-size:.78rem; }
+  .btn-primary { background:var(--primary); }
+  .btn-primary:hover { background:var(--primary-dark); }
+  .btn-secondary { background:transparent; border-color:rgba(28,25,23,.28); }
+  .badge { border-radius: 0; background:rgba(20,54,43,.08); color:var(--primary); letter-spacing:.08em; text-transform:uppercase; font-size:.65rem; }
+  .site-footer { background:#11241e; color:#eee9df; border-top:0; padding-block:2.8rem; }
+  .site-footer a, .site-footer .footer-links a { color:#d9d0c1; }
+  .site-footer .footer-inner { border:0; }
+  @media (max-width:760px) {
+    .header-inner { padding-block:.75rem; }
+    .main-nav { order:3; width:100%; justify-content:flex-start; overflow-x:auto; flex-wrap:nowrap; }
+    .main-nav a { white-space:nowrap; }
   }
 
 </style>

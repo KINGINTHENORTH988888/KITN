@@ -10,247 +10,179 @@ const polesEntries = Object.entries(POLE_LABELS);
 const recentItems = [...indexData.items]
   .sort((a, b) => (b.score_pertinence || 0) - (a.score_pertinence || 0))
   .slice(0, 6);
-
-const updatedFormatted = indexData.updated_at
-  ? indexData.updated_at.slice(0, 10)
-  : '—';
+const featured = recentItems[0];
+const sideItems = recentItems.slice(1, 5);
+const updatedFormatted = indexData.updated_at ? indexData.updated_at.slice(0, 10) : '—';
 ---
 
 <BaseLayout title="Accueil" activeNav="home">
-  <section class="hero card">
-    <div>
-      <span class="badge" data-i18n="heroBadge">{UI_TEXT.fr.heroBadge}</span>
-      <h1 data-i18n="heroTitle">{UI_TEXT.fr.heroTitle}</h1>
+  <section class="hero">
+    <div class="hero-image" aria-hidden="true"></div>
+    <div class="hero-content container">
+      <div class="hero-kicker"><span></span><span data-i18n="heroBadge">{UI_TEXT.fr.heroBadge}</span></div>
+      <p class="hero-overline" data-fr="L’OBSERVATOIRE INDÉPENDANT DU MAROC" data-ar="مرصد مستقل للمغرب">L’OBSERVATOIRE INDÉPENDANT DU MAROC</p>
+      <h1><span data-fr="Comprendre le Maroc." data-ar="فهم المغرب.">Comprendre le Maroc.</span><br/><em><span data-fr="Anticiper ses transformations." data-ar="واستشراف تحولاته.">Anticiper ses transformations.</span></em></h1>
       <p class="hero-desc" data-i18n="heroDesc">{UI_TEXT.fr.heroDesc}</p>
       <div class="hero-actions">
-        <a href="/veille" class="btn-primary" data-i18n="ctaWatch">{UI_TEXT.fr.ctaWatch}</a>
+        <a href="/veille" class="hero-primary"><span data-fr="Explorer l’observatoire" data-ar="اكتشف المرصد">Explorer l’observatoire</span><span aria-hidden="true">↗</span></a>
+        <a href="/bibliotheque" class="hero-secondary" data-fr="Consulter la bibliothèque" data-ar="تصفح المكتبة">Consulter la bibliothèque</a>
       </div>
+      <div class="hero-signature"><span></span><span data-fr="DE L’INFORMATION À LA MAÎTRISE" data-ar="من المعلومة إلى التمكّن">DE L’INFORMATION À LA MAÎTRISE</span></div>
     </div>
-
-    <div class="stats-grid">
-      <div class="stat-box">
-        <strong>{indexData.total}</strong>
-        <span data-i18n="statTotal">{UI_TEXT.fr.statTotal}</span>
-      </div>
-      <div class="stat-box">
-        <strong>6</strong>
-        <span data-i18n="statPoles">{UI_TEXT.fr.statPoles}</span>
-      </div>
-      <div class="stat-box">
-        <strong>{sourcesCount}</strong>
-        <span data-i18n="statSources">{UI_TEXT.fr.statSources}</span>
-      </div>
-      <div class="stat-box">
-        <strong>{updatedFormatted}</strong>
-        <span data-i18n="statUpdated">{UI_TEXT.fr.statUpdated}</span>
-      </div>
-    </div>
+    <div class="hero-index"><strong>01</strong><span data-fr=" / OBSERVATOIRE DU MAROC" data-ar=" / مرصد المغرب"> / OBSERVATOIRE DU MAROC</span></div>
   </section>
 
-  <section class="section">
-    <div class="section-head">
-      <div>
-        <h2 data-i18n="polesTitle">{UI_TEXT.fr.polesTitle}</h2>
-        <p class="muted" data-i18n="polesSubtitle">{UI_TEXT.fr.polesSubtitle}</p>
-      </div>
+  <section class="intro container">
+    <div class="intro-label" data-fr="01 — NOTRE REGARD" data-ar="01 — رؤيتنا">01 — NOTRE REGARD</div>
+    <div class="intro-copy">
+      <h2><span data-fr="Lire le présent." data-ar="قراءة الحاضر.">Lire le présent.</span><br/><em><span data-fr="Éclairer les transformations." data-ar="واستيعاب التحولات.">Éclairer les transformations.</span></em></h2>
+      <p data-fr="KITN rassemble données, publications, rapports et informations pour mieux comprendre les dynamiques du Maroc. Un projet indépendant, documentaire et analytique." data-ar="يجمع KITN البيانات والمنشورات والتقارير والمعلومات لفهم ديناميات المغرب بصورة أوضح. مشروع مستقل، وثائقي وتحليلي.">KITN rassemble données, publications, rapports et informations pour mieux comprendre les dynamiques du Maroc. Un projet indépendant, documentaire et analytique.</p>
     </div>
+    <div class="intro-mark">K.</div>
+  </section>
 
+  <section class="section container spaces-section">
+    <div class="section-topline"><span data-fr="02 — EXPLORER" data-ar="02 — استكشف">02 — EXPLORER</span><span data-fr="LES ESPACES DE KITN" data-ar="مساحات KITN">LES ESPACES DE KITN</span></div>
+    <div class="section-heading">
+      <h2><span data-fr="Un pays," data-ar="بلد واحد،">Un pays,</span> <em><span data-fr="plusieurs lectures." data-ar="وقراءات متعددة.">plusieurs lectures.</span></em></h2>
+      <p data-fr="Des ressources complémentaires pour passer de l’information à la compréhension." data-ar="موارد متكاملة تساعد على الانتقال من متابعة المعلومات إلى فهمها.">Des ressources complémentaires pour passer de l’information à la compréhension.</p>
+    </div>
     <div class="poles-grid">
-      {polesEntries.map(([key, labels]) => {
-        const count = indexData.items.filter((i) => i.pole === key).length;
+      {polesEntries.map(([key, labels], i) => {
+        const count = indexData.items.filter((item) => item.pole === key).length;
         return (
-          <a href={`/veille?pole=${encodeURIComponent(key)}`} class="card pole-card">
-            <span class="pole-count">{count}</span>
-            <h3 data-fr={labels.fr} data-ar={labels.ar}>{labels.fr}</h3>
+          <a href={`/veille?pole=${encodeURIComponent(key)}`} class={`pole-card pole-${i + 1}`}>
+            <span class="pole-number">{String(i + 1).padStart(2, '0')}</span>
+            <span class="pole-count" data-fr={`${count} ressources`} data-ar={`${count.toLocaleString('ar-MA')} مورد`}>{count} ressources</span>
+            <span class="pole-title" data-fr={labels.fr} data-ar={labels.ar}>{labels.fr}</span>
+            <span class="pole-arrow">↗</span>
           </a>
         );
       })}
     </div>
   </section>
 
-  <section class="section">
-    <div class="section-head">
-      <h2 data-i18n="recentTitle">{UI_TEXT.fr.recentTitle}</h2>
-      <a href="/bibliotheque" class="btn-secondary" data-i18n="viewAll">{UI_TEXT.fr.viewAll}</a>
+  <section class="numbers-band">
+    <div class="container numbers-inner">
+      <div><strong>{indexData.total.toLocaleString('fr-MA')}</strong><span data-fr="Documents indexés" data-ar="وثيقة مفهرسة">Documents indexés</span></div>
+      <div><strong>06</strong><span data-fr="Champs d’analyse" data-ar="مجالات للتحليل">Champs d’analyse</span></div>
+      <div><strong>{sourcesCount}</strong><span data-fr="Sources opérationnelles" data-ar="مصدر قيد التشغيل">Sources opérationnelles</span></div>
+      <div><strong>{updatedFormatted}</strong><span data-fr="Dernière actualisation" data-ar="آخر تحديث">Dernière actualisation</span></div>
     </div>
+  </section>
 
-    <div class="docs-grid">
-      {recentItems.map((item) => (
-        <article class="card doc-card">
-          <div class="doc-meta">
-            <span class="badge" data-fr={POLE_LABELS[item.pole]?.fr || item.pole} data-ar={POLE_LABELS[item.pole]?.ar || item.pole}>
-              {POLE_LABELS[item.pole]?.fr || item.pole}
-            </span>
-            <span class="badge badge-score">Score {item.score_pertinence}</span>
+  <section class="section container latest-section">
+    <div class="section-topline"><span data-fr="03 — SÉLECTION ÉDITORIALE" data-ar="03 — اختيار تحريري">03 — SÉLECTION ÉDITORIALE</span><span data-fr="À LA UNE" data-ar="في الواجهة">À LA UNE</span></div>
+    <div class="section-heading">
+      <h2><span data-fr="Pour commencer" data-ar="لنبدأ">Pour commencer</span> <em><span data-fr="la lecture." data-ar="القراءة.">la lecture.</span></em></h2>
+      <a href="/bibliotheque" class="all-link"><span data-fr="Tout le catalogue" data-ar="الفهرس الكامل">Tout le catalogue</span> <span aria-hidden="true">↗</span></a>
+    </div>
+    {featured ? (
+      <div class="editorial-grid">
+        <article class="featured-story">
+          <div class="featured-art"><span data-fr="DOCUMENTS & ANALYSES" data-ar="وثائق وتحليلات">DOCUMENTS & ANALYSES</span><b>KITN</b></div>
+          <div class="story-meta">
+            <span data-fr={POLE_LABELS[featured.pole]?.fr || featured.pole} data-ar={POLE_LABELS[featured.pole]?.ar || featured.pole}>{POLE_LABELS[featured.pole]?.fr || featured.pole}</span>
+            <span>{featured.date_publication || <span data-fr="Publication récente" data-ar="منشور حديث">Publication récente</span>}</span>
           </div>
-          <h3>
-            <a href={`/fiche?id=${encodeURIComponent(item.id)}`}>{item.titre_original}</a>
-          </h3>
-          <p class="doc-sub">
-            {item.source_nom} • {item.date_publication || 'N/A'} • {item.langue_originale.toUpperCase()}
-          </p>
+          <h3><a href={`/fiche?id=${encodeURIComponent(featured.id)}`}>{featured.titre_original}</a></h3>
+          <p>{featured.resume || featured.justification_pertinence || <span data-fr="Consulter cette publication dans le catalogue documentaire de KITN." data-ar="اطلع على هذا المنشور في الفهرس الوثائقي لـ KITN.">Consulter cette publication dans le catalogue documentaire de KITN.</span>}</p>
+          <a class="story-link" href={`/fiche?id=${encodeURIComponent(featured.id)}`}><span data-fr="Lire la notice" data-ar="اقرأ البطاقة">Lire la notice</span> <span aria-hidden="true">→</span></a>
         </article>
-      ))}
+        <div class="story-list">
+          {sideItems.map((item) => (
+            <article class="story-row">
+              <div class="story-meta"><span data-fr={POLE_LABELS[item.pole]?.fr || item.pole} data-ar={POLE_LABELS[item.pole]?.ar || item.pole}>{POLE_LABELS[item.pole]?.fr || item.pole}</span><span>{item.date_publication || '—'}</span></div>
+              <h3><a href={`/fiche?id=${encodeURIComponent(item.id)}`}>{item.titre_original}</a></h3>
+              <a class="row-arrow" href={`/fiche?id=${encodeURIComponent(item.id)}`} aria-label="Consulter la notice" data-fr-aria-label="Consulter la notice" data-ar-aria-label="عرض البطاقة">↗</a>
+            </article>
+          ))}
+        </div>
+      </div>
+    ) : <p class="empty-state" data-fr="Les publications seront affichées ici dès leur indexation." data-ar="ستظهر المنشورات هنا فور فهرستها.">Les publications seront affichées ici dès leur indexation.</p>}
+  </section>
+
+  <section class="research-cta">
+    <div class="container research-inner">
+      <div><span class="section-topline" data-fr="04 — APPROFONDIR" data-ar="04 — تعمّق">04 — APPROFONDIR</span><h2><span data-fr="La connaissance commence" data-ar="تبدأ المعرفة">La connaissance commence</span><br/><em><span data-fr="par une bonne question." data-ar="بسؤال جيد.">par une bonne question.</span></em></h2></div>
+      <a href="/veille" class="hero-primary"><span data-fr="Lancer une recherche" data-ar="ابدأ البحث">Lancer une recherche</span> <span aria-hidden="true">↗</span></a>
     </div>
   </section>
 </BaseLayout>
 
 <style>
-  .hero {
-    display: grid;
-    grid-template-columns: 1.4fr 1fr;
-    gap: 1.8rem;
-    align-items: center;
-    padding: 2rem;
-  }
-
-  .hero h1 {
-    margin: 0.75rem 0 0.6rem;
-    font-size: clamp(1.75rem, 3vw, 2.5rem);
-    line-height: 1.18;
-  }
-
-  .hero-desc {
-    color: var(--muted);
-    margin: 0 0 1.35rem;
-    max-width: 60ch;
-  }
-
-  .hero-actions {
-    display: flex;
-    gap: 0.8rem;
-    flex-wrap: wrap;
-  }
-
-  .stats-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 0.9rem;
-  }
-
-  .stat-box {
-    background: var(--surface-alt);
-    border-radius: 12px;
-    padding: 1rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-  }
-
-  .stat-box strong {
-    font-size: 1.35rem;
-    color: var(--primary-dark);
-  }
-
-  .stat-box span {
-    font-size: 0.82rem;
-    color: var(--muted);
-  }
-
-  .section {
-    margin-top: 2.5rem;
-  }
-
-  .section-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    margin-bottom: 1.1rem;
-    flex-wrap: wrap;
-  }
-
-  .section-head h2 {
-    margin: 0;
-    font-size: 1.35rem;
-  }
-
-  .muted {
-    margin: 0.25rem 0 0;
-    color: var(--muted);
-    font-size: 0.92rem;
-  }
-
-  .poles-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 1rem;
-  }
-
-  .pole-card {
-    display: flex;
-    flex-direction: column;
-    gap: 0.6rem;
-    transition: transform 0.15s ease, border-color 0.15s ease;
-  }
-
-  .pole-card:hover {
-    transform: translateY(-2px);
-    border-color: var(--primary);
-  }
-
-  .pole-count {
-    font-weight: 800;
-    font-size: 1.2rem;
-    color: var(--primary);
-  }
-
-  .pole-card h3 {
-    margin: 0;
-    font-size: 1rem;
-  }
-
-  .docs-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 1rem;
-  }
-
-  .doc-card {
-    display: flex;
-    flex-direction: column;
-    gap: 0.65rem;
-  }
-
-  .doc-meta {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-    flex-wrap: wrap;
-  }
-
-  .doc-card h3 {
-    margin: 0;
-    font-size: 1rem;
-    line-height: 1.4;
-  }
-
-  .doc-card h3 a:hover {
-    color: var(--primary);
-  }
-
-  .doc-sub {
-    margin: 0;
-    font-size: 0.84rem;
-    color: var(--muted);
-  }
-
-  @media (max-width: 900px) {
-    .hero {
-      grid-template-columns: 1fr;
-    }
-    .poles-grid {
-      grid-template-columns: repeat(2, 1fr);
-    }
-    .docs-grid {
-      grid-template-columns: 1fr;
-    }
-  }
-
-  @media (max-width: 560px) {
-    .poles-grid {
-      grid-template-columns: 1fr;
-    }
-  }
+  .hero { min-height:min(760px, calc(100svh - 82px)); position:relative; overflow:hidden; display:flex; align-items:center; color:#fbf8f1; background:#18251f; }
+  .hero-image { position:absolute; inset:0; background-image:linear-gradient(90deg,rgba(13,27,22,.82) 0%,rgba(13,27,22,.56) 48%,rgba(13,27,22,.18) 100%),linear-gradient(0deg,rgba(13,27,22,.35),transparent 50%),url('https://images.unsplash.com/photo-1539020140153-e479b8c22e70?auto=format&fit=crop&w=2200&q=85'); background-size:cover; background-position:center 48%; transform:scale(1.015); animation:hero-reveal 1.2s cubic-bezier(.22,1,.36,1) both; }
+  .hero-content { position:relative; z-index:1; padding-block:7rem 8rem; }
+  .hero-kicker { display:flex; align-items:center; gap:.8rem; font-size:.68rem; letter-spacing:.18em; }
+  .hero-kicker span:first-child { width:34px; height:1px; background:#c5a16c; }
+  .hero-overline { margin:2.5rem 0 1rem; color:#d2b98f; font-size:.68rem; letter-spacing:.2em; }
+  .hero h1 { max-width:850px; margin:0; font:400 clamp(3.2rem,7vw,6.7rem)/.98 var(--serif); letter-spacing:-.035em; }
+  .hero h1 em { color:#e2cba7; font-weight:400; }
+  .hero-desc { max-width:570px; margin:1.7rem 0 2rem; color:rgba(251,248,241,.83); font-size:.94rem; line-height:1.9; }
+  .hero-actions { display:flex; align-items:center; gap:1.7rem; flex-wrap:wrap; }
+  .hero-primary { display:inline-flex; align-items:center; gap:2rem; padding:.95rem 1.2rem; background:#f1e9dc; color:#1c2822; font-size:.76rem; letter-spacing:.03em; }
+  .hero-primary span { font-size:1.1rem; transition:transform .6s cubic-bezier(.22,1,.36,1); }
+  .hero-primary:hover span { transform:translate(3px,-3px); }
+  .hero-secondary { color:#f5eee3; border-bottom:1px solid rgba(245,238,227,.55); padding:.7rem 0; font-size:.76rem; }
+  .hero-signature { display:flex; align-items:center; gap:.8rem; margin-top:4.3rem; font-size:.59rem; letter-spacing:.2em; color:rgba(245,238,227,.7); }
+  .hero-signature span { width:25px; height:1px; background:#c5a16c; }
+  .hero-index { position:absolute; right:5%; bottom:2.2rem; z-index:1; color:rgba(255,255,255,.72); font-size:.62rem; letter-spacing:.15em; }
+  .hero-index strong { font:400 2rem var(--serif); color:#fff; margin-right:.5rem; }
+  .intro { display:grid; grid-template-columns:1fr 2.1fr auto; gap:2rem; align-items:start; padding-block:7.5rem; border-bottom:1px solid var(--border); }
+  .intro-label,.section-topline { color:#8c704b; font-size:.64rem; letter-spacing:.17em; }
+  .intro-copy h2,.section-heading h2,.research-inner h2 { margin:0; font:400 clamp(2.5rem,4.4vw,4.3rem)/1.04 var(--serif); letter-spacing:-.025em; }
+  .intro-copy h2 em,.section-heading h2 em,.research-inner h2 em { color:#8c704b; font-weight:400; }
+  .intro-copy p { max-width:550px; margin:1.4rem 0 0; color:var(--muted); line-height:1.9; font-size:.9rem; }
+  .intro-mark { color:#d9d3c8; font:400 5rem var(--serif); }
+  .section { padding-block:6rem; }
+  .section-topline { display:flex; justify-content:space-between; padding-bottom:1.1rem; border-bottom:1px solid var(--border); }
+  .section-heading { display:flex; align-items:end; justify-content:space-between; gap:2rem; margin:2rem 0 2.4rem; }
+  .section-heading p { max-width:330px; margin:0; color:var(--muted); font-size:.86rem; line-height:1.8; }
+  .poles-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1px; background:#d8d3ca; border:1px solid #d8d3ca; }
+  .pole-card { min-height:310px; position:relative; display:flex; flex-direction:column; justify-content:space-between; padding:1.7rem; overflow:hidden; color:#f7f4ed; background:#18382d; transition:background .6s cubic-bezier(.22,1,.36,1); }
+  .pole-card:before { content:''; position:absolute; inset:0; opacity:.28; background:linear-gradient(145deg,transparent 15%,rgba(0,0,0,.68)),radial-gradient(ellipse at 80% 15%,rgba(202,167,111,.5),transparent 50%); transition:opacity .6s; }
+  .pole-card:nth-child(2n) { background:#334a43; }
+  .pole-card:nth-child(3n) { background:#695a48; }
+  .pole-card:hover { background:#0d281f; }
+  .pole-card:hover:before { opacity:.55; }
+  .pole-number,.pole-count,.pole-title,.pole-arrow { position:relative; z-index:1; }
+  .pole-number { font:400 2.6rem var(--serif); color:#d7c19d; }
+  .pole-count { align-self:flex-end; font-size:.62rem; letter-spacing:.12em; color:rgba(255,255,255,.72); text-transform:uppercase; }
+  .pole-title { max-width:280px; font:500 1.8rem/1.1 var(--serif); }
+  .pole-arrow { position:absolute; right:1.6rem; bottom:1.6rem; font-size:1.2rem; transition:transform .5s; }
+  .pole-card:hover .pole-arrow { transform:translate(4px,-4px); }
+  .numbers-band { background:#eae6dd; border-block:1px solid var(--border); }
+  .numbers-inner { display:grid; grid-template-columns:repeat(4,1fr); padding-block:2.3rem; }
+  .numbers-inner div { display:flex; flex-direction:column; gap:.35rem; padding-inline:2rem; border-left:1px solid #d4cec2; }
+  .numbers-inner div:first-child { border-left:0; padding-left:0; }
+  .numbers-inner strong { font:500 2.5rem var(--serif); color:var(--primary); font-variant-numeric:tabular-nums; }
+  .numbers-inner span { font-size:.68rem; color:var(--muted); letter-spacing:.04em; }
+  .latest-section { padding-bottom:7rem; }
+  .all-link { color:var(--primary); border-bottom:1px solid #9eaa9f; padding-bottom:.4rem; font-size:.76rem; }
+  .editorial-grid { display:grid; grid-template-columns:1.15fr .85fr; gap:4rem; }
+  .featured-art { min-height:260px; display:flex; align-items:flex-end; justify-content:space-between; padding:1.6rem; color:#f8f3e9; background:linear-gradient(145deg,rgba(16,46,35,.12),rgba(12,34,26,.9)),url('https://images.unsplash.com/photo-1489749798305-4fea3ae63d43?auto=format&fit=crop&w=1200&q=80') center/cover; }
+  .featured-art span { font-size:.63rem; letter-spacing:.16em; }
+  .featured-art b { font:400 3.2rem var(--serif); }
+  .story-meta { display:flex; justify-content:space-between; gap:1rem; margin-top:1.2rem; color:#8c704b; font-size:.62rem; letter-spacing:.09em; text-transform:uppercase; }
+  .story-meta span:last-child { color:var(--muted); letter-spacing:0; text-transform:none; }
+  .featured-story h3 { max-width:700px; margin:.8rem 0; font:500 clamp(1.8rem,3vw,2.7rem)/1.08 var(--serif); }
+  .featured-story h3 a:hover,.story-row h3 a:hover { color:#8c704b; }
+  .featured-story>p { color:var(--muted); font-size:.86rem; line-height:1.8; max-width:650px; }
+  .story-link { display:inline-flex; gap:1rem; align-items:center; margin-top:.6rem; color:var(--primary); font-size:.76rem; }
+  .story-list { border-top:1px solid var(--border); }
+  .story-row { position:relative; padding:1.2rem 2rem 1.35rem 0; border-bottom:1px solid var(--border); }
+  .story-row .story-meta { margin-top:0; }
+  .story-row h3 { max-width:500px; margin:.7rem 0 0; font:500 1.5rem/1.12 var(--serif); }
+  .row-arrow { position:absolute; right:0; bottom:1.4rem; color:var(--primary); }
+  .research-cta { background:#14362b; color:#f6f1e8; padding-block:5rem; }
+  .research-inner { display:flex; align-items:end; justify-content:space-between; gap:2rem; }
+  .research-inner .section-topline { display:block; margin-bottom:1.5rem; color:#c5a16c; }
+  .research-inner h2 em { color:#d6bd97; }
+  .research-inner .hero-primary { white-space:nowrap; }
+  .empty-state { color:var(--muted); }
+  @keyframes hero-reveal { from { opacity:.65; transform:scale(1.06); } to { opacity:1; transform:scale(1.015); } }
+  @media(max-width:900px) { .intro { grid-template-columns:1fr 3fr; } .intro-mark { display:none; } .poles-grid { grid-template-columns:repeat(2,1fr); } .editorial-grid { grid-template-columns:1fr; gap:2.5rem; } }
+  @media(max-width:600px) { .hero { min-height:700px; } .hero-content { padding-block:5rem 6rem; } .hero h1 { font-size:3.4rem; } .intro { grid-template-columns:1fr; padding-block:4.5rem; } .intro-copy h2,.section-heading h2 { font-size:2.7rem; } .section { padding-block:4.5rem; } .section-heading { align-items:start; flex-direction:column; } .poles-grid { grid-template-columns:1fr; } .pole-card { min-height:240px; } .numbers-inner { grid-template-columns:repeat(2,1fr); gap:1.5rem 0; } .numbers-inner div:nth-child(3) { border-left:0; padding-left:0; } .research-inner { align-items:start; flex-direction:column; } .featured-art { min-height:210px; } }
+  @media(prefers-reduced-motion:reduce) { .hero-image { animation:none; } }
 </style>

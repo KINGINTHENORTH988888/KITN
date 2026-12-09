@@ -1642,33 +1642,55 @@ function renderResults() {
 
 const SPACE_VISUALS = {
   chiffres: {
-    src: "https://images.pexels.com/photos/37401852/pexels-photo-37401852/free-photo-of-breathtaking-landscape-of-the-atlas-mountains-morocco.jpeg?auto=compress&cs=tinysrgb&w=1200",
-    altFr: "Paysage des montagnes de l’Atlas au Maroc",
-    altAr: "منظر طبيعي لجبال الأطلس في المغرب",
+    src: "https://images.pexels.com/photos/37401852/pexels-photo-37401852.jpeg?auto=compress&cs=tinysrgb&w=2000",
+    altFr: "Vallée verdoyante de l’Ourika et villages du Haut Atlas",
+    altAr: "وادي أوريكا الأخضر وقرى الأطلس الكبير",
     credit: "pierre matile · Pexels",
-    url: "https://www.pexels.com/photo/breathtaking-landscape-of-the-atlas-mountains-morocco-37401852/"
+    url: "https://www.pexels.com/photo/breathtaking-landscape-of-the-atlas-mountains-morocco-37401852/",
+    fallbackSrc: "https://images.pexels.com/photos/35024220/pexels-photo-35024220.jpeg?auto=compress&cs=tinysrgb&w=2000"
   },
   veille: {
-    src: "https://images.pexels.com/photos/35839272/pexels-photo-35839272/free-photo-of-hassan-tower-in-rabat-morocco-with-architectural-details.jpeg?auto=compress&cs=tinysrgb&w=1200",
-    altFr: "La tour Hassan à Rabat, monument historique de la capitale",
-    altAr: "صومعة حسان بالرباط، معلمة تاريخية في العاصمة",
-    credit: "Hassan Bouamoud · Pexels",
-    url: "https://www.pexels.com/photo/hassan-tower-in-rabat-morocco-with-architectural-details-35839272/"
+    src: "https://images.pexels.com/photos/35024220/pexels-photo-35024220.jpeg?auto=compress&cs=tinysrgb&w=2000",
+    altFr: "Rue animée de la médina de Fès et vie quotidienne de ses habitants",
+    altAr: "شارع حيوي في المدينة القديمة بفاس ومشهد من الحياة اليومية",
+    credit: "Abderrahmane Habibi · Pexels",
+    url: "https://www.pexels.com/photo/vibrant-street-scene-in-fes-medina-morocco-35024220/",
+    fallbackSrc: "https://images.pexels.com/photos/37401852/pexels-photo-37401852.jpeg?auto=compress&cs=tinysrgb&w=2000"
   },
   science: {
-    src: "https://images.pexels.com/photos/6550123/pexels-photo-6550123.jpeg?auto=compress&cs=tinysrgb&w=1200",
-    altFr: "Étudiant consultant des ouvrages et travaillant sur ordinateur dans une bibliothèque",
-    altAr: "طالب يطالع الكتب ويعمل على الحاسوب داخل مكتبة",
-    credit: "Tima Miroshnichenko · Pexels",
-    url: "https://www.pexels.com/photo/a-man-reading-a-book-in-the-library-6550123/"
+    src: "https://images.pexels.com/photos/15242929/pexels-photo-15242929.jpeg?auto=compress&cs=tinysrgb&w=2000",
+    altFr: "Grande bibliothèque lumineuse sous une verrière, avec des étudiants en lecture",
+    altAr: "مكتبة جامعية واسعة ومضيئة تحت سقف زجاجي، يتابع فيها الطلبة القراءة",
+    credit: "Nida Topsakal · Pexels",
+    url: "https://www.pexels.com/photo/people-sitting-in-library-15242929/",
+    fallbackSrc: "https://images.pexels.com/photos/36733635/pexels-photo-36733635.jpeg?auto=compress&cs=tinysrgb&w=2000"
   },
   bibliotheque: {
-    src: "https://images.pexels.com/photos/17428653/pexels-photo-17428653/free-photo-of-reading-room-in-library.jpeg?auto=compress&cs=tinysrgb&w=1200",
-    altFr: "Salle de lecture avec tables en bois et rayonnages",
-    altAr: "قاعة مطالعة تضم طاولات خشبية ورفوفاً للكتب",
-    credit: "Titchenko Valeria · Pexels",
-    url: "https://www.pexels.com/photo/reading-room-in-library-17428653/"
-  },};
+    src: "https://images.pexels.com/photos/36733635/pexels-photo-36733635.jpeg?auto=compress&cs=tinysrgb&w=2000",
+    altFr: "Salle de lecture chaleureuse avec des rayonnages baignés de lumière",
+    altAr: "قاعة مطالعة دافئة تتخللها أشعة الشمس ورفوف الكتب",
+    credit: "ilayda 0700 · Pexels",
+    url: "https://www.pexels.com/photo/cozy-sunlit-reading-room-with-bookshelf-36733635/",
+    fallbackSrc: "https://images.pexels.com/photos/15242929/pexels-photo-15242929.jpeg?auto=compress&cs=tinysrgb&w=2000"
+  },
+};
+
+// If an external photograph fails, replace it with a verified KITN visual instead of leaving an empty frame.
+document.addEventListener("error", (event) => {
+  const image = event.target;
+  if (!(image instanceof HTMLImageElement)) return;
+  const visualFrame = image.closest(".space-cover, .observatory-chapter, .atlas-tile, .observatory-space, .observatory-hero-image");
+  if (!visualFrame) return;
+  const classSpace = [...visualFrame.classList].map((name) => name.match(/^space-cover--(.+)$/)?.[1]).find(Boolean);
+  const space = visualFrame.dataset.spaceId || classSpace || "chiffres";
+  const fallbackSrc = image.dataset.fallbackSrc || SPACE_VISUALS[space]?.fallbackSrc || SPACE_VISUALS.chiffres.fallbackSrc;
+  if (!image.dataset.kitnFallbackApplied && fallbackSrc && image.src !== fallbackSrc) {
+    image.dataset.kitnFallbackApplied = "true";
+    image.src = fallbackSrc;
+    return;
+  }
+  image.style.display = "none";
+}, true);
 
 function renderSafelyAfterAsync(context) {
   try {
@@ -1836,166 +1858,169 @@ function render() {
     <main id="main-content" tabindex="-1">
     ${activeArticleItem ? renderArticlePage(activeArticleItem) : ""}
     ${!isDedicatedSpace ? `
-      <section class="hero">
-        <div class="hero-orb orb-one"></div>
-        <div>
-          <span class="eyebrow"><span class="eyebrow-dot"></span>${c.eyebrow}</span>
-          <h1>${c.heroTitle}</h1>
-          <p class="hero-intro">${c.heroIntro}</p>
-          <div class="hero-actions">
-            <button type="button" class="btn primary" data-space-id="chiffres">${c.heroPrimary}</button>
-            <button type="button" class="text-link" data-space-id="veille">${c.heroSecondary}</button>
-          </div>
-          <div class="hero-note">
-            <span class="note-line"></span>
-            <span>${c.heroNote}</span>
+      <section class="observatory-hero" aria-labelledby="home-title">
+        <div class="observatory-hero-image" data-space-id="veille">
+          <img data-fallback-src="https://images.pexels.com/photos/35024220/pexels-photo-35024220.jpeg?auto=compress&cs=tinysrgb&w=2000" src="https://images.pexels.com/photos/29735561/pexels-photo-29735561.jpeg?auto=compress&cs=tinysrgb&w=2400" alt="${lang === "ar" ? "أفق الدار البيضاء ومركزها المالي على المحيط الأطلسي" : "Casablanca, son quartier financier et l’Atlantique"}" fetchpriority="high" decoding="async" />
+        </div>
+        <div class="observatory-hero-shade"></div>
+        <div class="observatory-hero-content">
+          <p class="observatory-eyebrow"><span></span>${lang === "ar" ? "مرصد مستقل للمغرب" : "MOROCCO · OBSERVATOIRE INDÉPENDANT"}</p>
+          <p class="observatory-overline">KITN / ${lang === "ar" ? "المغرب" : "MAROC"}</p>
+          <h1 id="home-title">${lang === "ar" ? "قراءة المغرب،" : "Lire le Maroc,"}<br /><em>${lang === "ar" ? "لفهم تحوّلاته." : "pour comprendre ses mutations."}</em></h1>
+          <p class="observatory-lead">${lang === "ar" ? "بيانات موثقة، ورصد، وأبحاث ووثائق لفهم التحولات الاقتصادية والمؤسساتية والترابية والاجتماعية للمغرب." : "Données documentées, veille, recherches et archives pour comprendre les transformations économiques, institutionnelles, territoriales et sociales du Maroc."}</p>
+          <div class="observatory-actions">
+            <button type="button" class="btn primary" data-space-id="chiffres">${lang === "ar" ? "استكشف المرصد" : "Explorer l’observatoire"} <span>↗</span></button>
+            <button type="button" class="text-link" data-space-id="veille">${lang === "ar" ? "متابعة المستجدات" : "Suivre les évolutions"} <span>→</span></button>
           </div>
         </div>
-
-        <div class="hero-art">
-          <figure class="hero-photo">
-            <img
-              src="https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/Bab_Bou_Jeloud_4.jpg/1280px-Bab_Bou_Jeloud_4.jpg"
-              alt="${lang === "ar" ? "باب بوجلود، أحد أشهر أبواب المدينة العتيقة بفاس" : "Bab Boujloud, porte emblématique de la médina de Fès"}"
-              fetchpriority="high"
-              decoding="async"
-            />
-            <figcaption>
-              <span>${lang === "ar" ? "فاس · باب بوجلود" : "Fès · Bab Boujloud"}</span>
-              <a href="https://commons.wikimedia.org/wiki/File:Bab_Bou_Jeloud_4.jpg" target="_blank" rel="noopener noreferrer">Marokistorique · Wikimedia Commons · CC0</a>
-            </figcaption>
-          </figure>
-          <div class="floating-chip">${c.chip}</div>
+        <div class="observatory-hero-foot">
+          <span>${lang === "ar" ? "الدار البيضاء · المحيط الأطلسي" : "CASABLANCA · ATLANTIQUE"}</span>
+          <a href="https://www.pexels.com/photo/modern-skyline-of-casablanca-with-moroccan-flags-29735561/" target="_blank" rel="noopener noreferrer">Rahib Oussama · Pexels</a>
         </div>
-      </section>
-
-      <section class="section" id="portal-hub">
-        <div class="section-head">
-          <div>
-            <span class="eyebrow">${escapeHtml(c.hubTitle)}</span>
-            <h2>${escapeHtml(c.hubTitle)}</h2>
-          </div>
-          <p>${escapeHtml(c.hubSub)}</p>
-        </div>
-
-        <div class="principles-grid">
-          <div class="principle-card is-active">
-            <span>${escapeHtml(indexLoading ? c.indexLoading : indexLoadFailed ? c.indexUnavailable : visibleItems.length.toLocaleString(lang === "ar" ? "ar-MA" : "fr-MA"))}</span>
-            <h3>${escapeHtml(c.statTotal)}</h3>
-          </div>
-          <div class="principle-card">
-            <span>${escapeHtml(indexLoading ? c.indexLoading : indexLoadFailed ? c.indexUnavailable : scienceCount.toLocaleString(lang === "ar" ? "ar-MA" : "fr-MA"))}</span>
-            <h3>${escapeHtml(c.statScience)}</h3>
-          </div>
-          <div class="principle-card">
-            <span>${escapeHtml(indexLoading ? c.indexLoading : indexLoadFailed ? c.indexUnavailable : statsCount.toLocaleString(lang === "ar" ? "ar-MA" : "fr-MA"))}</span>
-            <h3>${escapeHtml(c.statStats)}</h3>
-          </div>
-          <div class="principle-card">
-            <span>${escapeHtml(indexLoading ? c.indexLoading : indexLoadFailed ? c.indexUnavailable : libraryCount.toLocaleString(lang === "ar" ? "ar-MA" : "fr-MA"))}</span>
-            <h3>${escapeHtml(c.statLibrary)}</h3>
-          </div>
-          <div class="principle-card">
-            <span>${escapeHtml(indexLoading ? c.indexLoading : indexLoadFailed ? c.indexUnavailable : watchCount.toLocaleString(lang === "ar" ? "ar-MA" : "fr-MA"))}</span>
-            <h3>${escapeHtml(c.statWatch)}</h3>
-          </div>
-        </div>
-
-        <div class="themes-grid">
-          ${hubCards.map((sp) => `
-            <div class="theme-card ${activeSpace === sp.id ? "is-active" : ""}">
-              <h3>${escapeHtml(sp.label)}</h3>
-              <button type="button" class="link-btn" data-jump-space="${sp.id}">${escapeHtml(c.openSpaceBtn)}</button>
-            </div>
-          `).join("")}
-        </div>
-      </section>
-
-      <section class="section" id="themes">
-        <div class="section-head">
-          <div>
-            <span class="eyebrow">${c.themesEyebrow}</span>
-            <h2>${c.themesTitle}</h2>
-          </div>
-          <p>${c.themesSub}</p>
-        </div>
-
-        <div class="themes-grid">
-          ${themes.map((th, i) => `
-            <button type="button" class="theme-card ${i === selectedThemeIndex ? "is-active" : ""}" data-theme-idx="${i}">
-              <div class="theme-top">
-                <span>${th.num}</span>
-                <span>${th.symbol}</span>
-              </div>
-              <h3>${escapeHtml(th.title)}</h3>
-              <p>${escapeHtml(th.desc)}</p>
-            </button>
-          `).join("")}
-        </div>
-
-        <div class="theme-detail">
-          <div>
-            <h3>${escapeHtml(activeTheme.title)}</h3>
-            <p>${escapeHtml(activeTheme.detail)}</p>
-            <div class="theme-tags">
-              ${activeTheme.tags.map((tag) => `<span>${escapeHtml(tag)}</span>`).join("")}
-            </div>
-          </div>
-          <button type="button" class="btn primary" id="filter-by-theme">${escapeHtml(c.openPole)}</button>
-        </div>
-      </section>
-    ` : ""}
-
-    ${activeSpace === "all" ? `
-      <section class="section home-spaces">
-        <div class="section-head">
-          <div><span class="eyebrow">${lang === "ar" ? "استكشف KITN" : "EXPLORER KITN"}</span><h2>${lang === "ar" ? "أربعة فضاءات موضوعاتية لاستكشاف المغرب" : "Quatre espaces thématiques pour explorer le Maroc"}</h2></div>
-          <p>${lang === "ar" ? "كل مساحة لها محتواها وأدواتها الخاصة." : "Des espaces indépendants, chacun organisé autour d'un besoin précis."}</p>
-        </div>
-        <div class="home-space-grid">
-          ${spaces.filter((sp) => !["all", "contribuer"].includes(sp.id)).map((sp) => {
+        <div class="observatory-scroll" aria-hidden="true"><span></span>${lang === "ar" ? "اكتشف" : "DÉCOUVRIR"}</div>
+        <nav class="observatory-chapters" aria-label="${lang === "ar" ? "استكشف فضاءات KITN" : "Explorer les espaces KITN"}">
+          <span class="observatory-chapters-label">${lang === "ar" ? "استكشف حسب الموضوع" : "EXPLORER PAR ESPACE"}</span>
+          ${["chiffres", "veille", "science", "bibliotheque"].map((id) => spaces.find((sp) => sp.id === id)).filter(Boolean).map((sp, i) => {
             const visual = SPACE_VISUALS[sp.id];
+            const count = visibleItems.filter((item) => resolveItemSpace(item) === sp.id).length;
+            return `<button type="button" class="observatory-chapter" data-space-id="${sp.id}">
+              <span class="observatory-chapter-image">${visual ? `<img src="${visual.src}" alt="" loading="lazy" decoding="async" />` : ""}</span>
+              <span class="observatory-chapter-copy"><small>0${i + 1} / KITN</small><strong>${escapeHtml(sp.label)}</strong><em>${escapeHtml(count.toLocaleString(lang === "ar" ? "ar-MA" : "fr-MA"))} ${lang === "ar" ? "مادة" : "ressources"}</em></span>
+              <span class="observatory-chapter-arrow" aria-hidden="true">↗</span>
+            </button>`;
+          }).join("")}
+        </nav>
+      </section>
+
+      <section class="observatory-intro">
+        <div class="observatory-intro-label">${lang === "ar" ? "فكرة KITN" : "L’INTENTION KITN"}</div>
+        <div class="observatory-intro-copy">
+          <h2>${lang === "ar" ? "لا نكتفي بتجميع المعلومات." : "Ne pas seulement accumuler l’information."}<br /><em>${lang === "ar" ? "بل نربطها ونفهمها." : "La relier. La comprendre."}</em></h2>
+          <p>${lang === "ar" ? "مشروع مستقل يجمع المؤشرات والمصادر والأبحاث والوثائق في فضاء واحد، ويمنحها سياقاً يساعد على قراءة المغرب بعمق." : "Un projet indépendant qui rapproche indicateurs, sources, recherches et documents dans un même espace — pour donner du contexte aux faits et du sens aux évolutions."}</p>
+        </div>
+        <div class="observatory-motto">DE L’INFORMATION<br />À LA MAÎTRISE.</div>
+      </section>
+
+      <div class="home-legacy-data" hidden aria-hidden="true">
+        <div class="principles-grid">
+          <div><span>${escapeHtml(indexLoading ? c.indexLoading : indexLoadFailed ? c.indexUnavailable : visibleItems.length.toLocaleString(lang === "ar" ? "ar-MA" : "fr-MA"))}</span></div>
+        </div>
+        <div class="themes-grid"></div>
+      </div>
+
+      <section class="observatory-facts" aria-label="${lang === "ar" ? "مؤشرات KITN" : "Repères KITN"}">
+        <div class="observatory-fact-main"><strong>${escapeHtml(indexLoading ? c.indexLoading : indexLoadFailed ? c.indexUnavailable : visibleItems.length.toLocaleString(lang === "ar" ? "ar-MA" : "fr-MA"))}</strong><span>${lang === "ar" ? "مادة مفهرسة" : "RESSOURCES INDEXÉES"}</span></div>
+        <div><strong>${escapeHtml(indexLoading ? c.indexLoading : indexLoadFailed ? c.indexUnavailable : scienceCount.toLocaleString(lang === "ar" ? "ar-MA" : "fr-MA"))}</strong><span>${lang === "ar" ? "دراسات وأبحاث" : "ÉTUDES & RECHERCHE"}</span></div>
+        <div><strong>${escapeHtml(indexLoading ? c.indexLoading : indexLoadFailed ? c.indexUnavailable : statsCount.toLocaleString(lang === "ar" ? "ar-MA" : "fr-MA"))}</strong><span>${lang === "ar" ? "مؤشرات وبيانات" : "CHIFFRES & DONNÉES"}</span></div>
+        <div><strong>${escapeHtml(indexLoading ? c.indexLoading : indexLoadFailed ? c.indexUnavailable : watchCount.toLocaleString(lang === "ar" ? "ar-MA" : "fr-MA"))}</strong><span>${lang === "ar" ? "مواد الرصد" : "VEILLE DOCUMENTAIRE"}</span></div>
+      </section>
+
+      <section class="observatory-atlas" aria-labelledby="atlas-title">
+        <div class="observatory-atlas-intro">
+          <span class="observatory-kicker">${lang === "ar" ? "المغرب من زوايا متعددة" : "LE MAROC, À PLUSIEURS ÉCHELLES"}</span>
+          <h2 id="atlas-title">${lang === "ar" ? "من المجال إلى القرار." : "Du territoire aux décisions."}</h2>
+          <p>${lang === "ar" ? "افهم التحولات من خلال المدن والمجالات والمؤسسات والمعرفة." : "Lire les transformations du pays à travers ses territoires, ses institutions et les savoirs qui les éclairent."}</p>
+        </div>
+        <div class="observatory-atlas-grid">
+          <button type="button" class="atlas-tile atlas-tile--territory" data-space-id="chiffres">
+            <img src="https://images.pexels.com/photos/37700545/pexels-photo-37700545.jpeg?auto=compress&cs=tinysrgb&w=2000" alt="${lang === "ar" ? "طريق جبلي وسط جبال الأطلس بالمغرب" : "Route de montagne au cœur du Haut Atlas marocain"}" loading="lazy" decoding="async" />
+            <span class="atlas-tile-overlay"></span>
+            <span class="atlas-tile-content"><small>01 · ${lang === "ar" ? "المجال" : "TERRITOIRES"}</small><strong>${lang === "ar" ? "المغرب بكل جهاته" : "Le Maroc, dans toutes ses régions"}</strong><em>${lang === "ar" ? "المؤشرات والفوارق المجالية" : "Indicateurs et réalités territoriales"} ↗</em></span>
+          </button>
+          <button type="button" class="atlas-tile atlas-tile--institutions" data-space-id="veille">
+            <img src="https://images.pexels.com/photos/34357216/pexels-photo-34357216.jpeg?auto=compress&cs=tinysrgb&w=2000" alt="${lang === "ar" ? "عمارة حضرية حديثة في الدار البيضاء" : "Architecture urbaine contemporaine à Casablanca"}" loading="lazy" decoding="async" />
+            <span class="atlas-tile-overlay"></span>
+            <span class="atlas-tile-content"><small>02 · ${lang === "ar" ? "المؤسسات" : "INSTITUTIONS"}</small><strong>${lang === "ar" ? "قراءة التحولات والقرارات" : "Comprendre les choix publics"}</strong><em>${lang === "ar" ? "الحكامة والسياسات العمومية" : "Gouvernance et politiques publiques"} ↗</em></span>
+          </button>
+          <button type="button" class="atlas-tile atlas-tile--knowledge" data-space-id="science">
+            <img src="https://images.pexels.com/photos/6549627/pexels-photo-6549627.jpeg?auto=compress&cs=tinysrgb&w=2000" alt="${lang === "ar" ? "طلبة وباحثون يعملون معاً داخل مكتبة جامعية مضيئة" : "Étudiants et chercheurs réunis dans une bibliothèque universitaire lumineuse"}" loading="lazy" decoding="async" />
+            <span class="atlas-tile-overlay"></span>
+            <span class="atlas-tile-content"><small>03 · ${lang === "ar" ? "المعرفة" : "CONNAISSANCES"}</small><strong>${lang === "ar" ? "ربط البحث بالواقع" : "Relier la recherche au réel"}</strong><em>${lang === "ar" ? "دراسات وتحليلات موثقة" : "Études et analyses documentées"} ↗</em></span>
+          </button>
+        </div>
+      </section>
+
+      <section class="observatory-spaces" id="observatory-space-index">
+        <div class="observatory-section-head">
+          <div><span class="observatory-kicker">${lang === "ar" ? "استكشف KITN" : "EXPLORER KITN · 01"}</span><h2>${lang === "ar" ? "أربع زوايا لفهم بلد." : "Quatre façons de lire un pays."}</h2></div>
+          <p>${lang === "ar" ? "من المؤشرات إلى الوثائق، لكل فضاء دوره في بناء صورة أكثر وضوحاً." : "Des indicateurs aux archives, chaque espace éclaire une facette des transformations du Maroc."}</p>
+        </div>
+        <div class="home-space-grid observatory-space-grid">
+          ${spaces.filter((sp) => !["all", "contribuer"].includes(sp.id)).map((sp, i) => {
+            const visual = SPACE_VISUALS[sp.id];
+            const count = visibleItems.filter((item) => matchesSpace(item, sp.id)).length;
+            const index = String(i + 1).padStart(2, "0");
             return `
-              <button type="button" class="home-space-card" data-space-id="${sp.id}">
+              <button type="button" class="home-space-card observatory-space observatory-space--${sp.id}" data-space-id="${sp.id}">
                 <span class="home-space-image">
                   ${visual ? `<img src="${visual.src}" alt="${escapeHtml(lang === "ar" ? visual.altAr : visual.altFr)}" loading="lazy" decoding="async" />` : ""}
-                  <span class="home-space-image-index">${({ chiffres: "01", veille: "02", science: "03", bibliotheque: "04" })[sp.id] || "•"}</span>
-                  <span class="home-space-image-arrow" aria-hidden="true">↗</span>
+                  <span class="home-space-image-index">${index}</span>
+                  <span class="observatory-space-arrow" aria-hidden="true">↗</span>
                 </span>
-                <strong>${escapeHtml(sp.label)}</strong>
-                <p>${escapeHtml(SPACE_DESCRIPTIONS[lang][sp.id] || "")}</p>
-                <span>${lang === "ar" ? "اكتشف المساحة" : "Explorer cet espace"} ↗</span>
+                <span class="observatory-space-copy">
+                  <span class="observatory-space-meta">${lang === "ar" ? "فضاء KITN" : "ESPACE KITN"} · ${escapeHtml(count.toLocaleString(lang === "ar" ? "ar-MA" : "fr-MA"))} ${lang === "ar" ? "مادة" : "ressources"}</span>
+                  <strong>${escapeHtml(sp.label)}</strong>
+                  <p>${escapeHtml(SPACE_DESCRIPTIONS[lang][sp.id] || "")}</p>
+                  <span class="observatory-space-link">${lang === "ar" ? "اكتشف الفضاء" : "Découvrir l’espace"} <b>↗</b></span>
+                </span>
               </button>`;
           }).join("")}
         </div>
       </section>
-    ` : ""}
-    ${false ? `
-      <section class="section" id="method">
-        <div class="section-head">
-          <div>
-            <span class="eyebrow">${c.methodEyebrow}</span>
-            <h2>${c.methodTitle}</h2>
-          </div>
-          <p>${c.methodText}</p>
-        </div>
 
-        <div class="principles-grid">
-          ${principles.map((pr, idx) => `
-            <button type="button" class="principle-card ${idx === selectedPrincipleIndex ? "is-active" : ""}" data-principle-idx="${idx}">
-              <span>${pr.num}</span>
-              <h3>${escapeHtml(pr.title)}</h3>
-              <p>${escapeHtml(pr.text)}</p>
+      <section class="observatory-editorial">
+        <div class="observatory-section-head">
+          <div><span class="observatory-kicker">${lang === "ar" ? "من قاعدة KITN" : "DANS LES RESSOURCES · 02"}</span><h2>${lang === "ar" ? "لفهم ما يتغير." : "Pour comprendre ce qui change."}</h2></div>
+          <button type="button" class="observatory-text-link" data-space-id="bibliotheque">${lang === "ar" ? "كل الوثائق" : "Toute la bibliothèque"} ↗</button>
+        </div>
+        <div class="observatory-stories home-featured-grid">
+          ${indexLoading
+            ? `<p class="empty-results">${escapeHtml(c.indexLoading)}</p>`
+            : indexLoadFailed
+              ? `<p class="empty-results">${escapeHtml(c.indexUnavailable)}</p>`
+              : homeFeaturedItems.slice(0, 4).map((item, i) => {
+                const summary = getEditorialSummary(item, lang);
+                const spaceName = spaces.find((space) => space.id === resolveItemSpace(item))?.label || formatPole(item.pole);
+                return `
+                  <article class="observatory-story">
+                    <span class="observatory-story-number">${String(i + 1).padStart(2, "0")}</span>
+                    <div class="observatory-story-body">
+                      <div class="observatory-story-meta"><span>${escapeHtml(spaceName)}</span><span>${escapeHtml(item.date_publication || "—")}</span></div>
+                      <h3>${escapeHtml(item.titre_original || "")}</h3>
+                      <p>${escapeHtml(summary.text ? summary.text.slice(0, 210) + (summary.text.length > 210 ? "…" : "") : c.noAbstract)}</p>
+                      <button type="button" data-open-home-item="${escapeHtml(getItemKey(item))}">${lang === "ar" ? "قراءة المادة" : "Lire la publication"} <span>↗</span></button>
+                    </div>
+                  </article>`;
+              }).join("")}
+        </div>
+      </section>
+
+      <section class="observatory-themes" id="observatory-theme-index">
+        <div class="observatory-section-head">
+          <div><span class="observatory-kicker">${lang === "ar" ? "القضايا الكبرى" : "LES GRANDS ENJEUX · 03"}</span><h2>${lang === "ar" ? "ستة محاور، صورة واحدة." : "Six angles pour prendre du recul."}</h2></div>
+          <p>${lang === "ar" ? "محاور مترابطة لتجاوز الأخبار اليومية وفهم الديناميات العميقة." : "Des champs complémentaires pour dépasser l’actualité et retrouver les dynamiques de fond."}</p>
+        </div>
+        <div class="observatory-theme-list">
+          ${themes.map((th, i) => `
+            <button type="button" class="observatory-theme-row ${i === selectedThemeIndex ? "is-active" : ""}" data-theme-idx="${i}">
+              <span>${th.num}</span><strong>${escapeHtml(th.title)}</strong><span>${escapeHtml(th.desc)}</span><b>↗</b>
             </button>
           `).join("")}
         </div>
+        <div class="observatory-theme-detail">
+          <div><strong>${escapeHtml(activeTheme.title)}</strong><p>${escapeHtml(activeTheme.detail)}</p></div>
+          <button type="button" id="filter-by-theme">${escapeHtml(c.openPole)} <span>↗</span></button>
+        </div>
       </section>
     ` : ""}
-
     ${isDedicatedSpace ? `
     <section class="section" id="research">
       <div class="space-page-heading">
         ${renderSectionSafely("cover", () => renderSpaceVisual(activeSpace))}
+        <nav class="space-chapter-rail" aria-label="${lang === "ar" ? "فضاءات أخرى" : "Explorer les autres espaces"}">
+          <span class="space-chapter-rail-label">${lang === "ar" ? "واصل الاستكشاف" : "POURSUIVRE L’EXPLORATION"}</span>
+          ${spaces.filter((sp) => !["all", "contribuer", activeSpace].includes(sp.id)).map((sp) => `<button type="button" data-space-id="${sp.id}">${escapeHtml(sp.label)} <span aria-hidden="true">↗</span></button>`).join("")}
+        </nav>
       </div>
 
       ${activeSpace === "chiffres" ? renderSectionSafely("statistics", renderStatisticsDashboard) : ""}
@@ -2148,26 +2173,7 @@ function render() {
     </section>
     ` : `
     ${renderSectionSafely("global-search", renderGlobalSearchOverview)}
-    <section class="section home-discovery">
-      <div class="section-head">
-        <div><span class="eyebrow">${lang === "ar" ? "آخر المستجدات" : "À LA UNE"}</span><h2>${lang === "ar" ? "مختارات من الرصد" : "Une sélection pour commencer"}</h2></div>
-        <p>${lang === "ar" ? "اكتشف أحدث الموارد داخل فضاءات KITN." : "Quelques publications récentes, sans surcharger votre espace d'accueil."}</p>
-      </div>
-      <div class="home-featured-grid">
-        ${indexLoading
-          ? `<p class="empty-results">${escapeHtml(c.indexLoading)}</p>`
-          : indexLoadFailed
-            ? `<p class="empty-results">${escapeHtml(c.indexUnavailable)}</p>`
-            : homeFeaturedItems.map((item) => `
-          <article class="home-featured-card">
-            <span class="mini-label">${escapeHtml([spaces.find((space) => space.id === resolveItemSpace(item))?.label, formatDocType(item.type_document) || formatPole(item.pole)].filter(Boolean).join(" · ") || (lang === "ar" ? "منشور" : "Publication"))}</span>
-            <h3>${escapeHtml(item.titre_original || "")}</h3>
-            ${(() => { const summary = getEditorialSummary(item, lang); return `<p>${escapeHtml(summary.text ? summary.text.slice(0, 180) + (summary.text.length > 180 ? "…" : "") : c.noAbstract)}</p>${summary.status === "original-en" ? `<small class="editorial-language-note">${lang === "ar" ? "الملخص الأصلي باللغة الإنجليزية — لم تعتمد ترجمة عربية بعد." : "Résumé original en anglais — traduction française non encore validée."}</small>` : ""}`; })()}
-            <button type="button" class="link-btn" data-open-home-item="${escapeHtml(getItemKey(item))}">${lang === "ar" ? "قراءة التفاصيل" : "Lire la suite"}</button>
-          </article>
-        `).join("")}
-      </div>
-    </section>
+
     `}
 
     </main>
@@ -2184,6 +2190,8 @@ function render() {
     </footer>
   `;
   document.body.classList.toggle("is-article-view", Boolean(activeArticleItem));
+  document.body.classList.toggle("is-home-view", activeSpace === "all" && !activeArticleItem);
+  document.body.classList.toggle("is-dedicated-view", isDedicatedSpace && !activeArticleItem);
 
   document.getElementById("lang-toggle")?.addEventListener("click", () => {
     lang = lang === "fr" ? "ar" : "fr";

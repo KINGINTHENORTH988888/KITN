@@ -61,7 +61,7 @@ const DOSSIERS = [
       fr: "Les compétences transférées s’accompagnent-elles de ressources et de capacités territoriales suffisantes ?",
       ar: "هل يواكب نقل الاختصاصات توفير الموارد والقدرات الترابية الكافية؟"
     },
-    keywords: ["régionalisation avancée", "développement territorial", "collectivités territoriales", "région", "régional", "territorial", "décentralisation", "déconcentration", "local finance", "regionalization", "regional development"],
+    keywords: ["régionalisation avancée", "développement territorial", "collectivités territoriales", "décentralisation", "déconcentration", "local finance", "regionalization", "regional development"],
     indicatorCodes: [],
     regionalCodes: ["HCP_EMO_REGIONAL_STRICT_UNEMPLOYMENT", "HCP_EMO_REGIONAL_EMPLOYMENT_RATE", "HCP_EMO_REGIONAL_COMBINED_UNEMPLOYMENT_UNDEREMPLOYMENT"]
   },
@@ -105,7 +105,7 @@ const DOSSIERS = [
       fr: "Quels leviers institutionnels, préventifs et territoriaux contribuent à la sécurité publique ?",
       ar: "ما الآليات المؤسساتية والوقائية والترابية التي تساهم في الأمن العام؟"
     },
-    keywords: ["sécurité publique", "sûreté publique", "sécurité intérieure", "prévention", "cyberdéfense", "cybersécurité", "gestion de crise", "résilience", "policing", "public security", "security strategy"],
+    keywords: ["sécurité publique", "sûreté publique", "sécurité intérieure", "prévention de proximité", "cyberdéfense", "cybersécurité", "gestion de crise", "résilience", "policing", "public security", "security strategy"],
     indicatorCodes: [],
     regionalCodes: []
   }
@@ -122,16 +122,13 @@ function normalizeDossierText(value) {
 }
 
 function dossierSearchableItem(item) {
-  return normalizeDossierText([
-    item?.titre_original,
-    item?.resume,
-    item?.resume_fr,
-    item?.analyse_strategique,
-    item?.source_nom,
-    item?.revue_ou_institution,
-    item?.pole,
-    ...(Array.isArray(item?.mots_cles) ? item.mots_cles : [])
-  ].filter(Boolean).join(" "));
+  return {
+    title: normalizeDossierText([
+      item?.titre_original,
+      ...(Array.isArray(item?.mots_cles) ? item.mots_cles : [])
+    ].filter(Boolean).join(" ")),
+    body: normalizeDossierText([item?.resume, item?.resume_fr].filter(Boolean).join(" "))
+  };
 }
 
 function getDossierMatches(dossierOrId, items = []) {
@@ -141,8 +138,11 @@ function getDossierMatches(dossierOrId, items = []) {
   if (!dossier || !Array.isArray(items)) return [];
   const keywords = dossier.keywords.map(normalizeDossierText).filter(Boolean);
   return items.filter((item) => {
+    if (dossier.id === "securite-prevention" && item?.type_document === "concours") return false;
     const searchable = dossierSearchableItem(item);
-    return keywords.some((keyword) => keyword && searchable.includes(keyword));
+    const titleMatch = keywords.some((keyword) => keyword && searchable.title.includes(keyword));
+    const contextualMatch = keywords.some((keyword) => keyword.length >= 12 && searchable.body.includes(keyword));
+    return titleMatch || contextualMatch;
   });
 }
 

@@ -2861,7 +2861,9 @@ function applyEditorialSubroute(pathname) {
   const route = EDITORIAL_SUBROUTES[String(pathname || "").replace(/\/$/, "")];
   selectedSinglePoleFilter = route?.pole || "";
   selectedPolesFilter = null;
+  activePoleLabel = "";
   selectedTypeFilter = route?.type || "";
+  selectedDocLangFilter = "";
   sortOrder = route?.sortOrder || "newest";
   scienceAuthorFilter = "";
   scienceDisciplineFilter = "";

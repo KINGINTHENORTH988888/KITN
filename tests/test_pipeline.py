@@ -454,6 +454,23 @@ class TestPipelineProcessors(unittest.TestCase):
         self.assertEqual(proc["espace"], "bibliotheque")
         self.assertEqual(proc["revue_ou_institution"], "Institut Marocain")
 
+    def test_merge_respects_manual_pdf_direct_block(self):
+        existing = {
+            "id": "kitn_test_pdf_block",
+            "pdf_direct": None,
+            "pdf_direct_blocked": True,
+        }
+        incoming = {
+            "id": "kitn_test_pdf_block",
+            "pdf_direct": "https://example.org/unavailable.pdf",
+        }
+        merged, changed = _merge_preserving_rich_fields(
+            existing, incoming, "2026-12-09T03:12:00Z"
+        )
+        self.assertTrue(merged["pdf_direct_blocked"])
+        self.assertIsNone(merged["pdf_direct"])
+        self.assertFalse(changed)
+
     def test_merge_preserves_rich_resume(self):
         existing = {
             "id": "kitn_test_merge",

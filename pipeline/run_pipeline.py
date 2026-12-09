@@ -164,6 +164,10 @@ def _merge_preserving_rich_fields(existing: dict, incoming: dict, now_iso: str) 
         "analyse_strategique",
     )
     for sf in scalar_fields:
+        # An explicit editorial block prevents automated metadata refreshes
+        # from reintroducing a known unavailable or incorrect direct PDF URL.
+        if sf == "pdf_direct" and merged.get("pdf_direct_blocked") is True:
+            continue
         val = incoming.get(sf)
         if val is None or (isinstance(val, str) and not val.strip()):
             continue

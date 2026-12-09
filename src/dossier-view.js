@@ -31,6 +31,7 @@ function renderResource(item, ctx) {
   const isAr = ctx.lang === "ar";
   const summary = ctx.getEditorialSummary(item, ctx.lang);
   const labels = {
+    chiffres: isAr ? "بيانات وإحصاءات" : "Maroc en chiffres",
     veille: isAr ? "رصد" : "Veille",
     science: isAr ? "دراسات وبحث" : "Études & recherche",
     bibliotheque: isAr ? "مكتبة" : "Bibliothèque",
@@ -55,6 +56,7 @@ export function renderDossierPage(ctx) {
   const resources = ctx.getMatches(dossier).slice().sort((a, b) => String(b.date_publication || "").localeCompare(String(a.date_publication || "")));
   const indicators = ctx.getIndicators(dossier);
   const groups = [
+    { id: "chiffres", title: isAr ? "البيانات والمنشورات الإحصائية" : "Données & publications statistiques" },
     { id: "veille", title: isAr ? "الرصد والمستجدات" : "Veille & évolutions" },
     { id: "science", title: isAr ? "الأبحاث والدراسات" : "Études & recherche" },
     { id: "bibliotheque", title: isAr ? "التقارير والوثائق" : "Rapports & documents" },

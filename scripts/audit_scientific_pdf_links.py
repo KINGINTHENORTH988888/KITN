@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import concurrent.futures
 import json
-import re
 import sys
 import time
 from datetime import datetime, timezone
@@ -130,6 +129,13 @@ def audit_one(item: dict[str, Any]) -> dict[str, Any]:
             "content_type": content_type,
             "classification": classification,
         })
+    except HTTPError as exc:
+        result["classification"] = "http_error"
+        result["http_status"] = exc.code
+        result["final_url"] = exc.geturl()
+        result["content_type"] = exc.headers.get("Content-Type", "") if exc.headers else ""
+        result["error"] = f"HTTPError: {exc}"[:500]
+        exc.close()
     except (URLError, TimeoutError, OSError, ValueError) as exc:
         result["classification"] = "network_error"
         result["error"] = f"{type(exc).__name__}: {exc}"[:500]

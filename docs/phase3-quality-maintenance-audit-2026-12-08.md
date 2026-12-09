@@ -123,3 +123,56 @@ Les historiques statistiques, la synchronisation des miroirs, les corrections é
 ## Règle de maintenance
 
 Ne jamais transformer automatiquement `a_verifier` en `valide` uniquement parce qu'une URL répond ou qu'un résumé a été traduit. La validation doit tenir compte de la pertinence thématique, de la source, de la date, de la cohérence des métadonnées et de la disponibilité réelle du document.
+
+
+## 8. Addendum de vérification — 9 décembre 2026, après intégration de la PR #71
+
+### 8.1 Collecte automatique : preuve du workflow
+
+Le commit automatique du 9 décembre à 00:17 UTC est associé au run GitHub Actions **KITN Veille Automatisée #1717** (run ID `48194087212`). Le run est terminé avec succès. Les jobs de tests et contrôles statistiques, collecte, fraîcheur des sources et commit des données sont réussis. Le commit de collecte vérifié est `bcdd84fe9c9dbd0d3fab45c8fad0f30b7555190e`.
+
+Cette preuve remplace la réserve du §3 sur l'absence de résultat CI associé au commit du 8 décembre. Elle valide cette exécution précise, pas la disponibilité permanente de chacune des sources.
+
+### 8.2 PDF institutionnels : mise à jour factuelle
+
+- **HCP — Travail des enfants 2026** : le PDF direct français `https://www.hcp.ma/attachment/2883730/` a été ouvert. Le document porte bien sur la journée mondiale contre le travail des enfants et présente les données HCP 2025. La page institutionnelle confirme également les versions française et arabe.
+- **Cour des comptes — 2024-2025** : le PDF SGG `BO_7476-bis_Ar.pdf` a été ouvert. Son sommaire et sa page de titre identifient le rapport annuel au titre de 2024-2025 (intitulé arabe 2025-2024). Le lien direct est confirmé.
+- **Cour des comptes — 2023-2024** : la page institutionnelle confirme que le rapport existe et qu'un PDF téléchargeable est proposé via le SGG. Le champ `pdf_direct` de la notice KITN est toujours vide ; le lien doit être extrait de la page officielle avant mise à jour.
+- **Cour des comptes — 2025-2026** : la page de publication est présente dans l'index, mais le PDF direct `BO_7567-bis_Ar.pdf` n'a pas pu être contrôlé indépendamment. Ne pas le confondre avec le BO n°7476 bis, qui correspond au rapport 2024-2025.
+- **IRES — Tableau de bord stratégique, 12e édition** : l'URL PDF directe reste non vérifiée. L'échec d'accès du navigateur n'établit pas que le fichier est absent.
+- **Cour des comptes — 2021** : le lien officiel du BO n°7175 bis a été ajouté aux deux index synchronisés par la PR #71. Le statut éditorial demeure `a_verifier`.
+
+Aucune notice n'a été promue à `valide` à la seule suite d'un contrôle d'URL.
+
+### 8.3 PR #70 remplacée et PR #71 intégrée
+
+La PR #70 a été clôturée comme remplacée, sans suppression de sa branche. Une nouvelle PR #71 a été créée depuis le `main` actualisé afin de préserver les dates scientifiques postérieures mises à jour par la collecte automatique. La PR #71 a passé les contrôles Python, frontend, validation intégrée et Cloudflare Pages, puis a été fusionnée.
+
+Commit de fusion : `e0a75abcee900d18a4fcdd7d67b55ec915ea2e8a`.
+
+La correction porte sur les deux miroirs `data/index/search-index.json` et `public/data/index/search-index.json`, avec conservation du statut `a_verifier`.
+
+### 8.4 État du dépôt et tri prudent des PR ouvertes
+
+Au contrôle du 9 décembre : `main` pointe sur `e0a75abcee900d18a4fcdd7d67b55ec915ea2e8a`, n'est pas protégée, 15 PR sont ouvertes et 73 branches existent. Aucune branche n'a été supprimée.
+
+Tri opérationnel des PR ouvertes, basé sur les fichiers et volumes réellement modifiés :
+- **À préserver / examiner séparément** : #60 (KITN Academy), #48 (collecte et contrôles CI), #52 (SEO + workflow et scripts Cloudflare Preview ; branche divergente), #4 (audit des sources).
+- **Expérimentations à conserver hors production** : #47, #45 et #44 (refonte éditoriale / Morocco Observatory et Lab).
+- **Anciennes refontes d'interface volumineuses, non fusionnables directement** : #43, #42, #41 et #40. Elles partagent de nombreux fichiers avec des versions antérieures et incluent parfois des modifications de pipeline, workflow, données ou fichiers générés ; aucune fusion ou suppression ne doit être faite sans extraction ciblée des seuls changements utiles.
+- **Anciennes corrections fonctionnelles/statistiques à comparer au code actuel avant clôture** : #31, #30 et #29.
+- **Audit technique historique très divergent** : #22 (1 600 commits indiqués, 127 fichiers modifiés) ; ne pas fusionner en bloc.
+
+Ce classement est un tri de risque et de destination, pas une validation fonctionnelle de chaque branche. Les branches restent conservées. Aucune PR n'a été fermée sur la seule base de son ancienneté.
+
+### 8.5 Protection de main : blocage administratif restant
+
+Le contrôle GitHub confirme encore `protected: false` pour `main`. Les actions GitHub disponibles dans cette session permettent de lire les paramètres, mais ne fournissent pas d'opération d'administration pour créer une règle de protection ou un ruleset. L'essai d'automatisation du navigateur n'a pas pu ouvrir une session authentifiée. La protection ne peut donc pas être déclarée activée.
+
+À appliquer dans GitHub Settings : interdire les force-push et la suppression de `main`, puis exiger les contrôles CI adaptés. Ne pas activer une obligation générale de PR sans adapter au préalable le workflow automatique qui pousse ses snapshots directement sur `main`.
+
+### 8.6 Décision actualisée
+
+La collecte automatique est désormais validée sur un run réel. La PR #71 est fusionnée et les index restent synchronisés. Les chantiers encore ouverts sont : revue des notices, contrôle des PDF scientifiques (131 URL), récupération du PDF 2023-2024, vérification des liens 2025-2026 et IRES, protection administrative de `main`, puis décision individuelle sur les anciennes PR et branches.
+
+**Phase 3 reste en cours.** Aucun déploiement manuel, aucune suppression de branche et aucune fusion non contrôlée n'ont été effectués pendant cet addendum.

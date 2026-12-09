@@ -1835,7 +1835,7 @@ function render() {
 
     <main id="main-content" tabindex="-1">
     ${activeArticleItem ? renderArticlePage(activeArticleItem) : ""}
-    ${!isDedicatedSpace ? \`
+    ${!isDedicatedSpace ? `
       <section class="observatory-hero" aria-labelledby="home-title">
         <div class="observatory-hero-image">
           <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/Bab_Bou_Jeloud_4.jpg/1280px-Bab_Bou_Jeloud_4.jpg" alt="${lang === "ar" ? "باب بوجلود في مدينة فاس" : "Bab Boujloud, porte emblématique de la médina de Fès"}" fetchpriority="high" decoding="async" />
@@ -1891,10 +1891,10 @@ function render() {
             const visual = SPACE_VISUALS[sp.id];
             const count = visibleItems.filter((item) => matchesSpace(item, sp.id)).length;
             const index = String(i + 1).padStart(2, "0");
-            return \`
+            return `
               <button type="button" class="home-space-card observatory-space observatory-space--${sp.id}" data-space-id="${sp.id}">
                 <span class="home-space-image">
-                  ${visual ? \`<img src="${visual.src}" alt="${escapeHtml(lang === "ar" ? visual.altAr : visual.altFr)}" loading="lazy" decoding="async" />\` : ""}
+                  ${visual ? `<img src="${visual.src}" alt="${escapeHtml(lang === "ar" ? visual.altAr : visual.altFr)}" loading="lazy" decoding="async" />` : ""}
                   <span class="home-space-image-index">${index}</span>
                   <span class="observatory-space-arrow" aria-hidden="true">↗</span>
                 </span>
@@ -1904,7 +1904,7 @@ function render() {
                   <p>${escapeHtml(SPACE_DESCRIPTIONS[lang][sp.id] || "")}</p>
                   <span class="observatory-space-link">${lang === "ar" ? "اكتشف الفضاء" : "Découvrir l’espace"} <b>↗</b></span>
                 </span>
-              </button>\`;
+              </button>`;
           }).join("")}
         </div>
       </section>
@@ -1916,13 +1916,13 @@ function render() {
         </div>
         <div class="observatory-stories">
           ${indexLoading
-            ? \`<p class="empty-results">${escapeHtml(c.indexLoading)}</p>\`
+            ? `<p class="empty-results">${escapeHtml(c.indexLoading)}</p>`
             : indexLoadFailed
-              ? \`<p class="empty-results">${escapeHtml(c.indexUnavailable)}</p>\`
+              ? `<p class="empty-results">${escapeHtml(c.indexUnavailable)}</p>`
               : homeFeaturedItems.slice(0, 4).map((item, i) => {
                 const summary = getEditorialSummary(item, lang);
                 const spaceName = spaces.find((space) => space.id === resolveItemSpace(item))?.label || formatPole(item.pole);
-                return \`
+                return `
                   <article class="observatory-story">
                     <span class="observatory-story-number">${String(i + 1).padStart(2, "0")}</span>
                     <div class="observatory-story-body">
@@ -1931,7 +1931,7 @@ function render() {
                       <p>${escapeHtml(summary.text ? summary.text.slice(0, 210) + (summary.text.length > 210 ? "…" : "") : c.noAbstract)}</p>
                       <button type="button" data-open-home-item="${escapeHtml(getItemKey(item))}">${lang === "ar" ? "قراءة المادة" : "Lire la publication"} <span>↗</span></button>
                     </div>
-                  </article>\`;
+                  </article>`;
               }).join("")}
         </div>
       </section>
@@ -1942,18 +1942,18 @@ function render() {
           <p>${lang === "ar" ? "محاور مترابطة لتجاوز الأخبار اليومية وفهم الديناميات العميقة." : "Des champs complémentaires pour dépasser l’actualité et retrouver les dynamiques de fond."}</p>
         </div>
         <div class="observatory-theme-list">
-          ${themes.map((th, i) => \`
+          ${themes.map((th, i) => `
             <button type="button" class="observatory-theme-row ${i === selectedThemeIndex ? "is-active" : ""}" data-theme-idx="${i}">
               <span>${th.num}</span><strong>${escapeHtml(th.title)}</strong><span>${escapeHtml(th.desc)}</span><b>↗</b>
             </button>
-          \`).join("")}
+          `).join("")}
         </div>
         <div class="observatory-theme-detail">
           <div><strong>${escapeHtml(activeTheme.title)}</strong><p>${escapeHtml(activeTheme.detail)}</p></div>
           <button type="button" id="filter-by-theme">${escapeHtml(c.openPole)} <span>↗</span></button>
         </div>
       </section>
-    \` : ""}
+    ` : ""}
     ${isDedicatedSpace ? `
     <section class="section" id="research">
       <div class="space-page-heading">

@@ -52,8 +52,18 @@ Version : Phase B, 9 décembre 2026
 État de réalisation au 9 décembre 2026 :
 - Implémentées dans cette tranche : /maroc-en-chiffres/regions, /maroc-en-chiffres/economie-finances, /veille/gouvernance, /veille/securite-affaires-interieures et /etudes-recherche/recherche-scientifique. Elles réutilisent les vues et filtres existants, avec des URL directes et partageables.
 - Les autres sous-pages restent des cibles éditoriales : elles ne sont pas déclarées publiées tant que leur contenu et leur navigation ne sont pas implémentés et vérifiés.
+- Les cinq dossiers thématiques sont implémentés dans la branche Phase B ; ils restent non publiés en production tant que la PR n’est pas fusionnée.
 
 ## Dossiers thématiques transversaux
+Entrée transversale : /dossiers. Les cinq premiers dossiers sont publiés dans la branche Phase B :
+- /dossiers/marche-du-travail
+- /dossiers/finances-publiques
+- /dossiers/regionalisation-avancee
+- /dossiers/gouvernance-territoriale
+- /dossiers/securite-prevention
+
+Chaque dossier dispose d'une synthèse éditoriale bilingue, d'une question de lecture, de compteurs calculés depuis l'index, de liens vers des indicateurs explicitement sélectionnés et de ressources regroupées par espace. Les ressources restent dans leurs fiches d'origine ; aucun contenu source n'est copié ni modifié. Les rapprochements documentaires sont indicatifs et filtrent les dates futures/anormales.
+
 Un dossier KITN possède une page partageable et relie, sans recopier les sources :
 1. une synthèse éditoriale KITN ;
 2. les indicateurs pertinents ;

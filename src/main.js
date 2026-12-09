@@ -2731,11 +2731,11 @@ function getSpaceFromLocation() {
 }
 activeSpace = getSpaceFromLocation();
 activeArticleId = getArticleIdFromLocation();
-applyEditorialSubroute(window.location.pathname);
 const initialStatisticsNavigation = getStatisticsNavigationState(window.location.search);
 statisticsCategory = initialStatisticsNavigation.category;
 statisticsView = initialStatisticsNavigation.view;
 if (statisticsCategory !== "all") statisticsPriorityMode = "all";
+applyEditorialSubroute(window.location.pathname);
 // popstate fires after the browser has already activated the destination entry.
 // Keep our own last successfully rendered entry so a failed render can roll back
 // to the page the user actually saw, not the already-activated destination.
@@ -2868,7 +2868,7 @@ document.addEventListener("click", (event) => {
       statisticsPriorityMode = "all";
       statisticsSearch = "";
       statisticsPage = navigationState.page;
-    } else if (!btn.hasAttribute("data-stat-search-code")) {
+    } else if (!btn.hasAttribute("data-stat-search-code") && !editorialRoutePath) {
       statisticsView = "national";
       statisticsCategory = "all";
       statisticsPriorityMode = "core";

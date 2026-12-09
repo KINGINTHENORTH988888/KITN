@@ -311,3 +311,44 @@ Ordre de reprise recommandé :
 4. conserver `reachable_pdf` comme preuve de disponibilité technique datée, pas comme validation scientifique.
 
 Le contrôle automatique est désormais intégré à GitHub Actions, en exécution hebdomadaire et à chaque mise à jour de l'index. La Phase 3 reste ouverte jusqu'à la résolution ou la qualification explicite des cas en anomalie, à la revue des notices à vérifier et à la protection de `main`.
+
+
+## 12. Reprise ciblée des 7 réponses HTTP 404 — 9 décembre 2026
+
+À partir de l'artefact `kitn-scientific-pdf-link-audit` (exécution 48200026084), les sept notices initialement classées `http_error` avec HTTP 404 ont été rapprochées de leurs pages éditeur, dépôts et copies PDF disponibles.
+
+### 12.1 Cinq URL corrigées dans les deux index
+
+| ID notice | Document | Nouvelle URL PDF | Motif |
+|---|---|---|---|
+| `kitn_ccfb01a5d95ff1a5` | Supporter Typologies… | https://oj.uit.ac.ma/index.php/jips/article/view/102/46 | Galley officiel « BOUALAM » lié depuis la page de l'article |
+| `kitn_8cc5db2ce0dad00f` | External public debt and economic growth in Morocco | https://ijes-journal.org/journal/article/download/106/104/333 | Nouveau site officiel IJES ; PDF correspondant au titre, aux auteurs et au DOI |
+| `kitn_a52dd32234f5b780` | Budget Profile and Fiscal Policy in Morocco | https://www.scholink.org/ojs/index.php/jepf/article/download/2466/2551 | Même endpoint Scholink en HTTPS ; PDF retrouvé et identifié |
+| `kitn_06d55e3e731f00b1` | The Future of Nuclear Security in Moroccan Territory… | https://pdfs.semanticscholar.org/d952/f5f747cada0e10239a197ff1719d16b03cf0.pdf | Copie PDF complète retrouvée ; titre, auteurs, revue et DOI concordent |
+| `kitn_26dff15ce5b62926` | A new strategy for agriculture in Morocco… | https://newmedit.iamb.it/share/img_new_medit_articoli/441_12_akesbi.pdf | Hôte actuel de New Medit ; PDF de 12 pages identifié |
+
+Les champs `url_publication` et `pdf_direct` de la notice Akesbi ont été alignés sur le nouvel hôte New Medit. Pour les quatre autres notices, le lien de publication/DOI est conservé et seul `pdf_direct` est remplacé.
+
+Sources de rapprochement :
+- Supporter Typologies : page officielle https://oj.uit.ac.ma/index.php/jips/article/view/102 et galley « BOUALAM ».
+- Dette extérieure : PDF IJES https://ijes-journal.org/journal/article/download/106/104/333 ; première page : DOI 10.20472/ES.2019.8.2.006.
+- Budget Profile : PDF Scholink https://www.scholink.org/ojs/index.php/jepf/article/download/2466/2551.
+- Nuclear Security : PDF Semantic Scholar https://pdfs.semanticscholar.org/d952/f5f747cada0e10239a197ff1719d16b03cf0.pdf.
+- Plan Maroc Vert : PDF New Medit https://newmedit.iamb.it/share/img_new_medit_articoli/441_12_akesbi.pdf.
+
+### 12.2 Deux notices maintenues en attente
+
+| ID notice | Document | Décision |
+|---|---|---|
+| `kitn_0393a3a4a1144419` | Urban Geopolitics and the Decentring of Migration Diplomacy in EU-Moroccan Affairs | Pas de remplacement : la copie PDF QMUL a également été retrouvée et lue sous la même URL par l'index de recherche, malgré le 404 du test automatisé. Retester avant de conclure à une panne persistante. |
+| `kitn_9df18b229ed7e725` | Migration diplomacy in a de facto destination country… | L'ancien bitstream Exeter répond 404. La page éditeur Taylor & Francis et son entrée PDF sont identifiées, mais aucune copie alternative libre et directement vérifiée n'a été retenue. Ne pas substituer un lien potentiellement payant sans qualification explicite. |
+
+### 12.3 Contrôles et limites
+
+- Les cinq corrections sont appliquées de manière identique dans `data/index/search-index.json` et `public/data/index/search-index.json`.
+- Aucune notice n'a été supprimée, archivée, promue ou rétrogradée.
+- Aucune correction automatique n'a été faite pour les réponses 403, 401, 405 ou les erreurs réseau.
+- La confirmation finale des cinq URL corrigées dépend du prochain audit automatique déclenché par la mise à jour des index après fusion.
+- Un hébergeur peut encore limiter les requêtes automatisées ; le prochain audit reste le contrôle technique de référence.
+
+La revue des 404 est en cours : cinq liens corrigés dans la branche de travail, deux cas laissés volontairement en attente de preuve supplémentaire.

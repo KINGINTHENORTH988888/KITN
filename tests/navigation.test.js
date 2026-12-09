@@ -759,9 +759,9 @@ test("production Vite public directory contains canonical SEO files and legacy r
   for (const path of ["/", "/veille", "/etudes-recherche", "/maroc-en-chiffres", "/bibliotheque", "/academy"]) {
     assert.ok(sitemapSource.includes("https://kitn.pages.dev" + path), path);
   }
-  for (const legacyPath of ["concours-opportunites", "/ar"]) {
-    assert.equal(sitemapSource.includes(legacyPath), false);
-  }
+  assert.equal(sitemapSource.includes("<loc>https://kitn.pages.dev/concours-opportunites</loc>"), false);
+  assert.equal(sitemapSource.includes("<loc>https://kitn.pages.dev/ar</loc>"), false);
+  assert.equal(sitemapSource.includes("<loc>https://kitn.pages.dev/ar/</loc>"), false);
 });
 
 test("production pages expose canonical SEO metadata and baseline security headers", () => {

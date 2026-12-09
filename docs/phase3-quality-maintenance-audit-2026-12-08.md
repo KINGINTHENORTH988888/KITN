@@ -445,3 +445,45 @@ La revue de la page courante du Journal of International and Prospective Studies
 La page de l'éditeur confirme le titre, l'auteur Mohamed Boualam, le DOI 10.5281/tvhx9q02 et la licence. Une page de dépôt secondaire référence également la galley `/article/view/102/42`. L'ancien endpoint `/article/download/102/46` reste celui qui échoue au test automatisé.
 
 Le nouvel endpoint est une correction candidate fondée sur la galley actuelle ; il ne sera déclaré accessible qu'après confirmation de la signature PDF par le prochain audit GitHub Actions. Aucun statut éditorial n'est modifié.
+
+
+## 18. Résultat du troisième audit PDF et état des corrections — 9 décembre 2026
+
+L'audit automatique déclenché après la PR #82 a terminé avec succès : exécution 48216757061, index horodaté 2026-12-09T02:48:26Z, rapport généré à 02:55:16Z, durée 49,46 secondes. Il a contrôlé 131 URL PDF scientifiques.
+
+| Classification | Nombre |
+|---|---:|
+| `reachable_pdf` | 88 |
+| `http_error` | 28 |
+| `reachable_non_pdf` | 8 |
+| `network_error` | 7 |
+
+Détail des 28 erreurs HTTP : 18 réponses 403, 8 réponses 405, 1 réponse 401 et 1 réponse 404.
+
+### 18.1 Liens PDF confirmés après correction
+
+- Dette publique extérieure — IJES : HTTP 200, signature PDF confirmée.
+- Sécurité nucléaire — Semantic Scholar : HTTP 206, signature PDF confirmée.
+- Plan Maroc Vert — dépôt CIHEAM/Sebina : HTTP 200, signature PDF confirmée.
+
+Ces trois liens sont confirmés techniquement au moment de l'audit. Cela ne constitue pas une validation scientifique ou éditoriale du contenu.
+
+### 18.2 Liens encore non confirmés
+
+- Supporter Typologies — JIPS : le nouvel endpoint `/article/download/102/42` répond encore HTTP 404. La page de l'article et la galley `/article/view/102/42` sont identifiées, mais le fichier direct reste à retrouver. Ne pas déclarer cette correction réussie.
+- Urban Geopolitics… et Migration diplomacy… — Taylor & Francis : les endpoints PDF officiels répondent HTTP 403 au robot. Les numéros éditeurs listent bien les PDF correspondants, mais l'accès direct peut être soumis à authentification ou abonnement. Ces documents ne sont pas classés open access.
+- Budget Profile and Fiscal Policy in Morocco — ResearchGate : HTTP 403 ; l'accès direct reste non confirmé par le robot.
+- Huit autres liens renvoient une page HTML plutôt qu'un PDF ; ils doivent être examinés individuellement.
+- Sept erreurs réseau restent non concluantes et doivent être retestées.
+- Les réponses 405/401 ne prouvent pas que les fichiers sont supprimés.
+
+### 18.3 Bilan de la reprise des sept 404 initiaux
+
+- Trois liens sont maintenant confirmés comme PDF accessibles : IJES, Nuclear Security et Akesbi/CIHEAM-Sebina.
+- Deux liens ont été remplacés par des endpoints PDF éditeur, mais répondent 403 ; ils sont désormais qualifiés comme accès restreint/non confirmé plutôt que 404.
+- Le lien JIPS reste en 404 malgré l'identification d'une nouvelle galley.
+- Le dernier des sept cas (Budget Profile) n'est plus en 404, mais son endpoint ResearchGate répond 403.
+
+Artefact du troisième audit : https://github.com/KINGINTHENORTH988888/KITN/actions/runs/48216757061.
+
+La revue des PDF scientifiques n'est pas close : les 8 réponses HTML, 18 erreurs 403, 8 erreurs 405, 1 erreur 401 et 7 erreurs réseau nécessitent une qualification humaine ou un nouveau test. Aucun statut éditorial n'est modifié sur la base de la seule disponibilité HTTP.

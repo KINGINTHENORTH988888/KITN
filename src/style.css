@@ -4801,3 +4801,18 @@ body[dir="rtl"] .atlas-tile-content { text-align:right; }
     grid-column:auto; min-height:340px; margin:0;
   }
 }
+
+
+/* Final light pass: let the photography and the warmer palette breathe. */
+body.is-home-view .observatory-hero-image img { filter:saturate(1.16) brightness(1.09); }
+body.is-home-view .observatory-hero-shade {
+  background:linear-gradient(90deg,rgba(9,45,67,.56),rgba(9,45,67,.22) 46%,rgba(9,45,67,.015)),
+    linear-gradient(0deg,rgba(9,45,67,.48),rgba(9,45,67,.015) 60%);
+}
+body.is-home-view .footer { background:#087f79; }
+body.is-home-view .footer a { color:#fff0cf; }
+body.is-dedicated-view .topbar { background:linear-gradient(180deg,rgba(13,53,68,.34),transparent); }
+#research .space-cover-shade {
+  background:linear-gradient(90deg,rgba(13,53,68,.43),rgba(13,53,68,.12) 58%,rgba(13,53,68,.015)),
+    linear-gradient(0deg,rgba(13,53,68,.26),transparent 62%);
+}

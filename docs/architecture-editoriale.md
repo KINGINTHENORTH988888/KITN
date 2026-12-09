@@ -53,6 +53,7 @@ Version : Phase B, 9 décembre 2026
 - Implémentées dans cette tranche : /maroc-en-chiffres/indicateurs-nationaux, /maroc-en-chiffres/regions, /maroc-en-chiffres/economie-finances, /maroc-en-chiffres/developpement-humain, /veille/actualites-institutions, /veille/gouvernance, /veille/securite-affaires-interieures, /veille/relations-internationales, /etudes-recherche/recherche-scientifique, /etudes-recherche/auteurs, /etudes-recherche/disciplines, /bibliotheque/rapports, /bibliotheque/documents-institutionnels et /bibliotheque/archives. Elles réutilisent les données et filtres existants, avec des URL directes et partageables. Les pages Auteurs et Domaines sont construites à partir des publications indexées.
 - Les autres sous-pages restent des cibles éditoriales : elles ne sont pas déclarées publiées tant que leur contenu et leur navigation ne sont pas implémentés et vérifiés.
 - Les cinq dossiers thématiques sont implémentés dans la branche Phase B ; ils restent non publiés en production tant que la PR n’est pas fusionnée.
+- KITN Academy est restaurée, mais ses sous-pages pédagogiques restent volontairement en attente : le corpus actuel indexe 24 notices de concours et ne contient pas encore de collection pédagogique vérifiée suffisante. Aucun parcours ou quiz fictif n’est créé.
 
 ## Dossiers thématiques transversaux
 Entrée transversale : /dossiers. Les cinq premiers dossiers sont publiés dans la branche Phase B :

@@ -1894,6 +1894,31 @@ function render() {
         <div><strong>${escapeHtml(indexLoading ? c.indexLoading : indexLoadFailed ? c.indexUnavailable : watchCount.toLocaleString(lang === "ar" ? "ar-MA" : "fr-MA"))}</strong><span>${lang === "ar" ? "مواد الرصد" : "VEILLE DOCUMENTAIRE"}</span></div>
       </section>
 
+      <section class="observatory-atlas" aria-labelledby="atlas-title">
+        <div class="observatory-atlas-intro">
+          <span class="observatory-kicker">${lang === "ar" ? "المغرب من زوايا متعددة" : "LE MAROC, À PLUSIEURS ÉCHELLES"}</span>
+          <h2 id="atlas-title">${lang === "ar" ? "من المجال إلى القرار." : "Du territoire aux décisions."}</h2>
+          <p>${lang === "ar" ? "افهم التحولات من خلال المدن والمجالات والمؤسسات والمعرفة." : "Lire les transformations du pays à travers ses territoires, ses institutions et les savoirs qui les éclairent."}</p>
+        </div>
+        <div class="observatory-atlas-grid">
+          <button type="button" class="atlas-tile atlas-tile--territory" data-space-id="chiffres">
+            <img src="https://www.go-viaggio.com/images/incontournables/maroc-atlas.jpg" alt="${lang === "ar" ? "قرية في جبال الأطلس وسط مناظر خضراء" : "Village du Haut Atlas au milieu des paysages verdoyants"}" loading="lazy" decoding="async" />
+            <span class="atlas-tile-overlay"></span>
+            <span class="atlas-tile-content"><small>01 · ${lang === "ar" ? "المجال" : "TERRITOIRES"}</small><strong>${lang === "ar" ? "المغرب بكل جهاته" : "Le Maroc, dans toutes ses régions"}</strong><em>${lang === "ar" ? "المؤشرات والفوارق المجالية" : "Indicateurs et réalités territoriales"} ↗</em></span>
+          </button>
+          <button type="button" class="atlas-tile atlas-tile--institutions" data-space-id="veille">
+            <img src="https://www.ccmm.ca/~/media/25-26/img/events/affaires-en-tandem/at26-web-casablanca-1160x771.jpg" alt="${lang === "ar" ? "مشهد حضري للدار البيضاء على المحيط الأطلسي" : "Panorama urbain de Casablanca face à l’Atlantique"}" loading="lazy" decoding="async" />
+            <span class="atlas-tile-overlay"></span>
+            <span class="atlas-tile-content"><small>02 · ${lang === "ar" ? "المؤسسات" : "INSTITUTIONS"}</small><strong>${lang === "ar" ? "قراءة التحولات والقرارات" : "Comprendre les choix publics"}</strong><em>${lang === "ar" ? "الحكامة والسياسات العمومية" : "Gouvernance et politiques publiques"} ↗</em></span>
+          </button>
+          <button type="button" class="atlas-tile atlas-tile--knowledge" data-space-id="science">
+            <img src="https://media.artregions.com/4d7f24ae-vibrant-moroccan-riad-courtyard-intricate-zellige-compressed.jpg" alt="${lang === "ar" ? "باحة مغربية بزليج ملون" : "Patio marocain aux zelliges colorés"}" loading="lazy" decoding="async" />
+            <span class="atlas-tile-overlay"></span>
+            <span class="atlas-tile-content"><small>03 · ${lang === "ar" ? "المعرفة" : "CONNAISSANCES"}</small><strong>${lang === "ar" ? "ربط البحث بالواقع" : "Relier la recherche au réel"}</strong><em>${lang === "ar" ? "دراسات وتحليلات موثقة" : "Études et analyses documentées"} ↗</em></span>
+          </button>
+        </div>
+      </section>
+
       <section class="observatory-spaces" id="observatory-space-index">
         <div class="observatory-section-head">
           <div><span class="observatory-kicker">${lang === "ar" ? "استكشف KITN" : "EXPLORER KITN · 01"}</span><h2>${lang === "ar" ? "أربع زوايا لفهم بلد." : "Quatre façons de lire un pays."}</h2></div>

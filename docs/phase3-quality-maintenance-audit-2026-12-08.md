@@ -380,3 +380,39 @@ Sources de contrôle :
 - CIHEAM/Sebina, PDF d'Akesbi : https://sebina.iamb.it/sebina/repository/catalogazione/immagini/pdf/12_Akesbi.pdf
 
 La seconde reprise reste soumise au prochain audit live après fusion. Les deux autres 404 initiaux (QMUL et Exeter) demeurent inchangés en attente d'une solution vérifiée. Aucun statut éditorial n'a été changé et aucune notice n'a été supprimée.
+
+
+## 14. Rectification après collecte automatique — 9 décembre 2026
+
+Une collecte automatique a été exécutée après la PR #79. Elle a régénéré l'index et réintroduit l'ancienne URL PDF directe de la notice `kitn_ccfb01a5d95ff1a5` (JIPS / Supporter Typologies), car le mécanisme de fusion considère une chaîne vide comme une absence de nouvelle valeur et reprend la valeur issue de la collecte.
+
+Conséquences :
+- La suppression de `pdf_direct` effectuée dans la PR #79 n'est pas persistante après collecte.
+- Le lien JIPS reste dans l'index et le contrôle automatisé l'a classé HTTP 404.
+- La page de publication JIPS reste accessible et présente une galley « BOUALAM », mais aucune URL PDF alternative n'a été confirmée par le contrôle live.
+- Ne pas déclarer ce lien corrigé. Une correction durable nécessiterait une règle explicite de suppression/override du champ au niveau du pipeline, et non une simple chaîne vide dans l'index.
+
+## 15. État consolidé du deuxième audit — 9 décembre 2026
+
+L'audit post-PR #79 (exécution 48214723249) a contrôlé 130 URL PDF directes et s'est terminé avec succès.
+
+| Classification | Nombre |
+|---|---:|
+| `reachable_pdf` | 86 |
+| `http_error` | 26 |
+| `reachable_non_pdf` | 8 |
+| `network_error` | 10 |
+
+Résultats individuels vérifiés :
+- `kitn_8cc5db2ce0dad00f` — article IJES sur la dette extérieure : HTTP 200, `application/pdf`.
+- `kitn_06d55e3e731f00b1` — article sur la sécurité nucléaire : HTTP 206, `application/pdf`.
+- `kitn_26dff15ce5b62926` — article d'Akesbi sur le Plan Maroc Vert, via CIHEAM/Sebina : HTTP 200, `application/pdf`.
+- `kitn_a52dd32234f5b780` — Budget Profile via ResearchGate : HTTP 403. La page de dépôt identifie le texte intégral et une licence CC BY 4.0, mais le fichier direct n'est pas confirmé par le test automatisé ; conserver ce résultat comme accès restreint/anti-robot à vérifier, pas comme PDF accessible confirmé.
+
+Les deux 404 persistants à traiter :
+- `kitn_0393a3a4a1144419` — Urban Geopolitics… (dépôt QMUL).
+- `kitn_9df18b229ed7e725` — Migration diplomacy… (dépôt Exeter).
+
+Artefact et logs : https://github.com/KINGINTHENORTH988888/KITN/actions/runs/48214723249.
+
+Cette mise à jour est documentaire uniquement : aucun index, lien, statut éditorial ou notice n'est modifié. Les deux index restent à 405 notices. Les 404 QMUL/Exeter et les cas HTTP 403/405 restent ouverts pour vérification humaine ou nouvelle source fiable.

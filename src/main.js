@@ -1642,33 +1642,34 @@ function renderResults() {
 
 const SPACE_VISUALS = {
   chiffres: {
-    src: "https://images.pexels.com/photos/37401852/pexels-photo-37401852/free-photo-of-breathtaking-landscape-of-the-atlas-mountains-morocco.jpeg?auto=compress&cs=tinysrgb&w=1200",
-    altFr: "Paysage des montagnes de l’Atlas au Maroc",
-    altAr: "منظر طبيعي لجبال الأطلس في المغرب",
-    credit: "pierre matile · Pexels",
-    url: "https://www.pexels.com/photo/breathtaking-landscape-of-the-atlas-mountains-morocco-37401852/"
+    src: "https://image.kkday.com/v2/image/get/c_fill%2Ch_400%2Cq_55%2Ct_webp%2Cw_500/s1.kkday.com/product_826507/20261003223819_23dgD/jpg",
+    altFr: "Vallée verdoyante de l’Ourika et villages du Haut Atlas",
+    altAr: "وادي أوريكا الأخضر وقرى الأطلس الكبير",
+    credit: "KKday · vallée de l’Ourika",
+    url: "https://www.kkday.com/zh-hk/product/826507"
   },
   veille: {
-    src: "https://images.pexels.com/photos/35839272/pexels-photo-35839272/free-photo-of-hassan-tower-in-rabat-morocco-with-architectural-details.jpeg?auto=compress&cs=tinysrgb&w=1200",
-    altFr: "La tour Hassan à Rabat, monument historique de la capitale",
-    altAr: "صومعة حسان بالرباط، معلمة تاريخية في العاصمة",
-    credit: "Hassan Bouamoud · Pexels",
-    url: "https://www.pexels.com/photo/hassan-tower-in-rabat-morocco-with-architectural-details-35839272/"
+    src: "https://citytoursmorocco.com/images/photo-bab-boujloud-fes.webp",
+    altFr: "Bab Boujloud, porte bleue de Fès et entrée de la médina",
+    altAr: "باب بوجلود، البوابة الزرقاء لمدينة فاس",
+    credit: "City Tours Morocco",
+    url: "https://citytoursmorocco.com/fes-guide"
   },
   science: {
-    src: "https://images.pexels.com/photos/6550123/pexels-photo-6550123.jpeg?auto=compress&cs=tinysrgb&w=1200",
-    altFr: "Étudiant consultant des ouvrages et travaillant sur ordinateur dans une bibliothèque",
-    altAr: "طالب يطالع الكتب ويعمل على الحاسوب داخل مكتبة",
-    credit: "Tima Miroshnichenko · Pexels",
-    url: "https://www.pexels.com/photo/a-man-reading-a-book-in-the-library-6550123/"
+    src: "https://ueuromed.org/_next/image?q=75&url=https%3A%2F%2Fbackendtest.ueuromed.org%2Fuploads%2FBibliotheque_cac61ffcd8.webp&w=3840",
+    altFr: "Espace de travail lumineux de la bibliothèque de l’Université Euro-Méditerranéenne de Fès",
+    altAr: "فضاء عمل مضيء داخل مكتبة الجامعة الأورومتوسطية بفاس",
+    credit: "Université Euro-Méditerranéenne de Fès",
+    url: "https://ueuromed.org/explorer-euromed/notre-universite/notre-campus"
   },
   bibliotheque: {
-    src: "https://images.pexels.com/photos/17428653/pexels-photo-17428653/free-photo-of-reading-room-in-library.jpeg?auto=compress&cs=tinysrgb&w=1200",
-    altFr: "Salle de lecture avec tables en bois et rayonnages",
-    altAr: "قاعة مطالعة تضم طاولات خشبية ورفوفاً للكتب",
-    credit: "Titchenko Valeria · Pexels",
-    url: "https://www.pexels.com/photo/reading-room-in-library-17428653/"
-  },};
+    src: "https://media.artregions.com/4d7f24ae-vibrant-moroccan-riad-courtyard-intricate-zellige-compressed.jpg",
+    altFr: "Patio marocain lumineux aux zelliges bleus et ocres",
+    altAr: "باحة مغربية مضيئة بزليج أزرق وألوان دافئة",
+    credit: "ArtRegions · architecture marocaine",
+    url: "https://artregions.com/p/4piRFRSgBnM14AmWGr03/vibrant-moroccan-riad-courtyard"
+  },
+};
 
 function renderSafelyAfterAsync(context) {
   try {
@@ -1838,7 +1839,7 @@ function render() {
     ${!isDedicatedSpace ? `
       <section class="observatory-hero" aria-labelledby="home-title">
         <div class="observatory-hero-image">
-          <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/Bab_Bou_Jeloud_4.jpg/1280px-Bab_Bou_Jeloud_4.jpg" alt="${lang === "ar" ? "باب بوجلود في مدينة فاس" : "Bab Boujloud, porte emblématique de la médina de Fès"}" fetchpriority="high" decoding="async" />
+          <img src="https://assets.asharqbusiness.com/images/articles/original/16-9/xrCIbGvpfl_1721522496.jpg" alt="${lang === "ar" ? "أفق الدار البيضاء ومركزها المالي على المحيط الأطلسي" : "Casablanca, son quartier financier et l’Atlantique"}" fetchpriority="high" decoding="async" />
         </div>
         <div class="observatory-hero-shade"></div>
         <div class="observatory-hero-content">
@@ -1852,8 +1853,8 @@ function render() {
           </div>
         </div>
         <div class="observatory-hero-foot">
-          <span>${lang === "ar" ? "فاس · باب بوجلود" : "FÈS · BAB BOUJLOUD"}</span>
-          <a href="https://commons.wikimedia.org/wiki/File:Bab_Bou_Jeloud_4.jpg" target="_blank" rel="noopener noreferrer">Wikimedia Commons · CC0</a>
+          <span>${lang === "ar" ? "الدار البيضاء · المحيط الأطلسي" : "CASABLANCA · ATLANTIQUE"}</span>
+          <a href="https://www.asharqbusiness.com/" target="_blank" rel="noopener noreferrer">Wikimedia Commons · CC0</a>
         </div>
         <div class="observatory-scroll" aria-hidden="true"><span></span>${lang === "ar" ? "اكتشف" : "DÉCOUVRIR"}</div>
         <nav class="observatory-chapters" aria-label="${lang === "ar" ? "استكشف فضاءات KITN" : "Explorer les espaces KITN"}">

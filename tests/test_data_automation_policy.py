@@ -36,14 +36,17 @@ class TestDataAutomationPolicy(unittest.TestCase):
         self.assertNotIn("git commit", job)
         self.assertNotIn("wrangler pages deploy", job)
 
-    def test_monia_stale_series_are_carried_forward_not_replaced(self):
+    def test_monia_series_keep_long_history_and_truthful_collection_status(self):
         statistics = json.loads((ROOT / "data" / "statistics.json").read_text(encoding="utf-8"))
         monia = {item["id"]: item for item in statistics["indicators"] if item["id"].startswith("BAM_MONIA_")}
         self.assertEqual(set(monia), {"BAM_MONIA_RATE", "BAM_MONIA_VOLUME"})
         for series in monia.values():
-            self.assertEqual(series["collection_status"], "carried_forward")
-            self.assertEqual(len(series["history"]), 1000)
+            # The live snapshot may be freshly collected or carried forward.
+            # Carry-forward behavior itself is covered by unit tests for the merge helper.
+            self.assertIn(series["collection_status"], {"collected", "carried_forward"})
+            self.assertGreaterEqual(len(series["history"]), 1000)
             self.assertEqual(series["latest"], series["history"][-1])
+            self.assertTrue(series.get("last_successful_collection_at"))
         # Keep the operational detail in a minimal in-test fixture, not a tracked
         # repository snapshot that would be publicly readable.
         report = {

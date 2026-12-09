@@ -1683,9 +1683,10 @@ document.addEventListener("error", (event) => {
   if (!visualFrame) return;
   const classSpace = [...visualFrame.classList].map((name) => name.match(/^space-cover--(.+)$/)?.[1]).find(Boolean);
   const space = visualFrame.dataset.spaceId || classSpace || "chiffres";
-  if (!image.dataset.kitnFallbackApplied) {
+  const fallbackSrc = image.dataset.fallbackSrc || SPACE_VISUALS[space]?.fallbackSrc || SPACE_VISUALS.chiffres.fallbackSrc;
+  if (!image.dataset.kitnFallbackApplied && fallbackSrc && image.src !== fallbackSrc) {
     image.dataset.kitnFallbackApplied = "true";
-    image.src = SPACE_VISUALS[space]?.fallbackSrc || SPACE_VISUALS.chiffres.src;
+    image.src = fallbackSrc;
     return;
   }
   image.style.display = "none";
@@ -1858,8 +1859,8 @@ function render() {
     ${activeArticleItem ? renderArticlePage(activeArticleItem) : ""}
     ${!isDedicatedSpace ? `
       <section class="observatory-hero" aria-labelledby="home-title">
-        <div class="observatory-hero-image">
-          <img src="https://images.pexels.com/photos/29735561/pexels-photo-29735561.jpeg?auto=compress&cs=tinysrgb&w=2400" alt="${lang === "ar" ? "أفق الدار البيضاء ومركزها المالي على المحيط الأطلسي" : "Casablanca, son quartier financier et l’Atlantique"}" fetchpriority="high" decoding="async" />
+        <div class="observatory-hero-image" data-space-id="veille">
+          <img data-fallback-src="https://images.pexels.com/photos/35024220/pexels-photo-35024220.jpeg?auto=compress&cs=tinysrgb&w=2000" src="https://images.pexels.com/photos/29735561/pexels-photo-29735561.jpeg?auto=compress&cs=tinysrgb&w=2400" alt="${lang === "ar" ? "أفق الدار البيضاء ومركزها المالي على المحيط الأطلسي" : "Casablanca, son quartier financier et l’Atlantique"}" fetchpriority="high" decoding="async" />
         </div>
         <div class="observatory-hero-shade"></div>
         <div class="observatory-hero-content">

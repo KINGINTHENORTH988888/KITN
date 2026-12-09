@@ -2762,17 +2762,31 @@ function getArticleIdFromLocation() {
 }
 
 const EDITORIAL_SUBROUTES = {
+  "/maroc-en-chiffres/indicateurs-nationaux": { space: "chiffres", view: "national" },
   "/maroc-en-chiffres/regions": { space: "chiffres", view: "regional" },
   "/maroc-en-chiffres/economie-finances": { space: "chiffres", category: "economie_finances_publiques" },
+  "/maroc-en-chiffres/developpement-humain": { space: "chiffres", category: "societe_developpement_humain" },
+  "/veille/actualites-institutions": { space: "veille", pole: "institutions_gouvernance", type: "article_presse" },
   "/veille/gouvernance": { space: "veille", pole: "institutions_gouvernance" },
   "/veille/securite-affaires-interieures": { space: "veille", pole: "securite_affaires_interieures" },
-  "/etudes-recherche/recherche-scientifique": { space: "science", pole: "recherche_scientifique" }
+  "/veille/relations-internationales": { space: "veille", pole: "relations_internationales_geopolitique" },
+  "/etudes-recherche/recherche-scientifique": { space: "science", pole: "recherche_scientifique" },
+  "/etudes-recherche/auteurs": { space: "science", directory: "authors" },
+  "/etudes-recherche/disciplines": { space: "science", directory: "disciplines" },
+  "/bibliotheque/rapports": { space: "bibliotheque", type: "rapport" },
+  "/bibliotheque/documents-institutionnels": { space: "bibliotheque", type: "rapport_institutionnel" },
+  "/bibliotheque/archives": { space: "bibliotheque", sortOrder: "oldest" }
 };
 
 function applyEditorialSubroute(pathname) {
   const route = EDITORIAL_SUBROUTES[String(pathname || "").replace(/\/$/, "")];
   selectedSinglePoleFilter = route?.pole || "";
   selectedPolesFilter = null;
+  selectedTypeFilter = route?.type || "";
+  sortOrder = route?.sortOrder || "newest";
+  scienceAuthorFilter = "";
+  scienceDisciplineFilter = "";
+  scienceYearFilter = "";
   if (!route) return false;
   if (route.space === "chiffres") {
     statisticsView = route.view || "national";
@@ -2844,7 +2858,12 @@ window.addEventListener("popstate", () => {
   const previousPoleState = {
     selectedSinglePoleFilter,
     selectedPolesFilter,
-    activePoleLabel
+    activePoleLabel,
+    selectedTypeFilter,
+    sortOrder,
+    scienceAuthorFilter,
+    scienceDisciplineFilter,
+    scienceYearFilter
   };
   const previousNavigation = lastSuccessfulNavigation;
   activeSpace = getSpaceFromLocation();
@@ -2876,6 +2895,11 @@ window.addEventListener("popstate", () => {
     selectedSinglePoleFilter = previousPoleState.selectedSinglePoleFilter;
     selectedPolesFilter = previousPoleState.selectedPolesFilter;
     activePoleLabel = previousPoleState.activePoleLabel;
+    selectedTypeFilter = previousPoleState.selectedTypeFilter;
+    sortOrder = previousPoleState.sortOrder;
+    scienceAuthorFilter = previousPoleState.scienceAuthorFilter;
+    scienceDisciplineFilter = previousPoleState.scienceDisciplineFilter;
+    scienceYearFilter = previousPoleState.scienceYearFilter;
     console.error("KITN history navigation render failed:", error);
     try { render(); } catch (restoreError) {
       console.error("KITN history navigation rollback render failed:", restoreError);
@@ -2917,6 +2941,11 @@ document.addEventListener("click", (event) => {
     selectedSinglePoleFilter,
     selectedPolesFilter,
     activePoleLabel,
+    selectedTypeFilter,
+    sortOrder,
+    scienceAuthorFilter,
+    scienceDisciplineFilter,
+    scienceYearFilter,
     mobileMenuOpen,
     mobileOpenSubmenu
   };
@@ -2970,6 +2999,11 @@ document.addEventListener("click", (event) => {
     selectedSinglePoleFilter = "";
     selectedPolesFilter = null;
     activePoleLabel = "";
+    selectedTypeFilter = "";
+    sortOrder = "newest";
+    scienceAuthorFilter = "";
+    scienceDisciplineFilter = "";
+    scienceYearFilter = "";
   }
   mobileMenuOpen = false;
   mobileOpenSubmenu = "";
@@ -2990,6 +3024,11 @@ document.addEventListener("click", (event) => {
     selectedSinglePoleFilter = previousNavigationState.selectedSinglePoleFilter;
     selectedPolesFilter = previousNavigationState.selectedPolesFilter;
     activePoleLabel = previousNavigationState.activePoleLabel;
+    selectedTypeFilter = previousNavigationState.selectedTypeFilter;
+    sortOrder = previousNavigationState.sortOrder;
+    scienceAuthorFilter = previousNavigationState.scienceAuthorFilter;
+    scienceDisciplineFilter = previousNavigationState.scienceDisciplineFilter;
+    scienceYearFilter = previousNavigationState.scienceYearFilter;
     mobileMenuOpen = previousNavigationState.mobileMenuOpen;
     mobileOpenSubmenu = previousNavigationState.mobileOpenSubmenu;
     console.error("KITN navigation render failed:", error);

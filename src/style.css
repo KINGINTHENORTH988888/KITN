@@ -4898,3 +4898,44 @@ html[dir="rtl"] .observatory-space-copy p,
 html[dir="rtl"] .observatory-story p {
   line-height:2;
 }
+
+
+/* KITN Academy — public learning space */
+.academy-directory {
+  display: grid;
+  gap: 1.25rem;
+}
+.academy-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  align-content: center;
+}
+.academy-metrics > div {
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 0.7rem;
+  background: var(--surface-alt);
+}
+.academy-metrics strong {
+  font-size: 1.7rem;
+  font-variant-numeric: tabular-nums;
+}
+.academy-metrics span {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.academy-directory .library-recent-list {
+  display: grid;
+  gap: 0.65rem;
+}
+.academy-directory .library-recent-item {
+  width: 100%;
+}
+@media (max-width: 640px) {
+  .academy-metrics {
+    grid-template-columns: 1fr 1fr;
+  }
+}

@@ -2700,10 +2700,10 @@ const EDITORIAL_SUBROUTES = {
 };
 
 function applyEditorialSubroute(pathname) {
-  const route = EDITORIAL_SUBROUTES[pathname];
-  if (!route) return false;
-  selectedSinglePoleFilter = route.pole || "";
+  const route = EDITORIAL_SUBROUTES[String(pathname || "").replace(/\\/$/, "")];
+  selectedSinglePoleFilter = route?.pole || "";
   selectedPolesFilter = null;
+  if (!route) return false;
   if (route.space === "chiffres") {
     statisticsView = route.view || "national";
     statisticsCategory = route.category || "all";
@@ -2716,10 +2716,10 @@ function applyEditorialSubroute(pathname) {
 
 function getSpaceFromLocation() {
   const currentPath = window.location.pathname;
-  if (EDITORIAL_SUBROUTES[currentPath]) return EDITORIAL_SUBROUTES[currentPath].space;
   const pathname = currentPath.length > 1 && currentPath.endsWith("/")
     ? currentPath.slice(0, -1)
     : currentPath;
+  if (EDITORIAL_SUBROUTES[pathname]) return EDITORIAL_SUBROUTES[pathname].space;
   const match = Object.entries(SPACE_PATHS).find(([, path]) => path === pathname);
   if (match) return match[0];
   const legacyHash = window.location.hash.startsWith("#/")
@@ -2878,6 +2878,10 @@ document.addEventListener("click", (event) => {
   }
   if (btn.hasAttribute("data-pole-shortcut")) {
     selectedSinglePoleFilter = btn.getAttribute("data-pole-shortcut");
+    selectedPolesFilter = null;
+    activePoleLabel = "";
+  } else if (!editorialRoutePath) {
+    selectedSinglePoleFilter = "";
     selectedPolesFilter = null;
     activePoleLabel = "";
   }

@@ -1808,7 +1808,8 @@ function render() {
       chiffres: "Explorer les indicateurs économiques et sociaux du Maroc, leurs évolutions et les comparaisons régionales documentées.",
       veille: "Suivre les actualités, les institutions et les transformations du Maroc à travers une veille documentaire sourcée.",
       science: "Consulter les publications scientifiques, leurs résumés français, auteurs, références et DOI sur le Maroc.",
-      bibliotheque: "Retrouver les rapports, études et documents institutionnels de référence consacrés au Maroc."
+      bibliotheque: "Retrouver les rapports, études et documents institutionnels de référence consacrés au Maroc.",
+      academy: "Découvrir les ressources pédagogiques, fiches de révision et supports de préparation de KITN Academy."
     };
     description.content = descriptions[activeSpace] || descriptions.all;
   }

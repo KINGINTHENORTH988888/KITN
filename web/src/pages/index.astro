@@ -83,10 +83,10 @@ const updatedFormatted = indexData.updated_at ? indexData.updated_at.slice(0, 10
           <div class="featured-art"><span data-fr="DOCUMENTS & ANALYSES" data-ar="وثائق وتحليلات">DOCUMENTS & ANALYSES</span><b>KITN</b></div>
           <div class="story-meta">
             <span data-fr={POLE_LABELS[featured.pole]?.fr || featured.pole} data-ar={POLE_LABELS[featured.pole]?.ar || featured.pole}>{POLE_LABELS[featured.pole]?.fr || featured.pole}</span>
-            <span>{featured.date_publication || 'Publication récente'}</span>
+            <span>{featured.date_publication || <span data-fr="Publication récente" data-ar="منشور حديث">Publication récente</span>}</span>
           </div>
           <h3><a href={`/fiche?id=${encodeURIComponent(featured.id)}`}>{featured.titre_original}</a></h3>
-          <p>{featured.resume || featured.justification_pertinence || 'Consulter cette publication dans le catalogue documentaire de KITN.'}</p>
+          <p>{featured.resume || featured.justification_pertinence || <span data-fr="Consulter cette publication dans le catalogue documentaire de KITN." data-ar="اطلع على هذا المنشور في الفهرس الوثائقي لـ KITN.">Consulter cette publication dans le catalogue documentaire de KITN.</span>}</p>
           <a class="story-link" href={`/fiche?id=${encodeURIComponent(featured.id)}`}><span data-fr="Lire la notice" data-ar="اقرأ البطاقة">Lire la notice</span> <span aria-hidden="true">→</span></a>
         </article>
         <div class="story-list">

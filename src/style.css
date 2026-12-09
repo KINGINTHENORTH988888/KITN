@@ -4816,3 +4816,85 @@ body.is-dedicated-view .topbar { background:linear-gradient(180deg,rgba(13,53,68
   background:linear-gradient(90deg,rgba(13,53,68,.43),rgba(13,53,68,.12) 58%,rgba(13,53,68,.015)),
     linear-gradient(0deg,rgba(13,53,68,.26),transparent 62%);
 }
+
+
+/* Arabic refinement — Alexandria typography, generous rhythm and guaranteed contrast. */
+html[dir="rtl"] body {
+  font-family:"Alexandria","Noto Sans Arabic","IBM Plex Sans Arabic",sans-serif;
+  font-size:1rem;
+  line-height:1.9;
+  letter-spacing:0;
+}
+html[dir="rtl"] h1,
+html[dir="rtl"] h2,
+html[dir="rtl"] h3,
+html[dir="rtl"] h4,
+html[dir="rtl"] .brand-name,
+html[dir="rtl"] .observatory-hero h1,
+html[dir="rtl"] .observatory-intro-copy h2,
+html[dir="rtl"] .observatory-section-head h2,
+html[dir="rtl"] .observatory-space-copy strong,
+html[dir="rtl"] .observatory-story h3,
+html[dir="rtl"] .observatory-theme-row strong,
+html[dir="rtl"] .observatory-atlas-intro h2,
+html[dir="rtl"] .atlas-tile-content strong,
+html[dir="rtl"] .space-cover-content h1 {
+  font-family:"Alexandria","Noto Sans Arabic","IBM Plex Sans Arabic",sans-serif;
+  font-weight:600;
+  letter-spacing:0;
+  line-height:1.55;
+}
+html[dir="rtl"] button,
+html[dir="rtl"] input,
+html[dir="rtl"] select,
+html[dir="rtl"] textarea,
+html[dir="rtl"] .nav-link,
+html[dir="rtl"] .observatory-lead,
+html[dir="rtl"] .observatory-intro-copy p,
+html[dir="rtl"] .observatory-section-head p,
+html[dir="rtl"] .space-cover-content p {
+  font-family:"Alexandria","Noto Sans Arabic","IBM Plex Sans Arabic",sans-serif;
+  letter-spacing:0;
+  line-height:1.85;
+}
+html[dir="rtl"] body.is-home-view .observatory-hero-shade {
+  background:
+    linear-gradient(90deg,rgba(7,28,44,.68),rgba(7,28,44,.62) 48%,rgba(7,28,44,.42)),
+    linear-gradient(0deg,rgba(7,28,44,.72),rgba(7,28,44,.12) 78%);
+}
+html[dir="rtl"] body.is-home-view .observatory-hero h1,
+html[dir="rtl"] body.is-home-view .observatory-lead {
+  text-shadow:0 2px 20px rgba(0,0,0,.42);
+}
+html[dir="rtl"] .observatory-chapter {
+  background:rgba(5,31,47,.82);
+  border-color:rgba(255,255,255,.58);
+}
+html[dir="rtl"] .observatory-chapter-copy strong { color:#fff; font-size:.92rem; }
+html[dir="rtl"] .observatory-chapter-copy em { color:rgba(255,255,255,.9); }
+html[dir="rtl"] .atlas-tile-overlay {
+  background:linear-gradient(0deg,rgba(5,27,43,.94),rgba(5,27,43,.46) 72%,rgba(5,27,43,.2));
+}
+html[dir="rtl"] .atlas-tile-content { text-shadow:0 2px 12px rgba(0,0,0,.4); }
+html[dir="rtl"] .atlas-tile-content strong { line-height:1.65; }
+html[dir="rtl"] .space-cover-shade {
+  background:
+    linear-gradient(90deg,rgba(6,29,43,.72),rgba(6,29,43,.62) 55%,rgba(6,29,43,.42)),
+    linear-gradient(0deg,rgba(6,29,43,.72),rgba(6,29,43,.18) 82%);
+}
+html[dir="rtl"] .space-cover-content h1,
+html[dir="rtl"] .space-cover-content p {
+  color:#fff;
+  text-shadow:0 2px 18px rgba(0,0,0,.5);
+}
+html[dir="rtl"] .space-cover-kicker { color:#ffe0a2; }
+html[dir="rtl"] .space-cover-count {
+  color:#fff;
+  background:rgba(4,28,42,.62);
+  border-color:rgba(255,255,255,.62);
+}
+html[dir="rtl"] .observatory-atlas-intro p,
+html[dir="rtl"] .observatory-space-copy p,
+html[dir="rtl"] .observatory-story p {
+  line-height:2;
+}

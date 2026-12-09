@@ -2700,7 +2700,7 @@ const EDITORIAL_SUBROUTES = {
 };
 
 function applyEditorialSubroute(pathname) {
-  const route = EDITORIAL_SUBROUTES[String(pathname || "").replace(/\\/$/, "")];
+  const route = EDITORIAL_SUBROUTES[String(pathname || "").replace(/\/$/, "")];
   selectedSinglePoleFilter = route?.pole || "";
   selectedPolesFilter = null;
   if (!route) return false;

@@ -10,6 +10,7 @@ import {
   getDossierRegionalMatches,
   matchDossiersQuery
 } from "../src/dossiers.js";
+import { renderDossierPage } from "../src/dossier-view.js";
 
 const searchIndex = JSON.parse(await readFile(new URL("../public/data/index/search-index.json", import.meta.url), "utf8"));
 
@@ -84,4 +85,67 @@ test("security dossier excludes unrelated recruitment notices and source-only ke
 test("finance dossier includes the official Treasury revenue series", () => {
   const dossier = findDossierById("finances-publiques");
   assert.ok(dossier.indicatorCodes.includes("MEF_ORDINARY_REVENUES"));
+});
+
+
+test("dossier detail renderer composes statistics and original source records", () => {
+  const ctx = {
+    lang: "fr",
+    activeDossierId: "marche-du-travail",
+    dossiers: DOSSIERS,
+    getCounts: () => ({ total: 2, statistics: 1, regional: 4 }),
+    getMatches: () => [{
+      id: "source-1",
+      titre_original: "Situation du marché du travail au Maroc",
+      date_publication: "2026-12-01",
+      source_nom: "HCP",
+      espace: "chiffres",
+      type_document: "statistique"
+    }],
+    getIndicators: () => [{
+      indicator_code: "HCP_EMO_UNEMPLOYMENT",
+      label_fr: "Taux de chômage",
+      unit_fr: "%",
+      latest: { year: "T3/2026", value: 10.5 },
+      source_name: "HCP"
+    }],
+    escapeHtml: (value) => String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;"),
+    getEditorialSummary: () => ({ text: "Notice officielle sur le marché du travail." }),
+    getItemKey: (item) => item.id,
+    resolveItemSpace: (item) => item.espace,
+    getLocalizedStatisticField: (item, field) => item[field + "_ar"],
+    formatStatisticValue: () => "10,5",
+    statisticsLoading: false,
+    regionalStatisticsLoading: false
+  };
+  const html = renderDossierPage(ctx);
+  assert.match(html, /Marché du travail/);
+  assert.match(html, /HCP_EMO_UNEMPLOYMENT/);
+  assert.match(html, /Situation du marché du travail au Maroc/);
+  assert.match(html, /\/publication\/source-1/);
+  assert.match(html, /\/maroc-en-chiffres\/regions/);
+});
+
+test("dossier detail renderer provides Arabic content and a loading state", () => {
+  const dossier = findDossierById("regionalisation-avancee");
+  const ctx = {
+    lang: "ar",
+    activeDossierId: dossier.id,
+    dossiers: DOSSIERS,
+    getCounts: () => ({ total: 0, statistics: 0, regional: 0 }),
+    getMatches: () => [],
+    getIndicators: () => [],
+    escapeHtml: (value) => String(value),
+    getEditorialSummary: () => ({ text: "" }),
+    getItemKey: (item) => item.id,
+    resolveItemSpace: (item) => item.espace,
+    getLocalizedStatisticField: () => "",
+    formatStatisticValue: () => "",
+    statisticsLoading: true,
+    regionalStatisticsLoading: true
+  };
+  const html = renderDossierPage(ctx);
+  assert.match(html, /الجهوية المتقدمة/);
+  assert.match(html, /جارٍ تحميل المؤشرات/);
+  assert.match(html, /جارٍ تحميل السلاسل الجهوية/);
 });

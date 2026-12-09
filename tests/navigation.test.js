@@ -25,7 +25,7 @@ test("competition monitoring is retired from public navigation and active indexi
   assert.doesNotMatch(redirectsSource, /^\/academy\/? \/bibliotheque 301$/m);
 });
 
-test("public navigation exposes exactly five spaces in French and Arabic", () => {
+test("public navigation exposes six spaces in French and Arabic", () => {
   assert.ok(spacesMatch, "SPACES configuration must exist");
   const spaces = spacesMatch[1];
   const french = spaces.match(/fr:\s*\[([\s\S]*?)\],\s*ar:/)?.[1] || "";
@@ -45,7 +45,7 @@ test("legacy contribution-space sessions fall back to the public portal", () => 
   assert.match(source, /if \(activeSpace === "contribuer"\) activeSpace = "all";/);
 });
 
-test("header exposes the four dedicated spaces and useful dropdown shortcuts", () => {
+test("header exposes the five dedicated spaces and useful dropdown shortcuts", () => {
   assert.match(source, /data-space-id="chiffres"/);
   assert.match(source, /data-space-id="veille"/);
   assert.match(source, /data-space-id="science"/);

@@ -1646,30 +1646,50 @@ const SPACE_VISUALS = {
     altFr: "Vallée verdoyante de l’Ourika et villages du Haut Atlas",
     altAr: "وادي أوريكا الأخضر وقرى الأطلس الكبير",
     credit: "pierre matile · Pexels",
-    url: "https://www.pexels.com/photo/breathtaking-landscape-of-the-atlas-mountains-morocco-37401852/"
+    url: "https://www.pexels.com/photo/breathtaking-landscape-of-the-atlas-mountains-morocco-37401852/",
+    fallbackSrc: "https://images.pexels.com/photos/35024220/pexels-photo-35024220.jpeg?auto=compress&cs=tinysrgb&w=2000"
   },
   veille: {
     src: "https://images.pexels.com/photos/35024220/pexels-photo-35024220.jpeg?auto=compress&cs=tinysrgb&w=2000",
     altFr: "Rue animée de la médina de Fès et vie quotidienne de ses habitants",
     altAr: "شارع حيوي في المدينة القديمة بفاس ومشهد من الحياة اليومية",
     credit: "Abderrahmane Habibi · Pexels",
-    url: "https://www.pexels.com/photo/vibrant-street-scene-in-fes-medina-morocco-35024220/"
+    url: "https://www.pexels.com/photo/vibrant-street-scene-in-fes-medina-morocco-35024220/",
+    fallbackSrc: "https://images.pexels.com/photos/37401852/pexels-photo-37401852.jpeg?auto=compress&cs=tinysrgb&w=2000"
   },
   science: {
-    src: "https://ueuromed.org/_next/image?q=75&url=https%3A%2F%2Fbackendtest.ueuromed.org%2Fuploads%2FBibliotheque_cac61ffcd8.webp&w=3840",
-    altFr: "Espace de travail lumineux de la bibliothèque de l’Université Euro-Méditerranéenne de Fès",
-    altAr: "فضاء عمل مضيء داخل مكتبة الجامعة الأورومتوسطية بفاس",
-    credit: "Université Euro-Méditerranéenne de Fès",
-    url: "https://ueuromed.org/explorer-euromed/notre-universite/notre-campus"
+    src: "https://images.pexels.com/photos/15242929/pexels-photo-15242929.jpeg?auto=compress&cs=tinysrgb&w=2000",
+    altFr: "Grande bibliothèque lumineuse sous une verrière, avec des étudiants en lecture",
+    altAr: "مكتبة جامعية واسعة ومضيئة تحت سقف زجاجي، يتابع فيها الطلبة القراءة",
+    credit: "Nida Topsakal · Pexels",
+    url: "https://www.pexels.com/photo/people-sitting-in-library-15242929/",
+    fallbackSrc: "https://images.pexels.com/photos/6549627/pexels-photo-6549627.jpeg?auto=compress&cs=tinysrgb&w=2000"
   },
   bibliotheque: {
     src: "https://images.pexels.com/photos/36733635/pexels-photo-36733635.jpeg?auto=compress&cs=tinysrgb&w=2000",
     altFr: "Salle de lecture chaleureuse avec des rayonnages baignés de lumière",
     altAr: "قاعة مطالعة دافئة تتخللها أشعة الشمس ورفوف الكتب",
     credit: "ilayda 0700 · Pexels",
-    url: "https://www.pexels.com/photo/cozy-sunlit-reading-room-with-bookshelf-36733635/"
+    url: "https://www.pexels.com/photo/cozy-sunlit-reading-room-with-bookshelf-36733635/",
+    fallbackSrc: "https://images.pexels.com/photos/15242929/pexels-photo-15242929.jpeg?auto=compress&cs=tinysrgb&w=2000"
   },
 };
+
+// If an external photograph fails, replace it with a verified KITN visual instead of leaving an empty frame.
+document.addEventListener("error", (event) => {
+  const image = event.target;
+  if (!(image instanceof HTMLImageElement)) return;
+  const visualFrame = image.closest(".space-cover, .observatory-chapter, .atlas-tile, .observatory-space, .observatory-hero-image");
+  if (!visualFrame) return;
+  const classSpace = [...visualFrame.classList].map((name) => name.match(/^space-cover--(.+)$/)?.[1]).find(Boolean);
+  const space = visualFrame.dataset.spaceId || classSpace || "chiffres";
+  if (!image.dataset.kitnFallbackApplied) {
+    image.dataset.kitnFallbackApplied = "true";
+    image.src = SPACE_VISUALS[space]?.fallbackSrc || SPACE_VISUALS.chiffres.src;
+    return;
+  }
+  image.style.display = "none";
+}, true);
 
 function renderSafelyAfterAsync(context) {
   try {

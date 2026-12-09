@@ -825,7 +825,7 @@ test("editorial sub-rubrics have stable shareable URLs and resolve to their pare
   assert.match(source, /"\/veille\/securite-affaires-interieures": \{ space: "veille", pole: "securite_affaires_interieures" \}/);
   assert.match(source, /"\/etudes-recherche\/recherche-scientifique": \{ space: "science", pole: "recherche_scientifique" \}/);
   assert.match(source, /function applyEditorialSubroute\(pathname\)/);
-  assert.match(source, /if \(EDITORIAL_SUBROUTES\[currentPath\]\) return EDITORIAL_SUBROUTES\[currentPath\]\.space/);
+  assert.match(source, /if \(EDITORIAL_SUBROUTES\[pathname\]\) return EDITORIAL_SUBROUTES\[pathname\]\.space/);
 });
 
 test("navigation exposes real links for implemented editorial sub-rubrics", () => {

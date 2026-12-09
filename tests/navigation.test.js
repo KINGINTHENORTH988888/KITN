@@ -272,7 +272,7 @@ test("mobile top-level category buttons navigate immediately and submenus have s
     assert.ok(source.includes(`aria-controls="nav-submenu-${id}"`));
   }
   const handler = source.slice(source.indexOf('document.addEventListener("click", (event) => {'), source.indexOf('render();\n// Legacy Academy'));
-  assert.match(handler, /event\.target\?\.closest\?\.\("\[data-space-id\], \[data-jump-space\]"\)/);
+  assert.ok(handler.includes('event.target?.closest?.("[data-space-id], [data-jump-space], [data-dossier-route]")'));
   assert.match(handler, /activeSpace = jumpTarget\?\.space \|\| btn\.getAttribute\("data-space-id"\)/);
   assert.ok(!handler.includes("mobileSubmenu"));
   assert.ok(!handler.includes("window.matchMedia"));
@@ -607,7 +607,7 @@ test("article shortcut handlers validate targets and commit URLs only after rend
 test("brand, back-to-portal and homepage jump cards share the guarded navigation path", () => {
   assert.match(source, /id="brand-home" data-space-id="all"/);
   assert.match(source, /id="back-portal-top" data-space-id="all"/);
-  assert.match(source, /closest\?\.\("\[data-space-id\], \[data-jump-space\]"\)/);
+  assert.ok(source.includes('closest?.("[data-space-id], [data-jump-space], [data-dossier-route]")'));
   assert.match(source, /getSpaceNavigationTarget\(btn\.getAttribute\("data-jump-space"\), SPACE_PATHS\)/);
   assert.match(source, /jumpTarget\?\.path \|\| SPACE_PATHS\[activeSpace\]/);
   assert.doesNotMatch(source, /querySelectorAll\("\[data-jump-space\]"\)/);
@@ -617,7 +617,7 @@ test("brand, back-to-portal and homepage jump cards share the guarded navigation
 
 test("space navigation is delegated and renders before committing the URL", () => {
   const handler = source.slice(source.indexOf('document.addEventListener("click", (event) => {'), source.indexOf('render();\n// Legacy Academy'));
-  assert.match(handler, /event\.target\?\.closest\?\.\("\[data-space-id\], \[data-jump-space\]"\)/);
+  assert.ok(handler.includes('event.target?.closest?.("[data-space-id], [data-jump-space], [data-dossier-route]")'));
   assert.match(handler, /event\.preventDefault\(\)/);
   assert.match(handler, /event\.metaKey \|\| event\.ctrlKey \|\| event\.shiftKey \|\| event\.altKey/);
   assert.match(handler, /activeSpace = jumpTarget\?\.space \|\| btn\.getAttribute\("data-space-id"\)/);

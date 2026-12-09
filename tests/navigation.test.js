@@ -22,7 +22,7 @@ test("competition monitoring is retired from public navigation and active indexi
   assert.match(source, /item\?\.source_id === "emploi_public_maroc".*?item\?\.concours/);
   assert.doesNotMatch(astroLayoutSource, /concours-opportunites|navAcademy/);
   assert.match(redirectsSource, /^\/concours-opportunites \/veille 301$/m);
-  assert.match(redirectsSource, /^\/academy \/bibliotheque 301$/m);
+  assert.doesNotMatch(redirectsSource, /^\/academy\/? \/bibliotheque 301$/m);
 });
 
 test("public navigation exposes exactly five spaces in French and Arabic", () => {
@@ -30,8 +30,10 @@ test("public navigation exposes exactly five spaces in French and Arabic", () =>
   const spaces = spacesMatch[1];
   const french = spaces.match(/fr:\s*\[([\s\S]*?)\],\s*ar:/)?.[1] || "";
   const arabic = spaces.match(/ar:\s*\[([\s\S]*?)\]\s*$/)?.[1] || "";
-  assert.equal((french.match(/\{ id:/g) || []).length, 5);
-  assert.equal((arabic.match(/\{ id:/g) || []).length, 5);
+  assert.equal((french.match(/\{ id:/g) || []).length, 6);
+  assert.equal((arabic.match(/\{ id:/g) || []).length, 6);
+  assert.match(french, /id: "academy", label: "KITN Academy"/);
+  assert.match(arabic, /id: "academy", label: "أكاديمية KITN"/);
 });
 
 test("administration and local contribution tools are not public navigation spaces", () => {
@@ -48,6 +50,7 @@ test("header exposes the four dedicated spaces and useful dropdown shortcuts", (
   assert.match(source, /data-space-id="veille"/);
   assert.match(source, /data-space-id="science"/);
   assert.match(source, /data-space-id="bibliotheque"/);
+  assert.match(source, /href="\/academy" data-space-id="academy"/);
   assert.match(source, /data-stat-view-shortcut="regional"/);
   assert.match(source, /data-pole-shortcut="institutions_gouvernance"/);
 });
@@ -63,6 +66,7 @@ test("dedicated spaces have clean URLs and browser history navigation", () => {
   assert.ok(source.includes('chiffres: "/maroc-en-chiffres"'));
   assert.ok(source.includes('science: "/etudes-recherche"'));
   assert.ok(source.includes('bibliotheque: "/bibliotheque"'));
+  assert.ok(source.includes('academy: "/academy"'));
   assert.match(source, /window\.history\.pushState/);
   assert.match(source, /window\.addEventListener\("popstate"/);
   assert.match(source, /function getSpaceFromLocation\(\)/);
@@ -78,10 +82,11 @@ test("national statistics expose transparent counts before indicator detail", ()
   assert.ok(source.includes("stats-overview"));
 });
 
-test("homepage provides direct access cards for the five non-home spaces", () => {
+test("homepage provides direct access cards for the five non-home spaces plus Academy", () => {
   assert.ok(source.includes("home-space-grid"));
   assert.ok(source.includes('spaces.filter((sp) => !["all", "contribuer"].includes(sp.id))'));
   assert.ok(source.includes('data-space-id="chiffres"'));
+  assert.ok(source.includes('{id:"academy",label:isAr ? "أكاديمية KITN" : "KITN Academy"}'));
 });
 
 test("homepage hero actions lead to useful KITN spaces rather than dead anchors", () => {
@@ -157,6 +162,13 @@ test("regional HCP dashboard ranks only available regional observations for the 
   assert.ok(source.includes('row.geographyCode !== "MAR"'));
   assert.ok(source.includes("latestRanking"));
   assert.ok(source.includes("model.latestPeriod"));
+});
+
+test("Academy is a dedicated public space and pedagogical resources are routed there", () => {
+  assert.match(source, /if \(t === "ressource_pedagogique"\) return "academy";/);
+  assert.match(source, /function renderAcademyDirectory\(\)/);
+  assert.match(source, /activeSpace === "academy" \? renderSectionSafely\("academy", renderAcademyDirectory\)/);
+  assert.match(source, /academy: "\/academy"/);
 });
 
 test("monitoring space exposes thematic entry points with grounded indexed counts", () => {

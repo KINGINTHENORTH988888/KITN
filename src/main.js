@@ -1912,7 +1912,7 @@ function render() {
             <span class="atlas-tile-content"><small>02 · ${lang === "ar" ? "المؤسسات" : "INSTITUTIONS"}</small><strong>${lang === "ar" ? "قراءة التحولات والقرارات" : "Comprendre les choix publics"}</strong><em>${lang === "ar" ? "الحكامة والسياسات العمومية" : "Gouvernance et politiques publiques"} ↗</em></span>
           </button>
           <button type="button" class="atlas-tile atlas-tile--knowledge" data-space-id="science">
-            <img src="https://images.pexels.com/photos/36733635/pexels-photo-36733635.jpeg?auto=compress&cs=tinysrgb&w=2000" alt="${lang === "ar" ? "قاعة مطالعة مضيئة تضم رفوفاً للكتب" : "Salle de lecture lumineuse bordée de rayonnages"}" loading="lazy" decoding="async" />
+            <img src="https://images.pexels.com/photos/6549627/pexels-photo-6549627.jpeg?auto=compress&cs=tinysrgb&w=2000" alt="${lang === "ar" ? "طلبة وباحثون يعملون معاً داخل مكتبة جامعية مضيئة" : "Étudiants et chercheurs réunis dans une bibliothèque universitaire lumineuse"}" loading="lazy" decoding="async" />
             <span class="atlas-tile-overlay"></span>
             <span class="atlas-tile-content"><small>03 · ${lang === "ar" ? "المعرفة" : "CONNAISSANCES"}</small><strong>${lang === "ar" ? "ربط البحث بالواقع" : "Relier la recherche au réel"}</strong><em>${lang === "ar" ? "دراسات وتحليلات موثقة" : "Études et analyses documentées"} ↗</em></span>
           </button>

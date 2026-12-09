@@ -2139,6 +2139,7 @@ function render() {
     </footer>
   `;
   document.body.classList.toggle("is-article-view", Boolean(activeArticleItem));
+  document.body.classList.toggle("is-home-view", activeSpace === "all" && !activeArticleItem);
 
   document.getElementById("lang-toggle")?.addEventListener("click", () => {
     lang = lang === "fr" ? "ar" : "fr";

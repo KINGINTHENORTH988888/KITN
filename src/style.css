@@ -5034,3 +5034,16 @@ html[dir="rtl"] .dossier-resource time { float: left; }
   .dossier-indicator-grid { grid-template-columns: 1fr 1fr; }
   .dossier-regional-note { align-items: flex-start; flex-direction: column; }
 }
+
+.science-directory { margin: 1.5rem 0 2rem; padding: clamp(1.5rem, 3vw, 2.5rem); background: #f7f5f0; border-top: 2px solid #c48b3f; }
+.science-directory-heading { max-width: 760px; margin-bottom: 1.2rem; }
+.science-directory-heading h2 { margin: .5rem 0; color: #14362b; font: 500 clamp(1.8rem, 3vw, 2.6rem)/1.1 "Cormorant Garamond", Georgia, serif; }
+.science-directory-heading p, .science-directory-note { color: #65645d; font-size: .85rem; line-height: 1.65; }
+.science-directory-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: rgba(20,54,43,.16); border: 1px solid rgba(20,54,43,.16); }
+.science-directory-grid button { display: flex; justify-content: space-between; align-items: center; gap: .7rem; min-height: 66px; padding: .9rem 1rem; border: 0; background: #fff; color: #171918; text-align: start; cursor: pointer; }
+.science-directory-grid button:hover { background: #edf1ed; }
+.science-directory-grid button strong { font-size: .85rem; font-weight: 600; }
+.science-directory-grid button span { color: #a97838; font-size: .7rem; white-space: nowrap; }
+.science-directory-note { margin: 1rem 0 0; }
+@media (max-width: 760px) { .science-directory-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .science-directory-grid { grid-template-columns: 1fr; } }

@@ -4721,3 +4721,83 @@ body.is-dedicated-view .topbar { background:linear-gradient(180deg,rgba(13,53,68
 #research .space-page-heading { position:relative; }
 #research .space-cover-content h1 { text-shadow:0 2px 18px rgba(0,0,0,.12); }
 @media(max-width:650px) { body.is-home-view .observatory-hero-shade { background:linear-gradient(0deg,rgba(9,45,67,.78),rgba(9,45,67,.16) 75%); } }
+
+
+/* New editorial atlas chapter — a visual bridge from the overview into KITN's spaces */
+body.is-home-view .observatory-atlas {
+  padding:clamp(4.5rem,8vw,8rem) max(5%,calc((100% - 1320px)/2));
+  background:#f4efe4;
+}
+.observatory-atlas-intro {
+  display:grid; grid-template-columns:1fr 1.2fr; align-items:end;
+  gap:1.4rem 3rem; margin:0 0 2.4rem;
+}
+.observatory-atlas-intro .observatory-kicker {
+  grid-column:1/-1; color:var(--kitn-coral); font-size:.63rem;
+  font-weight:700; letter-spacing:.16em;
+}
+.observatory-atlas-intro h2 {
+  max-width:10ch; margin:0; color:var(--kitn-ink);
+  font:500 clamp(2.8rem,5.2vw,5.2rem)/.98 var(--serif);
+  letter-spacing:-.045em;
+}
+.observatory-atlas-intro p {
+  max-width:520px; margin:0 0 .3rem; color:var(--kitn-ink-soft);
+  font-size:.96rem; line-height:1.9;
+}
+.observatory-atlas-grid {
+  display:grid; grid-template-columns:1.15fr 1fr 1fr; gap:1rem;
+}
+.atlas-tile {
+  position:relative; display:block; min-width:0; min-height:420px;
+  overflow:hidden; padding:0; border:0; border-radius:4px;
+  background:#d9e4df; text-align:start; cursor:pointer;
+  box-shadow:0 16px 40px rgba(28,56,66,.1);
+}
+.atlas-tile img {
+  position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
+  transition:transform .75s cubic-bezier(.2,.7,.2,1),filter .5s ease;
+}
+.atlas-tile:hover img { transform:scale(1.055); filter:saturate(1.12); }
+.atlas-tile-overlay {
+  position:absolute; inset:0;
+  background:linear-gradient(0deg,rgba(10,38,51,.82),rgba(10,38,51,.06) 72%);
+  transition:background .3s ease;
+}
+.atlas-tile:hover .atlas-tile-overlay {
+  background:linear-gradient(0deg,rgba(10,38,51,.88),rgba(10,38,51,.12) 78%);
+}
+.atlas-tile-content {
+  position:absolute; inset:auto 0 0; display:grid; gap:.7rem;
+  padding:1.6rem 1.5rem 1.7rem; color:#fff;
+}
+.atlas-tile-content small {
+  color:#ffd27d; font-size:.59rem; font-weight:700; letter-spacing:.16em;
+}
+.atlas-tile-content strong {
+  max-width:17ch; color:#fff; font:500 clamp(1.65rem,2.5vw,2.55rem)/1.08 var(--serif);
+}
+.atlas-tile-content em {
+  color:rgba(255,255,255,.82); font-size:.72rem; font-style:normal;
+}
+.atlas-tile--territory { min-height:490px; }
+.atlas-tile--institutions { margin-top:2.4rem; min-height:430px; }
+.atlas-tile--knowledge { margin-top:4.8rem; min-height:370px; }
+body[dir="rtl"] .observatory-atlas-intro h2 { letter-spacing:0; }
+body[dir="rtl"] .atlas-tile-content { text-align:right; }
+@media(max-width:900px) {
+  .observatory-atlas-grid { grid-template-columns:1fr 1fr; }
+  .atlas-tile--territory { min-height:390px; }
+  .atlas-tile--institutions { margin-top:2rem; min-height:360px; }
+  .atlas-tile--knowledge { grid-column:1/-1; margin:0; min-height:320px; }
+}
+@media(max-width:620px) {
+  body.is-home-view .observatory-atlas { padding:4.5rem 5%; }
+  .observatory-atlas-intro { grid-template-columns:1fr; gap:1rem; }
+  .observatory-atlas-intro .observatory-kicker { grid-column:auto; }
+  .observatory-atlas-intro h2 { max-width:12ch; font-size:clamp(2.8rem,12vw,4rem); }
+  .observatory-atlas-grid { grid-template-columns:1fr; gap:.8rem; }
+  .atlas-tile,.atlas-tile--territory,.atlas-tile--institutions,.atlas-tile--knowledge {
+    grid-column:auto; min-height:340px; margin:0;
+  }
+}

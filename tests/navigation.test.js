@@ -877,3 +877,12 @@ test("all public dossier routes are included in the sitemap", () => {
   assert.match(dossierSource, /regionalisation-avancee/);
   assert.match(dossierSource, /finances-publiques/);
 });
+
+
+test("dossier page styling supports desktop, mobile and RTL reading", () => {
+  assert.match(styles, /\.dossier-hero/);
+  assert.match(styles, /@media \(max-width: 620px\)/);
+  assert.match(styles, /html\[dir="rtl"\] \.dossier-reading/);
+  assert.match(dossierViewSource, /dossier\.synthesis\[ctx\.lang\]/);
+  assert.match(dossierViewSource, /dossier\.question\[ctx\.lang\]/);
+});

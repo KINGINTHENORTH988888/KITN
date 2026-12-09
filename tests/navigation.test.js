@@ -846,7 +846,7 @@ test("navigation exposes real links for implemented editorial sub-rubrics", () =
 
 
 test("thematic dossiers are reachable from the main navigation and homepage", () => {
-  assert.match(source, /href="\\/dossiers" data-dossier-route="\\/dossiers"/);
+  assert.ok(source.includes("href=\"/dossiers\" data-dossier-route=\"/dossiers\""));
   assert.match(source, /observatory-dossiers/);
   assert.match(source, /renderDossierHomeCards\(\)/);
   assert.match(source, /data-dossier-route/);
@@ -856,7 +856,7 @@ test("thematic dossiers are reachable from the main navigation and homepage", ()
 });
 
 test("dossier pages preserve source links and link statistical indicators to their source space", () => {
-  assert.match(dossierViewSource, /href="\' \+ url/);
+  assert.ok(dossierViewSource.includes("href=\"' + url"));
   assert.match(dossierViewSource, /data-stat-search-code=/);
   assert.match(dossierViewSource, /data-editorial-route="\/maroc-en-chiffres\/regions"/);
   assert.match(source, /matchDossiersQuery\(searchQuery\)/);

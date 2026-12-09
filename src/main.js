@@ -2769,6 +2769,11 @@ window.addEventListener("popstate", () => {
     statisticsSearch,
     statisticsPage
   };
+  const previousPoleState = {
+    selectedSinglePoleFilter,
+    selectedPolesFilter,
+    activePoleLabel
+  };
   const previousNavigation = lastSuccessfulNavigation;
   activeSpace = getSpaceFromLocation();
   activeArticleId = getArticleIdFromLocation();
@@ -2778,6 +2783,7 @@ window.addEventListener("popstate", () => {
   statisticsPriorityMode = statisticsCategory === "all" ? "core" : "all";
   statisticsSearch = "";
   statisticsPage = 1;
+  applyEditorialSubroute(window.location.pathname);
   try {
     render();
     lastSuccessfulNavigation = {
@@ -2793,6 +2799,9 @@ window.addEventListener("popstate", () => {
     statisticsPriorityMode = previousStatisticsState.statisticsPriorityMode;
     statisticsSearch = previousStatisticsState.statisticsSearch;
     statisticsPage = previousStatisticsState.statisticsPage;
+    selectedSinglePoleFilter = previousPoleState.selectedSinglePoleFilter;
+    selectedPolesFilter = previousPoleState.selectedPolesFilter;
+    activePoleLabel = previousPoleState.activePoleLabel;
     console.error("KITN history navigation render failed:", error);
     try { render(); } catch (restoreError) {
       console.error("KITN history navigation rollback render failed:", restoreError);

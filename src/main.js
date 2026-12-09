@@ -1650,8 +1650,8 @@ const SPACE_VISUALS = {
   },
   veille: {
     src: "https://images.pexels.com/photos/35024220/pexels-photo-35024220.jpeg?auto=compress&cs=tinysrgb&w=2000",
-    altFr: "Bab Boujloud, porte bleue de Fès et entrée de la médina",
-    altAr: "باب بوجلود، البوابة الزرقاء لمدينة فاس",
+    altFr: "Rue animée de la médina de Fès et vie quotidienne de ses habitants",
+    altAr: "شارع حيوي في المدينة القديمة بفاس ومشهد من الحياة اليومية",
     credit: "Abderrahmane Habibi · Pexels",
     url: "https://www.pexels.com/photo/vibrant-street-scene-in-fes-medina-morocco-35024220/"
   },
@@ -1664,8 +1664,8 @@ const SPACE_VISUALS = {
   },
   bibliotheque: {
     src: "https://images.pexels.com/photos/36733635/pexels-photo-36733635.jpeg?auto=compress&cs=tinysrgb&w=2000",
-    altFr: "Patio marocain lumineux aux zelliges bleus et ocres",
-    altAr: "باحة مغربية مضيئة بزليج أزرق وألوان دافئة",
+    altFr: "Salle de lecture chaleureuse avec des rayonnages baignés de lumière",
+    altAr: "قاعة مطالعة دافئة تتخللها أشعة الشمس ورفوف الكتب",
     credit: "ilayda 0700 · Pexels",
     url: "https://www.pexels.com/photo/cozy-sunlit-reading-room-with-bookshelf-36733635/"
   },
@@ -1902,17 +1902,17 @@ function render() {
         </div>
         <div class="observatory-atlas-grid">
           <button type="button" class="atlas-tile atlas-tile--territory" data-space-id="chiffres">
-            <img src="https://images.pexels.com/photos/37700545/pexels-photo-37700545.jpeg?auto=compress&cs=tinysrgb&w=2000" alt="${lang === "ar" ? "قرية في جبال الأطلس وسط مناظر خضراء" : "Village du Haut Atlas au milieu des paysages verdoyants"}" loading="lazy" decoding="async" />
+            <img src="https://images.pexels.com/photos/37700545/pexels-photo-37700545.jpeg?auto=compress&cs=tinysrgb&w=2000" alt="${lang === "ar" ? "طريق جبلي وسط جبال الأطلس بالمغرب" : "Route de montagne au cœur du Haut Atlas marocain"}" loading="lazy" decoding="async" />
             <span class="atlas-tile-overlay"></span>
             <span class="atlas-tile-content"><small>01 · ${lang === "ar" ? "المجال" : "TERRITOIRES"}</small><strong>${lang === "ar" ? "المغرب بكل جهاته" : "Le Maroc, dans toutes ses régions"}</strong><em>${lang === "ar" ? "المؤشرات والفوارق المجالية" : "Indicateurs et réalités territoriales"} ↗</em></span>
           </button>
           <button type="button" class="atlas-tile atlas-tile--institutions" data-space-id="veille">
-            <img src="https://images.pexels.com/photos/34357216/pexels-photo-34357216.jpeg?auto=compress&cs=tinysrgb&w=2000" alt="${lang === "ar" ? "مشهد حضري للدار البيضاء على المحيط الأطلسي" : "Panorama urbain de Casablanca face à l’Atlantique"}" loading="lazy" decoding="async" />
+            <img src="https://images.pexels.com/photos/34357216/pexels-photo-34357216.jpeg?auto=compress&cs=tinysrgb&w=2000" alt="${lang === "ar" ? "عمارة حضرية حديثة في الدار البيضاء" : "Architecture urbaine contemporaine à Casablanca"}" loading="lazy" decoding="async" />
             <span class="atlas-tile-overlay"></span>
             <span class="atlas-tile-content"><small>02 · ${lang === "ar" ? "المؤسسات" : "INSTITUTIONS"}</small><strong>${lang === "ar" ? "قراءة التحولات والقرارات" : "Comprendre les choix publics"}</strong><em>${lang === "ar" ? "الحكامة والسياسات العمومية" : "Gouvernance et politiques publiques"} ↗</em></span>
           </button>
           <button type="button" class="atlas-tile atlas-tile--knowledge" data-space-id="science">
-            <img src="https://images.pexels.com/photos/36733635/pexels-photo-36733635.jpeg?auto=compress&cs=tinysrgb&w=2000" alt="${lang === "ar" ? "باحة مغربية بزليج ملون" : "Patio marocain aux zelliges colorés"}" loading="lazy" decoding="async" />
+            <img src="https://images.pexels.com/photos/36733635/pexels-photo-36733635.jpeg?auto=compress&cs=tinysrgb&w=2000" alt="${lang === "ar" ? "قاعة مطالعة مضيئة تضم رفوفاً للكتب" : "Salle de lecture lumineuse bordée de rayonnages"}" loading="lazy" decoding="async" />
             <span class="atlas-tile-overlay"></span>
             <span class="atlas-tile-content"><small>03 · ${lang === "ar" ? "المعرفة" : "CONNAISSANCES"}</small><strong>${lang === "ar" ? "ربط البحث بالواقع" : "Relier la recherche au réel"}</strong><em>${lang === "ar" ? "دراسات وتحليلات موثقة" : "Études et analyses documentées"} ↗</em></span>
           </button>

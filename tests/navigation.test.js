@@ -886,3 +886,43 @@ test("dossier page styling supports desktop, mobile and RTL reading", () => {
   assert.match(dossierViewSource, /dossier\.synthesis\[ctx\.lang\]/);
   assert.match(dossierViewSource, /dossier\.question\[ctx\.lang\]/);
 });
+
+
+test("all implemented statistics, monitoring, research and library subpages are shareable", () => {
+  const routes = [
+    "/maroc-en-chiffres/indicateurs-nationaux",
+    "/maroc-en-chiffres/developpement-humain",
+    "/veille/actualites-institutions",
+    "/veille/relations-internationales",
+    "/etudes-recherche/auteurs",
+    "/etudes-recherche/disciplines",
+    "/bibliotheque/rapports",
+    "/bibliotheque/documents-institutionnels",
+    "/bibliotheque/archives"
+  ];
+  for (const route of routes) {
+    assert.ok(source.includes('href="' + route + '"'), route);
+    assert.ok(source.includes('data-editorial-route="' + route + '"'), route);
+    assert.ok(sitemapSource.includes("https://kitn.pages.dev" + route), route);
+  }
+  assert.match(source, /selectedTypeFilter = route\?\.type \|\| ""/);
+  assert.match(source, /sortOrder = route\?\.sortOrder \|\| "newest"/);
+});
+
+test("author and research-domain directories are built from indexed publications", () => {
+  assert.match(source, /function renderScienceDirectory\(directory\)/);
+  assert.match(source, /data-author-filter=/);
+  assert.match(source, /data-discipline-filter=/);
+  assert.match(source, /scienceAuthorFilter = btn\.getAttribute\("data-author-filter"\)/);
+  assert.match(source, /scienceDisciplineFilter = btn\.getAttribute\("data-discipline-filter"\)/);
+  assert.match(styles, /\.science-directory-grid/);
+  assert.match(styles, /@media \(max-width: 520px\)[\s\S]*?\.science-directory-grid/);
+});
+
+test("library has an accessible submenu with dedicated report and archive links", () => {
+  assert.match(source, /data-submenu-toggle="bibliotheque"/);
+  assert.match(source, /aria-controls="nav-submenu-bibliotheque"/);
+  assert.match(source, /href="\/bibliotheque\/rapports"/);
+  assert.match(source, /href="\/bibliotheque\/documents-institutionnels"/);
+  assert.match(source, /href="\/bibliotheque\/archives"/);
+});

@@ -23,6 +23,7 @@ Version : Phase B, 9 décembre 2026
 ## Sous-pages prévues
 ### Maroc en chiffres
 - /maroc-en-chiffres/indicateurs-nationaux
+- /maroc-en-chiffres/indicateurs-nationaux
 - /maroc-en-chiffres/regions
 - /maroc-en-chiffres/economie-finances
 - /maroc-en-chiffres/developpement-humain
@@ -34,7 +35,7 @@ Version : Phase B, 9 décembre 2026
 - /veille/relations-internationales
 
 ### Études & recherche
-- /etudes-recherche/publications-scientifiques
+- /etudes-recherche/recherche-scientifique
 - /etudes-recherche/auteurs
 - /etudes-recherche/disciplines
 
@@ -50,7 +51,7 @@ Version : Phase B, 9 décembre 2026
 - /academy/quiz
 
 État de réalisation au 9 décembre 2026 :
-- Implémentées dans cette tranche : /maroc-en-chiffres/regions, /maroc-en-chiffres/economie-finances, /veille/gouvernance, /veille/securite-affaires-interieures et /etudes-recherche/recherche-scientifique. Elles réutilisent les vues et filtres existants, avec des URL directes et partageables.
+- Implémentées dans cette tranche : /maroc-en-chiffres/indicateurs-nationaux, /maroc-en-chiffres/regions, /maroc-en-chiffres/economie-finances, /maroc-en-chiffres/developpement-humain, /veille/actualites-institutions, /veille/gouvernance, /veille/securite-affaires-interieures, /veille/relations-internationales, /etudes-recherche/recherche-scientifique, /etudes-recherche/auteurs, /etudes-recherche/disciplines, /bibliotheque/rapports, /bibliotheque/documents-institutionnels et /bibliotheque/archives. Elles réutilisent les données et filtres existants, avec des URL directes et partageables. Les pages Auteurs et Domaines sont construites à partir des publications indexées.
 - Les autres sous-pages restent des cibles éditoriales : elles ne sont pas déclarées publiées tant que leur contenu et leur navigation ne sont pas implémentés et vérifiés.
 - Les cinq dossiers thématiques sont implémentés dans la branche Phase B ; ils restent non publiés en production tant que la PR n’est pas fusionnée.
 

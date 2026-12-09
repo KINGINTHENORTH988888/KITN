@@ -1859,8 +1859,8 @@ function render() {
           </div>
           <div class="nav-dropdown" id="nav-submenu-chiffres">
             <button type="button" data-space-id="chiffres">${lang === "ar" ? "المؤشرات الوطنية" : "Indicateurs nationaux"}</button>
-            <button type="button" data-space-id="chiffres" data-stat-view-shortcut="regional">${lang === "ar" ? "المقارنة الجهوية" : "Comparaison régionale"}</button>
-            <button type="button" data-space-id="chiffres" data-stat-category-shortcut="economie_finances_publiques">${lang === "ar" ? "الاقتصاد والمالية" : "Économie & finances publiques"}</button>
+            <a href="/maroc-en-chiffres/regions" data-space-id="chiffres" data-editorial-route="/maroc-en-chiffres/regions">${lang === "ar" ? "المقارنة الجهوية" : "Comparaison régionale"}</a>
+            <a href="/maroc-en-chiffres/economie-finances" data-space-id="chiffres" data-editorial-route="/maroc-en-chiffres/economie-finances">${lang === "ar" ? "الاقتصاد والمالية" : "Économie & finances publiques"}</a>
             <button type="button" data-space-id="chiffres" data-stat-category-shortcut="societe_developpement_humain">${lang === "ar" ? "المجتمع والتنمية" : "Société & développement humain"}</button>
           </div>
         </div>
@@ -1871,8 +1871,8 @@ function render() {
           </div>
           <div class="nav-dropdown" id="nav-submenu-veille">
             <button type="button" data-space-id="veille">${lang === "ar" ? "الأخبار والمؤسسات" : "Actualités & institutions"}</button>
-            <button type="button" data-space-id="veille" data-pole-shortcut="institutions_gouvernance">${lang === "ar" ? "المؤسسات والحكامة" : "Institutions & gouvernance"}</button>
-            <button type="button" data-space-id="veille" data-pole-shortcut="securite_affaires_interieures">${lang === "ar" ? "الأمن والشؤون الداخلية" : "Sécurité & affaires intérieures"}</button>
+            <a href="/veille/gouvernance" data-space-id="veille" data-editorial-route="/veille/gouvernance">${lang === "ar" ? "المؤسسات والحكامة" : "Institutions & gouvernance"}</a>
+            <a href="/veille/securite-affaires-interieures" data-space-id="veille" data-editorial-route="/veille/securite-affaires-interieures">${lang === "ar" ? "الأمن والشؤون الداخلية" : "Sécurité & affaires intérieures"}</a>
           </div>
         </div>
         <div class="nav-group ${mobileOpenSubmenu === "science" ? "is-open" : ""}">
@@ -1882,7 +1882,7 @@ function render() {
           </div>
           <div class="nav-dropdown" id="nav-submenu-science">
             <button type="button" data-space-id="science">${lang === "ar" ? "المنشورات العلمية" : "Publications scientifiques"}</button>
-            <button type="button" data-space-id="science" data-pole-shortcut="recherche_scientifique">${lang === "ar" ? "البحث العلمي" : "Recherche scientifique"}</button>
+            <a href="/etudes-recherche/recherche-scientifique" data-space-id="science" data-editorial-route="/etudes-recherche/recherche-scientifique">${lang === "ar" ? "البحث العلمي" : "Recherche scientifique"}</a>
           </div>
         </div>
         <a class="nav-link ${activeSpace === "bibliotheque" ? "is-active" : ""}" href="/bibliotheque" data-space-id="bibliotheque" ${activeSpace === "bibliotheque" ? 'aria-current="page"' : ""}>${lang === "ar" ? "المكتبة" : "Bibliothèque"}</a>
@@ -2691,8 +2691,32 @@ function getArticleIdFromLocation() {
   catch { return null; }
 }
 
+const EDITORIAL_SUBROUTES = {
+  "/maroc-en-chiffres/regions": { space: "chiffres", view: "regional" },
+  "/maroc-en-chiffres/economie-finances": { space: "chiffres", category: "economie_finances_publiques" },
+  "/veille/gouvernance": { space: "veille", pole: "institutions_gouvernance" },
+  "/veille/securite-affaires-interieures": { space: "veille", pole: "securite_affaires_interieures" },
+  "/etudes-recherche/recherche-scientifique": { space: "science", pole: "recherche_scientifique" }
+};
+
+function applyEditorialSubroute(pathname) {
+  const route = EDITORIAL_SUBROUTES[pathname];
+  if (!route) return false;
+  selectedSinglePoleFilter = route.pole || "";
+  selectedPolesFilter = null;
+  if (route.space === "chiffres") {
+    statisticsView = route.view || "national";
+    statisticsCategory = route.category || "all";
+    statisticsPriorityMode = route.category ? "all" : "core";
+    statisticsSearch = "";
+    statisticsPage = 1;
+  }
+  return true;
+}
+
 function getSpaceFromLocation() {
   const currentPath = window.location.pathname;
+  if (EDITORIAL_SUBROUTES[currentPath]) return EDITORIAL_SUBROUTES[currentPath].space;
   const pathname = currentPath.length > 1 && currentPath.endsWith("/")
     ? currentPath.slice(0, -1)
     : currentPath;
@@ -2707,6 +2731,7 @@ function getSpaceFromLocation() {
 }
 activeSpace = getSpaceFromLocation();
 activeArticleId = getArticleIdFromLocation();
+applyEditorialSubroute(window.location.pathname);
 const initialStatisticsNavigation = getStatisticsNavigationState(window.location.search);
 statisticsCategory = initialStatisticsNavigation.category;
 statisticsView = initialStatisticsNavigation.view;
@@ -2822,6 +2847,8 @@ document.addEventListener("click", (event) => {
   ) return;
   activeSpace = jumpTarget?.space || btn.getAttribute("data-space-id") || "all";
   activeArticleId = null;
+  const editorialRoutePath = btn.getAttribute("data-editorial-route") || "";
+  if (editorialRoutePath) applyEditorialSubroute(editorialRoutePath);
   if (btn.hasAttribute("data-stat-search-code")) {
     statisticsView = "national";
     statisticsCategory = "all";
@@ -2890,7 +2917,7 @@ document.addEventListener("click", (event) => {
     return;
   }
 
-  const navigationPath = jumpTarget?.path || SPACE_PATHS[activeSpace] || "/";
+  const navigationPath = editorialRoutePath || jumpTarget?.path || SPACE_PATHS[activeSpace] || "/";
   const navigationUrl = activeSpace === "chiffres"
     ? buildStatisticsNavigationUrl(navigationPath, { category: statisticsCategory, view: statisticsView })
     : navigationPath;

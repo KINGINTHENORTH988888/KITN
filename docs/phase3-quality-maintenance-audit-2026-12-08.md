@@ -230,3 +230,41 @@ Aucun statut de validation éditoriale n'a été modifié sur la base de ce seul
 Le tri initial des notices hors périmètre est effectué pour les trois cas manifestes identifiés. La revue des 47 notices `a_verifier` n'est pas close ; les 22 dates futures demandent une vérification des métadonnées. Le contrôle individuel des 131 PDF scientifiques demeure un chantier séparé.
 
 **La Phase 3 reste en cours.** Cet inventaire ne constitue ni une validation globale des notices, ni une vérification individuelle des liens PDF.
+
+
+## 10. Vérification ciblée des 22 dates futures — 9 décembre 2026
+
+Une vérification externe ciblée a été engagée sur les DOI et pages éditeurs des notices signalées `date_future_a_verifier`. Le premier constat est important : **une année de numéro/volume 2027 ne signifie pas nécessairement que le document n'est pas encore publié**. Plusieurs éditeurs publient les articles en ligne avant leur affectation à un numéro imprimé ultérieur.
+
+### 10.1 Cas confirmés en ligne avant leur numéro 2027
+
+Les pages éditeur ou PubMed consultées confirment notamment :
+
+- **Evolution of geriatric oncology care in Morocco** — PubMed indique une publication le 2 novembre 2026, statut *ahead of print*, DOI `10.1016/j.jgo.2026.104681`, alors que l'index indique un numéro 2027. Source : https://pubmed.ncbi.nlm.nih.gov/42971002/
+- **The double burden of malnutrition at the household level in Morocco** — ScienceDirect indique « Available online 14 November 2026 » pour le DOI `10.1016/j.hnm.2026.200393`, alors que le numéro est daté 2027. Source : https://www.sciencedirect.com/science/article/pii/S2666149726000344
+- **Multi-objective optimization and decision-making for renewable energy production and enhancement of wind turbine selection in Morocco** — une page institutionnelle d'université indique le 1 avril 2027 pour le numéro, tandis qu'une notice bibliographique consultée indique une publication au 29 septembre 2026. Sources : https://www.ut.edu.sa/en/about-ut/faculty-members/hsamkari et https://www.scilit.com/scholars/019f27a9fe8373198e3c61ff61f61fda
+- **Energy management and robust power control ...** — ScienceDirect/EurekaMag indiquent un numéro de mars 2027, DOI `10.1016/j.epsr.2026.113682`. La date de première mise en ligne reste à confirmer. Sources : https://www.sciencedirect.com/science/article/abs/pii/S0378779626009752 et https://eurekamag.com/research/108/881/108881048.php
+- **Lower Cretaceous ... belemnites** — les notices bibliographiques confirment le volume 191 de *Cretaceous Research* en 2027, DOI `10.1016/j.cretres.2026.106502`. La date de première mise en ligne reste à confirmer. Source : https://www.eurekamag.com/research/111/761/111761811.php
+- **Spatiotemporal dynamics ... Leishmaniasis** — PubMed distingue explicitement la publication de numéro en février 2027 et la date électronique du 10 août 2026, DOI `10.1016/j.parint.2026.103363`. Source : https://pubmed.ncbi.nlm.nih.gov/42575387/
+- **Acute Upper Limb Ischemia** — PubMed indique le 28 octobre 2026 et le statut *ahead of print*, DOI `10.1016/j.avsg.2026.10.026`. Source : https://pubmed.ncbi.nlm.nih.gov/42951201/
+- **Prioritizing sustainable water technologies in Morocco** — l'éditeur indique un numéro de février 2027, DOI `10.1016/j.jup.2026.102366`. La date de mise en ligne reste à confirmer. Source : https://www.sciencedirect.com/science/article/abs/pii/S0957178726002250
+- **Detection of 130 pesticide residues in red berries from the North of Morocco** — l'éditeur affiche un numéro de février 2027 et le PDF prépublication précise les dates de réception/révision/acceptation en 2026 ; la date de mise en ligne définitive reste à confirmer. Sources : https://www.sciencedirect.com/science/article/pii/S0956713526005682 et https://www.sciencedirect.com/science/article/pii/S0956713526005682/pdfft
+- **Corrigendum ... rectal cancer** — PubMed indique le 19 novembre 2026 et le type *Published Erratum*, DOI `10.1016/j.suronc.2026.102613`, malgré le numéro 2027 retenu dans l'index. Source : https://pubmed.ncbi.nlm.nih.gov/43057057/
+- **Green Finance in the Mediterranean** — Springer indique que l'eBook du volume a été publié le 11 novembre 2026, tandis que le copyright du volume porte 2027 ; la page du chapitre est incluse dans le sommaire. Source : https://link.springer.com/book/10.1007/978-3-032-32865-6?page=1
+- **Chapter 2. Between Portuguese Expansionism and Muslim Morocco** — la page de l'éditeur confirme le chapitre et le livre prévus pour 2027. Source : https://www.degruyterbrill.com/de/document/doi/10.9783/9781512830644-004/html
+- **National Implementation of International Economic Law: Morocco** — une notice bibliographique consultée indique 2026 pour le chapitre, ce qui contredit la date 2027-01-28 actuellement inscrite. Source : https://www.researchgate.net/publication/401368571_V47_National_Implementation_of_International_Economic_Law_Morocco_Elgar_Encyclopedia_of_International_Economic_Law_Cheltenham_UK_Edward_Elgar_Publishing_Limited_2026
+
+### 10.2 Décision de qualité
+
+Ces vérifications montrent que les 22 alertes ne doivent pas être traitées comme 22 fausses publications. Au moins plusieurs cas correspondent à des dates de numéro futur alors que la version électronique est déjà publiée ; certains autres ont une date bibliographique à réconcilier ; quelques notices n'ont pas encore une date de première publication indépendante confirmée.
+
+**Aucune date n'est modifiée dans cet addendum.** Il faut conserver la date de numéro/édition lorsqu'elle est attestée, et ajouter ou privilégier une date de première mise en ligne uniquement si le schéma de données permet de distinguer explicitement `date_publication_en_ligne` et `date_numero`. Ne pas effacer les alertes tant que cette distinction n'est pas implémentée et testée.
+
+### 10.3 Suite de l'audit
+
+- Terminer la vérification individuelle des 22 notices avec une fiche de preuve par notice.
+- Examiner séparément les dates des jeux de données DataCite et des dépôts HAL.
+- Ne pas confondre date de mise en ligne, date de numéro, date de copyright et date de dépôt.
+- Les 131 PDF scientifiques restent à vérifier individuellement ; les pages de métadonnées ci-dessus ne constituent pas une vérification de leurs fichiers PDF.
+
+La Phase 3 reste en cours. Cet addendum documente une première vérification ciblée et ne clôt pas la revue des 22 notices.

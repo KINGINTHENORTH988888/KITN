@@ -109,3 +109,7 @@ La collecte OpenAlex utilise une pagination par curseur avec un plafond par sour
 ## Environnements et déploiement
 
 La branche main est la branche de référence de production. Les audits et corrections doivent être réalisés sur une branche isolée, puis validés par tests et prévisualisation avant toute fusion. Le dépôt contient à la fois une application Vite et un prototype Astro : toute modification de la configuration Cloudflare doit donc préciser explicitement le projet, la branche, la commande de build et le répertoire de sortie concernés.
+
+
+## Dossiers thématiques
+La branche Phase B ajoute une entrée transversale /dossiers avec cinq dossiers bilingues : marché du travail, finances publiques, régionalisation avancée, gouvernance territoriale, sécurité et prévention. Les pages rapprochent les ressources indexées et les indicateurs ciblés sans dupliquer ni modifier les données sources.

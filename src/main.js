@@ -1858,9 +1858,9 @@ function render() {
         <div class="observatory-scroll" aria-hidden="true"><span></span>${lang === "ar" ? "اكتشف" : "DÉCOUVRIR"}</div>
         <nav class="observatory-chapters" aria-label="${lang === "ar" ? "استكشف فضاءات KITN" : "Explorer les espaces KITN"}">
           <span class="observatory-chapters-label">${lang === "ar" ? "استكشف حسب الموضوع" : "EXPLORER PAR ESPACE"}</span>
-          ${spaces.filter((sp) => !["all", "contribuer"].includes(sp.id)).map((sp, i) => {
+          ${["chiffres", "veille", "science", "bibliotheque"].map((id) => spaces.find((sp) => sp.id === id)).filter(Boolean).map((sp, i) => {
             const visual = SPACE_VISUALS[sp.id];
-            const count = visibleItems.filter((item) => matchesSpace(item, sp.id)).length;
+            const count = visibleItems.filter((item) => resolveItemSpace(item) === sp.id).length;
             return `<button type="button" class="observatory-chapter" data-space-id="${sp.id}">
               <span class="observatory-chapter-image">${visual ? `<img src="${visual.src}" alt="" loading="lazy" decoding="async" />` : ""}</span>
               <span class="observatory-chapter-copy"><small>0${i + 1} / KITN</small><strong>${escapeHtml(sp.label)}</strong><em>${escapeHtml(count.toLocaleString(lang === "ar" ? "ar-MA" : "fr-MA"))} ${lang === "ar" ? "مادة" : "ressources"}</em></span>

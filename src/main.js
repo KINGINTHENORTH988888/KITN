@@ -1847,7 +1847,7 @@ function render() {
   const activeArticleItem = activeArticleId ? indexItems.find((item) => getItemKey(item) === activeArticleId) || null : null;
   const activeDossier = activeDossierId && activeDossierId !== "index" ? findDossierById(activeDossierId) : null;
   const isDossierPage = Boolean(activeDossierId);
-  const currentEditorialSubroute = EDITORIAL_SUBROUTES[window.location.pathname.replace(/\\/$/, "")];
+  const currentEditorialSubroute = EDITORIAL_SUBROUTES[window.location.pathname.replace(/\/$/, "")];
   const scienceDirectoryView = currentEditorialSubroute?.directory || "";
   if (isDossierPage && !statisticsLoaded && !statisticsLoading) initStatistics({ renderOnStart: false });
   if (isDossierPage && activeDossier?.regionalCodes?.length && !regionalStatisticsLoaded && !regionalStatisticsLoading) initRegionalStatistics();

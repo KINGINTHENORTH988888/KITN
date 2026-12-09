@@ -10,6 +10,7 @@ import { getLibraryQualitySummary } from "./library-quality.js";
 import { findRelatedKnowledgeItems } from "./knowledge-connections.js";
 import { buildStatisticsNavigationUrl, getSpaceNavigationTarget, getStatisticsNavigationState, getThemePoleFilterState } from "./navigation.js";
 import { getFavoriteStorageKey, hasFavorite, normalizeFavoriteEntries, removeFavorite } from "./favorites.js";
+import { DOSSIERS, findDossierByPath, findDossierById, getDossierMatches, getDossierIndicatorMatches, getDossierRegionalMatches, matchDossiersQuery } from "./dossiers.js";
 import { renderDossierPage as renderDossierView } from "./dossier-view.js";
 
 const FAVORITES_KEY = "kitn_favorites_v1";
@@ -1541,6 +1542,7 @@ function renderResults() {
   resultsPage = pagination.page;
   const pageItems = pagination.items;
   const globalQuery = normalizeSearchText(searchQuery);
+  const dossierMatches = activeSpace === "all" && globalQuery ? matchDossiersQuery(searchQuery) : [];
   const allGlobalStatisticMatches = activeSpace === "all" && globalQuery
     ? (Array.isArray(statisticsData?.indicators) ? statisticsData.indicators : []).filter((indicator) => {
         const searchable = normalizeSearchText([indicator.label_fr, indicator.label_ar, getLocalizedStatisticField(indicator, "label", "ar"), indicator.description_fr, indicator.description_ar, getLocalizedStatisticField(indicator, "description", "ar"), indicator.source_name, indicator.unit_fr, indicator.unit_ar, getLocalizedStatisticField(indicator, "unit", "ar"), indicator.indicator_code].filter(Boolean).join(" "));
@@ -1549,7 +1551,7 @@ function renderResults() {
     : [];
   const globalStatisticWindow = getSearchResultWindow(allGlobalStatisticMatches, 12);
   const globalStatisticMatches = globalStatisticWindow.items;
-  const combinedCount = filtered.length + globalStatisticWindow.total;
+  const combinedCount = filtered.length + globalStatisticWindow.total + dossierMatches.length;
   const suffix = lang === "ar" ? " نتيجة" : combinedCount > 1 ? " résultats" : " résultat";
   countBadge.textContent = `${combinedCount}${suffix}`;
 
@@ -1571,7 +1573,7 @@ function renderResults() {
     }
   }
 
-  if (!filtered.length && !globalStatisticMatches.length) {
+  if (!filtered.length && !globalStatisticMatches.length && !dossierMatches.length) {
     container.innerHTML = `<p class="empty-results">${escapeHtml(COPY[lang].noResults)}</p>`;
     return;
   }
@@ -1644,6 +1646,10 @@ function renderResults() {
         return `<button type="button" class="global-stat-result" data-space-id="chiffres" data-stat-search-code="${escapeHtml(indicator.indicator_code || "")}"><span class="global-stat-result-type">${lang === "ar" ? "مؤشر إحصائي" : "Indicateur statistique"} · ${escapeHtml(indicator.indicator_code || "")}</span><strong>${escapeHtml(label)}</strong>${description ? `<span>${escapeHtml(description)}</span>` : ""}<small>${escapeHtml(indicator.source_name || "")}${latest ? " · " + escapeHtml(latest) : ""}</small></button>`;
       }).join("")}</section>`
     : "";
+  const dossierResultsHtml = dossierMatches.length
+    ? '<section class="global-dossier-results"><div class="global-stat-results-heading"><span class="mini-label">' + (lang === "ar" ? "ملفات موضوعاتية" : "DOSSIERS THÉMATIQUES") + '</span><strong>' + (lang === "ar" ? "استكشف القضايا المترابطة" : "Explorer les enjeux reliés") + '</strong></div><div class="global-dossier-results-grid">' +
+      dossierMatches.map((dossier) => '<a href="' + dossier.path + '" data-dossier-route="' + dossier.path + '"><strong>' + escapeHtml(dossier.title[lang] || dossier.title.fr) + '</strong><span>' + escapeHtml(dossier.deck[lang] || dossier.deck.fr) + '</span><em>' + (lang === "ar" ? "فتح الملف" : "Ouvrir le dossier") + ' ↗</em></a>').join("") + '</div></section>'
+    : "";
   const paginationHtml = pagination.pageCount > 1
     ? `<nav class="results-pagination" aria-label="${lang === "ar" ? "التنقل بين صفحات النتائج" : "Pagination des résultats"}">
         <button type="button" class="link-btn" data-results-page="${pagination.page - 1}" ${pagination.page <= 1 ? "disabled" : ""}>${lang === "ar" ? "السابق" : "Précédent"}</button>
@@ -1651,7 +1657,7 @@ function renderResults() {
         <button type="button" class="link-btn" data-results-page="${pagination.page + 1}" ${pagination.page >= pagination.pageCount ? "disabled" : ""}>${lang === "ar" ? "التالي" : "Suivant"}</button>
       </nav>`
     : "";
-  container.innerHTML = documentResultsHtml + statisticResultsHtml + paginationHtml;
+  container.innerHTML = dossierResultsHtml + documentResultsHtml + statisticResultsHtml + paginationHtml;
 
   container.querySelectorAll("[data-results-page]").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -2043,6 +2049,14 @@ function render() {
                   </article>`;
               }).join("")}
         </div>
+      </section>
+
+      <section class="observatory-dossiers" id="observatory-dossiers">
+        <div class="observatory-section-head">
+          <div><span class="observatory-kicker">${lang === "ar" ? "ملفات KITN" : "DOSSIERS · 04"}</span><h2>${lang === "ar" ? "قضايا مترابطة، قراءة واحدة." : "Des enjeux reliés, une lecture d’ensemble."}</h2></div>
+          <a class="observatory-text-link" href="/dossiers" data-dossier-route="/dossiers">${lang === "ar" ? "كل الملفات" : "Tous les dossiers"} ↗</a>
+        </div>
+        <div class="home-dossier-grid">${renderDossierHomeCards()}</div>
       </section>
 
       <section class="observatory-themes" id="observatory-theme-index">
@@ -2696,6 +2710,45 @@ const SPACE_PATHS = {
 };
 function getDossierIdFromLocation(pathname = window.location.pathname) {
   return findDossierByPath(pathname);
+}
+function getDossierResourceCounts(dossier) {
+  const resources = getDossierMatches(dossier, indexItems).filter((item) => !isFutureDate(item));
+  return {
+    total: resources.length,
+    veille: resources.filter((item) => resolveItemSpace(item) === "veille").length,
+    science: resources.filter((item) => resolveItemSpace(item) === "science").length,
+    library: resources.filter((item) => resolveItemSpace(item) === "bibliotheque").length,
+    academy: resources.filter((item) => resolveItemSpace(item) === "academy").length,
+    statistics: getDossierIndicatorMatches(dossier, statisticsData?.indicators || []).length,
+    regional: getDossierRegionalMatches(dossier, regionalStatisticsData?.series || []).length
+  };
+}
+function buildDossierViewContext() {
+  return {
+    lang,
+    activeDossierId,
+    dossiers: DOSSIERS,
+    getCounts: getDossierResourceCounts,
+    getMatches: (dossier) => getDossierMatches(dossier, indexItems).filter((item) => !isFutureDate(item)),
+    getIndicators: (dossier) => getDossierIndicatorMatches(dossier, statisticsData?.indicators || []),
+    escapeHtml,
+    getEditorialSummary,
+    getItemKey,
+    resolveItemSpace,
+    getLocalizedStatisticField,
+    formatStatisticValue,
+    statisticsLoading
+  };
+}
+function renderDossierHomeCards() {
+  return DOSSIERS.map((dossier) => {
+    const count = getDossierResourceCounts(dossier).total;
+    const title = dossier.title[lang] || dossier.title.fr;
+    const deck = dossier.deck[lang] || dossier.deck.fr;
+    return '<a class="home-dossier-link" href="' + dossier.path + '" data-dossier-route="' + dossier.path + '">' +
+      '<span>' + dossier.number + ' / KITN</span><strong>' + escapeHtml(title) + '</strong>' +
+      '<p>' + escapeHtml(deck) + '</p><em>' + count.toLocaleString(lang === "ar" ? "ar-MA" : "fr-MA") + ' ' + (lang === "ar" ? "موارد مرتبطة" : "ressources reliées") + ' ↗</em></a>';
+  }).join("");
 }
 function getArticleIdFromLocation() {
   const prefix = "/publication/";

@@ -815,3 +815,29 @@ test("homepage document counters reconcile with the publicly visible catalogue",
 test("public content controls omit internal confidence and raw JSON export tools", () => {
   assert.doesNotMatch(source, /id="conf-select"|id="export-json"|Toutes confiances|Toutes les confiances/);
 });
+
+
+test("editorial sub-rubrics have stable shareable URLs and resolve to their parent spaces", () => {
+  assert.match(source, /const EDITORIAL_SUBROUTES = \{/);
+  assert.match(source, /"\/maroc-en-chiffres\/regions": \{ space: "chiffres", view: "regional" \}/);
+  assert.match(source, /"\/maroc-en-chiffres\/economie-finances": \{ space: "chiffres", category: "economie_finances_publiques" \}/);
+  assert.match(source, /"\/veille\/gouvernance": \{ space: "veille", pole: "institutions_gouvernance" \}/);
+  assert.match(source, /"\/veille\/securite-affaires-interieures": \{ space: "veille", pole: "securite_affaires_interieures" \}/);
+  assert.match(source, /"\/etudes-recherche\/recherche-scientifique": \{ space: "science", pole: "recherche_scientifique" \}/);
+  assert.match(source, /function applyEditorialSubroute\(pathname\)/);
+  assert.match(source, /if \(EDITORIAL_SUBROUTES\[currentPath\]\) return EDITORIAL_SUBROUTES\[currentPath\]\.space/);
+});
+
+test("navigation exposes real links for implemented editorial sub-rubrics", () => {
+  for (const route of [
+    "/maroc-en-chiffres/regions",
+    "/maroc-en-chiffres/economie-finances",
+    "/veille/gouvernance",
+    "/veille/securite-affaires-interieures",
+    "/etudes-recherche/recherche-scientifique"
+  ]) {
+    assert.ok(source.includes('href="' + route + '"'));
+    assert.ok(source.includes('data-editorial-route="' + route + '"'));
+  }
+  assert.match(styles, /\.nav-dropdown a/);
+});

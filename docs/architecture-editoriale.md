@@ -49,7 +49,9 @@ Version : Phase B, 9 décembre 2026
 - /academy/parcours
 - /academy/quiz
 
-Ces sous-pages sont la cible éditoriale ; elles ne sont pas déclarées publiées tant que leur contenu et leur navigation ne sont pas implémentés et vérifiés.
+État de réalisation au 9 décembre 2026 :
+- Implémentées dans cette tranche : /maroc-en-chiffres/regions, /maroc-en-chiffres/economie-finances, /veille/gouvernance, /veille/securite-affaires-interieures et /etudes-recherche/recherche-scientifique. Elles réutilisent les vues et filtres existants, avec des URL directes et partageables.
+- Les autres sous-pages restent des cibles éditoriales : elles ne sont pas déclarées publiées tant que leur contenu et leur navigation ne sont pas implémentés et vérifiés.
 
 ## Dossiers thématiques transversaux
 Un dossier KITN possède une page partageable et relie, sans recopier les sources :

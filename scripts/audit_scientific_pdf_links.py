@@ -48,8 +48,10 @@ def classify_pdf_response(status: int | None, content_type: str, first_bytes: by
     if status < 200 or status >= 300:
         return "http_error"
     normalized = (content_type or "").split(";", 1)[0].strip().lower()
-    if normalized == "application/pdf" or first_bytes.startswith(b"%PDF-"):
+    if first_bytes.startswith(b"%PDF-"):
         return "reachable_pdf"
+    if normalized == "application/pdf":
+        return "pdf_content_type_unconfirmed"
     if normalized in {"text/html", "application/xhtml+xml"} or first_bytes.lstrip().lower().startswith(
         (b"<!doctype html", b"<html", b"<?xml")
     ):
@@ -95,18 +97,15 @@ def audit_one(item: dict[str, Any]) -> dict[str, Any]:
             response.close()
             response = None
             first_bytes = b""
+            # Always inspect a small byte range: Content-Type alone can be wrong.
+            response = _request(url, "GET", range_header=True)
+            status = response.status
+            content_type = response.headers.get("Content-Type", content_type)
+            final_url = response.geturl()
+            first_bytes = response.read(1024)
+            response.close()
+            response = None
             classification = classify_pdf_response(status, content_type, first_bytes)
-            # A HEAD response with a PDF content type is sufficient for a
-            # provisional link check. Otherwise inspect only the first KB.
-            if classification != "reachable_pdf":
-                response = _request(url, "GET", range_header=True)
-                status = response.status
-                content_type = response.headers.get("Content-Type", content_type)
-                final_url = response.geturl()
-                first_bytes = response.read(1024)
-                response.close()
-                response = None
-                classification = classify_pdf_response(status, content_type, first_bytes)
         except HTTPError as exc:
             status = exc.code
             content_type = exc.headers.get("Content-Type", "") if exc.headers else ""

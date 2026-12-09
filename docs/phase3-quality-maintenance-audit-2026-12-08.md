@@ -176,3 +176,57 @@ Le contrôle GitHub confirme encore `protected: false` pour `main`. Les actions 
 La collecte automatique est désormais validée sur un run réel. La PR #71 est fusionnée et les index restent synchronisés. Les chantiers encore ouverts sont : revue des notices, contrôle des PDF scientifiques (131 URL), récupération du PDF 2023-2024, vérification des liens 2025-2026 et IRES, protection administrative de `main`, puis décision individuelle sur les anciennes PR et branches.
 
 **Phase 3 reste en cours.** Aucun déploiement manuel, aucune suppression de branche et aucune fusion non contrôlée n'ont été effectués pendant cet addendum.
+
+
+## 9. Inventaire de contrôle après fusion des PR #72 et #73 — 9 décembre 2026
+
+### 9.1 État réel de l'index de veille
+
+Contrôle effectué sur `main` après la fusion de la PR #73 (commit `1040dfa123eb17661f45d9ec080e1be98d68cae9`) :
+
+- **405 notices** au total.
+- **355** avec le statut `valide`.
+- **47** avec le statut `a_verifier`.
+- **3** avec le statut `archive`, correspondant aux trois notices hors périmètre archivées par la PR #73.
+- Les deux fichiers `data/index/search-index.json` et `public/data/index/search-index.json` ont un contenu strictement identique.
+
+La PR #73 n'a supprimé aucune notice et n'a promu aucune notice à `valide`.
+
+### 9.2 Composition des 47 notices à vérifier
+
+Répartition par type documentaire :
+
+- 28 publications scientifiques ;
+- 6 rapports ;
+- 9 articles de presse ;
+- 2 statistiques ;
+- 2 rapports institutionnels.
+
+**22 notices présentent un indicateur `date_anomalie` et `date_statut: date_future_a_verifier`.** Elles sont principalement des publications scientifiques datées de 2027. Ces dates sont conservées en l'état et doivent être confrontées aux métadonnées des éditeurs/dépôts avant toute correction. Une date future signalée n'est pas, à elle seule, une preuve de fausse publication.
+
+Les 47 notices disposent d'une URL de publication dans l'index. L'absence de PDF direct pour certaines notices n'est pas automatiquement une anomalie : notamment pour les articles de presse et les notices statistiques.
+
+### 9.3 Inventaire des PDF
+
+Sur l'ensemble des 405 notices :
+
+- **162** comportent un champ `pdf_direct`.
+- Parmi elles, **131** sont des publications scientifiques.
+- Les 31 autres PDF concernent principalement les concours et les rapports institutionnels.
+
+Le contrôle de structure montre que le champ normalisé `verification_liens.pdf_statut` est absent pour ces 162 entrées. Cela signifie que l'index ne fournit pas encore de preuve normalisée de vérification individuelle de ces liens. Les contrôles manuels documentés au §8 restent valables pour les PDF institutionnels effectivement ouverts ; ils ne doivent pas être extrapolés aux 131 PDF scientifiques.
+
+Aucun statut de validation éditoriale n'a été modifié sur la base de ce seul inventaire. Le contrôle individuel des 131 PDF scientifiques reste à effectuer.
+
+### 9.4 État des PR et de la production après les deux fusions
+
+- PR #72 fusionnée : `c6addc7ba632380039663b513146bcd09166e138`.
+- PR #73 fusionnée : `1040dfa123eb17661f45d9ec080e1be98d68cae9`.
+- `main` pointe sur `1040dfa123eb17661f45d9ec080e1be98d68cae9`.
+- `main` reste non protégée (`protected: false`) ; aucune règle de protection n'est déclarée active.
+
+### 9.5 Décision
+
+Le tri initial des notices hors périmètre est effectué pour les trois cas manifestes identifiés. La revue des 47 notices `a_verifier` n'est pas close ; les 22 dates futures demandent une vérification des métadonnées. Le contrôle individuel des 131 PDF scientifiques demeure un chantier séparé.
+
+**La Phase 3 reste en cours.** Cet inventaire ne constitue ni une validation globale des notices, ni une vérification individuelle des liens PDF.

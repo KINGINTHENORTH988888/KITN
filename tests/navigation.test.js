@@ -7,6 +7,8 @@ const source = await readFile(new URL("../src/main.js", import.meta.url), "utf8"
 const styles = await readFile(new URL("../src/style.css", import.meta.url), "utf8");
 const htmlShell = await readFile(new URL("../index.html", import.meta.url), "utf8");
 const searchSource = await readFile(new URL("../src/search.js", import.meta.url), "utf8");
+const dossierSource = await readFile(new URL("../src/dossiers.js", import.meta.url), "utf8");
+const dossierViewSource = await readFile(new URL("../src/dossier-view.js", import.meta.url), "utf8");
 const knowledgeSource = await readFile(new URL("../src/knowledge-connections.js", import.meta.url), "utf8");
 const astroLayoutSource = await readFile(new URL("../web/src/layouts/BaseLayout.astro", import.meta.url), "utf8");
 const redirectsSource = await readFile(new URL("../web/public/_redirects", import.meta.url), "utf8");
@@ -840,4 +842,38 @@ test("navigation exposes real links for implemented editorial sub-rubrics", () =
     assert.ok(source.includes('data-editorial-route="' + route + '"'));
   }
   assert.match(styles, /\.nav-dropdown a/);
+});
+
+
+test("thematic dossiers are reachable from the main navigation and homepage", () => {
+  assert.match(source, /href="\\/dossiers" data-dossier-route="\\/dossiers"/);
+  assert.match(source, /observatory-dossiers/);
+  assert.match(source, /renderDossierHomeCards\(\)/);
+  assert.match(source, /data-dossier-route/);
+  assert.match(source, /getDossierIdFromLocation/);
+  assert.match(source, /activeDossierId = getDossierIdFromLocation\(\)/);
+  assert.match(source, /renderDossierView\(buildDossierViewContext\(\)\)/);
+});
+
+test("dossier pages preserve source links and link statistical indicators to their source space", () => {
+  assert.match(dossierViewSource, /href="\' \+ url/);
+  assert.match(dossierViewSource, /data-stat-search-code=/);
+  assert.match(dossierViewSource, /data-editorial-route="\/maroc-en-chiffres\/regions"/);
+  assert.match(source, /matchDossiersQuery\(searchQuery\)/);
+  assert.match(source, /dossierResultsHtml \+ documentResultsHtml/);
+});
+
+test("all public dossier routes are included in the sitemap", () => {
+  for (const route of [
+    "/dossiers",
+    "/dossiers/marche-du-travail",
+    "/dossiers/finances-publiques",
+    "/dossiers/regionalisation-avancee",
+    "/dossiers/gouvernance-territoriale",
+    "/dossiers/securite-prevention"
+  ]) {
+    assert.ok(sitemapSource.includes("https://kitn.pages.dev" + route));
+  }
+  assert.match(dossierSource, /regionalisation-avancee/);
+  assert.match(dossierSource, /finances-publiques/);
 });

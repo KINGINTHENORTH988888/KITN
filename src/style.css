@@ -4599,3 +4599,32 @@ body.is-home-view .footer { padding:2.8rem 5%; background:#14362b; }
   .observatory-hero-image img { animation:none; }
   .observatory-chapter,.observatory-chapter-image img { transition:none; }
 }
+
+
+/* Dedicated pages share the immersive transparent navigation of the homepage. */
+body.is-dedicated-view { background:#faf8f5; }
+body.is-dedicated-view .topbar {
+  position:absolute; inset:0 0 auto; z-index:20; width:100%; min-height:88px;
+  padding:1.1rem clamp(1.5rem,5vw,5.5rem);
+  background:linear-gradient(180deg,rgba(8,24,18,.55),transparent);
+  border:0; box-shadow:none;
+}
+body.is-dedicated-view .topbar .brand,
+body.is-dedicated-view .topbar .nav-link { color:#fff; }
+body.is-dedicated-view .topbar .brand-mark { border-color:rgba(255,255,255,.75); }
+body.is-dedicated-view .topbar .nav-link::after { background:#e5c18d; }
+body.is-dedicated-view .topbar .nav-link.is-active { color:#fff; }
+body.is-dedicated-view .topbar .lang,
+body.is-dedicated-view .topbar .menu-toggle {
+  color:#fff; border:1px solid rgba(255,255,255,.4);
+  background:rgba(255,255,255,.09); border-radius:2px;
+}
+body.is-dedicated-view .nav-dropdown {
+  color:#1b2a22; background:#faf8f5; border:1px solid rgba(23,25,24,.12);
+}
+@media(max-width:700px) {
+  body.is-dedicated-view .topbar { padding:.8rem 5%; min-height:72px; }
+  body.is-dedicated-view .topbar .nav { background:rgba(20,42,32,.97); border:1px solid rgba(255,255,255,.14); }
+  body.is-dedicated-view .topbar .nav a,
+  body.is-dedicated-view .topbar .nav .nav-link { color:#fff; }
+}

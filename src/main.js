@@ -1835,163 +1835,118 @@ function render() {
 
     <main id="main-content" tabindex="-1">
     ${activeArticleItem ? renderArticlePage(activeArticleItem) : ""}
-    ${!isDedicatedSpace ? `
-      <section class="hero">
-        <div class="hero-orb orb-one"></div>
-        <div>
-          <span class="eyebrow"><span class="eyebrow-dot"></span>${c.eyebrow}</span>
-          <h1>${c.heroTitle}</h1>
-          <p class="hero-intro">${c.heroIntro}</p>
-          <div class="hero-actions">
-            <button type="button" class="btn primary" data-space-id="chiffres">${c.heroPrimary}</button>
-            <button type="button" class="text-link" data-space-id="veille">${c.heroSecondary}</button>
-          </div>
-          <div class="hero-note">
-            <span class="note-line"></span>
-            <span>${c.heroNote}</span>
+    ${!isDedicatedSpace ? \`
+      <section class="observatory-hero" aria-labelledby="home-title">
+        <div class="observatory-hero-image">
+          <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/Bab_Bou_Jeloud_4.jpg/1280px-Bab_Bou_Jeloud_4.jpg" alt="${lang === "ar" ? "باب بوجلود في مدينة فاس" : "Bab Boujloud, porte emblématique de la médina de Fès"}" fetchpriority="high" decoding="async" />
+        </div>
+        <div class="observatory-hero-shade"></div>
+        <div class="observatory-hero-content">
+          <p class="observatory-eyebrow"><span></span>${lang === "ar" ? "مرصد مستقل للمغرب" : "MOROCCO · OBSERVATOIRE INDÉPENDANT"}</p>
+          <p class="observatory-overline">KITN / ${lang === "ar" ? "المغرب" : "MAROC"}</p>
+          <h1 id="home-title">${lang === "ar" ? "قراءة المغرب،" : "Lire le Maroc,"}<br /><em>${lang === "ar" ? "لفهم تحوّلاته." : "pour comprendre ses mutations."}</em></h1>
+          <p class="observatory-lead">${lang === "ar" ? "بيانات موثقة، ورصد، وأبحاث ووثائق لفهم التحولات الاقتصادية والمؤسساتية والترابية والاجتماعية للمغرب." : "Données documentées, veille, recherches et archives pour comprendre les transformations économiques, institutionnelles, territoriales et sociales du Maroc."}</p>
+          <div class="observatory-actions">
+            <button type="button" class="observatory-primary" data-space-id="chiffres">${lang === "ar" ? "استكشف المرصد" : "Explorer l’observatoire"} <span>↗</span></button>
+            <button type="button" class="observatory-secondary" data-space-id="veille">${lang === "ar" ? "متابعة المستجدات" : "Suivre les évolutions"} <span>→</span></button>
           </div>
         </div>
-
-        <div class="hero-art">
-          <figure class="hero-photo">
-            <img
-              src="https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/Bab_Bou_Jeloud_4.jpg/1280px-Bab_Bou_Jeloud_4.jpg"
-              alt="${lang === "ar" ? "باب بوجلود، أحد أشهر أبواب المدينة العتيقة بفاس" : "Bab Boujloud, porte emblématique de la médina de Fès"}"
-              fetchpriority="high"
-              decoding="async"
-            />
-            <figcaption>
-              <span>${lang === "ar" ? "فاس · باب بوجلود" : "Fès · Bab Boujloud"}</span>
-              <a href="https://commons.wikimedia.org/wiki/File:Bab_Bou_Jeloud_4.jpg" target="_blank" rel="noopener noreferrer">Marokistorique · Wikimedia Commons · CC0</a>
-            </figcaption>
-          </figure>
-          <div class="floating-chip">${c.chip}</div>
+        <div class="observatory-hero-foot">
+          <span>${lang === "ar" ? "فاس · باب بوجلود" : "FÈS · BAB BOUJLOUD"}</span>
+          <a href="https://commons.wikimedia.org/wiki/File:Bab_Bou_Jeloud_4.jpg" target="_blank" rel="noopener noreferrer">Wikimedia Commons · CC0</a>
         </div>
+        <div class="observatory-scroll" aria-hidden="true"><span></span>${lang === "ar" ? "اكتشف" : "DÉCOUVRIR"}</div>
       </section>
 
-      <section class="section" id="portal-hub">
-        <div class="section-head">
-          <div>
-            <span class="eyebrow">${lang === "ar" ? "فضاءات KITN" : "LES ESPACES KITN"}</span>
-            <h2>${escapeHtml(c.hubTitle)}</h2>
-          </div>
-          <p>${escapeHtml(c.hubSub)}</p>
+      <section class="observatory-intro">
+        <div class="observatory-intro-label">${lang === "ar" ? "فكرة KITN" : "L’INTENTION KITN"}</div>
+        <div class="observatory-intro-copy">
+          <h2>${lang === "ar" ? "لا نكتفي بتجميع المعلومات." : "Ne pas seulement accumuler l’information."}<br /><em>${lang === "ar" ? "بل نربطها ونفهمها." : "La relier. La comprendre."}</em></h2>
+          <p>${lang === "ar" ? "مشروع مستقل يجمع المؤشرات والمصادر والأبحاث والوثائق في فضاء واحد، ويمنحها سياقاً يساعد على قراءة المغرب بعمق." : "Un projet indépendant qui rapproche indicateurs, sources, recherches et documents dans un même espace — pour donner du contexte aux faits et du sens aux évolutions."}</p>
         </div>
-
-        <div class="principles-grid">
-          <div class="principle-card is-active">
-            <span>${escapeHtml(indexLoading ? c.indexLoading : indexLoadFailed ? c.indexUnavailable : visibleItems.length.toLocaleString(lang === "ar" ? "ar-MA" : "fr-MA"))}</span>
-            <h3>${escapeHtml(c.statTotal)}</h3>
-          </div>
-          <div class="principle-card">
-            <span>${escapeHtml(indexLoading ? c.indexLoading : indexLoadFailed ? c.indexUnavailable : scienceCount.toLocaleString(lang === "ar" ? "ar-MA" : "fr-MA"))}</span>
-            <h3>${escapeHtml(c.statScience)}</h3>
-          </div>
-          <div class="principle-card">
-            <span>${escapeHtml(indexLoading ? c.indexLoading : indexLoadFailed ? c.indexUnavailable : statsCount.toLocaleString(lang === "ar" ? "ar-MA" : "fr-MA"))}</span>
-            <h3>${escapeHtml(c.statStats)}</h3>
-          </div>
-          <div class="principle-card">
-            <span>${escapeHtml(indexLoading ? c.indexLoading : indexLoadFailed ? c.indexUnavailable : libraryCount.toLocaleString(lang === "ar" ? "ar-MA" : "fr-MA"))}</span>
-            <h3>${escapeHtml(c.statLibrary)}</h3>
-          </div>
-          <div class="principle-card">
-            <span>${escapeHtml(indexLoading ? c.indexLoading : indexLoadFailed ? c.indexUnavailable : watchCount.toLocaleString(lang === "ar" ? "ar-MA" : "fr-MA"))}</span>
-            <h3>${escapeHtml(c.statWatch)}</h3>
-          </div>
-        </div>
-
-        <div class="themes-grid">
-          ${hubCards.map((sp) => `
-            <div class="theme-card ${activeSpace === sp.id ? "is-active" : ""}">
-              <h3>${escapeHtml(sp.label)}</h3>
-              <button type="button" class="link-btn" data-jump-space="${sp.id}">${escapeHtml(c.openSpaceBtn)}</button>
-            </div>
-          `).join("")}
-        </div>
+        <div class="observatory-motto">DE L’INFORMATION<br />À LA MAÎTRISE.</div>
       </section>
 
-      <section class="section" id="themes">
-        <div class="section-head">
-          <div>
-            <span class="eyebrow">${c.themesEyebrow}</span>
-            <h2>${c.themesTitle}</h2>
-          </div>
-          <p>${c.themesSub}</p>
-        </div>
-
-        <div class="themes-grid">
-          ${themes.map((th, i) => `
-            <button type="button" class="theme-card ${i === selectedThemeIndex ? "is-active" : ""}" data-theme-idx="${i}">
-              <div class="theme-top">
-                <span>${th.num}</span>
-                <span>${th.symbol}</span>
-              </div>
-              <h3>${escapeHtml(th.title)}</h3>
-              <p>${escapeHtml(th.desc)}</p>
-            </button>
-          `).join("")}
-        </div>
-
-        <div class="theme-detail">
-          <div>
-            <h3>${escapeHtml(activeTheme.title)}</h3>
-            <p>${escapeHtml(activeTheme.detail)}</p>
-            <div class="theme-tags">
-              ${activeTheme.tags.map((tag) => `<span>${escapeHtml(tag)}</span>`).join("")}
-            </div>
-          </div>
-          <button type="button" class="btn primary" id="filter-by-theme">${escapeHtml(c.openPole)}</button>
-        </div>
+      <section class="observatory-facts" aria-label="${lang === "ar" ? "مؤشرات KITN" : "Repères KITN"}">
+        <div class="observatory-fact-main"><strong>${escapeHtml(indexLoading ? c.indexLoading : indexLoadFailed ? "—" : visibleItems.length.toLocaleString(lang === "ar" ? "ar-MA" : "fr-MA"))}</strong><span>${lang === "ar" ? "مادة مفهرسة" : "RESSOURCES INDEXÉES"}</span></div>
+        <div><strong>${escapeHtml(indexLoading ? "—" : indexLoadFailed ? "—" : scienceCount.toLocaleString(lang === "ar" ? "ar-MA" : "fr-MA"))}</strong><span>${lang === "ar" ? "دراسات وأبحاث" : "ÉTUDES & RECHERCHE"}</span></div>
+        <div><strong>${escapeHtml(indexLoading ? "—" : indexLoadFailed ? "—" : statsCount.toLocaleString(lang === "ar" ? "ar-MA" : "fr-MA"))}</strong><span>${lang === "ar" ? "مؤشرات وبيانات" : "CHIFFRES & DONNÉES"}</span></div>
+        <div><strong>${escapeHtml(indexLoading ? "—" : indexLoadFailed ? "—" : watchCount.toLocaleString(lang === "ar" ? "ar-MA" : "fr-MA"))}</strong><span>${lang === "ar" ? "مواد الرصد" : "VEILLE DOCUMENTAIRE"}</span></div>
       </section>
-    ` : ""}
 
-    ${activeSpace === "all" ? `
-      <section class="section home-spaces">
-        <div class="section-head">
-          <div><span class="eyebrow">${lang === "ar" ? "استكشف KITN" : "EXPLORER KITN"}</span><h2>${lang === "ar" ? "أربعة فضاءات موضوعاتية لاستكشاف المغرب" : "Quatre espaces thématiques pour explorer le Maroc"}</h2></div>
-          <p>${lang === "ar" ? "كل مساحة لها محتواها وأدواتها الخاصة." : "Des espaces indépendants, chacun organisé autour d'un besoin précis."}</p>
+      <section class="observatory-spaces" id="portal-hub">
+        <div class="observatory-section-head">
+          <div><span class="observatory-kicker">${lang === "ar" ? "استكشف KITN" : "EXPLORER KITN · 01"}</span><h2>${lang === "ar" ? "أربع زوايا لفهم بلد." : "Quatre façons de lire un pays."}</h2></div>
+          <p>${lang === "ar" ? "من المؤشرات إلى الوثائق، لكل فضاء دوره في بناء صورة أكثر وضوحاً." : "Des indicateurs aux archives, chaque espace éclaire une facette des transformations du Maroc."}</p>
         </div>
-        <div class="home-space-grid">
-          ${spaces.filter((sp) => !["all", "contribuer"].includes(sp.id)).map((sp) => {
+        <div class="observatory-space-grid">
+          ${hubCards.map((sp, i) => {
             const visual = SPACE_VISUALS[sp.id];
-            return `
-              <button type="button" class="home-space-card" data-space-id="${sp.id}">
-                <span class="home-space-image">
-                  ${visual ? `<img src="${visual.src}" alt="${escapeHtml(lang === "ar" ? visual.altAr : visual.altFr)}" loading="lazy" decoding="async" />` : ""}
-                  <span class="home-space-image-index">${({ chiffres: "01", veille: "02", science: "03", bibliotheque: "04" })[sp.id] || "•"}</span>
-                  <span class="home-space-image-arrow" aria-hidden="true">↗</span>
+            const count = visibleItems.filter((item) => matchesSpace(item, sp.id)).length;
+            const index = String(i + 1).padStart(2, "0");
+            return \`
+              <button type="button" class="observatory-space observatory-space--${sp.id}" data-space-id="${sp.id}">
+                <span class="observatory-space-image">
+                  ${visual ? \`<img src="${visual.src}" alt="${escapeHtml(lang === "ar" ? visual.altAr : visual.altFr)}" loading="lazy" decoding="async" />\` : ""}
+                  <span class="observatory-space-index">${index}</span>
+                  <span class="observatory-space-arrow" aria-hidden="true">↗</span>
                 </span>
-                <strong>${escapeHtml(sp.label)}</strong>
-                <p>${escapeHtml(SPACE_DESCRIPTIONS[lang][sp.id] || "")}</p>
-                <span>${lang === "ar" ? "اكتشف المساحة" : "Explorer cet espace"} ↗</span>
-              </button>`;
+                <span class="observatory-space-copy">
+                  <span class="observatory-space-meta">${lang === "ar" ? "فضاء KITN" : "ESPACE KITN"} · ${escapeHtml(count.toLocaleString(lang === "ar" ? "ar-MA" : "fr-MA"))} ${lang === "ar" ? "مادة" : "ressources"}</span>
+                  <strong>${escapeHtml(sp.label)}</strong>
+                  <span class="observatory-space-description">${escapeHtml(SPACE_DESCRIPTIONS[lang][sp.id] || "")}</span>
+                  <span class="observatory-space-link">${lang === "ar" ? "اكتشف الفضاء" : "Découvrir l’espace"} <b>↗</b></span>
+                </span>
+              </button>\`;
           }).join("")}
         </div>
       </section>
-    ` : ""}
-    ${false ? `
-      <section class="section" id="method">
-        <div class="section-head">
-          <div>
-            <span class="eyebrow">${c.methodEyebrow}</span>
-            <h2>${c.methodTitle}</h2>
-          </div>
-          <p>${c.methodText}</p>
-        </div>
 
-        <div class="principles-grid">
-          ${principles.map((pr, idx) => `
-            <button type="button" class="principle-card ${idx === selectedPrincipleIndex ? "is-active" : ""}" data-principle-idx="${idx}">
-              <span>${pr.num}</span>
-              <h3>${escapeHtml(pr.title)}</h3>
-              <p>${escapeHtml(pr.text)}</p>
-            </button>
-          `).join("")}
+      <section class="observatory-editorial">
+        <div class="observatory-section-head">
+          <div><span class="observatory-kicker">${lang === "ar" ? "من قاعدة KITN" : "DANS LES RESSOURCES · 02"}</span><h2>${lang === "ar" ? "لفهم ما يتغير." : "Pour comprendre ce qui change."}</h2></div>
+          <button type="button" class="observatory-text-link" data-space-id="bibliotheque">${lang === "ar" ? "كل الوثائق" : "Toute la bibliothèque"} ↗</button>
+        </div>
+        <div class="observatory-stories">
+          ${indexLoading
+            ? \`<p class="empty-results">${escapeHtml(c.indexLoading)}</p>\`
+            : indexLoadFailed
+              ? \`<p class="empty-results">${escapeHtml(c.indexUnavailable)}</p>\`
+              : homeFeaturedItems.slice(0, 4).map((item, i) => {
+                const summary = getEditorialSummary(item, lang);
+                const spaceName = spaces.find((space) => space.id === resolveItemSpace(item))?.label || formatPole(item.pole);
+                return \`
+                  <article class="observatory-story">
+                    <span class="observatory-story-number">${String(i + 1).padStart(2, "0")}</span>
+                    <div class="observatory-story-body">
+                      <div class="observatory-story-meta"><span>${escapeHtml(spaceName)}</span><span>${escapeHtml(item.date_publication || "—")}</span></div>
+                      <h3>${escapeHtml(item.titre_original || "")}</h3>
+                      <p>${escapeHtml(summary.text ? summary.text.slice(0, 210) + (summary.text.length > 210 ? "…" : "") : c.noAbstract)}</p>
+                      <button type="button" data-open-home-item="${escapeHtml(getItemKey(item))}">${lang === "ar" ? "قراءة المادة" : "Lire la publication"} <span>↗</span></button>
+                    </div>
+                  </article>\`;
+              }).join("")}
         </div>
       </section>
-    ` : ""}
 
+      <section class="observatory-themes" id="themes">
+        <div class="observatory-section-head">
+          <div><span class="observatory-kicker">${lang === "ar" ? "القضايا الكبرى" : "LES GRANDS ENJEUX · 03"}</span><h2>${lang === "ar" ? "ستة محاور، صورة واحدة." : "Six angles pour prendre du recul."}</h2></div>
+          <p>${lang === "ar" ? "محاور مترابطة لتجاوز الأخبار اليومية وفهم الديناميات العميقة." : "Des champs complémentaires pour dépasser l’actualité et retrouver les dynamiques de fond."}</p>
+        </div>
+        <div class="observatory-theme-list">
+          ${themes.map((th, i) => \`
+            <button type="button" class="observatory-theme-row ${i === selectedThemeIndex ? "is-active" : ""}" data-theme-idx="${i}">
+              <span>${th.num}</span><strong>${escapeHtml(th.title)}</strong><span>${escapeHtml(th.desc)}</span><b>↗</b>
+            </button>
+          \`).join("")}
+        </div>
+        <div class="observatory-theme-detail">
+          <div><strong>${escapeHtml(activeTheme.title)}</strong><p>${escapeHtml(activeTheme.detail)}</p></div>
+          <button type="button" id="filter-by-theme">${escapeHtml(c.openPole)} <span>↗</span></button>
+        </div>
+      </section>
+    \` : ""}
     ${isDedicatedSpace ? `
     <section class="section" id="research">
       <div class="space-page-heading">

@@ -107,21 +107,19 @@ def audit_one(item: dict[str, Any]) -> dict[str, Any]:
             response = None
             classification = classify_pdf_response(status, content_type, first_bytes)
         except HTTPError as exc:
-            status = exc.code
+            # HEAD is advisory only: some hosts return 404 for HEAD while serving
+            # the same resource correctly through GET. Always verify with a
+            # bounded ranged GET after any HEAD HTTP error.
             content_type = exc.headers.get("Content-Type", "") if exc.headers else ""
-            final_url = exc.geturl()
             exc.close()
-            classification = "http_error"
-            # Some hosts reject HEAD but permit a ranged GET.
-            if status in {403, 405, 501}:
-                response = _request(url, "GET", range_header=True)
-                status = response.status
-                content_type = response.headers.get("Content-Type", content_type)
-                final_url = response.geturl()
-                first_bytes = response.read(1024)
-                response.close()
-                response = None
-                classification = classify_pdf_response(status, content_type, first_bytes)
+            response = _request(url, "GET", range_header=True)
+            status = response.status
+            content_type = response.headers.get("Content-Type", content_type)
+            final_url = response.geturl()
+            first_bytes = response.read(1024)
+            response.close()
+            response = None
+            classification = classify_pdf_response(status, content_type, first_bytes)
         result.update({
             "final_url": final_url,
             "http_status": status,

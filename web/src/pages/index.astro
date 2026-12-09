@@ -20,32 +20,32 @@ const updatedFormatted = indexData.updated_at ? indexData.updated_at.slice(0, 10
     <div class="hero-image" aria-hidden="true"></div>
     <div class="hero-content container">
       <div class="hero-kicker"><span></span><span data-i18n="heroBadge">{UI_TEXT.fr.heroBadge}</span></div>
-      <p class="hero-overline">L’OBSERVATOIRE INDÉPENDANT DU MAROC</p>
-      <h1 data-i18n="heroTitle">Comprendre le Maroc.<br/><em>Anticiper ses transformations.</em></h1>
+      <p class="hero-overline" data-fr="L’OBSERVATOIRE INDÉPENDANT DU MAROC" data-ar="مرصد مستقل للمغرب">L’OBSERVATOIRE INDÉPENDANT DU MAROC</p>
+      <h1><span data-fr="Comprendre le Maroc." data-ar="فهم المغرب.">Comprendre le Maroc.</span><br/><em><span data-fr="Anticiper ses transformations." data-ar="واستشراف تحولاته.">Anticiper ses transformations.</span></em></h1>
       <p class="hero-desc" data-i18n="heroDesc">{UI_TEXT.fr.heroDesc}</p>
       <div class="hero-actions">
-        <a href="/veille" class="hero-primary">Explorer l’observatoire <span>↗</span></a>
-        <a href="/bibliotheque" class="hero-secondary">Consulter la bibliothèque</a>
+        <a href="/veille" class="hero-primary"><span data-fr="Explorer l’observatoire" data-ar="اكتشف المرصد">Explorer l’observatoire</span><span aria-hidden="true">↗</span></a>
+        <a href="/bibliotheque" class="hero-secondary" data-fr="Consulter la bibliothèque" data-ar="تصفح المكتبة">Consulter la bibliothèque</a>
       </div>
-      <div class="hero-signature"><span></span> DE L’INFORMATION À LA MAÎTRISE</div>
+      <div class="hero-signature"><span></span><span data-fr="DE L’INFORMATION À LA MAÎTRISE" data-ar="من المعلومة إلى التمكّن">DE L’INFORMATION À LA MAÎTRISE</span></div>
     </div>
-    <div class="hero-index"><strong>01</strong><span> / OBSERVATOIRE DU MAROC</span></div>
+    <div class="hero-index"><strong>01</strong><span data-fr=" / OBSERVATOIRE DU MAROC" data-ar=" / مرصد المغرب"> / OBSERVATOIRE DU MAROC</span></div>
   </section>
 
   <section class="intro container">
-    <div class="intro-label">01 — NOTRE REGARD</div>
+    <div class="intro-label" data-fr="01 — NOTRE REGARD" data-ar="01 — رؤيتنا">01 — NOTRE REGARD</div>
     <div class="intro-copy">
-      <h2>Lire le présent.<br/><em>Éclairer les transformations.</em></h2>
-      <p>KITN rassemble données, publications, rapports et informations pour mieux comprendre les dynamiques du Maroc. Un projet indépendant, documentaire et analytique.</p>
+      <h2><span data-fr="Lire le présent." data-ar="قراءة الحاضر.">Lire le présent.</span><br/><em><span data-fr="Éclairer les transformations." data-ar="واستيعاب التحولات.">Éclairer les transformations.</span></em></h2>
+      <p data-fr="KITN rassemble données, publications, rapports et informations pour mieux comprendre les dynamiques du Maroc. Un projet indépendant, documentaire et analytique." data-ar="يجمع KITN البيانات والمنشورات والتقارير والمعلومات لفهم ديناميات المغرب بصورة أوضح. مشروع مستقل، وثائقي وتحليلي.">KITN rassemble données, publications, rapports et informations pour mieux comprendre les dynamiques du Maroc. Un projet indépendant, documentaire et analytique.</p>
     </div>
     <div class="intro-mark">K.</div>
   </section>
 
   <section class="section container spaces-section">
-    <div class="section-topline"><span>02 — EXPLORER</span><span>LES ESPACES DE KITN</span></div>
+    <div class="section-topline"><span data-fr="02 — EXPLORER" data-ar="02 — استكشف">02 — EXPLORER</span><span data-fr="LES ESPACES DE KITN" data-ar="مساحات KITN">LES ESPACES DE KITN</span></div>
     <div class="section-heading">
-      <h2>Un pays, <em>plusieurs lectures.</em></h2>
-      <p>Des ressources complémentaires pour passer de l’information à la compréhension.</p>
+      <h2><span data-fr="Un pays," data-ar="بلد واحد،">Un pays,</span> <em><span data-fr="plusieurs lectures." data-ar="وقراءات متعددة.">plusieurs lectures.</span></em></h2>
+      <p data-fr="Des ressources complémentaires pour passer de l’information à la compréhension." data-ar="موارد متكاملة تساعد على الانتقال من متابعة المعلومات إلى فهمها.">Des ressources complémentaires pour passer de l’information à la compréhension.</p>
     </div>
     <div class="poles-grid">
       {polesEntries.map(([key, labels], i) => {
@@ -53,7 +53,7 @@ const updatedFormatted = indexData.updated_at ? indexData.updated_at.slice(0, 10
         return (
           <a href={`/veille?pole=${encodeURIComponent(key)}`} class={`pole-card pole-${i + 1}`}>
             <span class="pole-number">{String(i + 1).padStart(2, '0')}</span>
-            <span class="pole-count">{count} ressources</span>
+            <span class="pole-count" data-fr={`${count} ressources`} data-ar={`${count.toLocaleString('ar-MA')} مورد`}>{count} ressources</span>
             <span class="pole-title" data-fr={labels.fr} data-ar={labels.ar}>{labels.fr}</span>
             <span class="pole-arrow">↗</span>
           </a>
@@ -64,48 +64,48 @@ const updatedFormatted = indexData.updated_at ? indexData.updated_at.slice(0, 10
 
   <section class="numbers-band">
     <div class="container numbers-inner">
-      <div><strong>{indexData.total.toLocaleString('fr-MA')}</strong><span>Documents indexés</span></div>
-      <div><strong>06</strong><span>Champs d’analyse</span></div>
-      <div><strong>{sourcesCount}</strong><span>Sources opérationnelles</span></div>
-      <div><strong>{updatedFormatted}</strong><span>Dernière actualisation</span></div>
+      <div><strong>{indexData.total.toLocaleString('fr-MA')}</strong><span data-fr="Documents indexés" data-ar="وثيقة مفهرسة">Documents indexés</span></div>
+      <div><strong>06</strong><span data-fr="Champs d’analyse" data-ar="مجالات للتحليل">Champs d’analyse</span></div>
+      <div><strong>{sourcesCount}</strong><span data-fr="Sources opérationnelles" data-ar="مصدر قيد التشغيل">Sources opérationnelles</span></div>
+      <div><strong>{updatedFormatted}</strong><span data-fr="Dernière actualisation" data-ar="آخر تحديث">Dernière actualisation</span></div>
     </div>
   </section>
 
   <section class="section container latest-section">
-    <div class="section-topline"><span>03 — SÉLECTION ÉDITORIALE</span><span>À LA UNE</span></div>
+    <div class="section-topline"><span data-fr="03 — SÉLECTION ÉDITORIALE" data-ar="03 — اختيار تحريري">03 — SÉLECTION ÉDITORIALE</span><span data-fr="À LA UNE" data-ar="في الواجهة">À LA UNE</span></div>
     <div class="section-heading">
-      <h2>Pour commencer <em>la lecture.</em></h2>
-      <a href="/bibliotheque" class="all-link">Tout le catalogue <span>↗</span></a>
+      <h2><span data-fr="Pour commencer" data-ar="لنبدأ">Pour commencer</span> <em><span data-fr="la lecture." data-ar="القراءة.">la lecture.</span></em></h2>
+      <a href="/bibliotheque" class="all-link"><span data-fr="Tout le catalogue" data-ar="الفهرس الكامل">Tout le catalogue</span> <span aria-hidden="true">↗</span></a>
     </div>
     {featured ? (
       <div class="editorial-grid">
         <article class="featured-story">
-          <div class="featured-art"><span>DOCUMENTS & ANALYSES</span><b>KITN</b></div>
+          <div class="featured-art"><span data-fr="DOCUMENTS & ANALYSES" data-ar="وثائق وتحليلات">DOCUMENTS & ANALYSES</span><b>KITN</b></div>
           <div class="story-meta">
             <span data-fr={POLE_LABELS[featured.pole]?.fr || featured.pole} data-ar={POLE_LABELS[featured.pole]?.ar || featured.pole}>{POLE_LABELS[featured.pole]?.fr || featured.pole}</span>
             <span>{featured.date_publication || 'Publication récente'}</span>
           </div>
           <h3><a href={`/fiche?id=${encodeURIComponent(featured.id)}`}>{featured.titre_original}</a></h3>
           <p>{featured.resume || featured.justification_pertinence || 'Consulter cette publication dans le catalogue documentaire de KITN.'}</p>
-          <a class="story-link" href={`/fiche?id=${encodeURIComponent(featured.id)}`}>Lire la notice <span>→</span></a>
+          <a class="story-link" href={`/fiche?id=${encodeURIComponent(featured.id)}`}><span data-fr="Lire la notice" data-ar="اقرأ البطاقة">Lire la notice</span> <span aria-hidden="true">→</span></a>
         </article>
         <div class="story-list">
           {sideItems.map((item) => (
             <article class="story-row">
               <div class="story-meta"><span data-fr={POLE_LABELS[item.pole]?.fr || item.pole} data-ar={POLE_LABELS[item.pole]?.ar || item.pole}>{POLE_LABELS[item.pole]?.fr || item.pole}</span><span>{item.date_publication || '—'}</span></div>
               <h3><a href={`/fiche?id=${encodeURIComponent(item.id)}`}>{item.titre_original}</a></h3>
-              <a class="row-arrow" href={`/fiche?id=${encodeURIComponent(item.id)}`} aria-label="Consulter la notice">↗</a>
+              <a class="row-arrow" href={`/fiche?id=${encodeURIComponent(item.id)}`} aria-label="Consulter la notice" data-fr-aria-label="Consulter la notice" data-ar-aria-label="عرض البطاقة">↗</a>
             </article>
           ))}
         </div>
       </div>
-    ) : <p class="empty-state">Les publications seront affichées ici dès leur indexation.</p>}
+    ) : <p class="empty-state" data-fr="Les publications seront affichées ici dès leur indexation." data-ar="ستظهر المنشورات هنا فور فهرستها.">Les publications seront affichées ici dès leur indexation.</p>}
   </section>
 
   <section class="research-cta">
     <div class="container research-inner">
-      <div><span class="section-topline">04 — APPROFONDIR</span><h2>La connaissance commence<br/><em>par une bonne question.</em></h2></div>
-      <a href="/veille" class="hero-primary">Lancer une recherche <span>↗</span></a>
+      <div><span class="section-topline" data-fr="04 — APPROFONDIR" data-ar="04 — تعمّق">04 — APPROFONDIR</span><h2><span data-fr="La connaissance commence" data-ar="تبدأ المعرفة">La connaissance commence</span><br/><em><span data-fr="par une bonne question." data-ar="بسؤال جيد.">par une bonne question.</span></em></h2></div>
+      <a href="/veille" class="hero-primary"><span data-fr="Lancer une recherche" data-ar="ابدأ البحث">Lancer une recherche</span> <span aria-hidden="true">↗</span></a>
     </div>
   </section>
 </BaseLayout>

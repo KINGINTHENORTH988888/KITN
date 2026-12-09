@@ -1856,6 +1856,18 @@ function render() {
           <a href="https://commons.wikimedia.org/wiki/File:Bab_Bou_Jeloud_4.jpg" target="_blank" rel="noopener noreferrer">Wikimedia Commons · CC0</a>
         </div>
         <div class="observatory-scroll" aria-hidden="true"><span></span>${lang === "ar" ? "اكتشف" : "DÉCOUVRIR"}</div>
+        <nav class="observatory-chapters" aria-label="${lang === "ar" ? "استكشف فضاءات KITN" : "Explorer les espaces KITN"}">
+          <span class="observatory-chapters-label">${lang === "ar" ? "استكشف حسب الموضوع" : "EXPLORER PAR ESPACE"}</span>
+          ${spaces.filter((sp) => !["all", "contribuer"].includes(sp.id)).map((sp, i) => {
+            const visual = SPACE_VISUALS[sp.id];
+            const count = visibleItems.filter((item) => matchesSpace(item, sp.id)).length;
+            return `<button type="button" class="observatory-chapter" data-space-id="${sp.id}">
+              <span class="observatory-chapter-image">${visual ? `<img src="${visual.src}" alt="" loading="lazy" decoding="async" />` : ""}</span>
+              <span class="observatory-chapter-copy"><small>0${i + 1} / KITN</small><strong>${escapeHtml(sp.label)}</strong><em>${escapeHtml(count.toLocaleString(lang === "ar" ? "ar-MA" : "fr-MA"))} ${lang === "ar" ? "مادة" : "ressources"}</em></span>
+              <span class="observatory-chapter-arrow" aria-hidden="true">↗</span>
+            </button>`;
+          }).join("")}
+        </nav>
       </section>
 
       <section class="observatory-intro">
@@ -1958,6 +1970,10 @@ function render() {
     <section class="section" id="research">
       <div class="space-page-heading">
         ${renderSectionSafely("cover", () => renderSpaceVisual(activeSpace))}
+        <nav class="space-chapter-rail" aria-label="${lang === "ar" ? "فضاءات أخرى" : "Explorer les autres espaces"}">
+          <span class="space-chapter-rail-label">${lang === "ar" ? "واصل الاستكشاف" : "POURSUIVRE L’EXPLORATION"}</span>
+          ${spaces.filter((sp) => !["all", "contribuer", activeSpace].includes(sp.id)).map((sp) => `<button type="button" data-space-id="${sp.id}">${escapeHtml(sp.label)} <span aria-hidden="true">↗</span></button>`).join("")}
+        </nav>
       </div>
 
       ${activeSpace === "chiffres" ? renderSectionSafely("statistics", renderStatisticsDashboard) : ""}

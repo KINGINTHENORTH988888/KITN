@@ -1198,6 +1198,49 @@ function renderWatchDashboard() {
     '</section>';
 }
 
+function renderScienceDirectory(directory) {
+  const isAr = lang === "ar";
+  const items = indexItems.filter((item) => matchesSpace(item, "science") && !isFutureDate(item));
+  if (directory === "authors") {
+    const authors = new Map();
+    items.forEach((item) => {
+      (Array.isArray(item.auteurs) ? item.auteurs : []).forEach((rawName) => {
+        const name = String(rawName || "").trim();
+        if (!name) return;
+        const key = name.toLocaleLowerCase();
+        const entry = authors.get(key) || { name, count: 0 };
+        entry.count += 1;
+        authors.set(key, entry);
+      });
+    });
+    const sorted = [...authors.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name)).slice(0, 30);
+    return '<section class="science-directory"><div class="science-directory-heading"><span class="mini-label">' +
+      (isAr ? "دليل الباحثين والمؤلفين" : "RÉPERTOIRE DES AUTEURS") + '</span><h2>' +
+      (isAr ? "الباحثون في فهرس KITN" : "Auteurs et chercheurs indexés") + '</h2><p>' +
+      (isAr ? "أسماء مستخرجة من منشورات البحث المفهرسة. اختر اسماً لتصفية المنشورات المرتبطة به." : "Noms extraits des publications scientifiques indexées. Sélectionnez un auteur pour afficher ses travaux dans KITN.") +
+      '</p></div><div class="science-directory-grid">' + sorted.map((author) =>
+        '<button type="button" data-author-filter="' + escapeHtml(author.name) + '"><strong>' + escapeHtml(author.name) + '</strong><span>' +
+        author.count.toLocaleString(isAr ? "ar-MA" : "fr-MA") + ' ' + (isAr ? "منشور" : "publication(s)") + ' ↗</span></button>'
+      ).join("") + '</div><p class="science-directory-note">' +
+      (isAr ? "يعرض هذا الدليل أول 30 اسماً حسب عدد المنشورات المتاحة، وليس سجلاً كاملاً لكل الباحثين." : "Ce répertoire présente les 30 auteurs les plus représentés dans l’index actuel ; il ne constitue pas un annuaire exhaustif de la recherche marocaine.") +
+      '</p></section>';
+  }
+  const disciplines = new Map();
+  items.forEach((item) => {
+    const pole = item.pole || "non_classe";
+    disciplines.set(pole, (disciplines.get(pole) || 0) + 1);
+  });
+  const sorted = [...disciplines.entries()].sort((a, b) => b[1] - a[1]);
+  return '<section class="science-directory"><div class="science-directory-heading"><span class="mini-label">' +
+    (isAr ? "البحث حسب المجال" : "EXPLORER PAR DOMAINE") + '</span><h2>' +
+    (isAr ? "مجالات البحث المفهرسة" : "Les domaines de recherche") + '</h2><p>' +
+    (isAr ? "توزيع المنشورات حسب محاور التصنيف الحالية. اختر محوراً لتصفية قائمة الأبحاث." : "Répartition des publications selon les pôles de classification actuels. Choisissez un domaine pour filtrer les travaux.") +
+    '</p></div><div class="science-directory-grid">' + sorted.map(([pole, count]) =>
+      '<button type="button" data-discipline-filter="' + escapeHtml(pole) + '"><strong>' + escapeHtml(formatPole(pole)) + '</strong><span>' +
+      count.toLocaleString(isAr ? "ar-MA" : "fr-MA") + ' ' + (isAr ? "منشور" : "publication(s)") + ' ↗</span></button>'
+    ).join("") + '</div></section>';
+}
+
 function renderAcademyDirectory() {
   const isAr = lang === "ar";
   const resources = indexItems
@@ -1804,6 +1847,8 @@ function render() {
   const activeArticleItem = activeArticleId ? indexItems.find((item) => getItemKey(item) === activeArticleId) || null : null;
   const activeDossier = activeDossierId && activeDossierId !== "index" ? findDossierById(activeDossierId) : null;
   const isDossierPage = Boolean(activeDossierId);
+  const currentEditorialSubroute = EDITORIAL_SUBROUTES[window.location.pathname.replace(/\\/$/, "")];
+  const scienceDirectoryView = currentEditorialSubroute?.directory || "";
   if (isDossierPage && !statisticsLoaded && !statisticsLoading) initStatistics({ renderOnStart: false });
   if (isDossierPage && activeDossier?.regionalCodes?.length && !regionalStatisticsLoaded && !regionalStatisticsLoading) initRegionalStatistics();
   document.title = activeArticleItem
@@ -1899,6 +1944,8 @@ function render() {
           <div class="nav-dropdown" id="nav-submenu-science">
             <button type="button" data-space-id="science">${lang === "ar" ? "المنشورات العلمية" : "Publications scientifiques"}</button>
             <a href="/etudes-recherche/recherche-scientifique" data-space-id="science" data-editorial-route="/etudes-recherche/recherche-scientifique">${lang === "ar" ? "البحث العلمي" : "Recherche scientifique"}</a>
+            <a href="/etudes-recherche/auteurs" data-space-id="science" data-editorial-route="/etudes-recherche/auteurs">${lang === "ar" ? "المؤلفون والباحثون" : "Auteurs & chercheurs"}</a>
+            <a href="/etudes-recherche/disciplines" data-space-id="science" data-editorial-route="/etudes-recherche/disciplines">${lang === "ar" ? "مجالات البحث" : "Domaines de recherche"}</a>
           </div>
         </div>
         <a class="nav-link ${activeSpace === "bibliotheque" ? "is-active" : ""}" href="/bibliotheque" data-space-id="bibliotheque" ${activeSpace === "bibliotheque" ? 'aria-current="page"' : ""}>${lang === "ar" ? "المكتبة" : "Bibliothèque"}</a>
@@ -2093,6 +2140,7 @@ function render() {
       ${activeSpace === "bibliotheque" ? renderSectionSafely("library", renderLibraryDirectory) : ""}
       ${activeSpace === "veille" ? renderSectionSafely("watch", renderWatchDashboard) : ""}
       ${activeSpace === "academy" ? renderSectionSafely("academy", renderAcademyDirectory) : ""}
+      ${activeSpace === "science" && scienceDirectoryView ? renderSectionSafely("science-directory", () => renderScienceDirectory(scienceDirectoryView)) : ""}
 
       ${activeSpace === "contribuer" ? `
         <form class="manual-form" id="manual-form">
@@ -2553,6 +2601,26 @@ function render() {
   document.getElementById("science-year-select")?.addEventListener("change", (e) => {
     scienceYearFilter = e.target.value || "";
     renderResults();
+  });
+
+  document.querySelectorAll("[data-author-filter]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      scienceAuthorFilter = btn.getAttribute("data-author-filter") || "";
+      const input = document.getElementById("science-author-input");
+      if (input) input.value = scienceAuthorFilter;
+      renderResults();
+      document.getElementById("research")?.scrollIntoView({ behavior: "smooth" });
+    });
+  });
+
+  document.querySelectorAll("[data-discipline-filter]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      scienceDisciplineFilter = btn.getAttribute("data-discipline-filter") || "";
+      const input = document.getElementById("science-discipline-input");
+      if (input) input.value = scienceDisciplineFilter;
+      renderResults();
+      document.getElementById("research")?.scrollIntoView({ behavior: "smooth" });
+    });
   });
 
   document.getElementById("date-from-input")?.addEventListener("change", (e) => {

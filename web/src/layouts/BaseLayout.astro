@@ -27,7 +27,7 @@ const tAr = UI_TEXT.ar;
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Alexandria:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
     <script is:inline>
@@ -122,6 +122,10 @@ const tAr = UI_TEXT.ar;
           el.textContent = el.getAttribute(`data-${cleanLang}`) || '';
         });
 
+        document.querySelectorAll('[data-fr-aria-label][data-ar-aria-label]').forEach((el) => {
+          el.setAttribute('aria-label', el.getAttribute(`data-${cleanLang}-aria-label`) || '');
+        });
+
         window.dispatchEvent(new CustomEvent('kitn:lang-change', { detail: { lang: cleanLang } }));
       }
 
@@ -175,8 +179,43 @@ const tAr = UI_TEXT.ar;
 
   html[dir='rtl'],
   html[dir='rtl'] body {
-    font-family: 'IBM Plex Sans Arabic', 'Plus Jakarta Sans', sans-serif;
+    font-family: 'Alexandria', 'IBM Plex Sans Arabic', 'Plus Jakarta Sans', sans-serif;
+    line-height: 1.9;
+    letter-spacing: 0;
   }
+
+  html[dir='rtl'] h1,
+  html[dir='rtl'] h2,
+  html[dir='rtl'] h3,
+  html[dir='rtl'] button,
+  html[dir='rtl'] input,
+  html[dir='rtl'] select,
+  html[dir='rtl'] textarea {
+    font-family: 'Alexandria', 'IBM Plex Sans Arabic', 'Plus Jakarta Sans', sans-serif;
+    letter-spacing: 0;
+  }
+
+  html[dir='rtl'] .hero h1,
+  html[dir='rtl'] .intro-copy h2,
+  html[dir='rtl'] .section-heading h2,
+  html[dir='rtl'] .research-inner h2 {
+    line-height: 1.55;
+    letter-spacing: 0;
+    font-weight: 600;
+  }
+
+  html[dir='rtl'] .hero-desc,
+  html[dir='rtl'] .intro-copy p,
+  html[dir='rtl'] .section-heading p {
+    line-height: 2;
+  }
+
+  html[dir='rtl'] .hero-content,
+  html[dir='rtl'] .research-inner { text-align: right; }
+  html[dir='rtl'] .hero-index { right: auto; left: 5%; }
+  html[dir='rtl'] .hero-signature,
+  html[dir='rtl'] .section-topline,
+  html[dir='rtl'] .intro-label { letter-spacing: 0; }
 
   a {
     color: inherit;

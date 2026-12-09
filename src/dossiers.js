@@ -40,7 +40,7 @@ const DOSSIERS = [
       ar: "كيف تشكل المداخيل والنفقات والدين هوامش العمل العمومي؟"
     },
     keywords: ["finances publiques", "loi de finances", "dette publique", "exécution de la loi de finances", "budget", "fiscalité", "recettes publiques", "dépenses publiques", "public finance", "public debt", "fiscal policy"],
-    indicatorCodes: ["MEF_TOTAL_CENTRAL_GOV_DEBT", "NY.GDP.MKTP.CD", "NY.GDP.MKTP.KD.ZG", "FP.CPI.TOTL.ZG"],
+    indicatorCodes: ["MEF_TOTAL_CENTRAL_GOV_DEBT", "MEF_ORDINARY_REVENUES", "NY.GDP.MKTP.CD", "NY.GDP.MKTP.KD.ZG", "FP.CPI.TOTL.ZG"],
     regionalCodes: []
   },
   {

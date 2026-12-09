@@ -1663,7 +1663,7 @@ const SPACE_VISUALS = {
     altAr: "مكتبة جامعية واسعة ومضيئة تحت سقف زجاجي، يتابع فيها الطلبة القراءة",
     credit: "Nida Topsakal · Pexels",
     url: "https://www.pexels.com/photo/people-sitting-in-library-15242929/",
-    fallbackSrc: "https://images.pexels.com/photos/6549627/pexels-photo-6549627.jpeg?auto=compress&cs=tinysrgb&w=2000"
+    fallbackSrc: "https://images.pexels.com/photos/36733635/pexels-photo-36733635.jpeg?auto=compress&cs=tinysrgb&w=2000"
   },
   bibliotheque: {
     src: "https://images.pexels.com/photos/36733635/pexels-photo-36733635.jpeg?auto=compress&cs=tinysrgb&w=2000",

@@ -2110,26 +2110,7 @@ function render() {
     </section>
     ` : `
     ${renderSectionSafely("global-search", renderGlobalSearchOverview)}
-    <section class="section home-discovery">
-      <div class="section-head">
-        <div><span class="eyebrow">${lang === "ar" ? "آخر المستجدات" : "À LA UNE"}</span><h2>${lang === "ar" ? "مختارات من الرصد" : "Une sélection pour commencer"}</h2></div>
-        <p>${lang === "ar" ? "اكتشف أحدث الموارد داخل فضاءات KITN." : "Quelques publications récentes, sans surcharger votre espace d'accueil."}</p>
-      </div>
-      <div class="home-featured-grid">
-        ${indexLoading
-          ? `<p class="empty-results">${escapeHtml(c.indexLoading)}</p>`
-          : indexLoadFailed
-            ? `<p class="empty-results">${escapeHtml(c.indexUnavailable)}</p>`
-            : homeFeaturedItems.map((item) => `
-          <article class="home-featured-card">
-            <span class="mini-label">${escapeHtml([spaces.find((space) => space.id === resolveItemSpace(item))?.label, formatDocType(item.type_document) || formatPole(item.pole)].filter(Boolean).join(" · ") || (lang === "ar" ? "منشور" : "Publication"))}</span>
-            <h3>${escapeHtml(item.titre_original || "")}</h3>
-            ${(() => { const summary = getEditorialSummary(item, lang); return `<p>${escapeHtml(summary.text ? summary.text.slice(0, 180) + (summary.text.length > 180 ? "…" : "") : c.noAbstract)}</p>${summary.status === "original-en" ? `<small class="editorial-language-note">${lang === "ar" ? "الملخص الأصلي باللغة الإنجليزية — لم تعتمد ترجمة عربية بعد." : "Résumé original en anglais — traduction française non encore validée."}</small>` : ""}`; })()}
-            <button type="button" class="link-btn" data-open-home-item="${escapeHtml(getItemKey(item))}">${lang === "ar" ? "قراءة التفاصيل" : "Lire la suite"}</button>
-          </article>
-        `).join("")}
-      </div>
-    </section>
+
     `}
 
     </main>

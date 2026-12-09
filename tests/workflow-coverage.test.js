@@ -63,7 +63,7 @@ test("audit pushes run integrated checks for frontend and test changes without c
 });
 
 test("scheduled data snapshots are published through a protected-branch pull request", () => {
-  const collectionJob = workflow.match(/  collect-and-update:\\n([\\s\\S]*)$/)?.[1] || "";
+  const collectionJob = workflow.slice(workflow.indexOf("  collect-and-update:"));
   assert.ok(collectionJob.includes("pull-requests: write"));
   assert.ok(collectionJob.includes("automation/kitn-data-refresh"));
   assert.ok(collectionJob.includes("gh pr create"));

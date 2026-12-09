@@ -1572,7 +1572,7 @@ function renderResults() {
 
   const filterKey = JSON.stringify([
     activeSpace, searchQuery, selectedPolesFilter, selectedSinglePoleFilter,
-    selectedTypeFilter, selectedDocLangFilter,
+    selectedTypeFilter, selectedDocLangFilter, scienceAuthorFilter, scienceDisciplineFilter, scienceYearFilter,
     dateFromFilter, dateToFilter, sortOrder, futureDatesOnly, favoritesOnly,
     favoritesOnly ? favorites : []
   ]);

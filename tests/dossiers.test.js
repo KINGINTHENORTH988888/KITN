@@ -69,3 +69,19 @@ test("global search can return relevant thematic dossiers", () => {
   assert.ok(matchDossiersQuery("sécurité").some((dossier) => dossier.id === "securite-prevention"));
   assert.deepEqual(matchDossiersQuery(""), []);
 });
+
+
+test("security dossier excludes unrelated recruitment notices and source-only keyword matches", () => {
+  const dossier = findDossierById("securite-prevention");
+  const items = [
+    { id: "security-study", titre_original: "Morocco's Security Strategy: Preventing Terrorism and Countering Extremism", type_document: "publication_scientifique" },
+    { id: "security-job", titre_original: "Cyberdefense specialist", type_document: "concours" },
+    { id: "false-source-hit", titre_original: "A general economic report", source_nom: "Public Security Research", type_document: "rapport" }
+  ];
+  assert.deepEqual(getDossierMatches(dossier, items).map((item) => item.id), ["security-study"]);
+});
+
+test("finance dossier includes the official Treasury revenue series", () => {
+  const dossier = findDossierById("finances-publiques");
+  assert.ok(dossier.indicatorCodes.includes("MEF_ORDINARY_REVENUES"));
+});

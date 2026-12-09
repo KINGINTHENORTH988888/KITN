@@ -25,13 +25,13 @@ jobs:
     timeout-minutes: 20
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7.0.1
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7.1.0
         with:
           python-version: "3.11"
       - name: Test audit selection and classification
-        run: PYTHONPATH=. python -m unittest tests.test_scientific_pdf_audit -v
+        run: PYTHONPATH=. python -m unittest discover -s tests -p 'test_scientific_pdf_audit.py' -v
       - name: Audit scientific PDF links (read-only)
         run: PYTHONPATH=. python scripts/audit_scientific_pdf_links.py
       - name: Publish JSON audit report

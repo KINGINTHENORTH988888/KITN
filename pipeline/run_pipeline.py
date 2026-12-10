@@ -1024,39 +1024,42 @@ def run() -> dict:
             "checked_at": now_iso,
         })
 
-    # Inject filtered veille alerts from veille_bot into the index without creating duplicates.
-    try:
-        veille_alerts = run_veille_bot(include_disabled_hespress=False)
-    except Exception:
-        veille_alerts = []
+    has_enabled_veille_source = any(
+        (str(s.get("target_space") or s.get("space") or "").lower() == "veille")
+        for s in active_sources
+    )
+    if has_enabled_veille_source:
+        try:
+            veille_alerts = run_veille_bot(include_disabled_hespress=False)
+        except Exception:
+            veille_alerts = []
 
-    for alert in veille_alerts:
-        proc = _alert_to_index_item(alert, now_iso)
-        if not proc:
-            continue
-        total_processed += 1
-        iid = proc["id"]
-        td = _title_date_key(proc)
-        url_key = _url_key(proc)
-        target_id = iid if iid in by_id else (td_to_id.get(td) if td else None)
-        target_id = target_id or (url_to_id.get(url_key) if url_key else None)
-        if target_id:
-            before_fp = _content_fingerprint(by_id[target_id])
-            by_id[target_id], _ = _merge_preserving_rich_fields(by_id[target_id], proc, now_iso)
-            if td:
-                td_to_id.setdefault(td, target_id)
-            if url_key:
-                url_to_id[url_key] = target_id
-            if before_fp != _content_fingerprint(by_id[target_id]):
-                total_updated += 1
-        else:
-            by_id[iid] = proc
-            if td:
-                td_to_id[td] = iid
-            if url_key:
-                url_to_id[url_key] = iid
-            order_ids.append(iid)
-            total_added += 1
+        for alert in veille_alerts:
+            proc = _alert_to_index_item(alert, now_iso)
+            if not proc:
+                continue
+            iid = proc["id"]
+            td = _title_date_key(proc)
+            url_key = _url_key(proc)
+            target_id = iid if iid in by_id else (td_to_id.get(td) if td else None)
+            target_id = target_id or (url_to_id.get(url_key) if url_key else None)
+            if target_id:
+                before_fp = _content_fingerprint(by_id[target_id])
+                by_id[target_id], _ = _merge_preserving_rich_fields(by_id[target_id], proc, now_iso)
+                if td:
+                    td_to_id.setdefault(td, target_id)
+                if url_key:
+                    url_to_id[url_key] = target_id
+                if before_fp != _content_fingerprint(by_id[target_id]):
+                    total_updated += 1
+            else:
+                by_id[iid] = proc
+                if td:
+                    td_to_id[td] = iid
+                if url_key:
+                    url_to_id[url_key] = iid
+                order_ids.append(iid)
+                total_added += 1
 
     try:
         requested_enrichment_limit = int(os.environ.get("KITN_DOI_ENRICHMENT_LIMIT", "12"))

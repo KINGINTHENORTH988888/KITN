@@ -39,8 +39,15 @@ function renderResource(item, ctx) {
   };
   const key = ctx.getItemKey(item);
   const url = "/publication/" + encodeURIComponent(key);
-  return '<article class="dossier-resource"><span class="dossier-resource-space">' + escape(labels[ctx.resolveItemSpace(item)] || "", ctx.escapeHtml) + '</span>' +
-    '<time>' + escape(item.date_publication || (isAr ? "تاريخ غير محدد" : "Date non renseignée"), ctx.escapeHtml) + '</time>' +
+  const validationStatus = item.statut_validation || "";
+  const statusLabel = validationStatus === "a_verifier"
+    ? (isAr ? "قيد التحقق" : "À vérifier")
+    : validationStatus === "archive"
+      ? (isAr ? "مؤرشف" : "Archivé")
+      : "";
+  return '<article class="dossier-resource"><div class="dossier-resource-meta"><span class="dossier-resource-space">' + escape(labels[ctx.resolveItemSpace(item)] || "", ctx.escapeHtml) + '</span>' +
+    (statusLabel ? '<span class="dossier-resource-status is-' + validationStatus + '">' + escape(statusLabel, ctx.escapeHtml) + '</span>' : '') +
+    '<time>' + escape(item.date_publication || (isAr ? "تاريخ غير محدد" : "Date non renseignée"), ctx.escapeHtml) + '</time></div>' +
     '<h3><a href="' + url + '">' + escape(item.titre_original || (isAr ? "مورد بدون عنوان" : "Ressource sans titre"), ctx.escapeHtml) + '</a></h3>' +
     '<p>' + escape(item.source_nom || item.revue_ou_institution || "", ctx.escapeHtml) + '</p>' +
     (summary.text ? '<div class="dossier-resource-summary">' + escape(summary.text.slice(0, 260) + (summary.text.length > 260 ? "…" : ""), ctx.escapeHtml) + '</div>' : '') +
@@ -66,7 +73,7 @@ export function renderDossierPage(ctx) {
     const matches = resources.filter((item) => ctx.resolveItemSpace(item) === group.id);
     if (!matches.length) return "";
     return '<section class="dossier-resource-section"><div class="dossier-section-heading"><span>' + escape(group.title, ctx.escapeHtml) + '</span><strong>' + number(matches.length, ctx.lang) + '</strong></div>' +
-      '<div class="dossier-resource-list">' + matches.slice(0, 4).map((item) => renderResource(item, ctx)).join("") + '</div></section>';
+      '<div class="dossier-resource-list">' + matches.map((item) => renderResource(item, ctx)).join("") + '</div></section>';
   }).join("");
   const indicatorMarkup = indicators.length ? '<div class="dossier-indicator-grid">' + indicators.slice(0, 8).map((indicator) => {
     const label = isAr ? (ctx.getLocalizedStatisticField(indicator, "label", "ar") || indicator.label_fr || indicator.indicator_code) : (indicator.label_fr || indicator.label_ar || indicator.indicator_code);

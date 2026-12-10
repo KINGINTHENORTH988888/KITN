@@ -940,3 +940,14 @@ test("archive filtering resets when leaving the dedicated archive route", () => 
   assert.match(source, /selectedValidationStatusFilter = route\?\.validationStatus \|\| ""/);
   assert.match(source, /selectedValidationStatusFilter = ""/);
 });
+
+test("unknown public routes render a bilingual 404 instead of the homepage", () => {
+  assert.match(source, /const isKnownPublicRoute = Object\.values\(SPACE_PATHS\)\.includes\(normalizedCurrentPath\)/);
+  assert.match(source, /const isNotFoundPage = !isKnownPublicRoute/);
+  assert.match(source, /Cette page n’existe pas\./);
+  assert.match(source, /هذه الصفحة غير موجودة/);
+  assert.match(source, /!isNotFoundPage && !isDedicatedSpace && !isDossierPage/);
+  assert.match(source, /!isNotFoundPage && isDedicatedSpace && !isDossierPage/);
+  assert.match(source, /is-not-found-view/);
+  assert.match(styles, /\.not-found-page/);
+});

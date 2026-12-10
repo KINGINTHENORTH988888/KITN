@@ -265,7 +265,7 @@
     "target_space": "veille",
     "type": "html_links",
     "url": "https://www.interieur.gov.ma/",
-    "enabled": false,
+    "enabled": true,
     "lang_hint": "fr",
     "default_doc_type": "rapport_institutionnel",
     "max_items": 15
@@ -373,7 +373,7 @@
     "target_space": "veille",
     "type": "html_links",
     "url": "https://www.mapnews.ma/",
-    "enabled": false,
+    "enabled": true,
     "lang_hint": "fr",
     "default_doc_type": "article_presse",
     "max_items": 15
@@ -648,7 +648,7 @@
     "target_space": "veille",
     "type": "html_links",
     "url": "https://medias24.com/",
-    "enabled": false,
+    "enabled": true,
     "lang_hint": "fr",
     "default_doc_type": "article_presse",
     "max_items": 15
@@ -660,7 +660,7 @@
     "target_space": "veille",
     "type": "html_links",
     "url": "https://www.leconomiste.com/",
-    "enabled": false,
+    "enabled": true,
     "lang_hint": "fr",
     "default_doc_type": "article_presse",
     "max_items": 15
@@ -672,7 +672,7 @@
     "target_space": "veille",
     "type": "html_links",
     "url": "https://www.cg.gov.ma/",
-    "enabled": false,
+    "enabled": true,
     "lang_hint": "fr",
     "default_doc_type": "rapport_institutionnel",
     "max_items": 15

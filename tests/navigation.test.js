@@ -7,6 +7,8 @@ const source = await readFile(new URL("../src/main.js", import.meta.url), "utf8"
 const styles = await readFile(new URL("../src/style.css", import.meta.url), "utf8");
 const htmlShell = await readFile(new URL("../index.html", import.meta.url), "utf8");
 const searchSource = await readFile(new URL("../src/search.js", import.meta.url), "utf8");
+const dossierSource = await readFile(new URL("../src/dossiers.js", import.meta.url), "utf8");
+const dossierViewSource = await readFile(new URL("../src/dossier-view.js", import.meta.url), "utf8");
 const knowledgeSource = await readFile(new URL("../src/knowledge-connections.js", import.meta.url), "utf8");
 const astroLayoutSource = await readFile(new URL("../web/src/layouts/BaseLayout.astro", import.meta.url), "utf8");
 const redirectsSource = await readFile(new URL("../web/public/_redirects", import.meta.url), "utf8");
@@ -22,16 +24,18 @@ test("competition monitoring is retired from public navigation and active indexi
   assert.match(source, /item\?\.source_id === "emploi_public_maroc".*?item\?\.concours/);
   assert.doesNotMatch(astroLayoutSource, /concours-opportunites|navAcademy/);
   assert.match(redirectsSource, /^\/concours-opportunites \/veille 301$/m);
-  assert.match(redirectsSource, /^\/academy \/bibliotheque 301$/m);
+  assert.doesNotMatch(productionRedirectsSource, /^\/academy\/? \/bibliotheque 301$/m);
 });
 
-test("public navigation exposes exactly five spaces in French and Arabic", () => {
+test("public navigation exposes six spaces in French and Arabic", () => {
   assert.ok(spacesMatch, "SPACES configuration must exist");
   const spaces = spacesMatch[1];
   const french = spaces.match(/fr:\s*\[([\s\S]*?)\],\s*ar:/)?.[1] || "";
   const arabic = spaces.match(/ar:\s*\[([\s\S]*?)\]\s*$/)?.[1] || "";
-  assert.equal((french.match(/\{ id:/g) || []).length, 5);
-  assert.equal((arabic.match(/\{ id:/g) || []).length, 5);
+  assert.equal((french.match(/\{ id:/g) || []).length, 6);
+  assert.equal((arabic.match(/\{ id:/g) || []).length, 6);
+  assert.match(french, /id: "academy", label: "KITN Academy"/);
+  assert.match(arabic, /id: "academy", label: "أكاديمية KITN"/);
 });
 
 test("administration and local contribution tools are not public navigation spaces", () => {
@@ -43,13 +47,14 @@ test("legacy contribution-space sessions fall back to the public portal", () => 
   assert.match(source, /if \(activeSpace === "contribuer"\) activeSpace = "all";/);
 });
 
-test("header exposes the four dedicated spaces and useful dropdown shortcuts", () => {
+test("header exposes the five dedicated spaces and useful dropdown shortcuts", () => {
   assert.match(source, /data-space-id="chiffres"/);
   assert.match(source, /data-space-id="veille"/);
   assert.match(source, /data-space-id="science"/);
   assert.match(source, /data-space-id="bibliotheque"/);
-  assert.match(source, /data-stat-view-shortcut="regional"/);
-  assert.match(source, /data-pole-shortcut="institutions_gouvernance"/);
+  assert.match(source, /href="\/academy" data-space-id="academy"/);
+  assert.ok(source.includes('data-editorial-route="/maroc-en-chiffres/regions"'));
+  assert.ok(source.includes('data-editorial-route="/veille/gouvernance"'));
 });
 
 test("homepage keeps the full research index out of the landing view and no longer renders recruitment notices", () => {
@@ -63,6 +68,7 @@ test("dedicated spaces have clean URLs and browser history navigation", () => {
   assert.ok(source.includes('chiffres: "/maroc-en-chiffres"'));
   assert.ok(source.includes('science: "/etudes-recherche"'));
   assert.ok(source.includes('bibliotheque: "/bibliotheque"'));
+  assert.ok(source.includes('academy: "/academy"'));
   assert.match(source, /window\.history\.pushState/);
   assert.match(source, /window\.addEventListener\("popstate"/);
   assert.match(source, /function getSpaceFromLocation\(\)/);
@@ -78,10 +84,11 @@ test("national statistics expose transparent counts before indicator detail", ()
   assert.ok(source.includes("stats-overview"));
 });
 
-test("homepage provides direct access cards for the five non-home spaces", () => {
+test("homepage provides direct access cards for the five non-home spaces plus Academy", () => {
   assert.ok(source.includes("home-space-grid"));
   assert.ok(source.includes('spaces.filter((sp) => !["all", "contribuer"].includes(sp.id))'));
   assert.ok(source.includes('data-space-id="chiffres"'));
+  assert.ok(source.includes('{id:"academy",label:isAr ? "أكاديمية KITN" : "KITN Academy"}'));
 });
 
 test("homepage hero actions lead to useful KITN spaces rather than dead anchors", () => {
@@ -95,7 +102,8 @@ test("legacy dashboard sections are no longer displayed on the homepage", () => 
 });
 
 test("each dedicated space updates the browser document title", () => {
-  assert.ok(source.includes("document.title = activeArticleItem"));
+  assert.ok(source.includes("document.title = isNotFoundPage"));
+  assert.match(source, /activeArticleItem\.titre_original \|\| "Publication"/);
   assert.ok(source.includes('${activeSpaceObj.label} | KITN'));
 });
 
@@ -157,6 +165,13 @@ test("regional HCP dashboard ranks only available regional observations for the 
   assert.ok(source.includes('row.geographyCode !== "MAR"'));
   assert.ok(source.includes("latestRanking"));
   assert.ok(source.includes("model.latestPeriod"));
+});
+
+test("Academy is a dedicated public space and pedagogical resources are routed there", () => {
+  assert.match(source, /if \(t === "ressource_pedagogique"\) return "academy";/);
+  assert.match(source, /function renderAcademyDirectory\(\)/);
+  assert.match(source, /activeSpace === "academy" \? renderSectionSafely\("academy", renderAcademyDirectory\)/);
+  assert.match(source, /academy: "\/academy"/);
 });
 
 test("monitoring space exposes thematic entry points with grounded indexed counts", () => {
@@ -258,7 +273,7 @@ test("mobile top-level category buttons navigate immediately and submenus have s
     assert.ok(source.includes(`aria-controls="nav-submenu-${id}"`));
   }
   const handler = source.slice(source.indexOf('document.addEventListener("click", (event) => {'), source.indexOf('render();\n// Legacy Academy'));
-  assert.match(handler, /event\.target\?\.closest\?\.\("\[data-space-id\], \[data-jump-space\]"\)/);
+  assert.ok(handler.includes('event.target?.closest?.("[data-space-id], [data-jump-space], [data-dossier-route]")'));
   assert.match(handler, /activeSpace = jumpTarget\?\.space \|\| btn\.getAttribute\("data-space-id"\)/);
   assert.ok(!handler.includes("mobileSubmenu"));
   assert.ok(!handler.includes("window.matchMedia"));
@@ -593,7 +608,7 @@ test("article shortcut handlers validate targets and commit URLs only after rend
 test("brand, back-to-portal and homepage jump cards share the guarded navigation path", () => {
   assert.match(source, /id="brand-home" data-space-id="all"/);
   assert.match(source, /id="back-portal-top" data-space-id="all"/);
-  assert.match(source, /closest\?\.\("\[data-space-id\], \[data-jump-space\]"\)/);
+  assert.ok(source.includes('closest?.("[data-space-id], [data-jump-space], [data-dossier-route]")'));
   assert.match(source, /getSpaceNavigationTarget\(btn\.getAttribute\("data-jump-space"\), SPACE_PATHS\)/);
   assert.match(source, /jumpTarget\?\.path \|\| SPACE_PATHS\[activeSpace\]/);
   assert.doesNotMatch(source, /querySelectorAll\("\[data-jump-space\]"\)/);
@@ -603,7 +618,7 @@ test("brand, back-to-portal and homepage jump cards share the guarded navigation
 
 test("space navigation is delegated and renders before committing the URL", () => {
   const handler = source.slice(source.indexOf('document.addEventListener("click", (event) => {'), source.indexOf('render();\n// Legacy Academy'));
-  assert.match(handler, /event\.target\?\.closest\?\.\("\[data-space-id\], \[data-jump-space\]"\)/);
+  assert.ok(handler.includes('event.target?.closest?.("[data-space-id], [data-jump-space], [data-dossier-route]")'));
   assert.match(handler, /event\.preventDefault\(\)/);
   assert.match(handler, /event\.metaKey \|\| event\.ctrlKey \|\| event\.shiftKey \|\| event\.altKey/);
   assert.match(handler, /activeSpace = jumpTarget\?\.space \|\| btn\.getAttribute\("data-space-id"\)/);
@@ -736,24 +751,24 @@ test("public render failures never expose internal diagnostics", () => {
 test("production Vite public directory contains canonical SEO files and legacy redirects", () => {
   assert.ok(productionRedirectsSource.includes("/concours-opportunites /veille 301"));
   assert.ok(productionRedirectsSource.includes("/concours-opportunites/ /veille 301"));
-  assert.ok(productionRedirectsSource.includes("/academy /bibliotheque 301"));
-  assert.ok(productionRedirectsSource.includes("/academy/ /bibliotheque 301"));
+  assert.equal(productionRedirectsSource.includes("/academy /bibliotheque 301"), false);
+  assert.equal(productionRedirectsSource.includes("/academy/ /bibliotheque 301"), false);
   assert.ok(productionRedirectsSource.includes("/ar /?lang=ar 302"));
   assert.ok(productionRedirectsSource.includes("/ar/ /?lang=ar 302"));
   assert.ok(robotsSource.includes("User-agent: *"));
   assert.ok(robotsSource.includes("Sitemap: https://kitn.pages.dev/sitemap.xml"));
-  for (const path of ["/", "/veille", "/etudes-recherche", "/maroc-en-chiffres", "/bibliotheque"]) {
+  for (const path of ["/", "/veille", "/etudes-recherche", "/maroc-en-chiffres", "/bibliotheque", "/academy"]) {
     assert.ok(sitemapSource.includes("https://kitn.pages.dev" + path), path);
   }
-  for (const legacyPath of ["concours-opportunites", "/academy", "/ar"]) {
-    assert.equal(sitemapSource.includes(legacyPath), false);
-  }
+  assert.equal(sitemapSource.includes("<loc>https://kitn.pages.dev/concours-opportunites</loc>"), false);
+  assert.equal(sitemapSource.includes("<loc>https://kitn.pages.dev/ar</loc>"), false);
+  assert.equal(sitemapSource.includes("<loc>https://kitn.pages.dev/ar/</loc>"), false);
 });
 
 test("production pages expose canonical SEO metadata and baseline security headers", () => {
   assert.match(htmlShell, /<link rel="canonical" href="https:\/\/kitn\.pages\.dev\/"\s*\/>/);
   assert.match(source, /canonical\.href = new URL\(window\.location\.pathname, window\.location\.origin\)\.href/);
-  assert.match(source, /description\.content = descriptions\[activeSpace\] \|\| descriptions\.all/);
+  assert.ok(source.includes("description.content = isNotFoundPage"));
   for (const header of [
     "Content-Security-Policy: default-src",
     "frame-ancestors 'none'",
@@ -802,4 +817,138 @@ test("homepage document counters reconcile with the publicly visible catalogue",
 
 test("public content controls omit internal confidence and raw JSON export tools", () => {
   assert.doesNotMatch(source, /id="conf-select"|id="export-json"|Toutes confiances|Toutes les confiances/);
+});
+
+
+test("editorial sub-rubrics have stable shareable URLs and resolve to their parent spaces", () => {
+  assert.match(source, /const EDITORIAL_SUBROUTES = \{/);
+  assert.match(source, /"\/maroc-en-chiffres\/regions": \{ space: "chiffres", view: "regional" \}/);
+  assert.match(source, /"\/maroc-en-chiffres\/economie-finances": \{ space: "chiffres", category: "economie_finances_publiques" \}/);
+  assert.match(source, /"\/veille\/gouvernance": \{ space: "veille", pole: "institutions_gouvernance" \}/);
+  assert.match(source, /"\/veille\/securite-affaires-interieures": \{ space: "veille", pole: "securite_affaires_interieures" \}/);
+  assert.match(source, /"\/etudes-recherche\/recherche-scientifique": \{ space: "science", pole: "recherche_scientifique" \}/);
+  assert.match(source, /function applyEditorialSubroute\(pathname\)/);
+  assert.match(source, /if \(EDITORIAL_SUBROUTES\[pathname\]\) return EDITORIAL_SUBROUTES\[pathname\]\.space/);
+});
+
+test("navigation exposes real links for implemented editorial sub-rubrics", () => {
+  for (const route of [
+    "/maroc-en-chiffres/regions",
+    "/maroc-en-chiffres/economie-finances",
+    "/veille/gouvernance",
+    "/veille/securite-affaires-interieures",
+    "/etudes-recherche/recherche-scientifique"
+  ]) {
+    assert.ok(source.includes('href="' + route + '"'));
+    assert.ok(source.includes('data-editorial-route="' + route + '"'));
+  }
+  assert.match(styles, /\.nav-dropdown a/);
+});
+
+
+test("thematic dossiers are reachable from the main navigation and homepage", () => {
+  assert.ok(source.includes("href=\"/dossiers\" data-dossier-route=\"/dossiers\""));
+  assert.match(source, /observatory-dossiers/);
+  assert.match(source, /renderDossierHomeCards\(\)/);
+  assert.match(source, /data-dossier-route/);
+  assert.match(source, /getDossierIdFromLocation/);
+  assert.match(source, /activeDossierId = getDossierIdFromLocation\(\)/);
+  assert.match(source, /renderDossierView\(buildDossierViewContext\(\)\)/);
+});
+
+test("dossier pages preserve source links and link statistical indicators to their source space", () => {
+  assert.ok(dossierViewSource.includes("href=\"' + url"));
+  assert.match(dossierViewSource, /data-stat-search-code=/);
+  assert.match(dossierViewSource, /data-editorial-route="\/maroc-en-chiffres\/regions"/);
+  assert.match(source, /matchDossiersQuery\(searchQuery\)/);
+  assert.match(source, /dossierResultsHtml \+ documentResultsHtml/);
+});
+
+test("all public dossier routes are included in the sitemap", () => {
+  for (const route of [
+    "/dossiers",
+    "/dossiers/marche-du-travail",
+    "/dossiers/finances-publiques",
+    "/dossiers/regionalisation-avancee",
+    "/dossiers/gouvernance-territoriale",
+    "/dossiers/securite-prevention"
+  ]) {
+    assert.ok(sitemapSource.includes("https://kitn.pages.dev" + route));
+  }
+  assert.match(dossierSource, /regionalisation-avancee/);
+  assert.match(dossierSource, /finances-publiques/);
+});
+
+
+test("dossier page styling supports desktop, mobile and RTL reading", () => {
+  assert.match(styles, /\.dossier-hero/);
+  assert.match(styles, /@media \(max-width: 620px\)/);
+  assert.match(styles, /html\[dir="rtl"\] \.dossier-reading/);
+  assert.match(dossierViewSource, /dossier\.synthesis\[ctx\.lang\]/);
+  assert.match(dossierViewSource, /dossier\.question\[ctx\.lang\]/);
+});
+
+
+test("all implemented statistics, monitoring, research and library subpages are shareable", () => {
+  const routes = [
+    "/maroc-en-chiffres/indicateurs-nationaux",
+    "/maroc-en-chiffres/developpement-humain",
+    "/veille/actualites-institutions",
+    "/veille/relations-internationales",
+    "/etudes-recherche/auteurs",
+    "/etudes-recherche/disciplines",
+    "/bibliotheque/rapports",
+    "/bibliotheque/documents-institutionnels",
+    "/bibliotheque/archives"
+  ];
+  for (const route of routes) {
+    assert.ok(source.includes('href="' + route + '"'), route);
+    assert.ok(source.includes('data-editorial-route="' + route + '"'), route);
+    assert.ok(sitemapSource.includes("https://kitn.pages.dev" + route), route);
+  }
+  assert.match(source, /selectedTypeFilter = route\?\.type \|\| ""/);
+  assert.match(source, /sortOrder = route\?\.sortOrder \|\| "newest"/);
+});
+
+test("author and research-domain directories are built from indexed publications", () => {
+  assert.match(source, /function renderScienceDirectory\(directory\)/);
+  assert.match(source, /data-author-filter=/);
+  assert.match(source, /data-discipline-filter=/);
+  assert.match(source, /scienceAuthorFilter = btn\.getAttribute\("data-author-filter"\)/);
+  assert.match(source, /scienceDisciplineFilter = btn\.getAttribute\("data-discipline-filter"\)/);
+  assert.match(styles, /\.science-directory-grid/);
+  assert.match(styles, /@media \(max-width: 520px\)[\s\S]*?\.science-directory-grid/);
+});
+
+test("library has an accessible submenu with dedicated report and archive links", () => {
+  assert.match(source, /data-submenu-toggle="bibliotheque"/);
+  assert.match(source, /aria-controls="nav-submenu-bibliotheque"/);
+  assert.match(source, /href="\/bibliotheque\/rapports"/);
+  assert.match(source, /href="\/bibliotheque\/documents-institutionnels"/);
+  assert.match(source, /href="\/bibliotheque\/archives"/);
+});
+
+test("library archive subroute filters archived validation records instead of sorting the whole library", () => {
+  assert.match(source, /"\/bibliotheque\/archives": \{ space: "bibliotheque", validationStatus: "archive", sortOrder: "oldest" \}/);
+  assert.match(source, /let selectedValidationStatusFilter = ""/);
+  assert.match(source, /selectedValidationStatusFilter = route\?\.validationStatus \|\| ""/);
+  assert.match(source, /if \(selectedValidationStatusFilter && item\.statut_validation !== selectedValidationStatusFilter\) return false/);
+  assert.match(source, /selectedValidationStatusFilter !== "archive" && !matchesSpace\(item, activeSpace\)/);
+  assert.match(source, /selectedTypeFilter, selectedValidationStatusFilter, selectedDocLangFilter/);
+});
+
+test("archive filtering resets when leaving the dedicated archive route", () => {
+  assert.match(source, /selectedValidationStatusFilter = route\?\.validationStatus \|\| ""/);
+  assert.match(source, /selectedValidationStatusFilter = ""/);
+});
+
+test("unknown public routes render a bilingual 404 instead of the homepage", () => {
+  assert.match(source, /const isKnownPublicRoute = Object\.values\(SPACE_PATHS\)\.includes\(normalizedCurrentPath\)/);
+  assert.match(source, /const isNotFoundPage = !isKnownPublicRoute/);
+  assert.match(source, /Cette page n’existe pas\./);
+  assert.match(source, /هذه الصفحة غير موجودة/);
+  assert.match(source, /!isNotFoundPage && !isDedicatedSpace && !isDossierPage/);
+  assert.match(source, /!isNotFoundPage && isDedicatedSpace && !isDossierPage/);
+  assert.match(source, /is-not-found-view/);
+  assert.match(styles, /\.not-found-page/);
 });

@@ -10,6 +10,8 @@ import { getLibraryQualitySummary } from "./library-quality.js";
 import { findRelatedKnowledgeItems } from "./knowledge-connections.js";
 import { buildStatisticsNavigationUrl, getSpaceNavigationTarget, getStatisticsNavigationState, getThemePoleFilterState } from "./navigation.js";
 import { getFavoriteStorageKey, hasFavorite, normalizeFavoriteEntries, removeFavorite } from "./favorites.js";
+import { DOSSIERS, findDossierByPath, findDossierById, getDossierMatches, getDossierIndicatorMatches, getDossierRegionalMatches, matchDossiersQuery } from "./dossiers.js";
+import { renderDossierPage as renderDossierView } from "./dossier-view.js";
 
 const FAVORITES_KEY = "kitn_favorites_v1";
 const LEGACY_FAVORITES_KEY = "kitn_favorites";
@@ -34,14 +36,16 @@ const SPACES = {
     { id: "veille", label: "Actualité & veille" },
     { id: "science", label: "Études & recherche" },
     { id: "chiffres", label: "Maroc en chiffres" },
-    { id: "bibliotheque", label: "Bibliothèque" }
+    { id: "bibliotheque", label: "Bibliothèque" },
+    { id: "academy", label: "KITN Academy" }
   ],
   ar: [
     { id: "all", label: "الرئيسية" },
     { id: "veille", label: "الأخبار والرصد" },
     { id: "science", label: "الدراسات والبحث" },
     { id: "chiffres", label: "المغرب بالأرقام" },
-    { id: "bibliotheque", label: "المكتبة الوثائقية" }
+    { id: "bibliotheque", label: "المكتبة الوثائقية" },
+    { id: "academy", label: "أكاديمية KITN" }
   ]
 };
 
@@ -51,12 +55,14 @@ const SPACE_DESCRIPTIONS = {
     veille: "Suivre les actualités et les institutions, repérer les évolutions importantes et contrôler la fraîcheur des sources.",
     science: "Retrouver des publications, consulter leurs résumés et DOI, puis explorer les travaux par thème et discipline.",
     bibliotheque: "Consulter rapports, études et documents de référence avec des repères sur leur date, leur source et leur qualité.",
+    academy: "Retrouver les ressources pédagogiques, fiches de révision et supports de préparation proposés par KITN Academy.",
   },
   ar: {
     chiffres: "استكشاف المؤشرات الوطنية وتتبع تطورها ومقارنة الجهات انطلاقاً من بيانات موثقة.",
     veille: "متابعة الأخبار والمؤسسات ورصد التحولات المهمة والتحقق من حداثة المصادر.",
     science: "البحث عن المنشورات العلمية وقراءة ملخصاتها ومعرفات DOI واستكشاف الدراسات حسب الموضوع والتخصص.",
     bibliotheque: "الاطلاع على التقارير والدراسات والوثائق المرجعية مع معلومات عن التاريخ والمصدر والجودة.",
+    academy: "اكتشاف الموارد التعليمية وملخصات المراجعة ومواد الاستعداد التي تقدمها أكاديمية KITN.",
   }
 };
 const THEMES = {
@@ -472,10 +478,10 @@ function getItemKey(item) {
 }
 
 function resolveItemSpace(item) {
-  if (item?.espace) return String(item.espace);
   const t = String(item?.type_document || "").toLowerCase();
   const p = String(item?.pole || "").toLowerCase();
-  if (t === "ressource_pedagogique") return "bibliotheque";
+  if (t === "ressource_pedagogique") return "academy";
+  if (item?.espace) return String(item.espace);
   if (t === "publication_scientifique" || p === "recherche_scientifique") return "science";
   if (t === "statistique") return "chiffres";
   if (["rapport", "rapport_institutionnel", "document_juridique"].includes(t)) return "bibliotheque";
@@ -508,6 +514,7 @@ let selectedPolesFilter = null;
 let activePoleLabel = "";
 let selectedSinglePoleFilter = "";
 let selectedTypeFilter = "";
+let selectedValidationStatusFilter = "";
 let selectedDocLangFilter = "";
 let dateFromFilter = "";
 let dateToFilter = "";
@@ -535,6 +542,7 @@ let statusOverrides = {};
 let activeModalItem = null;
 let modalReturnFocus = null;
 let activeArticleId = null;
+let activeDossierId = null;
 let remoteItems = [];
 let indexItems = [];
 let indexLoading = true;
@@ -685,6 +693,7 @@ function resetAllFilters() {
   activePoleLabel = "";
   selectedSinglePoleFilter = "";
   selectedTypeFilter = "";
+  selectedValidationStatusFilter = "";
   selectedDocLangFilter = "";
   dateFromFilter = "";
   dateToFilter = "";
@@ -703,7 +712,8 @@ function getFilteredItems() {
   const authorQuery = scienceAuthorFilter.trim();
   const disciplineQuery = scienceDisciplineFilter.trim();
   const list = indexItems.filter((item) => {
-    if (!matchesSpace(item, activeSpace)) return false;
+    if (selectedValidationStatusFilter !== "archive" && !matchesSpace(item, activeSpace)) return false;
+    if (selectedValidationStatusFilter && item.statut_validation !== selectedValidationStatusFilter) return false;
     if (activeSpace === "science") {
       const authorsForFilter = Array.isArray(item.auteurs) ? item.auteurs.join(" ") : "";
       const disciplineText = [
@@ -1124,6 +1134,7 @@ function renderGlobalSearchOverview() {
     {id:"veille",label:isAr ? "الرصد" : "Veille"},
     {id:"science",label:isAr ? "الدراسات والبحث" : "Études & recherche"},
     {id:"bibliotheque",label:isAr ? "المكتبة" : "Bibliothèque"},
+    {id:"academy",label:isAr ? "أكاديمية KITN" : "KITN Academy"},
   ];
   const visible = indexItems.filter((item) => !isFutureDate(item));
   const countLabel = (count) => indexLoading
@@ -1188,6 +1199,82 @@ function renderWatchDashboard() {
     '<div class="watch-topic-grid">' + cards + '</div>' +
     '<p class="watch-footnote">' + (isAr ? "الأعداد تمثل المواد المفهرسة المتاحة حالياً في KITN، وليست قياساً شاملاً لكل الأخبار المنشورة." : "Les volumes correspondent aux notices actuellement indexées dans KITN ; ils ne représentent pas un recensement exhaustif de toute l’actualité.") + '</p>' +
     '</section>';
+}
+
+function renderScienceDirectory(directory) {
+  const isAr = lang === "ar";
+  const items = indexItems.filter((item) => matchesSpace(item, "science") && !isFutureDate(item));
+  if (directory === "authors") {
+    const authors = new Map();
+    items.forEach((item) => {
+      (Array.isArray(item.auteurs) ? item.auteurs : []).forEach((rawName) => {
+        const name = String(rawName || "").trim();
+        if (!name) return;
+        const key = name.toLocaleLowerCase();
+        const entry = authors.get(key) || { name, count: 0 };
+        entry.count += 1;
+        authors.set(key, entry);
+      });
+    });
+    const sorted = [...authors.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name)).slice(0, 30);
+    return '<section class="science-directory"><div class="science-directory-heading"><span class="mini-label">' +
+      (isAr ? "دليل الباحثين والمؤلفين" : "RÉPERTOIRE DES AUTEURS") + '</span><h2>' +
+      (isAr ? "الباحثون في فهرس KITN" : "Auteurs et chercheurs indexés") + '</h2><p>' +
+      (isAr ? "أسماء مستخرجة من منشورات البحث المفهرسة. اختر اسماً لتصفية المنشورات المرتبطة به." : "Noms extraits des publications scientifiques indexées. Sélectionnez un auteur pour afficher ses travaux dans KITN.") +
+      '</p></div><div class="science-directory-grid">' + sorted.map((author) =>
+        '<button type="button" data-author-filter="' + escapeHtml(author.name) + '"><strong>' + escapeHtml(author.name) + '</strong><span>' +
+        author.count.toLocaleString(isAr ? "ar-MA" : "fr-MA") + ' ' + (isAr ? "منشور" : "publication(s)") + ' ↗</span></button>'
+      ).join("") + '</div><p class="science-directory-note">' +
+      (isAr ? "يعرض هذا الدليل أول 30 اسماً حسب عدد المنشورات المتاحة، وليس سجلاً كاملاً لكل الباحثين." : "Ce répertoire présente les 30 auteurs les plus représentés dans l’index actuel ; il ne constitue pas un annuaire exhaustif de la recherche marocaine.") +
+      '</p></section>';
+  }
+  const disciplines = new Map();
+  items.forEach((item) => {
+    const pole = item.pole || "non_classe";
+    disciplines.set(pole, (disciplines.get(pole) || 0) + 1);
+  });
+  const sorted = [...disciplines.entries()].sort((a, b) => b[1] - a[1]);
+  return '<section class="science-directory"><div class="science-directory-heading"><span class="mini-label">' +
+    (isAr ? "البحث حسب المجال" : "EXPLORER PAR DOMAINE") + '</span><h2>' +
+    (isAr ? "مجالات البحث المفهرسة" : "Les domaines de recherche") + '</h2><p>' +
+    (isAr ? "توزيع المنشورات حسب محاور التصنيف الحالية. اختر محوراً لتصفية قائمة الأبحاث." : "Répartition des publications selon les pôles de classification actuels. Choisissez un domaine pour filtrer les travaux.") +
+    '</p></div><div class="science-directory-grid">' + sorted.map(([pole, count]) =>
+      '<button type="button" data-discipline-filter="' + escapeHtml(pole) + '"><strong>' + escapeHtml(formatPole(pole)) + '</strong><span>' +
+      count.toLocaleString(isAr ? "ar-MA" : "fr-MA") + ' ' + (isAr ? "منشور" : "publication(s)") + ' ↗</span></button>'
+    ).join("") + '</div></section>';
+}
+
+function renderAcademyDirectory() {
+  const isAr = lang === "ar";
+  const resources = indexItems
+    .filter((item) => matchesSpace(item, "academy") && !isFutureDate(item))
+    .sort((a, b) => String(b.date_publication || "").localeCompare(String(a.date_publication || "")));
+  const withAbstract = resources.filter((item) => String(item.resume_fr || item.resume || "").trim()).length;
+  const types = new Map();
+  resources.forEach((item) => {
+    const type = item.type_document || "ressource_pedagogique";
+    types.set(type, (types.get(type) || 0) + 1);
+  });
+  const typeMarkup = [...types.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .map(([type, count]) => '<span class="library-type-chip">' + escapeHtml(formatDocType(type) || (isAr ? "مورد تعليمي" : "Ressource pédagogique")) + '<strong>' + count + '</strong></span>')
+    .join("");
+  const recentMarkup = resources.slice(0, 6).map((item) =>
+    '<button type="button" class="library-recent-item" data-open-home-item="' + escapeHtml(getItemKey(item)) + '">' +
+    '<span>' + escapeHtml(item.date_publication || (isAr ? "التاريخ غير محدد" : "Date non renseignée")) + ' · ' + escapeHtml(item.source_nom || "") + '</span>' +
+    '<strong>' + escapeHtml(item.titre_original || (isAr ? "مورد تعليمي" : "Ressource pédagogique")) + '</strong>' +
+    '<small>' + escapeHtml(String(item.resume_fr || item.resume || "").slice(0, 190)) + '</small></button>'
+  ).join("");
+  return '<section class="academy-directory">' +
+    '<div class="academy-card"><div><span class="mini-label">' + (isAr ? "التعلم والاستعداد" : "APPRENDRE · RÉVISER · PROGRESSER") + '</span>' +
+    '<h2>' + (isAr ? "المعرفة المنظمة لخدمة أهدافك" : "Des ressources pour apprendre et se préparer") + '</h2>' +
+    '<p>' + (isAr ? "فضاء تعليمي مستقل يجمع الموارد التربوية والملخصات والوثائق المفيدة للمراجعة والاستعداد للمباريات. تُعرض المواد المتاحة في الفهرس دون اختلاق محتوى غير موجود." : "Un espace pédagogique indépendant qui rassemble les ressources éducatives, supports de révision et documents utiles à la préparation. Seuls les contenus réellement présents dans l’index sont affichés.") + '</p></div>' +
+    '<div class="academy-metrics"><div><strong>' + resources.length.toLocaleString(isAr ? "ar-MA" : "fr-MA") + '</strong><span>' + (isAr ? "مورد متاح" : "ressources disponibles") + '</span></div>' +
+    '<div><strong>' + withAbstract.toLocaleString(isAr ? "ar-MA" : "fr-MA") + '</strong><span>' + (isAr ? "ملخص متاح" : "résumés disponibles") + '</span></div></div></div>' +
+    (typeMarkup ? '<div class="academy-learning-block"><h3>' + (isAr ? "حسب نوع المورد" : "Explorer par type de ressource") + '</h3><div class="theme-tags">' + typeMarkup + '</div></div>' : "") +
+    '<div class="library-recent-list"><div class="section-head"><h3>' + (isAr ? "الموارد المتاحة" : "Ressources disponibles") + '</h3><p>' + (isAr ? "المحتويات المستخرجة من الفهرس الوثائقي الحالي." : "Contenus issus de l’index documentaire actuel.") + '</p></div>' +
+    (recentMarkup || '<p class="empty-results">' + (isAr ? "لا توجد موارد تعليمية منشورة حالياً." : "Aucune ressource pédagogique publiée pour le moment.") + '</p>') +
+    '</div></section>';
 }
 
 function renderLibraryDirectory() {
@@ -1488,7 +1575,7 @@ function renderResults() {
 
   const filterKey = JSON.stringify([
     activeSpace, searchQuery, selectedPolesFilter, selectedSinglePoleFilter,
-    selectedTypeFilter, selectedDocLangFilter,
+    selectedTypeFilter, selectedValidationStatusFilter, selectedDocLangFilter, scienceAuthorFilter, scienceDisciplineFilter,
     dateFromFilter, dateToFilter, sortOrder, futureDatesOnly, favoritesOnly,
     favoritesOnly ? favorites : []
   ]);
@@ -1501,6 +1588,7 @@ function renderResults() {
   resultsPage = pagination.page;
   const pageItems = pagination.items;
   const globalQuery = normalizeSearchText(searchQuery);
+  const dossierMatches = activeSpace === "all" && globalQuery ? matchDossiersQuery(searchQuery) : [];
   const allGlobalStatisticMatches = activeSpace === "all" && globalQuery
     ? (Array.isArray(statisticsData?.indicators) ? statisticsData.indicators : []).filter((indicator) => {
         const searchable = normalizeSearchText([indicator.label_fr, indicator.label_ar, getLocalizedStatisticField(indicator, "label", "ar"), indicator.description_fr, indicator.description_ar, getLocalizedStatisticField(indicator, "description", "ar"), indicator.source_name, indicator.unit_fr, indicator.unit_ar, getLocalizedStatisticField(indicator, "unit", "ar"), indicator.indicator_code].filter(Boolean).join(" "));
@@ -1509,7 +1597,7 @@ function renderResults() {
     : [];
   const globalStatisticWindow = getSearchResultWindow(allGlobalStatisticMatches, 12);
   const globalStatisticMatches = globalStatisticWindow.items;
-  const combinedCount = filtered.length + globalStatisticWindow.total;
+  const combinedCount = filtered.length + globalStatisticWindow.total + dossierMatches.length;
   const suffix = lang === "ar" ? " نتيجة" : combinedCount > 1 ? " résultats" : " résultat";
   countBadge.textContent = `${combinedCount}${suffix}`;
 
@@ -1531,7 +1619,7 @@ function renderResults() {
     }
   }
 
-  if (!filtered.length && !globalStatisticMatches.length) {
+  if (!filtered.length && !globalStatisticMatches.length && !dossierMatches.length) {
     container.innerHTML = `<p class="empty-results">${escapeHtml(COPY[lang].noResults)}</p>`;
     return;
   }
@@ -1545,7 +1633,7 @@ function renderResults() {
         : (lang === "ar" ? "مؤلف غير مذكور" : "Auteur non renseigné");
       const venueText = item.revue_ou_institution || item.source_nom || "";
       const metaLeft = escapeHtml(item.date_publication || "");
-      const spaceLabels = { chiffres: lang === "ar" ? "المغرب بالأرقام" : "Maroc en chiffres", veille: lang === "ar" ? "الرصد" : "Veille", science: lang === "ar" ? "الدراسات والبحث" : "Études & recherche", bibliotheque: lang === "ar" ? "المكتبة" : "Bibliothèque" };
+      const spaceLabels = { chiffres: lang === "ar" ? "المغرب بالأرقام" : "Maroc en chiffres", veille: lang === "ar" ? "الرصد" : "Veille", science: lang === "ar" ? "الدراسات والبحث" : "Études & recherche", bibliotheque: lang === "ar" ? "المكتبة" : "Bibliothèque", academy: lang === "ar" ? "أكاديمية KITN" : "KITN Academy" };
       const itemSpaceLabel = spaceLabels[resolveItemSpace(item)] || "";
       const metaRight = escapeHtml(activeSpace === "all" ? itemSpaceLabel + " · " + (formatDocType(item.type_document) || formatPole(item.pole) || "") : (formatDocType(item.type_document) || formatPole(item.pole) || ""));
       const statusFlag = st === "archive"
@@ -1604,6 +1692,10 @@ function renderResults() {
         return `<button type="button" class="global-stat-result" data-space-id="chiffres" data-stat-search-code="${escapeHtml(indicator.indicator_code || "")}"><span class="global-stat-result-type">${lang === "ar" ? "مؤشر إحصائي" : "Indicateur statistique"} · ${escapeHtml(indicator.indicator_code || "")}</span><strong>${escapeHtml(label)}</strong>${description ? `<span>${escapeHtml(description)}</span>` : ""}<small>${escapeHtml(indicator.source_name || "")}${latest ? " · " + escapeHtml(latest) : ""}</small></button>`;
       }).join("")}</section>`
     : "";
+  const dossierResultsHtml = dossierMatches.length
+    ? '<section class="global-dossier-results"><div class="global-stat-results-heading"><span class="mini-label">' + (lang === "ar" ? "ملفات موضوعاتية" : "DOSSIERS THÉMATIQUES") + '</span><strong>' + (lang === "ar" ? "استكشف القضايا المترابطة" : "Explorer les enjeux reliés") + '</strong></div><div class="global-dossier-results-grid">' +
+      dossierMatches.map((dossier) => '<a href="' + dossier.path + '" data-dossier-route="' + dossier.path + '"><strong>' + escapeHtml(dossier.title[lang] || dossier.title.fr) + '</strong><span>' + escapeHtml(dossier.deck[lang] || dossier.deck.fr) + '</span><em>' + (lang === "ar" ? "فتح الملف" : "Ouvrir le dossier") + ' ↗</em></a>').join("") + '</div></section>'
+    : "";
   const paginationHtml = pagination.pageCount > 1
     ? `<nav class="results-pagination" aria-label="${lang === "ar" ? "التنقل بين صفحات النتائج" : "Pagination des résultats"}">
         <button type="button" class="link-btn" data-results-page="${pagination.page - 1}" ${pagination.page <= 1 ? "disabled" : ""}>${lang === "ar" ? "السابق" : "Précédent"}</button>
@@ -1611,7 +1703,7 @@ function renderResults() {
         <button type="button" class="link-btn" data-results-page="${pagination.page + 1}" ${pagination.page >= pagination.pageCount ? "disabled" : ""}>${lang === "ar" ? "التالي" : "Suivant"}</button>
       </nav>`
     : "";
-  container.innerHTML = documentResultsHtml + statisticResultsHtml + paginationHtml;
+  container.innerHTML = dossierResultsHtml + documentResultsHtml + statisticResultsHtml + paginationHtml;
 
   container.querySelectorAll("[data-results-page]").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -1756,11 +1848,30 @@ function render() {
   const activeTheme = themes[selectedThemeIndex] || themes[0];
   const activeSpaceObj = spaces.find((s) => s.id === activeSpace) || spaces[0];
   const activeArticleItem = activeArticleId ? indexItems.find((item) => getItemKey(item) === activeArticleId) || null : null;
-  document.title = activeArticleItem
+  const activeDossier = activeDossierId && activeDossierId !== "index" ? findDossierById(activeDossierId) : null;
+  const isDossierPage = Boolean(activeDossierId);
+  const normalizedCurrentPath = window.location.pathname.replace(/\/+$/, "") || "/";
+  const currentEditorialSubroute = EDITORIAL_SUBROUTES[normalizedCurrentPath];
+  const scienceDirectoryView = currentEditorialSubroute?.directory || "";
+  const isKnownPublicRoute = Object.values(SPACE_PATHS).includes(normalizedCurrentPath)
+    || Object.prototype.hasOwnProperty.call(EDITORIAL_SUBROUTES, normalizedCurrentPath)
+    || normalizedCurrentPath === "/dossiers"
+    || DOSSIERS.some((dossier) => dossier.path === normalizedCurrentPath)
+    || Boolean(activeArticleItem);
+  const isNotFoundPage = !isKnownPublicRoute;
+  if (isDossierPage && !statisticsLoaded && !statisticsLoading) initStatistics({ renderOnStart: false });
+  if (isDossierPage && activeDossier?.regionalCodes?.length && !regionalStatisticsLoaded && !regionalStatisticsLoading) initRegionalStatistics();
+  document.title = isNotFoundPage
+    ? (lang === "ar" ? "الصفحة غير موجودة | KITN" : "Page introuvable | KITN")
+    : activeArticleItem
     ? `${activeArticleItem.titre_original || "Publication"} | KITN`
-    : activeSpace === "all"
-      ? "KITN — De l'information à la maîtrise"
-      : `${activeSpaceObj.label} | KITN`;
+    : activeDossier
+      ? `${activeDossier.title[lang] || activeDossier.title.fr} | KITN`
+      : activeDossierId === "index"
+        ? (lang === "ar" ? "الملفات الموضوعاتية | KITN" : "Dossiers thématiques | KITN")
+        : activeSpace === "all"
+          ? "KITN — De l'information à la maîtrise"
+          : `${activeSpaceObj.label} | KITN`;
   const canonical = document.querySelector('link[rel="canonical"]');
   if (canonical) canonical.href = new URL(window.location.pathname, window.location.origin).href;
   const description = document.querySelector('meta[name="description"]');
@@ -1770,9 +1881,12 @@ function render() {
       chiffres: "Explorer les indicateurs économiques et sociaux du Maroc, leurs évolutions et les comparaisons régionales documentées.",
       veille: "Suivre les actualités, les institutions et les transformations du Maroc à travers une veille documentaire sourcée.",
       science: "Consulter les publications scientifiques, leurs résumés français, auteurs, références et DOI sur le Maroc.",
-      bibliotheque: "Retrouver les rapports, études et documents institutionnels de référence consacrés au Maroc."
+      bibliotheque: "Retrouver les rapports, études et documents institutionnels de référence consacrés au Maroc.",
+      academy: "Découvrir les ressources pédagogiques, fiches de révision et supports de préparation de KITN Academy."
     };
-    description.content = descriptions[activeSpace] || descriptions.all;
+    description.content = isNotFoundPage
+      ? (lang === "ar" ? "الصفحة المطلوبة غير متاحة." : "La page demandée est introuvable.")
+      : activeDossier ? (activeDossier.deck[lang] || activeDossier.deck.fr) : (isDossierPage ? (lang === "ar" ? "ملفات موضوعاتية تربط البيانات والرصد والأبحاث والتقارير." : "Dossiers thématiques reliant données, veille, recherche et rapports.") : (descriptions[activeSpace] || descriptions.all));
   }
   const isDedicatedSpace = activeSpace !== "all";
   const allPoleKeys = Object.keys(POLE_LABELS[lang]);
@@ -1819,10 +1933,10 @@ function render() {
             <button type="button" class="nav-submenu-toggle" data-submenu-toggle="chiffres" aria-label="${lang === "ar" ? "فتح القائمة الفرعية" : "Ouvrir le sous-menu"}" aria-expanded="${mobileOpenSubmenu === "chiffres"}" aria-controls="nav-submenu-chiffres"><span aria-hidden="true">⌄</span></button>
           </div>
           <div class="nav-dropdown" id="nav-submenu-chiffres">
-            <button type="button" data-space-id="chiffres">${lang === "ar" ? "المؤشرات الوطنية" : "Indicateurs nationaux"}</button>
-            <button type="button" data-space-id="chiffres" data-stat-view-shortcut="regional">${lang === "ar" ? "المقارنة الجهوية" : "Comparaison régionale"}</button>
-            <button type="button" data-space-id="chiffres" data-stat-category-shortcut="economie_finances_publiques">${lang === "ar" ? "الاقتصاد والمالية" : "Économie & finances publiques"}</button>
-            <button type="button" data-space-id="chiffres" data-stat-category-shortcut="societe_developpement_humain">${lang === "ar" ? "المجتمع والتنمية" : "Société & développement humain"}</button>
+            <a href="/maroc-en-chiffres/indicateurs-nationaux" data-space-id="chiffres" data-editorial-route="/maroc-en-chiffres/indicateurs-nationaux">${lang === "ar" ? "المؤشرات الوطنية" : "Indicateurs nationaux"}</a>
+            <a href="/maroc-en-chiffres/regions" data-space-id="chiffres" data-editorial-route="/maroc-en-chiffres/regions">${lang === "ar" ? "المقارنة الجهوية" : "Comparaison régionale"}</a>
+            <a href="/maroc-en-chiffres/economie-finances" data-space-id="chiffres" data-editorial-route="/maroc-en-chiffres/economie-finances">${lang === "ar" ? "الاقتصاد والمالية" : "Économie & finances publiques"}</a>
+            <a href="/maroc-en-chiffres/developpement-humain" data-space-id="chiffres" data-editorial-route="/maroc-en-chiffres/developpement-humain">${lang === "ar" ? "المجتمع والتنمية" : "Société & développement humain"}</a>
           </div>
         </div>
         <div class="nav-group ${mobileOpenSubmenu === "veille" ? "is-open" : ""}">
@@ -1831,9 +1945,10 @@ function render() {
             <button type="button" class="nav-submenu-toggle" data-submenu-toggle="veille" aria-label="${lang === "ar" ? "فتح القائمة الفرعية" : "Ouvrir le sous-menu"}" aria-expanded="${mobileOpenSubmenu === "veille"}" aria-controls="nav-submenu-veille"><span aria-hidden="true">⌄</span></button>
           </div>
           <div class="nav-dropdown" id="nav-submenu-veille">
-            <button type="button" data-space-id="veille">${lang === "ar" ? "الأخبار والمؤسسات" : "Actualités & institutions"}</button>
-            <button type="button" data-space-id="veille" data-pole-shortcut="institutions_gouvernance">${lang === "ar" ? "المؤسسات والحكامة" : "Institutions & gouvernance"}</button>
-            <button type="button" data-space-id="veille" data-pole-shortcut="securite_affaires_interieures">${lang === "ar" ? "الأمن والشؤون الداخلية" : "Sécurité & affaires intérieures"}</button>
+            <a href="/veille/actualites-institutions" data-space-id="veille" data-editorial-route="/veille/actualites-institutions">${lang === "ar" ? "الأخبار والمؤسسات" : "Actualités & institutions"}</a>
+            <a href="/veille/gouvernance" data-space-id="veille" data-editorial-route="/veille/gouvernance">${lang === "ar" ? "المؤسسات والحكامة" : "Institutions & gouvernance"}</a>
+            <a href="/veille/securite-affaires-interieures" data-space-id="veille" data-editorial-route="/veille/securite-affaires-interieures">${lang === "ar" ? "الأمن والشؤون الداخلية" : "Sécurité & affaires intérieures"}</a>
+                      <a href="/veille/relations-internationales" data-space-id="veille" data-editorial-route="/veille/relations-internationales">${lang === "ar" ? "العلاقات الدولية" : "Relations internationales"}</a>
           </div>
         </div>
         <div class="nav-group ${mobileOpenSubmenu === "science" ? "is-open" : ""}">
@@ -1843,21 +1958,37 @@ function render() {
           </div>
           <div class="nav-dropdown" id="nav-submenu-science">
             <button type="button" data-space-id="science">${lang === "ar" ? "المنشورات العلمية" : "Publications scientifiques"}</button>
-            <button type="button" data-space-id="science" data-pole-shortcut="recherche_scientifique">${lang === "ar" ? "البحث العلمي" : "Recherche scientifique"}</button>
+            <a href="/etudes-recherche/recherche-scientifique" data-space-id="science" data-editorial-route="/etudes-recherche/recherche-scientifique">${lang === "ar" ? "البحث العلمي" : "Recherche scientifique"}</a>
+            <a href="/etudes-recherche/auteurs" data-space-id="science" data-editorial-route="/etudes-recherche/auteurs">${lang === "ar" ? "المؤلفون والباحثون" : "Auteurs & chercheurs"}</a>
+            <a href="/etudes-recherche/disciplines" data-space-id="science" data-editorial-route="/etudes-recherche/disciplines">${lang === "ar" ? "مجالات البحث" : "Domaines de recherche"}</a>
           </div>
         </div>
-        <a class="nav-link ${activeSpace === "bibliotheque" ? "is-active" : ""}" href="/bibliotheque" data-space-id="bibliotheque" ${activeSpace === "bibliotheque" ? 'aria-current="page"' : ""}>${lang === "ar" ? "المكتبة" : "Bibliothèque"}</a>
+        <div class="nav-group ${mobileOpenSubmenu === "bibliotheque" ? "is-open" : ""}">
+          <div class="nav-group-header">
+            <a class="nav-link nav-parent ${activeSpace === "bibliotheque" ? "is-active" : ""}" href="/bibliotheque" data-space-id="bibliotheque" ${activeSpace === "bibliotheque" ? 'aria-current="page"' : ""}>${lang === "ar" ? "المكتبة" : "Bibliothèque"}</a>
+            <button type="button" class="nav-submenu-toggle" data-submenu-toggle="bibliotheque" aria-label="${lang === "ar" ? "فتح القائمة الفرعية" : "Ouvrir le sous-menu"}" aria-expanded="${mobileOpenSubmenu === "bibliotheque"}" aria-controls="nav-submenu-bibliotheque"><span aria-hidden="true">⌄</span></button>
+          </div>
+          <div class="nav-dropdown" id="nav-submenu-bibliotheque">
+            <a href="/bibliotheque/rapports" data-space-id="bibliotheque" data-editorial-route="/bibliotheque/rapports">${lang === "ar" ? "التقارير" : "Rapports"}</a>
+            <a href="/bibliotheque/documents-institutionnels" data-space-id="bibliotheque" data-editorial-route="/bibliotheque/documents-institutionnels">${lang === "ar" ? "الوثائق المؤسساتية" : "Documents institutionnels"}</a>
+            <a href="/bibliotheque/archives" data-space-id="bibliotheque" data-editorial-route="/bibliotheque/archives">${lang === "ar" ? "الأرشيف" : "Archives"}</a>
+          </div>
+        </div>
+        <a class="nav-link ${activeSpace === "academy" ? "is-active" : ""}" href="/academy" data-space-id="academy" ${activeSpace === "academy" ? 'aria-current="page"' : ""}>${lang === "ar" ? "أكاديمية KITN" : "KITN Academy"}</a>
+        <a class="nav-link ${isDossierPage ? "is-active" : ""}" href="/dossiers" data-dossier-route="/dossiers" ${isDossierPage ? "aria-current=\"page\"" : ""}>${lang === "ar" ? "الملفات" : "Dossiers"}</a>
       </nav>
       <div class="topbar-actions">
-        ${isDedicatedSpace ? `<button type="button" class="lang" id="back-portal-top" data-space-id="all">${escapeHtml(c.backPortalBtn)}</button>` : ""}
+        ${isDedicatedSpace || isDossierPage ? `<button type="button" class="lang" id="back-portal-top" data-space-id="all">${escapeHtml(c.backPortalBtn)}</button>` : ""}
         <button type="button" class="menu-toggle" id="menu-toggle" aria-expanded="${mobileMenuOpen}" aria-controls="main-nav">${c.menuBtn}</button>
         <button type="button" class="lang" id="lang-toggle">${c.langBtn}</button>
       </div>
     </header>
 
     <main id="main-content" tabindex="-1">
-    ${activeArticleItem ? renderArticlePage(activeArticleItem) : ""}
-    ${!isDedicatedSpace ? `
+    ${isNotFoundPage ? `<section class="not-found-page"><span class="observatory-eyebrow">KITN / 404</span><h1>${lang === "ar" ? "هذه الصفحة غير موجودة" : "Cette page n’existe pas."}</h1><p>${lang === "ar" ? "قد يكون الرابط غير صحيح أو أن الصفحة لم تعد متاحة." : "Le lien est peut-être incorrect ou cette page n’est plus disponible."}</p><a class="btn primary" href="/" data-space-id="all">${lang === "ar" ? "العودة إلى الرئيسية" : "Retour à l’accueil"} ↗</a></section>` : ""}
+    ${!isNotFoundPage && activeArticleItem ? renderArticlePage(activeArticleItem) : ""}
+    ${!isNotFoundPage && isDossierPage && !activeArticleItem ? renderDossierView(buildDossierViewContext()) : ""}
+    ${!isNotFoundPage && !isDedicatedSpace && !isDossierPage ? `
       <section class="observatory-hero" aria-labelledby="home-title">
         <div class="observatory-hero-image" data-space-id="veille">
           <img data-fallback-src="https://images.pexels.com/photos/35024220/pexels-photo-35024220.jpeg?auto=compress&cs=tinysrgb&w=2000" src="https://images.pexels.com/photos/29735561/pexels-photo-29735561.jpeg?auto=compress&cs=tinysrgb&w=2400" alt="${lang === "ar" ? "أفق الدار البيضاء ومركزها المالي على المحيط الأطلسي" : "Casablanca, son quartier financier et l’Atlantique"}" fetchpriority="high" decoding="async" />
@@ -1995,6 +2126,14 @@ function render() {
         </div>
       </section>
 
+      <section class="observatory-dossiers" id="observatory-dossiers">
+        <div class="observatory-section-head">
+          <div><span class="observatory-kicker">${lang === "ar" ? "ملفات KITN" : "DOSSIERS · 04"}</span><h2>${lang === "ar" ? "قضايا مترابطة، قراءة واحدة." : "Des enjeux reliés, une lecture d’ensemble."}</h2></div>
+          <a class="observatory-text-link" href="/dossiers" data-dossier-route="/dossiers">${lang === "ar" ? "كل الملفات" : "Tous les dossiers"} ↗</a>
+        </div>
+        <div class="home-dossier-grid">${renderDossierHomeCards()}</div>
+      </section>
+
       <section class="observatory-themes" id="observatory-theme-index">
         <div class="observatory-section-head">
           <div><span class="observatory-kicker">${lang === "ar" ? "القضايا الكبرى" : "LES GRANDS ENJEUX · 03"}</span><h2>${lang === "ar" ? "ستة محاور، صورة واحدة." : "Six angles pour prendre du recul."}</h2></div>
@@ -2013,7 +2152,7 @@ function render() {
         </div>
       </section>
     ` : ""}
-    ${isDedicatedSpace ? `
+    ${!isNotFoundPage && isDedicatedSpace && !isDossierPage ? `
     <section class="section" id="research">
       <div class="space-page-heading">
         ${renderSectionSafely("cover", () => renderSpaceVisual(activeSpace))}
@@ -2026,6 +2165,8 @@ function render() {
       ${activeSpace === "chiffres" ? renderSectionSafely("statistics", renderStatisticsDashboard) : ""}
       ${activeSpace === "bibliotheque" ? renderSectionSafely("library", renderLibraryDirectory) : ""}
       ${activeSpace === "veille" ? renderSectionSafely("watch", renderWatchDashboard) : ""}
+      ${activeSpace === "academy" ? renderSectionSafely("academy", renderAcademyDirectory) : ""}
+      ${activeSpace === "science" && scienceDirectoryView ? renderSectionSafely("science-directory", () => renderScienceDirectory(scienceDirectoryView)) : ""}
 
       ${activeSpace === "contribuer" ? `
         <form class="manual-form" id="manual-form">
@@ -2190,8 +2331,10 @@ function render() {
     </footer>
   `;
   document.body.classList.toggle("is-article-view", Boolean(activeArticleItem));
-  document.body.classList.toggle("is-home-view", activeSpace === "all" && !activeArticleItem);
-  document.body.classList.toggle("is-dedicated-view", isDedicatedSpace && !activeArticleItem);
+  document.body.classList.toggle("is-home-view", !isNotFoundPage && activeSpace === "all" && !activeArticleItem && !isDossierPage);
+  document.body.classList.toggle("is-dedicated-view", !isNotFoundPage && isDedicatedSpace && !activeArticleItem && !isDossierPage);
+  document.body.classList.toggle("is-dossier-view", !isNotFoundPage && isDossierPage && !activeArticleItem);
+  document.body.classList.toggle("is-not-found-view", isNotFoundPage);
 
   document.getElementById("lang-toggle")?.addEventListener("click", () => {
     lang = lang === "fr" ? "ar" : "fr";
@@ -2487,6 +2630,26 @@ function render() {
     renderResults();
   });
 
+  document.querySelectorAll("[data-author-filter]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      scienceAuthorFilter = btn.getAttribute("data-author-filter") || "";
+      const input = document.getElementById("science-author-input");
+      if (input) input.value = scienceAuthorFilter;
+      renderResults();
+      document.getElementById("research")?.scrollIntoView({ behavior: "smooth" });
+    });
+  });
+
+  document.querySelectorAll("[data-discipline-filter]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      scienceDisciplineFilter = btn.getAttribute("data-discipline-filter") || "";
+      const input = document.getElementById("science-discipline-input");
+      if (input) input.value = scienceDisciplineFilter;
+      renderResults();
+      document.getElementById("research")?.scrollIntoView({ behavior: "smooth" });
+    });
+  });
+
   document.getElementById("date-from-input")?.addEventListener("change", (e) => {
     dateFromFilter = e.target.value || "";
     renderResults();
@@ -2577,7 +2740,7 @@ async function initStatistics({ renderOnStart = true } = {}) {
   } finally {
     statisticsLoading = false;
     statisticsLoaded = true;
-    if (renderOnStart || activeSpace === "chiffres") renderSafelyAfterAsync("statistics-loaded");
+    if (renderOnStart || activeSpace === "chiffres" || activeDossierId) renderSafelyAfterAsync("statistics-loaded");
     else {
       try { renderResults(); }
       catch (error) {
@@ -2640,7 +2803,51 @@ const SPACE_PATHS = {
   veille: "/veille",
   science: "/etudes-recherche",
   bibliotheque: "/bibliotheque",
+  academy: "/academy",
 };
+function getDossierIdFromLocation(pathname = window.location.pathname) {
+  return findDossierByPath(pathname);
+}
+function getDossierResourceCounts(dossier) {
+  const resources = getDossierMatches(dossier, indexItems).filter((item) => !isFutureDate(item));
+  return {
+    total: resources.length,
+    veille: resources.filter((item) => resolveItemSpace(item) === "veille").length,
+    science: resources.filter((item) => resolveItemSpace(item) === "science").length,
+    library: resources.filter((item) => resolveItemSpace(item) === "bibliotheque").length,
+    academy: resources.filter((item) => resolveItemSpace(item) === "academy").length,
+    statistics: getDossierIndicatorMatches(dossier, statisticsData?.indicators || []).length,
+    regional: getDossierRegionalMatches(dossier, regionalStatisticsData?.series || []).length
+  };
+}
+function buildDossierViewContext() {
+  return {
+    lang,
+    activeDossierId,
+    dossiers: DOSSIERS,
+    getCounts: getDossierResourceCounts,
+    getMatches: (dossier) => getDossierMatches(dossier, indexItems).filter((item) => !isFutureDate(item)),
+    getIndicators: (dossier) => getDossierIndicatorMatches(dossier, statisticsData?.indicators || []),
+    escapeHtml,
+    getEditorialSummary,
+    getItemKey,
+    resolveItemSpace,
+    getLocalizedStatisticField,
+    formatStatisticValue,
+    statisticsLoading,
+    regionalStatisticsLoading
+  };
+}
+function renderDossierHomeCards() {
+  return DOSSIERS.map((dossier) => {
+    const count = getDossierResourceCounts(dossier).total;
+    const title = dossier.title[lang] || dossier.title.fr;
+    const deck = dossier.deck[lang] || dossier.deck.fr;
+    return '<a class="home-dossier-link" href="' + dossier.path + '" data-dossier-route="' + dossier.path + '">' +
+      '<span>' + dossier.number + ' / KITN</span><strong>' + escapeHtml(title) + '</strong>' +
+      '<p>' + escapeHtml(deck) + '</p><em>' + count.toLocaleString(lang === "ar" ? "ar-MA" : "fr-MA") + ' ' + (lang === "ar" ? "موارد مرتبطة" : "ressources reliées") + ' ↗</em></a>';
+  }).join("");
+}
 function getArticleIdFromLocation() {
   const prefix = "/publication/";
   const pathname = window.location.pathname;
@@ -2649,26 +2856,69 @@ function getArticleIdFromLocation() {
   catch { return null; }
 }
 
+const EDITORIAL_SUBROUTES = {
+  "/maroc-en-chiffres/indicateurs-nationaux": { space: "chiffres", view: "national" },
+  "/maroc-en-chiffres/regions": { space: "chiffres", view: "regional" },
+  "/maroc-en-chiffres/economie-finances": { space: "chiffres", category: "economie_finances_publiques" },
+  "/maroc-en-chiffres/developpement-humain": { space: "chiffres", category: "societe_developpement_humain" },
+  "/veille/actualites-institutions": { space: "veille", pole: "institutions_gouvernance", type: "article_presse" },
+  "/veille/gouvernance": { space: "veille", pole: "institutions_gouvernance" },
+  "/veille/securite-affaires-interieures": { space: "veille", pole: "securite_affaires_interieures" },
+  "/veille/relations-internationales": { space: "veille", pole: "relations_internationales_geopolitique" },
+  "/etudes-recherche/recherche-scientifique": { space: "science", pole: "recherche_scientifique" },
+  "/etudes-recherche/auteurs": { space: "science", directory: "authors" },
+  "/etudes-recherche/disciplines": { space: "science", directory: "disciplines" },
+  "/bibliotheque/rapports": { space: "bibliotheque", type: "rapport" },
+  "/bibliotheque/documents-institutionnels": { space: "bibliotheque", type: "rapport_institutionnel" },
+  "/bibliotheque/archives": { space: "bibliotheque", validationStatus: "archive", sortOrder: "oldest" }
+};
+
+function applyEditorialSubroute(pathname) {
+  const route = EDITORIAL_SUBROUTES[String(pathname || "").replace(/\/$/, "")];
+  selectedSinglePoleFilter = route?.pole || "";
+  selectedPolesFilter = null;
+  activePoleLabel = "";
+  selectedTypeFilter = route?.type || "";
+  selectedValidationStatusFilter = route?.validationStatus || "";
+  selectedDocLangFilter = "";
+  sortOrder = route?.sortOrder || "newest";
+  scienceAuthorFilter = "";
+  scienceDisciplineFilter = "";
+  scienceYearFilter = "";
+  if (!route) return false;
+  if (route.space === "chiffres") {
+    statisticsView = route.view || "national";
+    statisticsCategory = route.category || "all";
+    statisticsPriorityMode = route.category ? "all" : "core";
+    statisticsSearch = "";
+    statisticsPage = 1;
+  }
+  return true;
+}
+
 function getSpaceFromLocation() {
   const currentPath = window.location.pathname;
   const pathname = currentPath.length > 1 && currentPath.endsWith("/")
     ? currentPath.slice(0, -1)
     : currentPath;
+  if (EDITORIAL_SUBROUTES[pathname]) return EDITORIAL_SUBROUTES[pathname].space;
   const match = Object.entries(SPACE_PATHS).find(([, path]) => path === pathname);
   if (match) return match[0];
   const legacyHash = window.location.hash.startsWith("#/")
     ? window.location.hash.slice(2)
     : "";
-  return ["all", "veille", "science", "chiffres", "bibliotheque"].includes(legacyHash)
+  return ["all", "veille", "science", "chiffres", "bibliotheque", "academy"].includes(legacyHash)
     ? legacyHash
     : "all";
 }
 activeSpace = getSpaceFromLocation();
 activeArticleId = getArticleIdFromLocation();
+activeDossierId = getDossierIdFromLocation();
 const initialStatisticsNavigation = getStatisticsNavigationState(window.location.search);
 statisticsCategory = initialStatisticsNavigation.category;
 statisticsView = initialStatisticsNavigation.view;
 if (statisticsCategory !== "all") statisticsPriorityMode = "all";
+applyEditorialSubroute(window.location.pathname);
 // popstate fires after the browser has already activated the destination entry.
 // Keep our own last successfully rendered entry so a failed render can roll back
 // to the page the user actually saw, not the already-activated destination.
@@ -2695,6 +2945,7 @@ function commitStatisticsNavigation() {
 window.addEventListener("popstate", () => {
   const previousSpace = activeSpace;
   const previousArticleId = activeArticleId;
+  const previousDossierId = activeDossierId;
   const previousStatisticsState = {
     statisticsView,
     statisticsCategory,
@@ -2702,15 +2953,28 @@ window.addEventListener("popstate", () => {
     statisticsSearch,
     statisticsPage
   };
+  const previousPoleState = {
+    selectedSinglePoleFilter,
+    selectedPolesFilter,
+    activePoleLabel,
+    selectedTypeFilter,
+    selectedValidationStatusFilter,
+    sortOrder,
+    scienceAuthorFilter,
+    scienceDisciplineFilter,
+    scienceYearFilter
+  };
   const previousNavigation = lastSuccessfulNavigation;
   activeSpace = getSpaceFromLocation();
   activeArticleId = getArticleIdFromLocation();
+  activeDossierId = getDossierIdFromLocation();
   const nextStatisticsNavigation = getStatisticsNavigationState(window.location.search);
   statisticsCategory = nextStatisticsNavigation.category;
   statisticsView = nextStatisticsNavigation.view;
   statisticsPriorityMode = statisticsCategory === "all" ? "core" : "all";
   statisticsSearch = "";
   statisticsPage = 1;
+  applyEditorialSubroute(window.location.pathname);
   try {
     render();
     lastSuccessfulNavigation = {
@@ -2721,11 +2985,21 @@ window.addEventListener("popstate", () => {
   } catch (error) {
     activeSpace = previousSpace;
     activeArticleId = previousArticleId;
+    activeDossierId = previousDossierId;
     statisticsView = previousStatisticsState.statisticsView;
     statisticsCategory = previousStatisticsState.statisticsCategory;
     statisticsPriorityMode = previousStatisticsState.statisticsPriorityMode;
     statisticsSearch = previousStatisticsState.statisticsSearch;
     statisticsPage = previousStatisticsState.statisticsPage;
+    selectedSinglePoleFilter = previousPoleState.selectedSinglePoleFilter;
+    selectedPolesFilter = previousPoleState.selectedPolesFilter;
+    activePoleLabel = previousPoleState.activePoleLabel;
+    selectedTypeFilter = previousPoleState.selectedTypeFilter;
+    selectedValidationStatusFilter = previousPoleState.selectedValidationStatusFilter;
+    sortOrder = previousPoleState.sortOrder;
+    scienceAuthorFilter = previousPoleState.scienceAuthorFilter;
+    scienceDisciplineFilter = previousPoleState.scienceDisciplineFilter;
+    scienceYearFilter = previousPoleState.scienceYearFilter;
     console.error("KITN history navigation render failed:", error);
     try { render(); } catch (restoreError) {
       console.error("KITN history navigation rollback render failed:", restoreError);
@@ -2745,7 +3019,7 @@ window.addEventListener("popstate", () => {
 // Delegate navigation from the stable document root. The app shell is rebuilt on
 // every render, so navigation must not depend on listeners attached to old nodes.
 document.addEventListener("click", (event) => {
-  const btn = event.target?.closest?.("[data-space-id], [data-jump-space]");
+  const btn = event.target?.closest?.("[data-space-id], [data-jump-space], [data-dossier-route]");
   if (!btn) return;
   // Keep first-party space navigation inside the SPA. A full document reload
   // was leaving the URL updated while the dedicated view could remain blank on
@@ -2758,6 +3032,7 @@ document.addEventListener("click", (event) => {
   const previousNavigationState = {
     activeSpace,
     activeArticleId,
+    activeDossierId,
     statisticsView,
     statisticsCategory,
     statisticsPriorityMode,
@@ -2766,12 +3041,19 @@ document.addEventListener("click", (event) => {
     selectedSinglePoleFilter,
     selectedPolesFilter,
     activePoleLabel,
+    selectedTypeFilter,
+    selectedValidationStatusFilter,
+    sortOrder,
+    scienceAuthorFilter,
+    scienceDisciplineFilter,
+    scienceYearFilter,
     mobileMenuOpen,
     mobileOpenSubmenu
   };
   const jumpTarget = btn.hasAttribute("data-jump-space")
     ? getSpaceNavigationTarget(btn.getAttribute("data-jump-space"), SPACE_PATHS)
     : null;
+  const dossierRoutePath = btn.getAttribute("data-dossier-route") || "";
   const statSearchCode = btn.getAttribute("data-stat-search-code") || "";
   if (
     btn.hasAttribute("data-stat-search-code")
@@ -2780,6 +3062,9 @@ document.addEventListener("click", (event) => {
   ) return;
   activeSpace = jumpTarget?.space || btn.getAttribute("data-space-id") || "all";
   activeArticleId = null;
+  activeDossierId = dossierRoutePath ? getDossierIdFromLocation(dossierRoutePath) : null;
+  const editorialRoutePath = btn.getAttribute("data-editorial-route") || "";
+  if (editorialRoutePath) applyEditorialSubroute(editorialRoutePath);
   if (btn.hasAttribute("data-stat-search-code")) {
     statisticsView = "national";
     statisticsCategory = "all";
@@ -2799,7 +3084,7 @@ document.addEventListener("click", (event) => {
       statisticsPriorityMode = "all";
       statisticsSearch = "";
       statisticsPage = navigationState.page;
-    } else if (!btn.hasAttribute("data-stat-search-code")) {
+    } else if (!btn.hasAttribute("data-stat-search-code") && !editorialRoutePath) {
       statisticsView = "national";
       statisticsCategory = "all";
       statisticsPriorityMode = "core";
@@ -2811,6 +3096,16 @@ document.addEventListener("click", (event) => {
     selectedSinglePoleFilter = btn.getAttribute("data-pole-shortcut");
     selectedPolesFilter = null;
     activePoleLabel = "";
+  } else if (!editorialRoutePath) {
+    selectedSinglePoleFilter = "";
+    selectedPolesFilter = null;
+    activePoleLabel = "";
+    selectedTypeFilter = "";
+    selectedValidationStatusFilter = "";
+    sortOrder = "newest";
+    scienceAuthorFilter = "";
+    scienceDisciplineFilter = "";
+    scienceYearFilter = "";
   }
   mobileMenuOpen = false;
   mobileOpenSubmenu = "";
@@ -2822,6 +3117,7 @@ document.addEventListener("click", (event) => {
   } catch (error) {
     activeSpace = previousNavigationState.activeSpace;
     activeArticleId = previousNavigationState.activeArticleId;
+    activeDossierId = previousNavigationState.activeDossierId;
     statisticsView = previousNavigationState.statisticsView;
     statisticsCategory = previousNavigationState.statisticsCategory;
     statisticsPriorityMode = previousNavigationState.statisticsPriorityMode;
@@ -2830,6 +3126,12 @@ document.addEventListener("click", (event) => {
     selectedSinglePoleFilter = previousNavigationState.selectedSinglePoleFilter;
     selectedPolesFilter = previousNavigationState.selectedPolesFilter;
     activePoleLabel = previousNavigationState.activePoleLabel;
+    selectedTypeFilter = previousNavigationState.selectedTypeFilter;
+    selectedValidationStatusFilter = previousNavigationState.selectedValidationStatusFilter;
+    sortOrder = previousNavigationState.sortOrder;
+    scienceAuthorFilter = previousNavigationState.scienceAuthorFilter;
+    scienceDisciplineFilter = previousNavigationState.scienceDisciplineFilter;
+    scienceYearFilter = previousNavigationState.scienceYearFilter;
     mobileMenuOpen = previousNavigationState.mobileMenuOpen;
     mobileOpenSubmenu = previousNavigationState.mobileOpenSubmenu;
     console.error("KITN navigation render failed:", error);
@@ -2848,7 +3150,7 @@ document.addEventListener("click", (event) => {
     return;
   }
 
-  const navigationPath = jumpTarget?.path || SPACE_PATHS[activeSpace] || "/";
+  const navigationPath = dossierRoutePath || editorialRoutePath || jumpTarget?.path || SPACE_PATHS[activeSpace] || "/";
   const navigationUrl = activeSpace === "chiffres"
     ? buildStatisticsNavigationUrl(navigationPath, { category: statisticsCategory, view: statisticsView })
     : navigationPath;

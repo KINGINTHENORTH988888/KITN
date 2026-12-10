@@ -514,6 +514,7 @@ let selectedPolesFilter = null;
 let activePoleLabel = "";
 let selectedSinglePoleFilter = "";
 let selectedTypeFilter = "";
+let selectedValidationStatusFilter = "";
 let selectedDocLangFilter = "";
 let dateFromFilter = "";
 let dateToFilter = "";
@@ -692,6 +693,7 @@ function resetAllFilters() {
   activePoleLabel = "";
   selectedSinglePoleFilter = "";
   selectedTypeFilter = "";
+  selectedValidationStatusFilter = "";
   selectedDocLangFilter = "";
   dateFromFilter = "";
   dateToFilter = "";
@@ -710,7 +712,8 @@ function getFilteredItems() {
   const authorQuery = scienceAuthorFilter.trim();
   const disciplineQuery = scienceDisciplineFilter.trim();
   const list = indexItems.filter((item) => {
-    if (!matchesSpace(item, activeSpace)) return false;
+    if (selectedValidationStatusFilter !== "archive" && !matchesSpace(item, activeSpace)) return false;
+    if (selectedValidationStatusFilter && item.statut_validation !== selectedValidationStatusFilter) return false;
     if (activeSpace === "science") {
       const authorsForFilter = Array.isArray(item.auteurs) ? item.auteurs.join(" ") : "";
       const disciplineText = [
@@ -1572,7 +1575,7 @@ function renderResults() {
 
   const filterKey = JSON.stringify([
     activeSpace, searchQuery, selectedPolesFilter, selectedSinglePoleFilter,
-    selectedTypeFilter, selectedDocLangFilter, scienceAuthorFilter, scienceDisciplineFilter, scienceYearFilter,
+    selectedTypeFilter, selectedValidationStatusFilter, selectedDocLangFilter, scienceAuthorFilter, scienceDisciplineFilter,
     dateFromFilter, dateToFilter, sortOrder, futureDatesOnly, favoritesOnly,
     favoritesOnly ? favorites : []
   ]);
@@ -2854,7 +2857,7 @@ const EDITORIAL_SUBROUTES = {
   "/etudes-recherche/disciplines": { space: "science", directory: "disciplines" },
   "/bibliotheque/rapports": { space: "bibliotheque", type: "rapport" },
   "/bibliotheque/documents-institutionnels": { space: "bibliotheque", type: "rapport_institutionnel" },
-  "/bibliotheque/archives": { space: "bibliotheque", sortOrder: "oldest" }
+  "/bibliotheque/archives": { space: "bibliotheque", validationStatus: "archive", sortOrder: "oldest" }
 };
 
 function applyEditorialSubroute(pathname) {
@@ -2863,6 +2866,7 @@ function applyEditorialSubroute(pathname) {
   selectedPolesFilter = null;
   activePoleLabel = "";
   selectedTypeFilter = route?.type || "";
+  selectedValidationStatusFilter = route?.validationStatus || "";
   selectedDocLangFilter = "";
   sortOrder = route?.sortOrder || "newest";
   scienceAuthorFilter = "";

@@ -50,7 +50,8 @@ DOMAINE_KEYWORDS: dict[str, tuple[str, ...]] = {
 
 EXCLUDE_KEYWORDS: tuple[str, ...] = (
     "football", "match", "mercato", "concert", "festival", "horoscope",
-    "كرة القدم", "مباراة", "البطولة", "الدوري", "مهرجان", "أغنية", "فيلم",
+    "concours", "épisode", "saison", "télévision", "émission", "people", "célébrité",
+    "كرة القدم", "مباراة", "البطولة", "الدوري", "مهرجان", "أغنية", "فيلم", "مسابقة", "حلقة",
 )
 
 TRACKING_PARAMS = {

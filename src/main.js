@@ -2331,7 +2331,6 @@ function render() {
     </footer>
   `;
   document.body.classList.toggle("is-article-view", Boolean(activeArticleItem));
-  document.body.classList.toggle("is-article-view", Boolean(activeArticleItem));
   document.body.classList.toggle("is-home-view", !isNotFoundPage && activeSpace === "all" && !activeArticleItem && !isDossierPage);
   document.body.classList.toggle("is-dedicated-view", !isNotFoundPage && isDedicatedSpace && !activeArticleItem && !isDossierPage);
   document.body.classList.toggle("is-dossier-view", !isNotFoundPage && isDossierPage && !activeArticleItem);

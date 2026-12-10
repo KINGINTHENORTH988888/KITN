@@ -149,3 +149,39 @@ test("dossier detail renderer provides Arabic content and a loading state", () =
   assert.match(html, /جارٍ تحميل المؤشرات/);
   assert.match(html, /جارٍ تحميل السلاسل الجهوية/);
 });
+
+test("dossier resource lists show every matched notice and identify records awaiting review", () => {
+  const dossier = findDossierById("marche-du-travail");
+  const items = Array.from({ length: 6 }, (_, index) => ({
+    id: "source-" + index,
+    titre_original: "Ressource marché du travail " + index,
+    date_publication: "2026-12-0" + (index + 1),
+    source_nom: "HCP",
+    espace: "chiffres",
+    type_document: "statistique",
+    statut_validation: index === 4 ? "a_verifier" : index === 5 ? "archive" : "valide"
+  }));
+  const ctx = {
+    lang: "fr",
+    activeDossierId: dossier.id,
+    dossiers: DOSSIERS,
+    getCounts: () => ({ total: items.length, statistics: 0, regional: 0 }),
+    getMatches: () => items,
+    getIndicators: () => [],
+    escapeHtml: (value) => String(value),
+    getEditorialSummary: () => ({ text: "" }),
+    getItemKey: (item) => item.id,
+    resolveItemSpace: (item) => item.espace,
+    getLocalizedStatisticField: () => "",
+    formatStatisticValue: () => "",
+    statisticsLoading: false,
+    regionalStatisticsLoading: false
+  };
+  const html = renderDossierPage(ctx);
+  for (const item of items) assert.ok(html.includes(item.titre_original));
+  assert.equal((html.match(/class="dossier-resource-open"/g) || []).length, 6);
+  assert.match(html, /À vérifier/);
+  assert.match(html, /Archivé/);
+  assert.match(html, /is-a_verifier/);
+  assert.match(html, /is-archive/);
+});

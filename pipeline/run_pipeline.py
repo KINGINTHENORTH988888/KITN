@@ -732,13 +732,18 @@ def _alert_to_index_item(alert: dict, now_iso: str) -> dict | None:
     pub_date = str(alert.get("date_publication") or "").strip()[:10] or None
     date_info = validate_publication_date(pub_date)
     domaine = str(alert.get("domaine") or "institutions_gouvernance").strip()
-    source_nom = clean_text(alert.get("source_nom") or alert.get("source_id") or "Veille")
+    source_id = str(alert.get("source_id") or "veille_bot").strip()
+    source_nom = clean_text(alert.get("source_nom") or source_id or "Veille Maroc")
+    if not source_nom:
+        source_nom = "Veille Maroc"
     langue = str(alert.get("langue") or "fr").strip()
     return {
         "id": str(alert.get("id") or f"veille_{hashlib.sha256(url.encode('utf-8')).hexdigest()[:14]}"),
         "titre_original": title,
         "auteurs": [],
         "revue_ou_institution": source_nom,
+        "source_nom": source_nom,
+        "source_name": source_nom,
         "mots_cles": ["Veille", "Maroc", domaine],
         "date_publication": pub_date,
         "date_statut": date_info["date_statut"],
@@ -757,7 +762,7 @@ def _alert_to_index_item(alert: dict, now_iso: str) -> dict | None:
         "resume_fr": clean_text(alert.get("resume") or "") if langue == "fr" else "",
         "analyse_strategique": "",
         "origine": "veille_bot",
-        "source_id": str(alert.get("source_id") or "veille_bot"),
+        "source_id": source_id,
         "collecte_le": str(alert.get("detecte_le") or now_iso),
         "mis_a_jour_le": now_iso,
     }
@@ -785,6 +790,14 @@ def run() -> dict:
         normalized["resume_fr"] = clean_text(normalized.get("resume_fr"))
         normalized["url_publication"] = sanitize_url(normalized.get("url_publication"))
         normalized["pdf_direct"] = sanitize_url(normalized.get("pdf_direct"))
+        if not clean_text(normalized.get("revue_ou_institution")):
+            fallback_src = clean_text(
+                normalized.get("source_nom")
+                or normalized.get("source_name")
+                or normalized.get("source_id")
+                or "Veille Maroc"
+            )
+            normalized["revue_ou_institution"] = fallback_src or "Veille Maroc"
         if not normalized.get("espace"):
             normalized["espace"] = resolve_space(
                 str(normalized.get("type_document") or ""),

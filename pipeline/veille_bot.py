@@ -1,9 +1,13 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import re
 from datetime import datetime, timezone
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
+
+from pipeline.collectors import collect_hespress_news, collect_rss_atom
+from pipeline.config import SOURCES_FILE
 
 DOMAINE_KEYWORDS: dict[str, tuple[str, ...]] = {
     "institutions_gouvernance": (
@@ -133,7 +137,11 @@ def build_veille_alert(raw_item: dict, source_name: str, source_id: str) -> dict
 def deduplicate_alerts(existing_items: list[dict], new_items: list[dict]) -> list[dict]:
     merged: dict[str, dict] = {}
     for item in existing_items:
-        item_id = item.get("id") or make_news_id(item.get("url"), item.get("titre") or item.get("titre_original") or "", item.get("date_publication"))
+        item_id = item.get("id") or make_news_id(
+            item.get("url"),
+            item.get("titre") or item.get("titre_original") or "",
+            item.get("date_publication"),
+        )
         merged[item_id] = item
 
     for item in new_items:
@@ -146,3 +154,64 @@ def deduplicate_alerts(existing_items: list[dict], new_items: list[dict]) -> lis
             merged[item_id]["detecte_le"] = item.get("detecte_le") or merged[item_id].get("detecte_le")
 
     return list(merged.values())
+
+
+def run_veille_bot(
+    existing_alerts: list[dict] | None = None,
+    include_disabled_hespress: bool = False,
+) -> list[dict]:
+    if not SOURCES_FILE.exists():
+        return deduplicate_alerts(existing_alerts or [], [])
+
+    sources = json.loads(SOURCES_FILE.read_text(encoding="utf-8"))
+    if not isinstance(sources, list):
+        return deduplicate_alerts(existing_alerts or [], [])
+
+    collected_alerts: list[dict] = []
+    for src in sources:
+        if not isinstance(src, dict):
+            continue
+        space = (src.get("target_space") or src.get("space") or "").lower()
+        if space != "veille":
+            continue
+
+        sid = str(src.get("id") or "")
+        enabled = bool(src.get("enabled", False))
+        if not enabled and not (include_disabled_hespress and sid == "hespress_ar"):
+            continue
+
+        stype = (src.get("type") or "").lower()
+        source_name = str(src.get("name") or sid)
+
+        try:
+            if sid.startswith("hespress") or stype == "hespress_news":
+                raw_items = collect_hespress_news(src)
+            elif stype == "rss_atom":
+                raw_items = collect_rss_atom(src)
+            else:
+                continue
+        except Exception:
+            continue
+
+        for raw in raw_items:
+            if not isinstance(raw, dict):
+                continue
+            alert = build_veille_alert(
+                {
+                    "title": raw.get("title"),
+                    "summary": raw.get("abstract") or raw.get("summary") or "",
+                    "url": raw.get("url"),
+                    "published_date": raw.get("published_date"),
+                },
+                source_name=source_name,
+                source_id=sid,
+            )
+            if alert:
+                collected_alerts.append(alert)
+
+    return deduplicate_alerts(existing_alerts or [], collected_alerts)
+
+
+if __name__ == "__main__":
+    alerts = run_veille_bot(include_disabled_hespress=True)
+    print(f"Alertes veille collectées : {len(alerts)}")

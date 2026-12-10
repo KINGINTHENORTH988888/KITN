@@ -1850,11 +1850,20 @@ function render() {
   const activeArticleItem = activeArticleId ? indexItems.find((item) => getItemKey(item) === activeArticleId) || null : null;
   const activeDossier = activeDossierId && activeDossierId !== "index" ? findDossierById(activeDossierId) : null;
   const isDossierPage = Boolean(activeDossierId);
-  const currentEditorialSubroute = EDITORIAL_SUBROUTES[window.location.pathname.replace(/\/$/, "")];
+  const normalizedCurrentPath = window.location.pathname.replace(/\/+$/, "") || "/";
+  const currentEditorialSubroute = EDITORIAL_SUBROUTES[normalizedCurrentPath];
   const scienceDirectoryView = currentEditorialSubroute?.directory || "";
+  const isKnownPublicRoute = Object.values(SPACE_PATHS).includes(normalizedCurrentPath)
+    || Object.prototype.hasOwnProperty.call(EDITORIAL_SUBROUTES, normalizedCurrentPath)
+    || normalizedCurrentPath === "/dossiers"
+    || DOSSIERS.some((dossier) => dossier.path === normalizedCurrentPath)
+    || Boolean(activeArticleItem);
+  const isNotFoundPage = !isKnownPublicRoute;
   if (isDossierPage && !statisticsLoaded && !statisticsLoading) initStatistics({ renderOnStart: false });
   if (isDossierPage && activeDossier?.regionalCodes?.length && !regionalStatisticsLoaded && !regionalStatisticsLoading) initRegionalStatistics();
-  document.title = activeArticleItem
+  document.title = isNotFoundPage
+    ? (lang === "ar" ? "الصفحة غير موجودة | KITN" : "Page introuvable | KITN")
+    : activeArticleItem
     ? `${activeArticleItem.titre_original || "Publication"} | KITN`
     : activeDossier
       ? `${activeDossier.title[lang] || activeDossier.title.fr} | KITN`
@@ -1875,7 +1884,9 @@ function render() {
       bibliotheque: "Retrouver les rapports, études et documents institutionnels de référence consacrés au Maroc.",
       academy: "Découvrir les ressources pédagogiques, fiches de révision et supports de préparation de KITN Academy."
     };
-    description.content = activeDossier ? (activeDossier.deck[lang] || activeDossier.deck.fr) : (isDossierPage ? (lang === "ar" ? "ملفات موضوعاتية تربط البيانات والرصد والأبحاث والتقارير." : "Dossiers thématiques reliant données, veille, recherche et rapports.") : (descriptions[activeSpace] || descriptions.all));
+    description.content = isNotFoundPage
+      ? (lang === "ar" ? "الصفحة المطلوبة غير متاحة." : "La page demandée est introuvable.")
+      : activeDossier ? (activeDossier.deck[lang] || activeDossier.deck.fr) : (isDossierPage ? (lang === "ar" ? "ملفات موضوعاتية تربط البيانات والرصد والأبحاث والتقارير." : "Dossiers thématiques reliant données, veille, recherche et rapports.") : (descriptions[activeSpace] || descriptions.all));
   }
   const isDedicatedSpace = activeSpace !== "all";
   const allPoleKeys = Object.keys(POLE_LABELS[lang]);
@@ -1974,9 +1985,10 @@ function render() {
     </header>
 
     <main id="main-content" tabindex="-1">
-    ${activeArticleItem ? renderArticlePage(activeArticleItem) : ""}
-    ${isDossierPage && !activeArticleItem ? renderDossierView(buildDossierViewContext()) : ""}
-    ${!isDedicatedSpace && !isDossierPage ? `
+    ${isNotFoundPage ? `<section class="not-found-page"><span class="observatory-eyebrow">KITN / 404</span><h1>${lang === "ar" ? "هذه الصفحة غير موجودة" : "Cette page n’existe pas."}</h1><p>${lang === "ar" ? "قد يكون الرابط غير صحيح أو أن الصفحة لم تعد متاحة." : "Le lien est peut-être incorrect ou cette page n’est plus disponible."}</p><a class="btn primary" href="/" data-space-id="all">${lang === "ar" ? "العودة إلى الرئيسية" : "Retour à l’accueil"} ↗</a></section>` : ""}
+    ${!isNotFoundPage && activeArticleItem ? renderArticlePage(activeArticleItem) : ""}
+    ${!isNotFoundPage && isDossierPage && !activeArticleItem ? renderDossierView(buildDossierViewContext()) : ""}
+    ${!isNotFoundPage && !isDedicatedSpace && !isDossierPage ? `
       <section class="observatory-hero" aria-labelledby="home-title">
         <div class="observatory-hero-image" data-space-id="veille">
           <img data-fallback-src="https://images.pexels.com/photos/35024220/pexels-photo-35024220.jpeg?auto=compress&cs=tinysrgb&w=2000" src="https://images.pexels.com/photos/29735561/pexels-photo-29735561.jpeg?auto=compress&cs=tinysrgb&w=2400" alt="${lang === "ar" ? "أفق الدار البيضاء ومركزها المالي على المحيط الأطلسي" : "Casablanca, son quartier financier et l’Atlantique"}" fetchpriority="high" decoding="async" />
@@ -2140,7 +2152,7 @@ function render() {
         </div>
       </section>
     ` : ""}
-    ${isDedicatedSpace && !isDossierPage ? `
+    ${!isNotFoundPage && isDedicatedSpace && !isDossierPage ? `
     <section class="section" id="research">
       <div class="space-page-heading">
         ${renderSectionSafely("cover", () => renderSpaceVisual(activeSpace))}
@@ -2319,9 +2331,11 @@ function render() {
     </footer>
   `;
   document.body.classList.toggle("is-article-view", Boolean(activeArticleItem));
-  document.body.classList.toggle("is-home-view", activeSpace === "all" && !activeArticleItem && !isDossierPage);
-  document.body.classList.toggle("is-dedicated-view", isDedicatedSpace && !activeArticleItem && !isDossierPage);
-  document.body.classList.toggle("is-dossier-view", isDossierPage && !activeArticleItem);
+  document.body.classList.toggle("is-article-view", Boolean(activeArticleItem));
+  document.body.classList.toggle("is-home-view", !isNotFoundPage && activeSpace === "all" && !activeArticleItem && !isDossierPage);
+  document.body.classList.toggle("is-dedicated-view", !isNotFoundPage && isDedicatedSpace && !activeArticleItem && !isDossierPage);
+  document.body.classList.toggle("is-dossier-view", !isNotFoundPage && isDossierPage && !activeArticleItem);
+  document.body.classList.toggle("is-not-found-view", isNotFoundPage);
 
   document.getElementById("lang-toggle")?.addEventListener("click", () => {
     lang = lang === "fr" ? "ar" : "fr";

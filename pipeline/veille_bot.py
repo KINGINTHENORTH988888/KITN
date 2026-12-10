@@ -54,9 +54,23 @@ EXCLUDE_KEYWORDS: tuple[str, ...] = (
     "كرة القدم", "مباراة", "البطولة", "الدوري", "مهرجان", "أغنية", "فيلم", "مسابقة", "حلقة",
 )
 
+RSS_BOILERPLATE_PATTERNS: tuple[re.Pattern[str], ...] = (
+    re.compile(r"\s*The post\b.*?\bappeared first on\b.*$", re.IGNORECASE),
+    re.compile(r"\s*appeared first on\s+.*$", re.IGNORECASE),
+    re.compile(r"\s*ظهرت المقالة أولاً على\s+.*$"),
+    re.compile(r"\s*ظهر المقال أولاً على\s+.*$"),
+)
+
 TRACKING_PARAMS = {
     "utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "fbclid", "gclid"
 }
+
+
+def clean_rss_text(text: str | None) -> str:
+    cleaned = re.sub(r"\s+", " ", (text or "").strip())
+    for pattern in RSS_BOILERPLATE_PATTERNS:
+        cleaned = pattern.sub("", cleaned).strip()
+    return re.sub(r"\s+", " ", cleaned).strip()
 
 
 def normalize_url(url: str | None) -> str:
@@ -104,8 +118,8 @@ def is_noise(title: str, summary: str = "") -> bool:
 
 
 def build_veille_alert(raw_item: dict, source_name: str, source_id: str) -> dict | None:
-    title = re.sub(r"\s+", " ", (raw_item.get("title") or "").strip())
-    summary = re.sub(r"\s+", " ", (raw_item.get("summary") or "").strip())
+    title = clean_rss_text(raw_item.get("title"))
+    summary = clean_rss_text(raw_item.get("summary"))
     url = normalize_url(raw_item.get("url"))
 
     if len(title) < 6 or not url:

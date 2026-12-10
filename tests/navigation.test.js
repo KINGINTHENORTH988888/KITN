@@ -767,7 +767,7 @@ test("production Vite public directory contains canonical SEO files and legacy r
 test("production pages expose canonical SEO metadata and baseline security headers", () => {
   assert.match(htmlShell, /<link rel="canonical" href="https:\/\/kitn\.pages\.dev\/"\s*\/>/);
   assert.match(source, /canonical\.href = new URL\(window\.location\.pathname, window\.location\.origin\)\.href/);
-  assert.ok(source.includes("description.content = activeDossier ? (activeDossier.deck[lang]"));
+  assert.ok(source.includes("description.content = isNotFoundPage"));
   for (const header of [
     "Content-Security-Policy: default-src",
     "frame-ancestors 'none'",

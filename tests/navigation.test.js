@@ -926,3 +926,17 @@ test("library has an accessible submenu with dedicated report and archive links"
   assert.match(source, /href="\/bibliotheque\/documents-institutionnels"/);
   assert.match(source, /href="\/bibliotheque\/archives"/);
 });
+
+test("library archive subroute filters archived validation records instead of sorting the whole library", () => {
+  assert.match(source, /"\/bibliotheque\/archives": \{ space: "bibliotheque", validationStatus: "archive", sortOrder: "oldest" \}/);
+  assert.match(source, /let selectedValidationStatusFilter = ""/);
+  assert.match(source, /selectedValidationStatusFilter = route\?\.validationStatus \|\| ""/);
+  assert.match(source, /if \(selectedValidationStatusFilter && item\.statut_validation !== selectedValidationStatusFilter\) return false/);
+  assert.match(source, /selectedValidationStatusFilter !== "archive" && !matchesSpace\(item, activeSpace\)/);
+  assert.match(source, /selectedTypeFilter, selectedValidationStatusFilter, selectedDocLangFilter/);
+});
+
+test("archive filtering resets when leaving the dedicated archive route", () => {
+  assert.match(source, /selectedValidationStatusFilter = route\?\.validationStatus \|\| ""/);
+  assert.match(source, /selectedValidationStatusFilter = ""/);
+});

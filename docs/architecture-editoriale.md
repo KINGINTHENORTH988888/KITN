@@ -85,3 +85,10 @@ La recherche globale reste accessible depuis l'accueil et les espaces. Elle doit
 - Les routes inconnues ne doivent pas afficher silencieusement l'accueil si une page 404 dédiée peut être fournie.
 - Les pages françaises et arabes partagent la même architecture et respectent le sens RTL.
 - Les redirections historiques ne doivent pas détourner /academy vers /bibliotheque.
+
+## Correctifs de vérification — 10 décembre 2026
+- La sous-page /bibliotheque/archives filtre les notices dont le statut de validation est exactement « archive » ; elle ne se limite plus à trier toute la Bibliothèque par date.
+- Les dossiers affichent toutes les notices rapprochées, sans plafond arbitraire de quatre éléments par espace.
+- Les notices « a_verifier » et « archive » portent un libellé explicite en français et en arabe.
+- Les routes publiques inconnues affichent une page introuvable bilingue au lieu de retomber silencieusement sur l'accueil. Cette page est gérée côté client dans l'application Vite.
+- La branche Phase B intègre le dernier rafraîchissement de données de main du 9 décembre 2026 (index, statistiques nationales et régionales), sans modification des collecteurs.

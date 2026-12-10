@@ -2945,6 +2945,7 @@ window.addEventListener("popstate", () => {
     selectedPolesFilter,
     activePoleLabel,
     selectedTypeFilter,
+    selectedValidationStatusFilter,
     sortOrder,
     scienceAuthorFilter,
     scienceDisciplineFilter,
@@ -2981,6 +2982,7 @@ window.addEventListener("popstate", () => {
     selectedPolesFilter = previousPoleState.selectedPolesFilter;
     activePoleLabel = previousPoleState.activePoleLabel;
     selectedTypeFilter = previousPoleState.selectedTypeFilter;
+    selectedValidationStatusFilter = previousPoleState.selectedValidationStatusFilter;
     sortOrder = previousPoleState.sortOrder;
     scienceAuthorFilter = previousPoleState.scienceAuthorFilter;
     scienceDisciplineFilter = previousPoleState.scienceDisciplineFilter;
@@ -3027,6 +3029,7 @@ document.addEventListener("click", (event) => {
     selectedPolesFilter,
     activePoleLabel,
     selectedTypeFilter,
+    selectedValidationStatusFilter,
     sortOrder,
     scienceAuthorFilter,
     scienceDisciplineFilter,
@@ -3085,6 +3088,7 @@ document.addEventListener("click", (event) => {
     selectedPolesFilter = null;
     activePoleLabel = "";
     selectedTypeFilter = "";
+    selectedValidationStatusFilter = "";
     sortOrder = "newest";
     scienceAuthorFilter = "";
     scienceDisciplineFilter = "";
@@ -3110,6 +3114,7 @@ document.addEventListener("click", (event) => {
     selectedPolesFilter = previousNavigationState.selectedPolesFilter;
     activePoleLabel = previousNavigationState.activePoleLabel;
     selectedTypeFilter = previousNavigationState.selectedTypeFilter;
+    selectedValidationStatusFilter = previousNavigationState.selectedValidationStatusFilter;
     sortOrder = previousNavigationState.sortOrder;
     scienceAuthorFilter = previousNavigationState.scienceAuthorFilter;
     scienceDisciplineFilter = previousNavigationState.scienceDisciplineFilter;

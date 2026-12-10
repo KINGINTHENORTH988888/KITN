@@ -22,6 +22,7 @@ from pipeline.config import (
 )
 from pipeline.collectors import collect_crossref_by_doi, collect_from_source
 from pipeline.processors import clean_text, normalize_doi, process_raw_item, resolve_space, sanitize_url, validate_publication_date
+from pipeline.veille_bot import run_veille_bot
 
 
 def _compact_json(payload: object) -> str:
@@ -164,8 +165,6 @@ def _merge_preserving_rich_fields(existing: dict, incoming: dict, now_iso: str) 
         "analyse_strategique",
     )
     for sf in scalar_fields:
-        # An explicit editorial block prevents automated metadata refreshes
-        # from reintroducing a known unavailable or incorrect direct PDF URL.
         if sf == "pdf_direct" and merged.get("pdf_direct_blocked") is True:
             continue
         val = incoming.get(sf)
@@ -193,7 +192,6 @@ def _merge_preserving_rich_fields(existing: dict, incoming: dict, now_iso: str) 
         merged["doi_statut"] = "valide"
         changed = True
 
-    # Prefer richer metadata from a fresh extraction of the same record.
     old_title = str(merged.get("titre_original") or "")
     new_title = str(incoming.get("titre_original") or "")
     old_title_is_listing_label = bool(re.match(r"^\d{1,2}\s+[A-Za-zÀ-ÿ.]+\s+20\d{2}\s+-", old_title))
@@ -262,8 +260,6 @@ def _sync_public_index(src_file: Path, dst_file: Path) -> None:
     shutil.copyfile(src_file, dst_file)
 
 
-
-
 def _is_superseded_legacy_bam_series(previous: dict, current_series: dict) -> bool:
     """Drop pre-sheet-ID BAM entries when the same dataset/label now has sheet-specific IDs."""
     code = str(previous.get("indicator_code") or "")
@@ -282,7 +278,6 @@ def _is_superseded_legacy_bam_series(previous: dict, current_series: dict) -> bo
         for series in current_series.values()
         if isinstance(series, dict)
     )
-
 
 
 def _carry_forward_statistics_series(series: dict, generated_at: str) -> dict | None:
@@ -308,8 +303,8 @@ def _is_finite_statistics_value(value: object) -> bool:
     try:
         return math.isfinite(float(value))
     except (OverflowError, TypeError, ValueError):
-        # Extremely large integers cannot be represented as finite JSON numbers.
         return False
+
 
 def _is_valid_statistics_series(series: dict) -> bool:
     """Validate observation shapes and numeric values for every source, plus BAM metadata."""
@@ -457,11 +452,7 @@ def _merge_statistics_series(existing: dict | None, incoming: dict, collected_at
             or not str(raw_period).strip()
             or not _is_finite_statistics_value(point.get("value"))
         ):
-            # Old snapshots are untrusted: drop malformed observations while
-            # retaining explicit nulls that represent unavailable source values.
             continue
-        # Incoming observations are processed last and replace revised values
-        # for the same period while preserving every other historical point.
         normalized_point = dict(point)
         normalized_point["year"] = str(raw_period).strip()
         points_by_period[normalized_point["year"]] = normalized_point
@@ -486,23 +477,14 @@ def _merge_statistics_series(existing: dict | None, incoming: dict, collected_at
             continue
 
         period = str(raw_period).strip()
-        # The observation list is the source of truth whenever it exists.
-        # A summary pointer for an already-listed period must never overwrite
-        # the value or quality metadata carried by that observation.
         if period in incoming_periods:
             continue
         if new_history:
-            # Some daily feeds publish only today's point in history and expose
-            # yesterday separately as "previous". Keep that one legitimate
-            # adjacent observation, but do not inject stale pointers into a
-            # multi-period history or invent an unlisted latest observation.
             if field != "previous" or len(incoming_periods) != 1:
                 continue
             latest_period = next(iter(incoming_periods))
             if _statistics_period_sort_key(period, collected_at) >= _statistics_period_sort_key(latest_period, collected_at):
                 continue
-        # With no incoming history, valid summary points may seed a new series.
-        # Otherwise only the single-point previous fallback above is accepted.
         points_by_period[period] = dict(point)
 
     if points_by_period:
@@ -510,17 +492,12 @@ def _merge_statistics_series(existing: dict | None, incoming: dict, collected_at
             points_by_period[key]
             for key in sorted(points_by_period, key=lambda period: _statistics_period_sort_key(period, collected_at))
         ]
-        # Derive the displayed latest value from the chronological history.
-        # This prevents an older response from replacing a newer observation.
         merged["latest"] = merged["history"][-1]
         if len(merged["history"]) > 1:
             merged["previous"] = merged["history"][-2]
         else:
-            # A single-point merged history has no defensible previous point.
-            # Do not retain a stale summary pointer from an earlier snapshot.
             merged.pop("previous", None)
     elif old_history or new_history:
-        # Never fall back to an unvalidated raw list when every point was rejected.
         merged.pop("history", None)
         merged.pop("latest", None)
         merged.pop("previous", None)
@@ -545,7 +522,6 @@ def _merge_valid_statistics_series(existing: dict | None, incoming: dict, collec
     return merged
 
 
-
 def _merge_regional_statistics_series(
     existing: dict | None,
     incoming: dict,
@@ -557,8 +533,6 @@ def _merge_regional_statistics_series(
     if not key or not isinstance(history, list) or not history:
         return None
 
-    # A stable series key does not guarantee stable semantics. Never append
-    # observations across a known unit, frequency, geography or methodology change.
     if isinstance(existing, dict):
         compatibility_fields = (
             "unit_fr",
@@ -578,8 +552,6 @@ def _merge_regional_statistics_series(
 
     merged = dict(existing or {})
     for field, value in incoming.items():
-        # An empty metadata string is not a meaningful update. Preserve the
-        # last known value instead of silently downgrading a documented series.
         if field != "history" and value is not None and value != "":
             merged[field] = value
 
@@ -596,8 +568,6 @@ def _merge_regional_statistics_series(
             if not period:
                 continue
             value = point.get("value")
-            # Sanitize carried-forward history too: old snapshots may predate
-            # the incoming-value guard and can contain booleans or invalid numbers.
             if not _is_finite_statistics_value(value):
                 continue
             normalized = dict(point)
@@ -606,8 +576,6 @@ def _merge_regional_statistics_series(
     incoming_valid_count = 0
     incoming_numeric_count = 0
     for point in history:
-        # A malformed row invalidates the incoming collection; silently skipping
-        # it could publish an incomplete regional series as if it were complete.
         if not isinstance(point, dict):
             return None
         raw_period = point.get("year")
@@ -617,8 +585,6 @@ def _merge_regional_statistics_series(
         if not period:
             return None
         value = point.get("value")
-        # bool is a subclass of int in Python, but True/False are not
-        # valid statistical observations and must never become 1/0.
         if not _is_finite_statistics_value(value):
             return None
         normalized = dict(point)
@@ -628,10 +594,6 @@ def _merge_regional_statistics_series(
         if value is not None:
             incoming_numeric_count += 1
 
-    # HCP explicitly suppresses some regional estimates when the sample is
-    # not publishable. A complete series containing only nulls is valid only
-    # when every observation carries one of the documented suppression flags;
-    # this is distinct from an empty or malformed collection.
     hcp_suppressed_series = (
         str(incoming.get("indicator_code") or "").startswith("HCP_EMO_REGIONAL_")
         and incoming_valid_count > 0
@@ -644,8 +606,6 @@ def _merge_regional_statistics_series(
         )
     )
 
-    # An old history must not turn an empty or malformed new collection into
-    # a successful collection. Explicit HCP suppression is the sole exception.
     if (
         incoming_valid_count == 0
         or (incoming_numeric_count == 0 and not hcp_suppressed_series)
@@ -665,7 +625,6 @@ def _merge_regional_statistics_series(
     merged["last_successful_collection_at"] = collected_at
     merged["collection_status"] = "collected"
     return merged
-
 
 
 def _regional_previous_numeric_point(point: object) -> dict | None:
@@ -706,8 +665,6 @@ def _carry_forward_regional_statistics_series(series: dict, generated_at: str) -
             continue
         normalized = dict(point)
         normalized["year"] = period
-        # Later representations (previous/latest) replace the same-period
-        # history point, matching the precedence used by the national merger.
         points_by_period[period] = normalized
 
     has_numeric_observation = any(
@@ -737,8 +694,8 @@ def _carry_forward_regional_statistics_series(series: dict, generated_at: str) -
     else:
         carried.pop("previous", None)
     carried["collection_status"] = "carried_forward"
-    # Deliberately preserve the actual last successful collection timestamp.
     return carried
+
 
 def _select_active_sources(sources: list[dict]) -> list[dict]:
     """Validate source identity and enabled flags before any collection starts."""
@@ -747,569 +704,4 @@ def _select_active_sources(sources: list[dict]) -> list[dict]:
     for index, source in enumerate(sources):
         if "enabled" in source and not isinstance(source["enabled"], bool):
             raise ValueError(
-                f"Source #{index + 1}: le champ 'enabled' doit être un booléen JSON."
-            )
-        if source.get("enabled", True) is False:
-            continue
-        source_id = source.get("id")
-        if not isinstance(source_id, str) or not source_id.strip():
-            raise ValueError(
-                f"Source #{index + 1}: identifiant 'id' obligatoire pour toute source activée."
-            )
-        normalized_id = source_id.strip()
-        if normalized_id in seen_ids:
-            raise ValueError(f"Identifiant de source activée dupliqué : {normalized_id}.")
-        seen_ids.add(normalized_id)
-        active_sources.append(source)
-    return active_sources
-
-
-def run() -> dict:
-    now_iso = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    sources = _load_json_list(SOURCES_FILE)
-    active_sources = _select_active_sources(sources)
-
-    existing_items = _load_existing_items(INDEX_FILE)
-    by_id: dict[str, dict] = {}
-    td_to_id: dict[str, str] = {}
-    url_to_id: dict[str, str] = {}
-    doi_to_id: dict[str, str] = {}
-    order_ids: list[str] = []
-
-    for item in existing_items:
-        iid = str(item.get("id") or "").strip()
-        if not iid:
-            continue
-        normalized = dict(item)
-        normalized["titre_original"] = clean_text(normalized.get("titre_original"))
-        normalized["resume"] = clean_text(normalized.get("resume"))
-        normalized["resume_fr"] = clean_text(normalized.get("resume_fr"))
-        normalized["url_publication"] = sanitize_url(normalized.get("url_publication"))
-        normalized["pdf_direct"] = sanitize_url(normalized.get("pdf_direct"))
-        if not normalized.get("espace"):
-            normalized["espace"] = resolve_space(
-                str(normalized.get("type_document") or ""),
-                str(normalized.get("pole") or ""),
-            )
-        td = _title_date_key(normalized)
-        url_key = _url_key(normalized)
-        doi_key = _doi_key(normalized)
-        existing_id = doi_to_id.get(doi_key) if doi_key else None
-        existing_id = existing_id or (td_to_id.get(td) if td else None)
-        existing_id = existing_id or (url_to_id.get(url_key) if url_key else None)
-        if existing_id:
-            by_id[existing_id], _ = _merge_preserving_rich_fields(by_id[existing_id], normalized, now_iso)
-            if td:
-                td_to_id.setdefault(td, existing_id)
-            if url_key:
-                url_to_id[url_key] = existing_id
-            if doi_key:
-                doi_to_id[doi_key] = existing_id
-            continue
-        by_id[iid] = normalized
-        if td:
-            td_to_id[td] = iid
-        if url_key:
-            url_to_id[url_key] = iid
-        if doi_key:
-            doi_to_id[doi_key] = iid
-        order_ids.append(iid)
-
-    manual_raw = _load_json_list(MANUAL_CONTRIBUTIONS_FILE)
-    for m_entry in manual_raw:
-        proc = process_raw_item(
-            m_entry,
-            {"id": "manual_studio", "name": "Contribution manuelle KITN", "enabled": True},
-            now_iso=now_iso,
-            bypass_relevance=True,
-        )
-        if not proc:
-            continue
-        proc["origine"] = "manuel"
-        iid = proc["id"]
-        td = _title_date_key(proc)
-        url_key = _url_key(proc)
-        doi_key = _doi_key(proc)
-        target_id = iid if iid in by_id else (doi_to_id.get(doi_key) if doi_key else None)
-        target_id = target_id or td_to_id.get(td) or (url_to_id.get(url_key) if url_key else None)
-        if target_id:
-            by_id[target_id], _ = _merge_preserving_rich_fields(by_id[target_id], proc, now_iso)
-            if td:
-                td_to_id.setdefault(td, target_id)
-            if url_key:
-                url_to_id[url_key] = target_id
-            if doi_key:
-                doi_to_id[doi_key] = target_id
-        else:
-            by_id[iid] = proc
-            if td:
-                td_to_id[td] = iid
-            if url_key:
-                url_to_id[url_key] = iid
-            if doi_key:
-                doi_to_id[doi_key] = iid
-            order_ids.append(iid)
-
-    total_fetched = 0
-    total_processed = 0
-    total_added = 0
-    total_updated = 0
-    health_records: list[dict] = []
-    statistics_series: dict[str, dict] = {}
-    regional_statistics: dict[str, dict] = {}
-
-    for src in active_sources:
-        sid = str(src.get("id") or "unknown")
-        fetched_count = 0
-        accepted_count = 0
-        statistics_count = 0
-        regional_statistics_count = 0
-        statistics_codes: list[str] = []
-        statistics_warnings: list[str] = []
-        configured_statistics_codes: list[str] = []
-        missing_statistics_codes: list[str] = []
-        status = "ok"
-        stage = "collecte_effectuee"
-        error_msg = None
-
-        try:
-            raw_items = collect_from_source(src)
-            fetched_count = len(raw_items)
-            total_fetched += fetched_count
-            for raw in raw_items:
-                if isinstance(raw, dict):
-                    warnings = raw.get("statistics_collection_warnings")
-                    if isinstance(warnings, list):
-                        statistics_warnings.extend(str(warning) for warning in warnings if warning)
-                regional_items = raw.get("regional_statistics") if isinstance(raw, dict) else None
-                if isinstance(regional_items, list):
-                    for regional in regional_items:
-                        if not isinstance(regional, dict):
-                            continue
-                        regional_key = str(regional.get("series_key") or regional.get("id") or "").strip()
-                        merged_regional = _merge_regional_statistics_series(
-                            regional_statistics.get(regional_key), regional, now_iso
-                        )
-                        if merged_regional is None:
-                            statistics_warnings.append(
-                                f"Série régionale HCP rejetée : {regional_key or 'identifiant absent'}."
-                            )
-                            continue
-                        regional_statistics[regional_key] = merged_regional
-                        regional_statistics_count += 1
-
-                series = raw.get("statistics_series") if isinstance(raw, dict) else None
-                if isinstance(series, dict) and series.get("indicator_code"):
-                    code = str(series["indicator_code"])
-                    merged_series = _merge_valid_statistics_series(
-                        statistics_series.get(code), series, now_iso
-                    )
-                    if merged_series is None:
-                        statistics_warnings.append(
-                            f"Série statistique {code} rejetée : unité, période ou observations non conformes."
-                        )
-                        continue
-                    statistics_series[code] = merged_series
-                    statistics_count += 1
-                    statistics_codes.append(code)
-            configured_statistics_codes = sorted({
-                str(indicator.get("code") or "").strip()
-                for indicator in (src.get("indicators") or [])
-                if isinstance(indicator, dict) and str(indicator.get("code") or "").strip()
-            })
-            missing_statistics_codes = sorted(set(configured_statistics_codes) - set(statistics_codes))
-            for missing_code in missing_statistics_codes:
-                statistics_warnings.append(
-                    f"{missing_code} : indicateur configuré mais aucune série collectée lors de cette exécution."
-                )
-            statistics_warnings = sorted(set(statistics_warnings))
-            if not raw_items:
-                status = "warning"
-                stage = "aucun_contenu"
-                error_msg = "Aucun document exploitable détecté par le collecteur."
-
-            for raw in raw_items:
-                proc = process_raw_item(raw, src, now_iso=now_iso)
-                if not proc:
-                    continue
-                accepted_count += 1
-                total_processed += 1
-                iid = proc["id"]
-                td = _title_date_key(proc)
-                url_key = _url_key(proc)
-                doi_key = _doi_key(proc)
-                target_id = iid if iid in by_id else (doi_to_id.get(doi_key) if doi_key else None)
-                target_id = target_id or td_to_id.get(td) or (url_to_id.get(url_key) if url_key else None)
-                if target_id:
-                    before_fp = _content_fingerprint(by_id[target_id])
-                    by_id[target_id], _ = _merge_preserving_rich_fields(by_id[target_id], proc, now_iso)
-                    if td:
-                        td_to_id.setdefault(td, target_id)
-                    if url_key:
-                        url_to_id[url_key] = target_id
-                    if doi_key:
-                        doi_to_id[doi_key] = target_id
-                    after_fp = _content_fingerprint(by_id[target_id])
-                    if before_fp != after_fp:
-                        total_updated += 1
-                else:
-                    by_id[iid] = proc
-                    if td:
-                        td_to_id[td] = iid
-                    if url_key:
-                        url_to_id[url_key] = iid
-                    if doi_key:
-                        doi_to_id[doi_key] = iid
-                    order_ids.append(iid)
-                    total_added += 1
-
-            is_statistics_source = bool(
-                configured_statistics_codes
-                or statistics_count
-                or src.get("statistics_pages")
-                or src.get("statistics_url")
-                or src.get("indicators")
-            )
-
-            if fetched_count > 0 and accepted_count == 0:
-                if statistics_count > 0 or statistics_warnings:
-                    # Statistical series are valid data outputs even when they are
-                    # intentionally not indexed as documentary notices. Generic
-                    # collector warnings must not be mislabeled as statistics.
-                    status = "warning" if statistics_warnings else "ok"
-                    stage = (
-                        (
-                            _statistics_warning_stage(statistics_count)
-                            if is_statistics_source
-                            else "collecte_partielle"
-                        )
-                        if statistics_warnings
-                        else "series_statistiques_collectees"
-                    )
-                    error_msg = "; ".join(statistics_warnings[:3]) if statistics_warnings else None
-                else:
-                    status = "warning"
-                    stage = "aucun_document_pertinent"
-                    error_msg = "Des éléments ont été collectés, mais aucun n'a passé les contrôles de pertinence."
-
-            if statistics_warnings and status == "ok":
-                status = "warning"
-                stage = (
-                    _statistics_warning_stage(statistics_count)
-                    if is_statistics_source
-                    else "collecte_partielle"
-                )
-                error_msg = "; ".join(statistics_warnings[:3])
-
-        except Exception as exc:
-            status = "error"
-            stage = "erreur_collecte"
-            error_msg = str(exc)
-
-        health_records.append({
-            "source_id": sid,
-            "source_name": src.get("name") or sid,
-            "domain": _extract_domain(src),
-            "target_space": src.get("target_space") or src.get("space") or resolve_space(str(src.get("default_doc_type") or ""), ""),
-            "type": src.get("type") or "",
-            "enabled": True,
-            "status": status,
-            "stage": stage,
-            "fetched": fetched_count,
-            "accepted": accepted_count,
-            "statistics_configured": len(configured_statistics_codes),
-            "statistics_configured_indicators": configured_statistics_codes,
-            "statistics_collected": statistics_count,
-            "regional_statistics_collected": regional_statistics_count,
-            "statistics_indicators": sorted(set(statistics_codes)),
-            "statistics_missing_indicators": missing_statistics_codes,
-            "statistics_warnings": statistics_warnings,
-            "error": error_msg,
-            "checked_at": now_iso,
-        })
-
-    # Enrich a small batch of DOI-backed scientific records without replacing trusted fields.
-    try:
-        requested_enrichment_limit = int(os.environ.get("KITN_DOI_ENRICHMENT_LIMIT", "12"))
-    except (TypeError, ValueError):
-        requested_enrichment_limit = 12
-    enrichment_limit = max(0, min(30, requested_enrichment_limit))
-    enrichment_attempted = 0
-    enrichment_updated = 0
-    for iid in order_ids:
-        if enrichment_attempted >= enrichment_limit:
-            break
-        item = by_id.get(iid)
-        if not item:
-            continue
-        is_science = item.get("espace") == "science" or item.get("type_document") == "publication_scientifique"
-        doi = normalize_doi(item.get("doi"))
-        if not is_science or not doi:
-            continue
-        needs_metadata = (
-            not str(item.get("resume") or "").strip()
-            or not (item.get("auteurs") or [])
-            or not str(item.get("revue_ou_institution") or "").strip()
-            or not str(item.get("date_publication") or "").strip()
-        )
-        if not needs_metadata:
-            continue
-
-        last_attempt = str(item.get("metadata_enrichissement_tente_le") or "").strip()
-        if last_attempt:
-            try:
-                last_attempt_dt = datetime.fromisoformat(last_attempt.replace("Z", "+00:00"))
-                current_dt = datetime.fromisoformat(now_iso.replace("Z", "+00:00"))
-                if current_dt - last_attempt_dt < timedelta(days=7):
-                    continue
-            except ValueError:
-                pass
-
-        enrichment_attempted += 1
-        item["metadata_enrichissement_tente_le"] = now_iso
-        try:
-            raw_enrichment = collect_crossref_by_doi(doi)
-            if not raw_enrichment:
-                continue
-            enrichment_source = {
-                "id": "crossref_doi_enrichment",
-                "name": "Crossref — enrichissement par DOI",
-                "target_space": "science",
-                "default_doc_type": "publication_scientifique",
-                "lang_hint": item.get("langue_originale") or "en",
-            }
-            enriched = process_raw_item(
-                raw_enrichment,
-                enrichment_source,
-                now_iso=now_iso,
-                bypass_relevance=True,
-            )
-            if not enriched:
-                continue
-            before_fp = _content_fingerprint(item)
-            merged, changed = _merge_preserving_rich_fields(item, enriched, now_iso)
-            if changed:
-                merged["metadata_enrichie_le"] = now_iso
-                merged["metadata_source_enrichissement"] = "Crossref"
-                by_id[iid] = merged
-                if before_fp != _content_fingerprint(merged):
-                    enrichment_updated += 1
-        except Exception:
-            # One missing DOI record must never stop the full collection pipeline.
-            continue
-
-    final_items = [by_id[iid] for iid in order_ids if iid in by_id]
-    _refresh_publication_date_status(final_items)
-    final_items.sort(key=lambda it: str(it.get("date_publication") or ""), reverse=True)
-
-    INDEX_DIR.mkdir(parents=True, exist_ok=True)
-    index_payload = {
-        "generated_at": now_iso,
-        "total": len(final_items),
-        "active_sources": len(active_sources),
-        "fetched_in_run": total_fetched,
-        "processed_in_run": total_processed,
-        "added_in_run": total_added,
-        "updated_in_run": total_updated,
-        "doi_enrichment_attempted": enrichment_attempted,
-        "doi_enrichment_updated": enrichment_updated,
-        "items": final_items,
-    }
-    INDEX_FILE.write_text(_compact_json(index_payload) + "\n", encoding="utf-8")
-
-    health_payload = {
-        "updated_at": now_iso,
-        "active_sources": len(active_sources),
-        "total_fetched": total_fetched,
-        "total_accepted": total_processed,
-        "sources": health_records,
-    }
-    SOURCES_HEALTH_FILE.write_text(json.dumps(health_payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-
-    _sync_public_index(INDEX_FILE, PUBLIC_INDEX_FILE)
-    if STATISTICS_FILE.exists():
-        try:
-            previous_statistics = json.loads(STATISTICS_FILE.read_text(encoding="utf-8"))
-            for previous in previous_statistics.get("indicators", []):
-                if not isinstance(previous, dict) or not previous.get("indicator_code"):
-                    continue
-                code = str(previous["indicator_code"])
-                if _is_superseded_legacy_bam_series(previous, statistics_series):
-                    continue
-                if code in statistics_series:
-                    # Merge the prior published history into the current collection;
-                    # the new observation wins if the source revised the same period.
-                    statistics_series[code] = _merge_statistics_series(
-                        previous, statistics_series[code], now_iso
-                    )
-                else:
-                    carried = _carry_forward_statistics_series(previous, now_iso)
-                    if carried is not None:
-                        statistics_series[code] = carried
-        except (OSError, json.JSONDecodeError, AttributeError):
-            pass
-    statistics_series = {
-        code: series for code, series in statistics_series.items()
-        if _is_valid_statistics_series(series)
-    }
-    statistics_sources = sorted({
-        str(item.get("source_name") or "")
-        for item in statistics_series.values()
-        if item.get("source_name")
-    })
-    statistics_payload = {
-        "generated_at": now_iso,
-        "source": "Sources officielles — " + " et ".join(statistics_sources) if statistics_sources else "Aucune source statistique disponible",
-        "sources": statistics_sources,
-        "indicator_count": len(statistics_series),
-        "indicators": list(statistics_series.values()),
-    }
-    STATISTICS_FILE.parent.mkdir(parents=True, exist_ok=True)
-    STATISTICS_FILE.write_text(_compact_json(statistics_payload) + "\n", encoding="utf-8")
-    _sync_public_index(STATISTICS_FILE, PUBLIC_STATISTICS_FILE)
-
-    # Regional series are stored separately so they do not flood the national indicator dashboard.
-    previous_regional: list[dict] = []
-    if REGIONAL_STATISTICS_FILE.exists():
-        try:
-            previous_payload = json.loads(REGIONAL_STATISTICS_FILE.read_text(encoding="utf-8"))
-            previous_regional = previous_payload.get("series", []) if isinstance(previous_payload, dict) else []
-        except (OSError, json.JSONDecodeError, AttributeError):
-            previous_regional = []
-
-    for previous in previous_regional:
-        if not isinstance(previous, dict):
-            continue
-        key = str(previous.get("series_key") or previous.get("id") or "").strip()
-        if not key:
-            continue
-        if key in regional_statistics:
-            merged = _merge_regional_statistics_series(previous, regional_statistics[key], now_iso)
-            if merged is not None:
-                regional_statistics[key] = merged
-        else:
-            carried = _carry_forward_regional_statistics_series(previous, now_iso)
-            if carried is not None:
-                regional_statistics[key] = carried
-
-    regional_series = sorted(
-        regional_statistics.values(),
-        key=lambda item: (
-            str(item.get("indicator_code") or ""),
-            str(item.get("residence_scope") or ""),
-            str(item.get("geography_code") or ""),
-        ),
-    )
-    regional_payload = {
-        "generated_at": now_iso,
-        "source": "Sources officielles du HCP — EMO et indicateurs sociaux du Maroc, édition 2026",
-        "series_count": len(regional_series),
-        "series": regional_series,
-    }
-    REGIONAL_STATISTICS_FILE.parent.mkdir(parents=True, exist_ok=True)
-    REGIONAL_STATISTICS_FILE.write_text(
-        _compact_json(regional_payload) + "\n",
-        encoding="utf-8",
-    )
-    _sync_public_index(REGIONAL_STATISTICS_FILE, PUBLIC_REGIONAL_STATISTICS_FILE)
-
-    # Promote the national "Ensemble" values from HCP's EMO regional tables
-    # into the national dashboard. This keeps the same official source and
-    # methodology while making the HCP social indicators discoverable beside
-    # the other national statistics.
-    promoted_hcp_count = 0
-    for regional in regional_series:
-        if (
-            regional.get("geography_code") != "MAR"
-            or regional.get("residence_scope") != "all"
-        ):
-            continue
-        code = str(regional.get("indicator_code") or "").strip()
-        raw_history = regional.get("history")
-        if not code or not isinstance(raw_history, list) or not raw_history:
-            continue
-        history = [
-            dict(point) for point in raw_history
-            if isinstance(point, dict)
-            and point.get("year") is not None
-            and point.get("value") is not None
-        ]
-        if not history:
-            continue
-        latest = regional.get("latest") if isinstance(regional.get("latest"), dict) else history[-1]
-        if latest.get("value") is None:
-            # Do not promote an older observation as the current value when
-            # the HCP has suppressed the latest national result.
-            continue
-        numeric_history = [
-            point for point in history
-            if isinstance(point.get("value"), (int, float))
-            and math.isfinite(float(point["value"]))
-        ]
-        if not numeric_history:
-            continue
-        latest = dict(latest)
-        # Do not skip an explicitly missing immediate previous period and
-        # substitute an older numeric value; that would misstate the comparison.
-        previous = _regional_previous_numeric_point(regional.get("previous"))
-        projected = {
-            "id": code,
-            "indicator_code": code,
-            "label_fr": regional.get("label_fr") or code,
-            "label_ar": regional.get("label_ar") or regional.get("label_fr") or code,
-            "description_fr": (
-                f"{regional.get('label_fr') or code} — valeur nationale (ensemble), "
-                "issue de l’Enquête sur la main-d’œuvre 2026 du HCP."
-            ),
-            "description_ar": (
-                f"{regional.get('label_ar') or regional.get('label_fr') or code} — "
-                "القيمة الوطنية (المجموع)، وفق بحث اليد العاملة 2026 للمندوبية السامية للتخطيط."
-            ),
-            "unit_fr": regional.get("unit_fr") or "%",
-            "unit_ar": regional.get("unit_ar") or "%",
-            "scale_divisor": 1,
-            "precision": 1,
-            "category": "societe_developpement_humain",
-            "pole": "societe_developpement_humain",
-            "frequency": regional.get("frequency") or "quarterly",
-            "latest": latest,
-            "previous": previous,
-            "history": numeric_history,
-            "source_name": regional.get("source_name") or "Haut-Commissariat au Plan — Enquête sur la main-d’œuvre",
-            "source_name_ar": regional.get("source_name_ar") or "المندوبية السامية للتخطيط — بحث اليد العاملة",
-            "source_url": regional.get("source_url") or "",
-            "last_updated": regional.get("last_updated") or latest.get("year"),
-            "last_successful_collection_at": regional.get("last_successful_collection_at") or "",
-            "collection_status": regional.get("collection_status") or "carried_forward",
-            "comparability_group": regional.get("comparability_group") or "HCP_EMO_2026",
-            "methodology_break": bool(regional.get("methodology_break", True)),
-            "methodology_note_fr": regional.get("methodology_note_fr") or "",
-            "methodology_note_ar": regional.get("methodology_note_ar") or "",
-        }
-        statistics_series[code] = projected
-        promoted_hcp_count += 1
-
-    if promoted_hcp_count:
-        statistics_sources = sorted({
-            str(item.get("source_name") or "")
-            for item in statistics_series.values()
-            if item.get("source_name")
-        })
-        statistics_payload = {
-            "generated_at": now_iso,
-            "source": "Sources officielles — " + " et ".join(statistics_sources) if statistics_sources else "Aucune source statistique disponible",
-            "sources": statistics_sources,
-            "indicator_count": len(statistics_series),
-            "indicators": list(statistics_series.values()),
-        }
-        STATISTICS_FILE.write_text(
-            _compact_json(statistics_payload) + "\n",
-            encoding="utf-8",
-        )
-        _sync_public_index(STATISTICS_FILE, PUBLIC_STATISTICS_FILE)
-
-    return index_payload
-
-
-if __name__ == "__main__":
-    run()
+                f"Source #{index + 1}: le champ 'enabled'

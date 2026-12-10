@@ -22,12 +22,16 @@ from pipeline.config import (
 )
 from pipeline.collectors import collect_crossref_by_doi, collect_from_source
 from pipeline.processors import clean_text, normalize_doi, process_raw_item, resolve_space, sanitize_url, validate_publication_date
-from pipeline.veille_bot import run_veille_bot
+from pipeline.veille_bot import clean_rss_text, run_veille_bot
 
 
 def _compact_json(payload: object) -> str:
     """Serialize large public snapshots compactly without changing their data."""
     return json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
+
+
+def _clean_index_text(val: object) -> str:
+    return clean_rss_text(clean_text(val))
 
 
 def _load_json_list(path: Path) -> list[dict]:
@@ -78,7 +82,7 @@ def _refresh_publication_date_status(items: list[dict], reference_date: date | N
 
 
 def _title_date_key(item: dict) -> str:
-    title = re.sub(r"\s+", " ", clean_text(item.get("titre_original")).lower()).strip()
+    title = re.sub(r"\s+", " ", _clean_index_text(item.get("titre_original")).lower()).strip()
     dt = str(item.get("date_publication") or "").strip()[:10]
     return f"{title}|{dt}" if title else ""
 
@@ -167,10 +171,13 @@ def _merge_preserving_rich_fields(existing: dict, incoming: dict, now_iso: str) 
     for sf in scalar_fields:
         if sf == "pdf_direct" and merged.get("pdf_direct_blocked") is True:
             continue
-        val = incoming.get(sf)
+        val = _clean_index_text(incoming.get(sf)) if sf in ("resume", "resume_fr", "analyse_strategique") else incoming.get(sf)
         if val is None or (isinstance(val, str) and not val.strip()):
             continue
         cur = merged.get(sf)
+        if sf in ("resume", "resume_fr") and isinstance(cur, str) and _clean_index_text(cur) != cur:
+            merged[sf] = _clean_index_text(cur)
+            changed = True
         if not cur or (sf == "resume" and len(str(val)) > len(str(cur))):
             if cur != val:
                 merged[sf] = val
@@ -193,7 +200,7 @@ def _merge_preserving_rich_fields(existing: dict, incoming: dict, now_iso: str) 
         changed = True
 
     old_title = str(merged.get("titre_original") or "")
-    new_title = str(incoming.get("titre_original") or "")
+    new_title = _clean_index_text(incoming.get("titre_original"))
     old_title_is_listing_label = bool(re.match(r"^\d{1,2}\s+[A-Za-zÀ-ÿ.]+\s+20\d{2}\s+-", old_title))
     new_title_is_listing_label = bool(re.match(r"^\d{1,2}\s+[A-Za-zÀ-ÿ.]+\s+20\d{2}\s+-", new_title))
     if (
@@ -725,7 +732,7 @@ def _alert_to_index_item(alert: dict, now_iso: str) -> dict | None:
     """Convert a veille_bot alert dict into a KITN index item compatible with run_pipeline."""
     if not isinstance(alert, dict):
         return None
-    title = clean_text(alert.get("titre") or "")
+    title = _clean_index_text(alert.get("titre") or "")
     url = sanitize_url(alert.get("url") or "")
     if not title or not url:
         return None
@@ -733,10 +740,11 @@ def _alert_to_index_item(alert: dict, now_iso: str) -> dict | None:
     date_info = validate_publication_date(pub_date)
     domaine = str(alert.get("domaine") or "institutions_gouvernance").strip()
     source_id = str(alert.get("source_id") or "veille_bot").strip()
-    source_nom = clean_text(alert.get("source_nom") or source_id or "Veille Maroc")
+    source_nom = _clean_index_text(alert.get("source_nom") or source_id or "Veille Maroc")
     if not source_nom:
         source_nom = "Veille Maroc"
     langue = str(alert.get("langue") or "fr").strip()
+    summary = _clean_index_text(alert.get("resume") or "")
     return {
         "id": str(alert.get("id") or f"veille_{hashlib.sha256(url.encode('utf-8')).hexdigest()[:14]}"),
         "titre_original": title,
@@ -758,8 +766,8 @@ def _alert_to_index_item(alert: dict, now_iso: str) -> dict | None:
         "url_publication": url,
         "pdf_direct": None,
         "texte_integral_disponible": False,
-        "resume": clean_text(alert.get("resume") or ""),
-        "resume_fr": clean_text(alert.get("resume") or "") if langue == "fr" else "",
+        "resume": summary,
+        "resume_fr": summary if langue == "fr" else "",
         "analyse_strategique": "",
         "origine": "veille_bot",
         "source_id": source_id,
@@ -785,13 +793,13 @@ def run() -> dict:
         if not iid:
             continue
         normalized = dict(item)
-        normalized["titre_original"] = clean_text(normalized.get("titre_original"))
-        normalized["resume"] = clean_text(normalized.get("resume"))
-        normalized["resume_fr"] = clean_text(normalized.get("resume_fr"))
+        normalized["titre_original"] = _clean_index_text(normalized.get("titre_original"))
+        normalized["resume"] = _clean_index_text(normalized.get("resume"))
+        normalized["resume_fr"] = _clean_index_text(normalized.get("resume_fr"))
         normalized["url_publication"] = sanitize_url(normalized.get("url_publication"))
         normalized["pdf_direct"] = sanitize_url(normalized.get("pdf_direct"))
-        if not clean_text(normalized.get("revue_ou_institution")):
-            fallback_src = clean_text(
+        if not _clean_index_text(normalized.get("revue_ou_institution")):
+            fallback_src = _clean_index_text(
                 normalized.get("source_nom")
                 or normalized.get("source_name")
                 or normalized.get("source_id")
@@ -944,6 +952,9 @@ def run() -> dict:
                 proc = process_raw_item(raw, src, now_iso=now_iso)
                 if not proc:
                     continue
+                proc["titre_original"] = _clean_index_text(proc.get("titre_original"))
+                proc["resume"] = _clean_index_text(proc.get("resume"))
+                proc["resume_fr"] = _clean_index_text(proc.get("resume_fr"))
                 accepted_count += 1
                 total_processed += 1
                 iid = proc["id"]

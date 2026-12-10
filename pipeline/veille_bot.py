@@ -215,3 +215,8 @@ def run_veille_bot(
 if __name__ == "__main__":
     alerts = run_veille_bot(include_disabled_hespress=True)
     print(f"Alertes veille collectées : {len(alerts)}")
+    for idx, alert in enumerate(alerts, start=1):
+        print(
+            f"{idx}. [{alert.get('domaine')}] ({alert.get('source_nom')}) "
+            f"{alert.get('titre')} -> {alert.get('url')}"
+        )

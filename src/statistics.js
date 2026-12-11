@@ -22,6 +22,46 @@ const HCP_SOCIAL_AR = {
     description: "معدل البطالة الوطني المستند إلى البحث الوطني حول التشغيل الصادر عن المندوبية السامية للتخطيط.",
     unit: "%",
   },
+  HCP_EMO_UNEMPLOYMENT: {
+    label: "معدل البطالة الصارمة (بحث اليد العاملة EMO 2026)",
+    description: "حصة اليد العاملة في حالة بطالة صارمة وفق بحث اليد العاملة (EMO) الصادر عن المندوبية السامية للتخطيط.",
+    unit: "%",
+  },
+  HCP_EMO_UNDERUTILIZATION: {
+    label: "المعدل المركب لعدم كفاية استخدام اليد العاملة (EMO)",
+    description: "قياس موسّع لحاجيات العمل غير الملبّاة وفق بحث اليد العاملة (EMO).",
+    unit: "%",
+  },
+  HCP_EMO_LABOUR_FORCE: {
+    label: "اليد العاملة (EMO)",
+    description: "عدد أفراد اليد العاملة بالمغرب، بالملايين.",
+    unit: "ملايين",
+  },
+  HCP_EMO_EMPLOYMENT: {
+    label: "المشتغلون مقابل دخل (EMO)",
+    description: "عدد المشتغلين مقابل دخل، بالملايين.",
+    unit: "ملايين",
+  },
+  HCP_EMO_YOUTH_UNEMPLOYMENT: {
+    label: "معدل البطالة الصارمة لدى الشباب (15-24 سنة، EMO)",
+    description: "معدل البطالة الصارمة لدى الشباب البالغين 15 إلى 24 سنة وفق بحث اليد العاملة (EMO).",
+    unit: "%",
+  },
+  HCP_EMO_WOMEN_UNEMPLOYMENT: {
+    label: "معدل البطالة الصارمة لدى النساء (EMO)",
+    description: "معدل البطالة الصارمة لدى النساء وفق بحث اليد العاملة (EMO).",
+    unit: "%",
+  },
+  HCP_EMO_YOUTH_UNDERUTILIZATION: {
+    label: "عدم كفاية استخدام اليد العاملة لدى الشباب (15-24 سنة، EMO)",
+    description: "المعدل المركب لعدم كفاية استخدام اليد العاملة لدى الشباب من 15 إلى 24 سنة.",
+    unit: "%",
+  },
+  HCP_EMO_WOMEN_UNDERUTILIZATION: {
+    label: "عدم كفاية استخدام اليد العاملة لدى النساء (EMO)",
+    description: "المعدل المركب لعدم كفاية استخدام اليد العاملة لدى النساء.",
+    unit: "%",
+  },
   HCP_SOCIAL_PRIMARY_NET_SCHOOLING: {
     label: "معدل التمدرس الصافي بالتعليم الابتدائي",
     description: "معدل التمدرس الصافي بالتعليم الابتدائي على المستوى الوطني، وفقًا لبيانات وزارة التربية الوطنية.",
@@ -200,7 +240,7 @@ const CORE_STATISTIC_CODE_GROUPS = [
   ["NY.GDP.MKTP.KD.ZG"], // Real GDP growth
   ["FP.CPI.TOTL.ZG"], // Inflation
   ["HCP_SOCIAL_POPULATION"], // Official census population
-  ["HCP_SOCIAL_UNEMPLOYMENT"], // National unemployment
+  ["HCP_SOCIAL_UNEMPLOYMENT", "HCP_EMO_UNEMPLOYMENT"], // National unemployment (ENE/social series or EMO 2026)
   ["HCP_SOCIAL_GINI"], // Household expenditure inequality
   ["MEF_ORDINARY_REVENUES"], // Ordinary Treasury revenue
   ["MEF_TOTAL_CENTRAL_GOV_DEBT"], // Central government debt
@@ -246,6 +286,19 @@ export function getStatisticFreshnessNote(indicator, language = "fr") {
     ? "تم الاحتفاظ بآخر قيمة متاحة؛ لم تُحدّث السلسلة في آخر عملية جمع."
     : "Dernière valeur connue conservée : la série n’a pas été actualisée lors de la dernière collecte.";
 }
+
+export function getStatisticMethodologyNote(indicator, language = "fr") {
+  if (!indicator || typeof indicator !== "object") return "";
+  const explicit = language === "ar"
+    ? indicator.methodology_note_ar
+    : indicator.methodology_note_fr;
+  if (typeof explicit === "string" && explicit.trim()) return explicit.trim();
+  if (!indicator.methodology_break) return "";
+  return language === "ar"
+    ? "انقطاع منهجي: تخضع هذه السلسلة لمنهجية أو مصدر مختلف؛ لا تُقارن مباشرة بالسلاسل السابقة دون مواءمة."
+    : "Rupture méthodologique : cette série suit une méthodologie ou une source distincte ; ne pas raccorder directement aux séries antérieures sans harmonisation.";
+}
+
 export function getStatisticComparisonLabel(indicator, language = "fr") {
   const explicit = language === "ar"
     ? indicator?.comparison_label_ar
@@ -257,3 +310,10 @@ export function getStatisticComparisonLabel(indicator, language = "fr") {
     ? "مقارنة بالملاحظة السابقة"
     : "par rapport à l’observation précédente";
 }
+```[cite: 4, 15, 16]
+
+### Comment tester ça proprement sur GitHub
+1. Crée une nouvelle branche sur GitHub (par exemple `fix/emo-2026-statistics-display`), ouvre **`src/statistics.js`**, clique sur l'icône crayon (**Edit this file**), remplace tout le contenu par le bloc ci-dessus et valide le commit sur cette branche (ne pousse pas directement sur `main`).
+2. Ouvre une **Pull Request** vers `main` pour que les tests unitaires (`npm run test:frontend` et `python -m unittest`) tournent automatiquement.
+
+Si tu veux brancher `getStatisticMethodologyNote` sur l'affichage des cartes/détails d'indicateurs (par exemple dans `src/` ou `web/`), dis-moi quel fichier affiche un indicateur statistique et je te montrerai où l'appeler.

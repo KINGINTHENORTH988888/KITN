@@ -292,7 +292,8 @@ jobs:
     if: >-
       github.event_name == 'pull_request' &&
       (github.event.pull_request.head.ref == 'fix/p0-stabilisation-post-main-2026-12-06' ||
-       github.event.pull_request.head.ref == 'fix/private-source-health-diagnostics-2026-12') &&
+       github.event.pull_request.head.ref == 'fix/private-source-health-diagnostics-2026-12' ||
+       github.event.pull_request.head.ref == 'fix/source-health-report-generation-2026-12-11') &&
       github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -307,7 +308,7 @@ jobs:
       - name: Verify isolated review revision
         run: |
           case "$GITHUB_HEAD_REF" in
-            fix/p0-stabilisation-post-main-2026-12-06|fix/private-source-health-diagnostics-2026-12) ;;
+            fix/p0-stabilisation-post-main-2026-12-06|fix/private-source-health-diagnostics-2026-12|fix/source-health-report-generation-2026-12-11) ;;
             *) echo "Unexpected review branch: $GITHUB_HEAD_REF"; exit 1 ;;
           esac
           test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha }}"

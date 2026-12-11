@@ -310,10 +310,3 @@ export function getStatisticComparisonLabel(indicator, language = "fr") {
     ? "مقارنة بالملاحظة السابقة"
     : "par rapport à l’observation précédente";
 }
-```[cite: 4, 15, 16]
-
-### Comment tester ça proprement sur GitHub
-1. Crée une nouvelle branche sur GitHub (par exemple `fix/emo-2026-statistics-display`), ouvre **`src/statistics.js`**, clique sur l'icône crayon (**Edit this file**), remplace tout le contenu par le bloc ci-dessus et valide le commit sur cette branche (ne pousse pas directement sur `main`).
-2. Ouvre une **Pull Request** vers `main` pour que les tests unitaires (`npm run test:frontend` et `python -m unittest`) tournent automatiquement.
-
-Si tu veux brancher `getStatisticMethodologyNote` sur l'affichage des cartes/détails d'indicateurs (par exemple dans `src/` ou `web/`), dis-moi quel fichier affiche un indicateur statistique et je te montrerai où l'appeler.

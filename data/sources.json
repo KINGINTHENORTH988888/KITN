@@ -265,10 +265,11 @@
     "target_space": "veille",
     "type": "html_links",
     "url": "https://interieur.gov.ma/",
-    "enabled": true,
+    "enabled": false,
     "lang_hint": "fr",
     "default_doc_type": "rapport_institutionnel",
-    "max_items": 15
+    "max_items": 15,
+    "suspension_reason": "Suspendue temporairement : le domaine interieur.gov.ma ne résout pas en DNS dans l'environnement de collecte. Réactivation après confirmation d'une adresse officielle opérationnelle."
   },
   {
     "id": "affaires_etrangeres_maroc",
@@ -289,10 +290,13 @@
     "target_space": "veille",
     "type": "html_links",
     "url": "https://www.mmsp.gov.ma/",
-    "enabled": false,
+    "enabled": true,
     "lang_hint": "fr",
     "default_doc_type": "rapport_institutionnel",
-    "max_items": 15
+    "max_items": 15,
+    "listing_urls": [
+      "https://www.mmsp.gov.ma/fr/actualites"
+    ]
   },
   {
     "id": "masen_maroc",
@@ -369,10 +373,10 @@
   {
     "id": "map_actualite",
     "name": "Agence Marocaine de Presse (MAP)",
-    "domain": "www.mapnews.ma",
+    "domain": "www.mapexpress.ma",
     "target_space": "veille",
     "type": "rss_atom",
-    "url": "https://www.mapnews.ma/fr/actualites/general/rss",
+    "url": "https://www.mapexpress.ma/feed/",
     "enabled": true,
     "lang_hint": "fr",
     "default_doc_type": "article_presse",
@@ -644,10 +648,10 @@
   {
     "id": "medias24_maroc",
     "name": "Médias24 — Économie & politiques au Maroc",
-    "domain": "medias24.com",
+    "domain": "www.medias24.com",
     "target_space": "veille",
     "type": "rss_atom",
-    "url": "https://medias24.com/feed/",
+    "url": "https://www.medias24.com/rss",
     "enabled": true,
     "lang_hint": "fr",
     "default_doc_type": "article_presse",
@@ -660,10 +664,11 @@
     "target_space": "veille",
     "type": "rss_atom",
     "url": "https://www.leconomiste.com/rss-leconomiste",
-    "enabled": true,
+    "enabled": false,
     "lang_hint": "fr",
     "default_doc_type": "article_presse",
-    "max_items": 15
+    "max_items": 15,
+    "suspension_reason": "Flux RSS non opérationnel selon les vérifications externes récentes ; réactivation après rétablissement d'un flux actif."
   },
   {
     "id": "chefs_gouvernement_maroc",
@@ -1334,5 +1339,42 @@
     "max_items": 20,
     "min_anchor_length": 12,
     "api_key_env": "FIRECRAWL_API_KEY"
+  },
+  {
+    "id": "maroc_ma_portail",
+    "name": "Maroc.ma — Portail national officiel",
+    "domain": "maroc.ma",
+    "target_space": "veille",
+    "type": "html_links",
+    "url": "https://maroc.ma/fr",
+    "enabled": true,
+    "lang_hint": "fr",
+    "default_doc_type": "rapport_institutionnel",
+    "max_items": 15,
+    "min_anchor_length": 12,
+    "listing_urls": [
+      "https://maroc.ma/fr"
+    ],
+    "include_title_tokens": [
+      "gouvernement",
+      "ministère",
+      "ministre",
+      "administration",
+      "réforme",
+      "institution",
+      "parlement",
+      "économie",
+      "finances",
+      "emploi",
+      "développement",
+      "territorial",
+      "investissement",
+      "politique publique",
+      "sécurité",
+      "diplomatie",
+      "coopération",
+      "service public",
+      "stratégie"
+    ]
   }
 ]

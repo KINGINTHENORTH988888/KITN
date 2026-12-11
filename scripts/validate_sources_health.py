@@ -275,6 +275,16 @@ def compare_source_health(
     }
 
 
+def error_ratio_exceeded(result: dict[str, Any], max_ratio: float | None) -> bool:
+    """True si la part de sources en erreur dépasse le seuil (None = contrôle désactivé)."""
+    if max_ratio is None:
+        return False
+    rows = result["health_rows"]
+    if not rows:
+        return False
+    return result["health_status_counts"]["error"] / rows > max_ratio
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Valide la couverture et la fraîcheur du rapport de santé des sources.")
     parser.add_argument(
@@ -288,7 +298,15 @@ def main() -> int:
         default=24,
         help="Âge maximal autorisé du rapport en heures (défaut : 24).",
     )
+    parser.add_argument(
+        "--max-error-ratio",
+        type=float,
+        default=None,
+        help="Échoue si la part de sources en erreur dépasse ce seuil (0 à 1). Désactivé par défaut.",
+    )
     args = parser.parse_args()
+    if args.max_error_ratio is not None and not 0 <= args.max_error_ratio <= 1:
+        parser.error("--max-error-ratio doit être compris entre 0 et 1.")
     sources = json.loads(SOURCES_FILE.read_text(encoding="utf-8"))
     report = json.loads(HEALTH_FILE.read_text(encoding="utf-8"))
     if not isinstance(sources, list) or not isinstance(report, dict):
@@ -349,6 +367,14 @@ def main() -> int:
     print("Ce contrôle valide la couverture et la fraîcheur des diagnostics ; il ne transforme pas une source en erreur en source opérationnelle.")
     if args.strict and (result["missing_source_ids"] or result["freshness_status"] != "fresh" or not result["diagnostics_complete"]):
         print("SOURCE HEALTH ERROR: le mode strict exige une couverture complète et un rapport récent.")
+        return 1
+    if error_ratio_exceeded(result, args.max_error_ratio):
+        counts = result["health_status_counts"]
+        print(
+            "SOURCE HEALTH ERROR: trop de sources en erreur :",
+            counts["error"], "sur", result["health_rows"],
+            "| seuil :", args.max_error_ratio,
+        )
         return 1
     return 0
 

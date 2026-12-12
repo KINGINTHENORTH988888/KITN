@@ -26,6 +26,7 @@ from pipeline.config import (
 )
 from pipeline.processors import (
     clean_text,
+    detect_real_language,
     normalize_doi,
     process_raw_item,
     resolve_space,
@@ -440,7 +441,17 @@ def _apply_veille_classification(item: dict, is_official: bool, now_iso: str) ->
 
     resume_fr = str(item.get("resume_fr") or "").strip()
     translation_status = str(item.get("resume_traduction_statut") or "").strip()
-    if resume_fr and re.search(r"[\u0600-\u06FF]", resume_fr):
+    resume_fr_is_not_french = bool(
+        resume_fr
+        and (
+            re.search(r"[\u0600-\u06FF]", resume_fr)
+            or (
+                lang.startswith("en")
+                and detect_real_language(resume_fr, hint="en") != "fr"
+            )
+        )
+    )
+    if resume_fr_is_not_french:
         # A source-language excerpt must never be mislabeled as French.
         if not body:
             body = resume_fr
@@ -680,8 +691,11 @@ def _merge_preserving_rich_fields(existing: dict, incoming: dict, now_iso: str) 
         if sf == "pdf_direct" and merged.get("pdf_direct_blocked") is True:
             continue
         val = _clean_index_text(incoming.get(sf)) if sf in ("resume", "resume_fr", "analyse_strategique") else incoming.get(sf)
-        if sf == "resume_fr" and isinstance(val, str) and re.search(r"[\u0600-\u06FF]", val):
-            continue
+        if sf == "resume_fr" and isinstance(val, str):
+            if re.search(r"[\u0600-\u06FF]", val):
+                continue
+            if str(incoming.get("langue_originale") or "").lower().startswith("en") and detect_real_language(val, hint="en") != "fr":
+                continue
         if val is None or (isinstance(val, str) and not val.strip()):
             continue
         cur = merged.get(sf)

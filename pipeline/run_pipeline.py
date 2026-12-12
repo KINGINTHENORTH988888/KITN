@@ -1325,6 +1325,18 @@ def _alert_to_index_item(alert: dict, now_iso: str) -> dict | None:
     return _apply_veille_classification(item, is_official=False, now_iso=now_iso)
 
 
+def _veille_bot_options_from_env() -> tuple[int, bool]:
+    """Return bounded legacy RSS-bot limits; defaults preserve production behaviour."""
+    try:
+        requested_items = int(os.environ.get("KITN_VEILLE_BOT_MAX_ITEMS_PER_FEED", "25"))
+    except (TypeError, ValueError):
+        requested_items = 25
+    max_items_per_feed = max(0, min(25, requested_items))
+    enrich_value = os.environ.get("KITN_VEILLE_BOT_ENRICH_HTML", "1").strip().lower()
+    enrich_html = enrich_value not in {"0", "false", "no", "off"}
+    return max_items_per_feed, enrich_html
+
+
 def run() -> dict:
     now_iso = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     sources = _load_json_list(SOURCES_FILE)
@@ -1630,7 +1642,12 @@ def run() -> dict:
     )
     if has_enabled_veille_source:
         try:
-            veille_alerts = run_veille_bot(include_disabled_hespress=False)
+            bot_max_items, bot_enrich_html = _veille_bot_options_from_env()
+            veille_alerts = run_veille_bot(
+                include_disabled_hespress=False,
+                enrich_html=bot_enrich_html,
+                max_items_per_feed=bot_max_items,
+            )
         except Exception:
             veille_alerts = []
 

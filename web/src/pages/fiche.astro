@@ -1,9 +1,15 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { loadSearchIndex } from '../lib/data';
-import { DOC_TYPE_LABELS, POLE_LABELS, UI_TEXT } from '../lib/i18n';
+import { DOC_TYPE_LABELS, UI_TEXT } from '../lib/i18n';
+import { VEILLE_DOMAINS_7, getVeilleSummary, isVeilleItem, LEGACY_DOMAIN_MAP } from '../../../src/veille/domains.js';
 
 const indexData = loadSearchIndex();
+const veilleItems = indexData.items.filter(isVeilleItem);
+const summaryById = Object.fromEntries(veilleItems.map((item) => [item.id, { fr: getVeilleSummary(item, 'fr'), ar: getVeilleSummary(item, 'ar') }]));
+const domainLabels = Object.fromEntries(VEILLE_DOMAINS_7.map((domain) => [domain.id, { fr: domain.labelFr, ar: domain.labelAr }]));
+const domainAliases = LEGACY_DOMAIN_MAP;
+const unclassifiedLabel = { fr: 'À reclasser', ar: 'يحتاج إلى إعادة التصنيف' };
 ---
 
 <BaseLayout title="Fiche analytique" activeNav="watch">
@@ -16,8 +22,11 @@ const indexData = loadSearchIndex();
   <script
     is:inline
     define:vars={{
-      allItems: indexData.items,
-      poleLabels: POLE_LABELS,
+      allItems: veilleItems,
+      summaryById,
+      domainLabels,
+      domainAliases,
+      unclassifiedLabel,
       docTypeLabels: DOC_TYPE_LABELS,
       uiText: UI_TEXT
     }}
@@ -125,11 +134,14 @@ const indexData = loadSearchIndex();
         return;
       }
 
-      const poleText = poleLabels[item.pole]?.[lang] || item.pole;
+      const primaryDomain = domainAliases[item.pole] || null;
+      const itemDomain = primaryDomain || (Array.isArray(item.poles_secondaires) ? item.poles_secondaires.map((pole) => domainAliases[pole]).find(Boolean) : null);
+      const poleText = domainLabels[itemDomain]?.[lang] || unclassifiedLabel[lang];
       const typeText = docTypeLabels[item.type_document]?.[lang] || item.type_document;
       const isFav = hasFavorite(getFavs(), item.id);
       const sourceUrl = safeExternalUrl(item.url_publication);
       const pdfUrl = safeExternalUrl(item.pdf_direct);
+      const summary = summaryById[item.id]?.[lang] || '';
       const authorsList =
         Array.isArray(item.auteurs) && item.auteurs.length
           ? item.auteurs.join(', ')
@@ -173,7 +185,7 @@ const indexData = loadSearchIndex();
 
         <div class="abstract-box">
           <h2>${escapeHtml(t.ficheAbstract)}</h2>
-          <p>${escapeHtml(item.resume && item.resume.trim() ? item.resume : t.noAbstract)}</p>
+          <p lang="${lang}" dir="${lang === 'ar' ? 'rtl' : 'ltr'}">${escapeHtml(summary || t.noAbstract)}</p>
         </div>
 
         <div class="fiche-actions">

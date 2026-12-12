@@ -1,29 +1,19 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { loadSearchIndex, loadSourcesHealth } from '../lib/data';
-import { DOC_TYPE_LABELS, POLE_LABELS, UI_TEXT } from '../lib/i18n';
+import { loadSearchIndex } from '../lib/data';
+import { DOC_TYPE_LABELS, UI_TEXT } from '../lib/i18n';
+import { VEILLE_DOMAINS_7, getVeilleSummary, isVeilleItem, LEGACY_DOMAIN_MAP } from '../../../src/veille/domains.js';
 
 const indexData = loadSearchIndex();
-const sourceHealth = loadSourcesHealth();
-const healthAttentionCount = sourceHealth.warningCount + sourceHealth.errorCount + sourceHealth.unverifiedCount;
-const healthUpdatedAt = sourceHealth.updatedAt
-  ? sourceHealth.updatedAt.slice(0, 19).replace('T', ' ') + ' UTC'
-  : '—';
-const healthFreshnessLabel = {
-  fresh: { fr: UI_TEXT.fr.healthReportFresh, ar: UI_TEXT.ar.healthReportFresh },
-  stale: { fr: UI_TEXT.fr.healthReportStale, ar: UI_TEXT.ar.healthReportStale },
-  unknown: { fr: UI_TEXT.fr.healthReportUnknown, ar: UI_TEXT.ar.healthReportUnknown }
-}[sourceHealth.freshness];
-const healthStatusLabels = {
-  ok: { fr: UI_TEXT.fr.healthStatusOk, ar: UI_TEXT.ar.healthStatusOk },
-  warning: { fr: UI_TEXT.fr.healthStatusWarning, ar: UI_TEXT.ar.healthStatusWarning },
-  error: { fr: UI_TEXT.fr.healthStatusError, ar: UI_TEXT.ar.healthStatusError },
-  unknown: { fr: UI_TEXT.fr.healthStatusUnknown, ar: UI_TEXT.ar.healthStatusUnknown }
-};
-const items = indexData.items;
+const items = indexData.items.filter(isVeilleItem);
+const domainLabels = Object.fromEntries(VEILLE_DOMAINS_7.map((domain) => [domain.id, { fr: domain.labelFr, ar: domain.labelAr }]));
+const domainAliases = LEGACY_DOMAIN_MAP;
+const unclassifiedLabel = { fr: 'À reclasser', ar: 'يحتاج إلى إعادة التصنيف' };
+const summaryById = Object.fromEntries(items.map((item) => [item.id, { fr: getVeilleSummary(item, 'fr'), ar: getVeilleSummary(item, 'ar') }]));
 
 const uniqueLangs = [...new Set(items.map((i) => i.langue_originale).filter(Boolean))].sort();
 const uniqueSources = [...new Set(items.map((i) => i.source_nom).filter(Boolean))].sort();
+const uniqueTypes = [...new Set(items.map((i) => i.type_document).filter(Boolean))].sort();
 const uniqueMonths = [
   ...new Set(
     items
@@ -36,73 +26,6 @@ const uniqueMonths = [
 ---
 
 <BaseLayout title="Veille" activeNav="watch">
-  <section class="health-panel card" aria-labelledby="source-health-title">
-    <div class="health-heading">
-      <div>
-        <h2 id="source-health-title" data-i18n="healthTitle">{UI_TEXT.fr.healthTitle}</h2>
-        <p class="muted" data-i18n="healthDesc">{UI_TEXT.fr.healthDesc}</p>
-      </div>
-      <span
-        class={`health-freshness freshness-${sourceHealth.freshness}`}
-        data-fr={healthFreshnessLabel.fr}
-        data-ar={healthFreshnessLabel.ar}
-      >{healthFreshnessLabel.fr}</span>
-    </div>
-
-    <div class="health-metrics">
-      <div class="health-metric">
-        <strong>{sourceHealth.activeCount}</strong>
-        <span data-i18n="healthActive">{UI_TEXT.fr.healthActive}</span>
-      </div>
-      <div class="health-metric">
-        <strong>{sourceHealth.operationalCount}</strong>
-        <span data-i18n="healthOperational">{UI_TEXT.fr.healthOperational}</span>
-      </div>
-      <div class="health-metric">
-        <strong>{healthAttentionCount}</strong>
-        <span data-i18n="healthAttention">{UI_TEXT.fr.healthAttention}</span>
-      </div>
-      <div class="health-metric">
-        <strong>{sourceHealth.unverifiedCount}</strong>
-        <span data-i18n="healthUnverified">{UI_TEXT.fr.healthUnverified}</span>
-      </div>
-    </div>
-
-    <div class="health-meta">
-      <span><strong data-i18n="healthReportDate">{UI_TEXT.fr.healthReportDate}</strong> : {healthUpdatedAt}</span>
-      <span>
-        <span data-i18n="healthFetched">{UI_TEXT.fr.healthFetched}</span> : {sourceHealth.totalFetched.toLocaleString('fr-MA')}
-        · <span data-i18n="healthAccepted">{UI_TEXT.fr.healthAccepted}</span> : {sourceHealth.totalAccepted.toLocaleString('fr-MA')}
-      </span>
-    </div>
-
-    <details class="health-details">
-      <summary data-i18n="healthShowSources">{UI_TEXT.fr.healthShowSources}</summary>
-      <ul class="health-source-list">
-        {sourceHealth.sources.map((source) => {
-          const labels = healthStatusLabels[source.status] || healthStatusLabels.unknown;
-          return (
-            <li class={`health-source-row status-${source.status}`}>
-              <div class="health-source-heading">
-                <strong>{source.source_name}</strong>
-                <span class="health-status" data-fr={labels.fr} data-ar={labels.ar}>{labels.fr}</span>
-              </div>
-              {source.status === 'unknown' ? (
-                <p class="health-source-detail" data-i18n="healthNoReportDetail">{UI_TEXT.fr.healthNoReportDetail}</p>
-              ) : source.error ? (
-                <p class="health-source-detail">{source.error}</p>
-              ) : null}
-              <div class="health-source-counts">
-                <span><span data-i18n="healthFetched">{UI_TEXT.fr.healthFetched}</span> : {source.fetched}</span>
-                <span><span data-i18n="healthAccepted">{UI_TEXT.fr.healthAccepted}</span> : {source.accepted}</span>
-              </div>
-            </li>
-          );
-        })}
-      </ul>
-    </details>
-  </section>
-
   <section class="page-head">
     <div>
       <h1 data-i18n="navWatch">{UI_TEXT.fr.navWatch}</h1>
@@ -131,9 +54,10 @@ const uniqueMonths = [
         <label for="f-pole" data-i18n="filterPole">{UI_TEXT.fr.filterPole}</label>
         <select id="f-pole">
           <option value="">{UI_TEXT.fr.allOption}</option>
-          {Object.entries(POLE_LABELS).map(([key, labels]) => (
-            <option value={key} data-fr={labels.fr} data-ar={labels.ar}>{labels.fr}</option>
+          {VEILLE_DOMAINS_7.map((domain) => (
+            <option value={domain.id} data-fr={domain.labelFr} data-ar={domain.labelAr}>{domain.labelFr}</option>
           ))}
+          <option value="__unclassified__" data-fr="À reclasser" data-ar="يحتاج إلى إعادة التصنيف">À reclasser</option>
         </select>
       </div>
 
@@ -141,9 +65,10 @@ const uniqueMonths = [
         <label for="f-type" data-i18n="filterType">{UI_TEXT.fr.filterType}</label>
         <select id="f-type">
           <option value="">{UI_TEXT.fr.allOption}</option>
-          {Object.entries(DOC_TYPE_LABELS).map(([key, labels]) => (
-            <option value={key} data-fr={labels.fr} data-ar={labels.ar}>{labels.fr}</option>
-          ))}
+          {uniqueTypes.map((key) => {
+            const labels = DOC_TYPE_LABELS[key] || { fr: key, ar: key };
+            return <option value={key} data-fr={labels.fr} data-ar={labels.ar}>{labels.fr}</option>;
+          })}
         </select>
       </div>
 
@@ -207,13 +132,17 @@ const uniqueMonths = [
     </div>
   </section>
 
-  <section id="watch-list" class="results-grid"></section>
+  <section id="watch-list" class="results-grid" aria-live="polite"></section>
+  <nav id="watch-pagination" class="watch-pagination" aria-label="Pagination des notices"></nav>
 
   <script
     is:inline
     define:vars={{
       allItems: items,
-      poleLabels: POLE_LABELS,
+      domainLabels,
+      domainAliases,
+      unclassifiedLabel,
+      summaryById,
       docTypeLabels: DOC_TYPE_LABELS,
       uiText: UI_TEXT
     }}
@@ -230,13 +159,55 @@ const uniqueMonths = [
       sort: document.getElementById('f-sort'),
       reset: document.getElementById('reset-filters'),
       list: document.getElementById('watch-list'),
-      counter: document.getElementById('results-counter')
+      counter: document.getElementById('results-counter'),
+      pagination: document.getElementById('watch-pagination')
     };
+    const PAGE_SIZE = 12;
+    let currentPage = 1;
 
-    const urlParams = new URLSearchParams(window.location.search);
-    if (urlParams.get('pole') && els.pole) {
-      els.pole.value = urlParams.get('pole');
+    function domainIds(item) {
+      const map = domainAliases || {};
+      const values = [item?.pole, ...(Array.isArray(item?.poles_secondaires) ? item.poles_secondaires : [])];
+      return [...new Set(values.map((value) => map[value]).filter(Boolean))];
     }
+
+    function domainId(item) {
+      return domainIds(item)[0] || null;
+    }
+
+    function restoreFromUrl() {
+      const params = new URLSearchParams(window.location.search);
+      const oldDomain = params.get('domain') || params.get('pole') || '';
+      const domain = domainAliases[oldDomain] || oldDomain;
+      if (els.search) els.search.value = params.get('q') || '';
+      if (els.pole) els.pole.value = domain;
+      if (els.type) els.type.value = params.get('type') || '';
+      if (els.lang) els.lang.value = params.get('lang') || '';
+      if (els.source) els.source.value = params.get('source') || '';
+      if (els.month) els.month.value = params.get('month') || '';
+      if (els.score) els.score.value = params.get('score') || '0';
+      if (els.access) els.access.value = params.get('access') || '';
+      if (els.sort) els.sort.value = params.get('sort') || 'relevance';
+      currentPage = Math.max(1, Number.parseInt(params.get('page') || '1', 10) || 1);
+    }
+
+    function syncUrl() {
+      const params = new URLSearchParams();
+      const values = [
+        ['q', els.search?.value.trim()], ['domain', els.pole?.value],
+        ['type', els.type?.value], ['lang', els.lang?.value],
+        ['source', els.source?.value], ['month', els.month?.value],
+        ['score', els.score?.value && els.score.value !== '0' ? els.score.value : ''],
+        ['access', els.access?.value],
+        ['sort', els.sort?.value && els.sort.value !== 'relevance' ? els.sort.value : '']
+      ];
+      for (const [key, value] of values) if (value) params.set(key, value);
+      if (currentPage > 1) params.set('page', String(currentPage));
+      const query = params.toString();
+      history.replaceState(null, '', window.location.pathname + (query ? '?' + query : '') + window.location.hash);
+    }
+
+    restoreFromUrl();
 
     function getLang() {
       return document.documentElement.getAttribute('data-lang') === 'ar' ? 'ar' : 'fr';
@@ -327,7 +298,9 @@ const uniqueMonths = [
       const sort = els.sort?.value || 'relevance';
 
       let filtered = allItems.filter((item) => {
-        if (pole && item.pole !== pole) return false;
+        const itemDomain = domainId(item);
+        if (pole === '__unclassified__' && itemDomain) return false;
+        if (pole && pole !== '__unclassified__' && !domainIds(item).includes(pole)) return false;
         if (docType && item.type_document !== docType) return false;
         if (itemLang && item.langue_originale !== itemLang) return false;
         if (source && item.source_nom !== source) return false;
@@ -343,8 +316,8 @@ const uniqueMonths = [
             ...(item.auteurs || []),
             item.source_nom,
             item.resume || '',
-            poleLabels[item.pole]?.fr || '',
-            poleLabels[item.pole]?.ar || ''
+            domainLabels[itemDomain]?.fr || unclassifiedLabel.fr,
+            domainLabels[itemDomain]?.ar || unclassifiedLabel.ar
           ]
             .join(' ')
             .toLowerCase();
@@ -359,8 +332,18 @@ const uniqueMonths = [
         filtered.sort((a, b) => (b.score_pertinence || 0) - (a.score_pertinence || 0));
       }
 
+      const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+      const requestedPage = currentPage;
+      currentPage = Math.min(currentPage, pageCount);
+      if (requestedPage !== currentPage) syncUrl();
+      const pageItems = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
       if (els.counter) {
         els.counter.textContent = `${filtered.length} ${t.resultsCount}`;
+      }
+      if (els.pagination) {
+        els.pagination.innerHTML = filtered.length > PAGE_SIZE
+          ? `<button type="button" class="btn-secondary" data-page="${currentPage - 1}" ${currentPage <= 1 ? 'disabled' : ''}>${lang === 'ar' ? 'السابق' : 'Précédent'}</button><span aria-live="polite">${lang === 'ar' ? 'الصفحة' : 'Page'} ${currentPage} / ${pageCount}</span><button type="button" class="btn-secondary" data-page="${currentPage + 1}" ${currentPage >= pageCount ? 'disabled' : ''}>${lang === 'ar' ? 'التالي' : 'Suivant'}</button>`
+          : '';
       }
 
       if (!els.list) return;
@@ -370,9 +353,11 @@ const uniqueMonths = [
         return;
       }
 
-      els.list.innerHTML = filtered
+      els.list.innerHTML = pageItems
         .map((item) => {
-          const poleText = poleLabels[item.pole]?.[lang] || item.pole;
+          const itemDomain = domainId(item);
+          const poleText = domainLabels[itemDomain]?.[lang] || unclassifiedLabel[lang];
+          const summary = summaryById[item.id]?.[lang] || '';
           const typeText = docTypeLabels[item.type_document]?.[lang] || item.type_document;
           const isFav = favs.has(item.id);
           const sourceUrl = safeExternalUrl(item.url_publication);
@@ -393,7 +378,7 @@ const uniqueMonths = [
                 ${escapeHtml(typeText)} • ${escapeHtml(item.source_nom)} • ${escapeHtml(item.date_publication || 'N/A')} • ${escapeHtml((item.langue_originale || '').toUpperCase())}
               </p>
               ${authorsText ? `<p class="item-authors">${escapeHtml(authorsText)}</p>` : ''}
-              ${item.resume ? `<p class="item-resume">${escapeHtml(item.resume)}</p>` : ''}
+              ${summary ? `<p class="item-resume" lang="${lang}" dir="${lang === 'ar' ? 'rtl' : 'ltr'}">${escapeHtml(summary)}</p>` : ''}
               <div class="item-actions">
                 ${
                   sourceUrl
@@ -425,11 +410,24 @@ const uniqueMonths = [
     [els.search, els.pole, els.type, els.lang, els.source, els.month, els.score, els.access, els.sort].forEach(
       (input) => {
         if (input) {
-          input.addEventListener('input', render);
-          input.addEventListener('change', render);
+          const update = () => { currentPage = 1; syncUrl(); render(); };
+          input.addEventListener('input', update);
+          input.addEventListener('change', update);
         }
       }
     );
+
+    if (els.pagination) {
+      els.pagination.addEventListener('click', (event) => {
+        const button = event.target.closest('[data-page]');
+        if (!button || button.disabled) return;
+        currentPage = Math.max(1, Number(button.getAttribute('data-page')) || 1);
+        syncUrl();
+        render();
+      });
+    }
+
+    window.addEventListener('popstate', () => { restoreFromUrl(); render(); });
 
     if (els.reset) {
       els.reset.addEventListener('click', () => {
@@ -442,6 +440,8 @@ const uniqueMonths = [
         if (els.score) els.score.value = '0';
         if (els.access) els.access.value = '';
         if (els.sort) els.sort.value = 'relevance';
+        currentPage = 1;
+        syncUrl();
         render();
       });
     }
@@ -452,154 +452,6 @@ const uniqueMonths = [
 </BaseLayout>
 
 <style>
-  .health-panel {
-    margin-bottom: 1.5rem;
-  }
-
-  .health-heading {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 1rem;
-    flex-wrap: wrap;
-    margin-bottom: 1rem;
-  }
-
-  .health-heading h2 {
-    margin: 0;
-    font-size: 1.2rem;
-  }
-
-  .health-freshness,
-  .health-status {
-    display: inline-flex;
-    align-items: center;
-    border-radius: 999px;
-    padding: 0.22rem 0.65rem;
-    font-size: 0.75rem;
-    font-weight: 700;
-    background: #eff6ff;
-    color: #1e40af;
-    white-space: nowrap;
-  }
-
-  .freshness-stale,
-  .status-warning {
-    background: #fff7ed;
-    color: #9a3412;
-  }
-
-  .freshness-unknown,
-  .status-unknown {
-    background: #f1f5f9;
-    color: #475569;
-  }
-
-  .status-error {
-    background: #fef2f2;
-    color: #991b1b;
-  }
-
-  .health-metrics {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 0.75rem;
-  }
-
-  .health-metric {
-    display: flex;
-    flex-direction: column;
-    gap: 0.15rem;
-    border-radius: 10px;
-    background: var(--surface-alt);
-    padding: 0.85rem;
-  }
-
-  .health-metric strong {
-    font-size: 1.35rem;
-    line-height: 1.2;
-  }
-
-  .health-metric span {
-    color: var(--muted);
-    font-size: 0.8rem;
-  }
-
-  .health-meta {
-    display: flex;
-    justify-content: space-between;
-    gap: 0.5rem 1rem;
-    flex-wrap: wrap;
-    margin-top: 0.9rem;
-    color: var(--muted);
-    font-size: 0.8rem;
-  }
-
-  .health-details {
-    margin-top: 1rem;
-    border-top: 1px solid var(--border);
-    padding-top: 0.8rem;
-  }
-
-  .health-details summary {
-    cursor: pointer;
-    font-size: 0.88rem;
-    font-weight: 700;
-  }
-
-  .health-source-list {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.65rem;
-    list-style: none;
-    margin: 0.9rem 0 0;
-    padding: 0;
-  }
-
-  .health-source-row {
-    min-width: 0;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 0.75rem;
-  }
-
-  .health-source-heading {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 0.5rem;
-  }
-
-  .health-source-heading strong {
-    font-size: 0.84rem;
-    overflow-wrap: anywhere;
-  }
-
-  .health-source-detail {
-    margin: 0.45rem 0 0;
-    color: var(--muted);
-    font-size: 0.78rem;
-    overflow-wrap: anywhere;
-  }
-
-  .health-source-counts {
-    display: flex;
-    gap: 0.75rem;
-    flex-wrap: wrap;
-    margin-top: 0.5rem;
-    color: var(--muted);
-    font-size: 0.74rem;
-  }
-
-  @media (max-width: 700px) {
-    .health-metrics {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-    .health-source-list {
-      grid-template-columns: 1fr;
-    }
-  }
-
   .page-head {
     display: flex;
     align-items: center;
@@ -623,6 +475,17 @@ const uniqueMonths = [
   .filters-panel {
     margin-bottom: 1.5rem;
   }
+
+  .watch-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    margin: 1.5rem 0;
+  }
+
+  .watch-pagination:empty { display: none; }
+  .watch-pagination button:disabled { opacity: 0.45; cursor: not-allowed; }
 
   .filters-grid {
     display: grid;

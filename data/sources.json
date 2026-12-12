@@ -1421,13 +1421,13 @@
     "domain": "www.finances.gov.ma",
     "target_space": "veille",
     "type": "html_links",
-    "url": "https://www.finances.gov.ma/fr/Pages/index.aspx",
+    "url": "https://www.finances.gov.ma/fr/news/Pages/index.aspx",
     "enabled": true,
     "lang_hint": "fr",
     "default_doc_type": "rapport_institutionnel",
     "max_items": 12,
     "listing_urls": [
-      "https://www.finances.gov.ma/fr/Pages/index.aspx"
+      "https://www.finances.gov.ma/fr/news/Pages/index.aspx"
     ],
     "fetch_details": true,
     "official": true,

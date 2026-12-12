@@ -130,6 +130,8 @@ test("full source-health audit runs only on the review PR in a read-only tempora
     "git rev-parse HEAD",
     "rm -f data/index/sources-health.json public/data/index/sources-health.json",
     "python -m pipeline.run_pipeline",
+    'KITN_VEILLE_BOT_MAX_ITEMS_PER_FEED: "5"',
+    'KITN_VEILLE_BOT_ENRICH_HTML: "0"',
     'source.get("type") == "openalex"',
     'source["enabled"] = False',
     "Restore original source configuration after preview",

@@ -141,14 +141,10 @@ test("full source-health audit runs only on the review PR in a read-only tempora
     "the isolated pipeline must not reuse stale health snapshots",
   );
   assert.ok(!previewJob.includes("contents: write"));
-  assert.ok(
-    previewJob.includes("OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}"),
-    "the trusted read-only audit may receive the optional OpenAlex key",
-  );
   assert.doesNotMatch(
     previewJob,
-    /KITN_OPS_TOKEN|KITN-ops/,
-    "the PR-controlled preview must never receive credentials or write to the private ops repository",
+    /secrets\\.|KITN_OPS_TOKEN|KITN-ops/,
+    "the PR-controlled preview must never receive secrets or write to the private ops repository",
   );
   assert.ok(
     !previewJob.split("\\n").some((line) => /echo.*OPENALEX_API_KEY/.test(line)),

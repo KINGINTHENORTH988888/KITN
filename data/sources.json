@@ -1385,7 +1385,9 @@
       "rentrée",
       "examen",
       "recrutement"
-    ]
+    ],
+    "fetch_timeout_seconds": 10,
+    "fetch_attempts": 2
   },
   {
     "id": "ministere_energie_communiques",
@@ -1413,7 +1415,9 @@
       "investissement",
       "coopération",
       "stratégie"
-    ]
+    ],
+    "fetch_timeout_seconds": 10,
+    "fetch_attempts": 2
   },
   {
     "id": "mef_maroc_actualites",

@@ -1677,11 +1677,11 @@ class TestInstitutionalHtmlResponseValidation(unittest.TestCase):
             "listing_urls": ["https://www.men.gov.ma/fr/communiques"],
         }
         with patch("pipeline.collectors._fetch_text", return_value=None):
-            with self.assertRaisesRegex(
-                TypeError,
-                r"ministere_education_communiques.*www\\.men\\.gov\\.ma.*NoneType",
-            ):
+            with self.assertRaises(TypeError) as raised:
                 collect_html_links(source)
+        self.assertIn("ministere_education_communiques", str(raised.exception))
+        self.assertIn("www.men.gov.ma", str(raised.exception))
+        self.assertIn("NoneType", str(raised.exception))
 
     def test_html_links_rejects_bytes_before_html_parser(self):
         source = {
@@ -1691,11 +1691,11 @@ class TestInstitutionalHtmlResponseValidation(unittest.TestCase):
             "listing_urls": ["https://www.mem.gov.ma/Pages/actualites.html"],
         }
         with patch("pipeline.collectors._fetch_text", return_value=b"<html></html>"):
-            with self.assertRaisesRegex(
-                TypeError,
-                r"ministere_energie_communiques.*www\\.mem\\.gov\\.ma.*bytes",
-            ):
+            with self.assertRaises(TypeError) as raised:
                 collect_html_links(source)
+        self.assertIn("ministere_energie_communiques", str(raised.exception))
+        self.assertIn("www.mem.gov.ma", str(raised.exception))
+        self.assertIn("bytes", str(raised.exception))
 
 
 

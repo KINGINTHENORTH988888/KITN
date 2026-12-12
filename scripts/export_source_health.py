@@ -64,6 +64,15 @@ def _timestamp(value: Any, field: str) -> str:
     return parsed.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+def _error_type(value: Any) -> str:
+    """Expose only a validated Python exception class name, never its message."""
+    if value is None or value == "":
+        return ""
+    if not isinstance(value, str) or not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{0,79}", value):
+        return "unknown"
+    return value
+
+
 def _error_category(value: Any, *, status: str, stage: str = "") -> str:
     """Reduce private exception text to a non-sensitive troubleshooting category."""
     if status == "warning" and stage in {"aucun_document_pertinent", "aucun_contenu"}:
@@ -121,6 +130,7 @@ def build_export(
             "source_id": source_id,
             "status": status,
             "error_category": _error_category(row.get("error"), status=status, stage=row.get("stage") or ""),
+            "error_type": _error_type(row.get("error_type")),
         }
         for field, limit in TEXT_FIELDS.items():
             safe[field] = _text(row.get(field), field, limit, required=(field == "stage"))
@@ -143,7 +153,7 @@ def build_export(
     safe_workflow = _text(workflow, "workflow", 120) if workflow else None
     timestamp = (generated_at or datetime.now(timezone.utc)).astimezone(timezone.utc)
     return {
-        "schema_version": "1.1",
+        "schema_version": "1.2",
         "generated_at": timestamp.strftime("%Y-%m-%dT%H:%M:%SZ"),
         "source_report_updated_at": report_time,
         "pipeline": {

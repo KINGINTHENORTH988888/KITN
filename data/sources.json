@@ -1386,7 +1386,7 @@
       "examen",
       "recrutement"
     ],
-    "fetch_timeout_seconds": 30,
+    "fetch_timeout_seconds": 15,
     "fetch_attempts": 2
   },
   {
@@ -1416,7 +1416,7 @@
       "coopération",
       "stratégie"
     ],
-    "fetch_timeout_seconds": 30,
+    "fetch_timeout_seconds": 15,
     "fetch_attempts": 2
   },
   {

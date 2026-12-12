@@ -349,6 +349,20 @@ class TestPipelineProcessors(unittest.TestCase):
         self.assertEqual(direct["lien_maroc"], "direct")
         self.assertGreaterEqual(direct["score"], 45)
 
+        cese_publication = evaluate_morocco_relevance(
+            "L’intercommunalité au service du développement régional",
+            "Le Conseil économique, social et environnemental (CESE) a adopté un avis sur la coopération intercommunale au Maroc et le développement territorial.",
+            {"id": "cese_maroc", "type": "html_links"},
+        )
+        self.assertTrue(cese_publication["is_relevant"], cese_publication)
+
+        cour_publication = evaluate_morocco_relevance(
+            "Rapport annuel de la Cour des comptes au titre de 2025-2026",
+            "La Cour des comptes présente ses travaux de contrôle supérieur des finances publiques et de renforcement de la bonne gouvernance.",
+            {"id": "cour_des_comptes_maroc", "type": "html_links"},
+        )
+        self.assertTrue(cour_publication["is_relevant"], cour_publication)
+
         isolated_mention = evaluate_morocco_relevance(
             "Notes on Morocco",
             "General astronomical observations with no policy or economic context.",

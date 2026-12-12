@@ -1668,6 +1668,37 @@ class TestPipelineProcessors(unittest.TestCase):
 
 
 
+class TestInstitutionalHtmlResponseValidation(unittest.TestCase):
+    def test_html_links_reports_source_and_payload_type_when_fetch_returns_none(self):
+        source = {
+            "id": "ministere_education_communiques",
+            "type": "html_links",
+            "url": "https://www.men.gov.ma/fr/communiques",
+            "listing_urls": ["https://www.men.gov.ma/fr/communiques"],
+        }
+        with patch("pipeline.collectors._fetch_text", return_value=None):
+            with self.assertRaisesRegex(
+                TypeError,
+                r"ministere_education_communiques.*www\\.men\\.gov\\.ma.*NoneType",
+            ):
+                collect_html_links(source)
+
+    def test_html_links_rejects_bytes_before_html_parser(self):
+        source = {
+            "id": "ministere_energie_communiques",
+            "type": "html_links",
+            "url": "https://www.mem.gov.ma/Pages/actualites.html",
+            "listing_urls": ["https://www.mem.gov.ma/Pages/actualites.html"],
+        }
+        with patch("pipeline.collectors._fetch_text", return_value=b"<html></html>"):
+            with self.assertRaisesRegex(
+                TypeError,
+                r"ministere_energie_communiques.*www\\.mem\\.gov\\.ma.*bytes",
+            ):
+                collect_html_links(source)
+
+
+
 class TestVeilleBotOptions(unittest.TestCase):
     def test_defaults_preserve_production_bot_behaviour(self):
         with patch.dict("os.environ", {}, clear=True):

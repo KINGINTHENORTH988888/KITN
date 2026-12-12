@@ -65,6 +65,44 @@ MOROCCO_STRONG_SIGNALS: tuple[str, ...] = (
     "المندوبية السامية للتخطيط",
 )
 
+POLES: dict[str, dict[str, str]] = {
+    "institutions_gouvernance": {
+        "label_fr": "Institutions et gouvernance",
+        "label_ar": "المؤسسات والحكامة",
+        "espace": "veille",
+    },
+    "economie_finances_publiques": {
+        "label_fr": "Économie et finances publiques",
+        "label_ar": "الاقتصاد والمالية العمومية",
+        "espace": "veille",
+    },
+    "administration_territoriale": {
+        "label_fr": "Administration territoriale et développement régional",
+        "label_ar": "الإدارة الترابية والتنمية الجهوية",
+        "espace": "veille",
+    },
+    "emploi_travail": {
+        "label_fr": "Emploi et travail",
+        "label_ar": "التشغيل والشغل",
+        "espace": "veille",
+    },
+    "interieur_securite": {
+        "label_fr": "Intérieur et sécurité",
+        "label_ar": "الداخلية والأمن",
+        "espace": "veille",
+    },
+    "relations_internationales_diplomatie": {
+        "label_fr": "Relations internationales et diplomatie",
+        "label_ar": "العلاقات الدولية والدبلوماسية",
+        "espace": "veille",
+    },
+    "societe_developpement_humain": {
+        "label_fr": "Société et développement humain",
+        "label_ar": "المجتمع والتنمية البشرية",
+        "espace": "veille",
+    },
+}
+
 DOCUMENT_TYPES: dict[str, dict[str, str]] = {
     "article_presse": {
         "label_fr": "Article de presse",

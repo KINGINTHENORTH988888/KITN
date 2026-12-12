@@ -1704,6 +1704,8 @@ def run() -> dict:
         requested_enrichment_limit = 12
     enrichment_limit = max(0, min(30, requested_enrichment_limit))
     enrichment_attempted = 0
+    doi_enrichment_attempted = 0
+    title_lookup_attempted = 0
     enrichment_updated = 0
     for iid in order_ids:
         if enrichment_attempted >= enrichment_limit:
@@ -1735,6 +1737,10 @@ def run() -> dict:
                 pass
 
         enrichment_attempted += 1
+        if doi:
+            doi_enrichment_attempted += 1
+        else:
+            title_lookup_attempted += 1
         item["metadata_enrichissement_tente_le"] = now_iso
         try:
             if doi:
@@ -1806,7 +1812,9 @@ def run() -> dict:
         "added_in_run": total_added,
         "updated_in_run": total_updated,
         "veille_duplicates_grouped": veille_duplicates_grouped,
-        "doi_enrichment_attempted": enrichment_attempted,
+        "doi_enrichment_attempted": doi_enrichment_attempted,
+        "crossref_title_lookup_attempted": title_lookup_attempted,
+        "crossref_enrichment_attempted": enrichment_attempted,
         "doi_enrichment_updated": enrichment_updated,
         "items": final_items,
     }

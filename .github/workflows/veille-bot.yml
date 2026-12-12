@@ -1,31 +1,20 @@
-name: KITN Veille Bot
+name: KITN Veille Bot (retired)
 
+# The standalone bot used to report successful runs without publishing data.
+# Collection now runs only as an integrated part of KITN Veille Automatisée.
+# Keep this manual-only stub to preserve workflow history without duplicate fetches.
 on:
-  schedule:
-    - cron: "0 */6 * * *"
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  run-veille-bot:
+  retired:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-
-      - name: Install Python dependencies if present
+      - name: Explain retirement
         run: |
-          if [ -f requirements.txt ]; then
-            python -m pip install --upgrade pip
-            python -m pip install -r requirements.txt
-          fi
-
-      - name: Run Veille Bot
-        run: PYTHONPATH=. python -m pipeline.veille_bot
+          echo "This standalone workflow is retired."
+          echo "Use KITN Veille Automatisée for the authoritative collection, validation and PR publication pipeline."
+          echo "The reusable collector remains integrated in pipeline.run_pipeline."

@@ -312,7 +312,7 @@ jobs:
           fi
 
   audit-source-health-preview:
-    # Exécuter la collecte complète uniquement dans le runner éphémère de cette PR.
+    # Exécuter un aperçu isolé ; les sources nécessitant un secret sont explicitement omises.
     # Aucun snapshot ne peut être poussé : permissions contents: read et aucun git commit/push.
     if: >-
       github.event_name == 'pull_request' &&

@@ -4,6 +4,7 @@ import {
   VEILLE_DOMAINS_7,
   canonicalVeilleDomain,
   getVeilleDomainId,
+  getVeilleDomainIds,
   getVeilleSummary,
   isVeilleItem,
 } from "../src/veille/domains.js";
@@ -34,6 +35,7 @@ test("legacy poles map to the seven-domain taxonomy without rewriting source dat
   assert.equal(canonicalVeilleDomain("societe"), "societe_developpement_humain");
   assert.equal(canonicalVeilleDomain("recherche_scientifique"), null);
   assert.equal(getVeilleDomainId({ pole: "recherche_scientifique", poles_secondaires: ["institutions_gouvernance"] }), "institutions_gouvernance");
+  assert.deepEqual(getVeilleDomainIds({ pole: "societe", poles_secondaires: ["institutions_gouvernance"] }), ["societe_developpement_humain", "institutions_gouvernance"]);
 });
 
 test("French UI never presents an unverified translation as a French summary", () => {

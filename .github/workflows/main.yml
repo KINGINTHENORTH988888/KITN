@@ -386,6 +386,37 @@ jobs:
               raise SystemExit("Fresh diagnostics do not cover every active source.")
           PY
 
+      - name: Validate sanitized export against the fresh pipeline report
+        run: |
+          PYTHONPATH=. python scripts/export_source_health.py \
+            --input data/index/sources-health.json \
+            --output /tmp/kitn-source-health-preview.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          path = Path("/tmp/kitn-source-health-preview.json")
+          payload = json.loads(path.read_text(encoding="utf-8"))
+          rows = payload.get("sources")
+          summary = payload.get("summary", {})
+          forbidden = {"error", "statistics_warnings", "url"}
+          if not isinstance(rows, list):
+              raise SystemExit("Sanitized export has no sources list.")
+          if summary.get("sources_total") != len(rows):
+              raise SystemExit("Sanitized export source count is inconsistent.")
+          if any(forbidden.intersection(row) for row in rows):
+              raise SystemExit("Private diagnostic fields leaked into sanitized export.")
+          if sum(summary.get(key, 0) for key in ("ok", "warning", "error")) != len(rows):
+              raise SystemExit("Sanitized export status totals are inconsistent.")
+          print("SANITIZED EXPORT PREVIEW OK:", json.dumps({
+              "sources": len(rows),
+              "summary": summary,
+              "output_outside_repository": True,
+          }, ensure_ascii=False, sort_keys=True))
+          PY
+          test -f /tmp/kitn-source-health-preview.json
+          test ! -e ops-export/source-health.json
+
       - name: Upload fresh generated snapshots for review only
         if: always() && github.event.repository.private
         uses: actions/upload-artifact@v4

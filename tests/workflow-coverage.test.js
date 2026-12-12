@@ -127,7 +127,7 @@ test("full source-health audit runs only on the review PR in a read-only tempora
     "contents: read",
     "github.event.pull_request.head.sha",
     "git rev-parse HEAD",
-    "rm -f data/sources-health.json public/data/sources-health.json",
+    "rm -f data/index/sources-health.json public/data/index/sources-health.json",
     "python -m pipeline.run_pipeline",
     "scripts/validate_sources_health.py --strict --max-age-hours 24",
     "actions/upload-artifact@v4",
@@ -136,7 +136,7 @@ test("full source-health audit runs only on the review PR in a read-only tempora
     assert.ok(previewJob.includes(expected), `isolated audit job must include ${expected}`);
   }
   assert.ok(
-    previewJob.indexOf("rm -f data/sources-health.json") <
+    previewJob.indexOf("rm -f data/index/sources-health.json") <
       previewJob.indexOf("python -m pipeline.run_pipeline"),
     "the isolated pipeline must not reuse stale health snapshots",
   );
@@ -153,4 +153,13 @@ test("full source-health audit runs only on the review PR in a read-only tempora
     !previewJob.split("\\n").some((line) => /^\\s*git (?:add|commit|push)\\b/.test(line)),
     "the isolated audit must never write generated data back to Git",
   );
+});
+
+
+test("source-health diagnostics use the configured private path and are not exposed as public artifacts", () => {
+  const gitignore = readFileSync(new URL("../.gitignore", import.meta.url), "utf8");
+  assert.ok(gitignore.includes("data/index/sources-health.json"));
+  assert.ok(workflow.includes("path: data/index/sources-health.json"));
+  assert.ok(workflow.includes("if: always() && github.event.repository.private"));
+  assert.ok(workflow.includes('Path("data/index/sources-health.json")'));
 });

@@ -248,27 +248,49 @@ def classify_document(
     explicit_pole: str | None = None,
     explicit_space: str | None = None,
 ) -> dict:
-    combined = f"{clean_text(title)} {clean_text(abstract)}".lower()
+    clean_t = clean_text(title)
+    clean_a = clean_text(abstract)
     scores: dict[str, int] = {}
 
     for pole, keywords in POLE_KEYWORDS.items():
-        hits = sum(1 for kw in keywords if kw.lower() in combined)
-        if hits > 0:
-            scores[pole] = hits
+        pole_score = 0
+        for kw in keywords:
+            in_title = _contains_phrase(clean_t, kw)
+            in_abstract = _contains_phrase(clean_a, kw)
+            if in_title:
+                pole_score += 3
+            if in_abstract:
+                pole_score += 1
+        if pole_score > 0:
+            scores[pole] = pole_score
 
     if explicit_pole in POLES:
         primary_pole = explicit_pole
-        top_hits = max(2, scores.get(explicit_pole, 2))
-        secondary_poles = [p for p, _ in sorted(scores.items(), key=lambda kv: kv[1], reverse=True) if p != primary_pole and p in POLES][:2]
+        secondary_poles = [
+            p for p, _ in sorted(scores.items(), key=lambda kv: kv[1], reverse=True)
+            if p != primary_pole and p in POLES
+        ][:2]
         confidence = "eleve"
     elif scores:
         ordered = sorted(scores.items(), key=lambda kv: kv[1], reverse=True)
         primary_pole = ordered[0][0]
-        top_hits = ordered[0][1]
-        secondary_poles = [p for p, h in ordered[1:] if h >= 1 and p in POLES][:2]
-        confidence = "eleve" if top_hits >= 2 else "moyen"
+        top_score = ordered[0][1]
+        secondary_poles = [
+            p for p, s in ordered[1:] if s >= 2 and p in POLES
+        ][:2]
+        if top_score >= 4:
+            confidence = "eleve"
+        elif top_score >= 2:
+            confidence = "moyen"
+        else:
+            confidence = "faible"
     else:
-        primary_pole = "recherche_scientifique" if default_doc_type == "publication_scientifique" else "institutions_gouvernance"
+        if default_doc_type == "publication_scientifique" and "recherche_scientifique" in POLES:
+            primary_pole = "recherche_scientifique"
+        elif "autre_veille" in POLES:
+            primary_pole = "autre_veille"
+        else:
+            primary_pole = "institutions_gouvernance"
         secondary_poles = []
         confidence = "faible"
 

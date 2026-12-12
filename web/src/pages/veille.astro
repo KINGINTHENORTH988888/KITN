@@ -13,6 +13,7 @@ const summaryById = Object.fromEntries(items.map((item) => [item.id, { fr: getVe
 
 const uniqueLangs = [...new Set(items.map((i) => i.langue_originale).filter(Boolean))].sort();
 const uniqueSources = [...new Set(items.map((i) => i.source_nom).filter(Boolean))].sort();
+const uniqueTypes = [...new Set(items.map((i) => i.type_document).filter(Boolean))].sort();
 const uniqueMonths = [
   ...new Set(
     items
@@ -64,9 +65,10 @@ const uniqueMonths = [
         <label for="f-type" data-i18n="filterType">{UI_TEXT.fr.filterType}</label>
         <select id="f-type">
           <option value="">{UI_TEXT.fr.allOption}</option>
-          {Object.entries(DOC_TYPE_LABELS).map(([key, labels]) => (
-            <option value={key} data-fr={labels.fr} data-ar={labels.ar}>{labels.fr}</option>
-          ))}
+          {uniqueTypes.map((key) => {
+            const labels = DOC_TYPE_LABELS[key] || { fr: key, ar: key };
+            return <option value={key} data-fr={labels.fr} data-ar={labels.ar}>{labels.fr}</option>;
+          })}
         </select>
       </div>
 
@@ -331,7 +333,9 @@ const uniqueMonths = [
       }
 
       const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+      const requestedPage = currentPage;
       currentPage = Math.min(currentPage, pageCount);
+      if (requestedPage !== currentPage) syncUrl();
       const pageItems = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
       if (els.counter) {
         els.counter.textContent = `${filtered.length} ${t.resultsCount}`;

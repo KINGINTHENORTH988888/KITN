@@ -1203,6 +1203,16 @@ class TestPipelineProcessors(unittest.TestCase):
                         "doi": "10.1000/duplicate.1",
                         "source_id": "openalex_test",
                     }, {
+                        "id": "kitn_existing_title_mismatch",
+                        "titre_original": "Étude scientifique sans DOI sur la gouvernance au Sénégal",
+                        "auteurs": [],
+                        "date_publication": "2024",
+                        "type_document": "publication_scientifique",
+                        "espace": "science",
+                        "pole": "recherche_scientifique",
+                        "resume": "",
+                        "revue_ou_institution": "",
+                    }, {
                         "id": "kitn_existing_title_enrich",
                         "titre_original": "Étude scientifique sans DOI sur la gouvernance au Maroc",
                         "auteurs": [],
@@ -1277,13 +1287,15 @@ class TestPipelineProcessors(unittest.TestCase):
             self.assertEqual(enriched_item["metadata_source_enrichissement"], "Crossref")
             self.assertTrue(enriched_item["metadata_enrichissement_tente_le"])
             self.assertEqual(payload["doi_enrichment_attempted"], 1)
-            self.assertEqual(payload["crossref_title_lookup_attempted"], 1)
-            self.assertEqual(payload["crossref_enrichment_attempted"], 2)
+            self.assertEqual(payload["crossref_title_lookup_attempted"], 2)
+            self.assertEqual(payload["crossref_enrichment_attempted"], 3)
             self.assertEqual(payload["doi_enrichment_updated"], 2)
             title_enriched = next(it for it in payload["items"] if it["id"] == "kitn_existing_title_enrich")
             self.assertEqual(title_enriched["doi"], "10.1000/title-match")
             self.assertEqual(title_enriched["metadata_source_enrichissement"], "Crossref")
             self.assertIn("correspondance exacte", title_enriched["resume"])
+            title_mismatch = next(it for it in payload["items"] if it["id"] == "kitn_existing_title_mismatch")
+            self.assertFalse(title_mismatch.get("doi"))
             self.assertTrue(pub_idx.exists())
             self.assertTrue(health_path.exists())
             health_data = json.loads(health_path.read_text(encoding="utf-8"))

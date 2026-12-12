@@ -7,7 +7,7 @@ from pathlib import Path
 from urllib.error import URLError
 from unittest.mock import patch
 
-from pipeline.collectors import _fetch_text, collect_bank_al_maghrib, collect_bank_al_maghrib_api, collect_crossref_by_doi, collect_from_source, collect_html_links, collect_world_bank_api
+from pipeline.collectors import _fetch_text, collect_bank_al_maghrib, collect_bank_al_maghrib_api, collect_crossref_by_doi, collect_crossref_by_title, collect_from_source, collect_html_links, collect_world_bank_api
 from pipeline.processors import (
     build_stable_id,
     classify_document,
@@ -691,6 +691,30 @@ class TestPipelineProcessors(unittest.TestCase):
         self.assertIn("Résumé scientifique complet", item["abstract"])
         self.assertIn("/works/doi/10.1000/example.2026", fetch.call_args.args[0])
 
+    def test_collect_crossref_by_title_mocked(self):
+        payload = {
+            "message": {
+                "items": [{
+                    "DOI": "10.1000/title-match",
+                    "title": ["Étude sur la gouvernance territoriale au Maroc"],
+                    "author": [{"given": "Nadia", "family": "Test"}],
+                    "published": {"date-parts": [[2024, None, None]]},
+                    "URL": "https://doi.org/10.1000/title-match",
+                    "publisher": "Policy Press",
+                    "container-title": ["Revue de politiques publiques"],
+                    "abstract": "<jats:p>Résumé de l'étude.</jats:p>",
+                    "subject": ["Governance"],
+                }]
+            }
+        }
+        with patch("pipeline.collectors._fetch_text", return_value=json.dumps(payload)) as fetch:
+            items = collect_crossref_by_title("Étude sur la gouvernance territoriale au Maroc")
+        self.assertEqual(len(items), 1)
+        self.assertEqual(items[0]["doi"], "10.1000/title-match")
+        self.assertEqual(items[0]["authors"], ["Nadia Test"])
+        self.assertEqual(items[0]["published_date"], "2024")
+        self.assertIn("query.title=", fetch.call_args.args[0])
+
     def test_collect_crossref_api_mocked(self):
         payload = {
             "message": {
@@ -1179,6 +1203,16 @@ class TestPipelineProcessors(unittest.TestCase):
                         "doi": "10.1000/duplicate.1",
                         "source_id": "openalex_test",
                     }, {
+                        "id": "kitn_existing_title_enrich",
+                        "titre_original": "Étude scientifique sans DOI sur la gouvernance au Maroc",
+                        "auteurs": [],
+                        "date_publication": "2024",
+                        "type_document": "publication_scientifique",
+                        "espace": "science",
+                        "pole": "recherche_scientifique",
+                        "resume": "",
+                        "revue_ou_institution": "",
+                    }, {
                         "id": "kitn_existing_enrich",
                         "titre_original": "Étude scientifique à enrichir sur le Maroc",
                         "auteurs": ["Auteur initial"],
@@ -1217,6 +1251,17 @@ class TestPipelineProcessors(unittest.TestCase):
                     "doi": "10.1000/enrich.1",
                     "default_doc_type": "publication_scientifique",
                 }),
+                patch("pipeline.run_pipeline.collect_crossref_by_title", return_value=[{
+                    "title": "Étude scientifique sans DOI sur la gouvernance au Maroc",
+                    "abstract": "Résumé obtenu après correspondance exacte du titre.",
+                    "authors": ["Chercheur titre"],
+                    "venue": "Revue Crossref",
+                    "keywords": ["gouvernance"],
+                    "published_date": "2024",
+                    "url": "https://doi.org/10.1000/title-match",
+                    "doi": "10.1000/title-match",
+                    "default_doc_type": "publication_scientifique",
+                }]),
             ):
                 payload = run()
 
@@ -1231,8 +1276,12 @@ class TestPipelineProcessors(unittest.TestCase):
             self.assertIn("Auteur complémentaire", enriched_item["auteurs"])
             self.assertEqual(enriched_item["metadata_source_enrichissement"], "Crossref")
             self.assertTrue(enriched_item["metadata_enrichissement_tente_le"])
-            self.assertEqual(payload["doi_enrichment_attempted"], 1)
-            self.assertEqual(payload["doi_enrichment_updated"], 1)
+            self.assertEqual(payload["doi_enrichment_attempted"], 2)
+            self.assertEqual(payload["doi_enrichment_updated"], 2)
+            title_enriched = next(it for it in payload["items"] if it["id"] == "kitn_existing_title_enrich")
+            self.assertEqual(title_enriched["doi"], "10.1000/title-match")
+            self.assertEqual(title_enriched["metadata_source_enrichissement"], "Crossref")
+            self.assertIn("correspondance exacte", title_enriched["resume"])
             self.assertTrue(pub_idx.exists())
             self.assertTrue(health_path.exists())
             health_data = json.loads(health_path.read_text(encoding="utf-8"))

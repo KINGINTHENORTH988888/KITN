@@ -514,9 +514,14 @@ def process_raw_item(raw: dict, source: dict, now_iso: str | None = None, bypass
 
     resume_fr_raw = clean_text(raw.get("resume_fr"))
     resume_fr_is_arabic = bool(re.search(r"[\u0600-\u06FF]", resume_fr_raw))
-    resume_fr = "" if resume_fr_is_arabic else resume_fr_raw
+    resume_fr_is_not_french = bool(
+        resume_fr_raw
+        and lang_code.startswith("en")
+        and detect_real_language(resume_fr_raw, hint="en") != "fr"
+    )
+    resume_fr = "" if resume_fr_is_arabic or resume_fr_is_not_french else resume_fr_raw
     explicit_translation_status = raw.get("resume_traduction_statut")
-    if resume_fr_is_arabic:
+    if resume_fr_is_arabic or resume_fr_is_not_french:
         resume_traduction_statut = "absente"
     elif explicit_translation_status in ("verifiee", "a_verifier", "absente", "original_fr"):
         resume_traduction_statut = explicit_translation_status

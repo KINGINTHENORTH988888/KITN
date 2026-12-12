@@ -28,7 +28,7 @@ TARGET_IDS = {
     "ministere_energie_communiques",
 }
 USER_AGENT = "KITN-Source-Diagnostic/1.0 (+read-only; contact: project-maintainer)"
-TIMEOUT = 12
+TIMEOUT = 30
 
 
 def classify_exception(exc: Exception) -> str:

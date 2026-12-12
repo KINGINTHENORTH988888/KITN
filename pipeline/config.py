@@ -23,6 +23,21 @@ REQUEST_TIMEOUT = int(os.environ.get("KITN_REQUEST_TIMEOUT", "15"))
 MAX_ITEMS_PER_SOURCE = int(os.environ.get("KITN_MAX_ITEMS_PER_SOURCE", "40"))
 USER_AGENT = os.environ.get("KITN_USER_AGENT", "KITN-Observatory/1.0 (+https://kitn.pages.dev)")
 
+SPACES: dict[str, dict[str, str]] = {
+    "veille": {
+        "label_fr": "Veille",
+        "label_ar": "الرصد",
+    },
+    "science": {
+        "label_fr": "Études & recherche",
+        "label_ar": "الدراسات والبحث",
+    },
+    "statistiques": {
+        "label_fr": "Maroc en chiffres",
+        "label_ar": "المغرب بالأرقام",
+    },
+}
+
 MOROCCO_STRONG_SIGNALS: tuple[str, ...] = (
     "maroc",
     "marocaine",

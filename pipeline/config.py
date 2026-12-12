@@ -103,9 +103,9 @@ POLES: dict[str, dict[str, str]] = {
         "label_ar": "التشغيل والشغل",
         "espace": "veille",
     },
-    "interieur_securite": {
-        "label_fr": "Intérieur et sécurité",
-        "label_ar": "الداخلية والأمن",
+    "securite_affaires_interieures": {
+        "label_fr": "Sécurité et affaires intérieures",
+        "label_ar": "الأمن والشؤون الداخلية",
         "espace": "veille",
     },
     "relations_internationales_diplomatie": {
@@ -347,9 +347,9 @@ VEILLE_DOMAINS: dict[str, dict[str, str]] = {
         "label_fr": "Emploi et travail",
         "label_ar": "التشغيل والشغل",
     },
-    "interieur_securite": {
-        "label_fr": "Intérieur et sécurité",
-        "label_ar": "الداخلية والأمن",
+    "securite_affaires_interieures": {
+        "label_fr": "Sécurité et affaires intérieures",
+        "label_ar": "الأمن والشؤون الداخلية",
     },
     "relations_internationales_diplomatie": {
         "label_fr": "Relations internationales et diplomatie",

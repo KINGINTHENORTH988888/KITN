@@ -1,8 +1,3 @@
-Si, le code de `run_pipeline.py` était bien complet jusqu'à `if __name__ == "__main__": run()`. La fin de la fonction `run()` était juste courte et collée au bloc de promotion HCP.
-
-En revanche, j'ai ajouté à cette même version la **traduction/résumé local gratuit (`_translate_to_french_local`)** pour les notices en arabe/autre langue sans clé API payante, ainsi que les compteurs de doublons et de résumés générés dans `index_payload`, afin que la Veille soit prise en charge de bout en bout sans que tu aies à retoucher le fichier.
-
-```python
 import hashlib
 import json
 import math
@@ -155,7 +150,7 @@ DOMAINS_7: dict[str, dict[str, Any]] = {
             "recrutement public",
             "concours de recrutement",
             "fonction publique",
-            "postes budgétaires",
+            "postes budétaires",
             "création d'emplois",
             "formation professionnelle",
             "statut des fonctionnaires",

@@ -9,6 +9,7 @@ const items = indexData.items.filter(isVeilleItem);
 const domainLabels = Object.fromEntries(VEILLE_DOMAINS_7.map((domain) => [domain.id, { fr: domain.labelFr, ar: domain.labelAr }]));
 const domainAliases = LEGACY_DOMAIN_MAP;
 const unclassifiedLabel = { fr: 'À reclasser', ar: 'يحتاج إلى إعادة التصنيف' };
+const summaryById = Object.fromEntries(items.map((item) => [item.id, { fr: getVeilleSummary(item, 'fr'), ar: getVeilleSummary(item, 'ar') }]));
 
 const uniqueLangs = [...new Set(items.map((i) => i.langue_originale).filter(Boolean))].sort();
 const uniqueSources = [...new Set(items.map((i) => i.source_nom).filter(Boolean))].sort();
@@ -139,6 +140,7 @@ const uniqueMonths = [
       domainLabels,
       domainAliases,
       unclassifiedLabel,
+      summaryById,
       docTypeLabels: DOC_TYPE_LABELS,
       uiText: UI_TEXT
     }}
@@ -336,7 +338,7 @@ const uniqueMonths = [
       }
       if (els.pagination) {
         els.pagination.innerHTML = filtered.length > PAGE_SIZE
-          ? `<button type="button" class="btn-secondary" data-page="${currentPage - 1}" ${currentPage <= 1 ? 'disabled' : ''}>Précédent</button><span aria-live="polite">Page ${currentPage} / ${pageCount}</span><button type="button" class="btn-secondary" data-page="${currentPage + 1}" ${currentPage >= pageCount ? 'disabled' : ''}>Suivant</button>`
+          ? `<button type="button" class="btn-secondary" data-page="${currentPage - 1}" ${currentPage <= 1 ? 'disabled' : ''}>${lang === 'ar' ? 'السابق' : 'Précédent'}</button><span aria-live="polite">${lang === 'ar' ? 'الصفحة' : 'Page'} ${currentPage} / ${pageCount}</span><button type="button" class="btn-secondary" data-page="${currentPage + 1}" ${currentPage >= pageCount ? 'disabled' : ''}>${lang === 'ar' ? 'التالي' : 'Suivant'}</button>`
           : '';
       }
 
@@ -351,7 +353,7 @@ const uniqueMonths = [
         .map((item) => {
           const itemDomain = domainId(item);
           const poleText = domainLabels[itemDomain]?.[lang] || unclassifiedLabel[lang];
-          const summary = getVeilleSummary(item, lang);
+          const summary = summaryById[item.id]?.[lang] || '';
           const typeText = docTypeLabels[item.type_document]?.[lang] || item.type_document;
           const isFav = favs.has(item.id);
           const sourceUrl = safeExternalUrl(item.url_publication);

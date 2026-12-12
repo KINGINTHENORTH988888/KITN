@@ -2,7 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { loadSearchIndex } from '../lib/data';
 import { DOC_TYPE_LABELS, UI_TEXT } from '../lib/i18n';
-import { VEILLE_DOMAINS_7, getVeilleDomainId, getVeilleSummary, isVeilleItem, LEGACY_DOMAIN_MAP } from '../../../src/veille/domains.js';
+import { VEILLE_DOMAINS_7, getVeilleSummary, isVeilleItem, LEGACY_DOMAIN_MAP } from '../../../src/veille/domains.js';
 
 const indexData = loadSearchIndex();
 const veilleItems = indexData.items.filter(isVeilleItem);
@@ -185,7 +185,7 @@ const unclassifiedLabel = { fr: 'À reclasser', ar: 'يحتاج إلى إعاد�
 
         <div class="abstract-box">
           <h2>${escapeHtml(t.ficheAbstract)}</h2>
-          <p>${escapeHtml(summary || t.noAbstract)}</p>
+          <p lang="${lang}" dir="${lang === 'ar' ? 'rtl' : 'ltr'}">${escapeHtml(summary || t.noAbstract)}</p>
         </div>
 
         <div class="fiche-actions">

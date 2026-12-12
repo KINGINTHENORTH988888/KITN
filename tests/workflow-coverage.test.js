@@ -156,11 +156,11 @@ test("full source-health audit runs only on the review PR in a read-only tempora
     "the PR-controlled preview must never receive secrets or write to the private ops repository",
   );
   assert.ok(
-    !previewJob.split("\\n").some((line) => /echo.*OPENALEX_API_KEY/.test(line)),
+    !previewJob.split("\n").some((line) => /echo.*OPENALEX_API_KEY/.test(line)),
     "the audit must never print the OpenAlex key",
   );
   assert.ok(
-    !previewJob.split("\\n").some((line) => /^\\s*git (?:add|commit|push)\\b/.test(line)),
+    !previewJob.split("\n").some((line) => /^\s*git (?:add|commit|push)\b/.test(line)),
     "the isolated audit must never write generated data back to Git",
   );
 });

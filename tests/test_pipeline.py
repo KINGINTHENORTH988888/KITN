@@ -255,6 +255,37 @@ class TestPipelineProcessors(unittest.TestCase):
         self.assertIsNone(normalize_doi("10.12/too-short-prefix"))
         self.assertIsNone(normalize_doi("javascript:alert(1)"))
 
+    def test_process_raw_item_uses_french_abstract_as_original_french_summary(self):
+        item = process_raw_item(
+            {
+                "title": "Rapport sur les politiques publiques au Maroc",
+                "abstract": "Résumé français original fourni par la source institutionnelle.",
+                "published_date": "2026",
+                "url": "https://example.org/rapport",
+                "default_doc_type": "rapport_institutionnel",
+            },
+            {"id": "cese_test", "name": "CESE test", "lang_hint": "fr"},
+            now_iso="2026-12-12T00:00:00Z",
+        )
+        self.assertIsNotNone(item)
+        self.assertEqual(item["resume_fr"], item["resume"])
+        self.assertEqual(item["resume_traduction_statut"], "original_fr")
+
+    def test_backfill_french_original_summaries_is_conservative(self):
+        items = [
+            {"langue_originale": "fr", "resume": "Texte français.", "resume_fr": "", "resume_traduction_statut": "absente"},
+            {"langue_originale": "en", "resume": "English text.", "resume_fr": "", "resume_traduction_statut": "absente"},
+            {"langue_originale": "fr", "resume": "Already translated.", "resume_fr": "Résumé conservé.", "resume_traduction_statut": "verifiee"},
+            {"langue_originale": "fr", "resume": "", "resume_fr": ""},
+        ]
+        updated = pipeline_runner._backfill_french_original_summaries(items)
+        self.assertEqual(updated, 1)
+        self.assertEqual(items[0]["resume_fr"], "Texte français.")
+        self.assertEqual(items[0]["resume_traduction_statut"], "original_fr")
+        self.assertEqual(items[1]["resume_fr"], "")
+        self.assertEqual(items[2]["resume_fr"], "Résumé conservé.")
+        self.assertEqual(items[3]["resume_fr"], "")
+
     def test_process_raw_item_marks_doi_quality(self):
         source = {
             "id": "crossref_test",

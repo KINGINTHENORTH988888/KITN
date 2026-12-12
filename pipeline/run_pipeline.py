@@ -608,6 +608,22 @@ def _refresh_publication_date_status(items: list[dict], reference_date: date | N
     return updated
 
 
+def _backfill_french_original_summaries(items: list[dict]) -> int:
+    """Copy an existing French original abstract into resume_fr; never translate."""
+    updated = 0
+    for item in items:
+        if not isinstance(item, dict):
+            continue
+        language = str(item.get("langue_originale") or "").strip().lower()
+        summary = str(item.get("resume") or "").strip()
+        current = str(item.get("resume_fr") or "").strip()
+        if language.startswith("fr") and summary and not current:
+            item["resume_fr"] = summary
+            item["resume_traduction_statut"] = "original_fr"
+            updated += 1
+    return updated
+
+
 def _normalize_legacy_editorial_fields(items: list[dict]) -> int:
     """Normalize known legacy taxonomy aliases without changing document identity or content."""
     pole_aliases = {
@@ -1836,6 +1852,7 @@ def run() -> dict:
     veille_duplicates_grouped = _deduplicate_veille_items(final_items)
     _refresh_publication_date_status(final_items)
     _normalize_legacy_editorial_fields(final_items)
+    _backfill_french_original_summaries(final_items)
     final_items.sort(key=lambda it: str(it.get("date_publication") or ""), reverse=True)
 
     INDEX_DIR.mkdir(parents=True, exist_ok=True)

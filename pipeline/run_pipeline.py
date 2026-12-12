@@ -716,7 +716,7 @@ def _merge_preserving_rich_fields(existing: dict, incoming: dict, now_iso: str) 
         incoming_translation_status == "verifiee"
         and str(incoming.get("langue_originale") or "").lower().startswith("en")
         and incoming_french_summary
-        and not re.search(r"[\\u0600-\\u06FF]", incoming_french_summary)
+        and not re.search(r"[\u0600-\u06FF]", incoming_french_summary)
         and detect_real_language(incoming_french_summary, hint="en") == "fr"
     )
     if incoming_is_verified_french:

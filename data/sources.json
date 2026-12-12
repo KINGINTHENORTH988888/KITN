@@ -388,7 +388,7 @@
     "domain": "www.mapexpress.ma",
     "target_space": "veille",
     "type": "rss_atom",
-    "url": "https://www.mapexpress.ma/feed/",
+    "url": "http://www.mapexpress.ma/feed/",
     "enabled": true,
     "lang_hint": "fr",
     "default_doc_type": "article_presse",

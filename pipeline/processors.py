@@ -527,7 +527,9 @@ def process_raw_item(raw: dict, source: dict, now_iso: str | None = None, bypass
     else:
         statut_validation = "valide"
 
-    resume_fr_raw = clean_text(raw.get("resume_fr"))
+    resume_fr_raw = clean_text(
+        raw.get("resume_fr") or (abstract if lang_code.startswith("fr") else "")
+    )
     resume_fr_is_arabic = bool(re.search(r"[\u0600-\u06FF]", resume_fr_raw))
     resume_fr_is_not_french = bool(
         resume_fr_raw

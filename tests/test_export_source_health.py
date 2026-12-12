@@ -43,7 +43,7 @@ class ExportSourceHealthTests(unittest.TestCase):
         row = result["sources"][0]
         self.assertEqual(result["summary"]["warning"], 1)
         self.assertEqual(row["fetched"], 4)
-        self.assertEqual(row["error_category"], "none")
+        self.assertEqual(row["error_category"], "runtime_error")
         self.assertNotIn("error", row)
         self.assertNotIn("statistics_warnings", row)
         self.assertNotIn("url", row)

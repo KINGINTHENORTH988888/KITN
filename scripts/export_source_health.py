@@ -73,7 +73,7 @@ def _error_type(value: Any) -> str:
     return value
 
 
-def _error_category(value: Any, *, status: str, stage: str = "") -> str:
+def _error_category(value: Any, *, status: str, stage: str = "", error_type: Any = None) -> str:
     """Reduce private exception text to a non-sensitive troubleshooting category."""
     if status == "warning" and stage in {"aucun_document_pertinent", "aucun_contenu"}:
         return "none"
@@ -96,6 +96,17 @@ def _error_category(value: Any, *, status: str, stage: str = "") -> str:
     if any(token in message for token in ("xml", "parseerror", "no element found", "not well-formed")):
         return "xml_parse_error"
     if any(token in message for token in ("jsondecodeerror", "json", "expecting value")):
+        return "json_parse_error"
+    safe_type = _error_type(error_type)
+    if safe_type in {"URLError", "ConnectionError", "ConnectionResetError", "ConnectionAbortedError", "ConnectionRefusedError", "gaierror"}:
+        return "network_error"
+    if safe_type in {"TimeoutError", "TimeoutException"}:
+        return "timeout"
+    if safe_type in {"SSLError", "CertificateError", "SSLCertVerificationError"}:
+        return "tls_error"
+    if safe_type == "ParseError":
+        return "xml_parse_error"
+    if safe_type == "JSONDecodeError":
         return "json_parse_error"
     return "runtime_error"
 
@@ -129,7 +140,7 @@ def build_export(
         safe = {
             "source_id": source_id,
             "status": status,
-            "error_category": _error_category(row.get("error"), status=status, stage=row.get("stage") or ""),
+            "error_category": _error_category(row.get("error"), status=status, stage=row.get("stage") or "", error_type=row.get("error_type")),
             "error_type": _error_type(row.get("error_type")),
         }
         for field, limit in TEXT_FIELDS.items():

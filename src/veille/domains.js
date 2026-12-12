@@ -43,7 +43,7 @@ export const VEILLE_DOMAINS_7 = [
   },
 ];
 
-const LEGACY_DOMAIN_MAP = Object.freeze({
+export const LEGACY_DOMAIN_MAP = Object.freeze({
   institutions_gouvernance: "institutions_gouvernance",
   economie_finances_publiques: "economie_finances_publiques",
   economie_finances: "economie_finances_publiques",

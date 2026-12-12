@@ -1386,22 +1386,22 @@
       "examen",
       "recrutement"
     ],
-    "fetch_timeout_seconds": 10,
+    "fetch_timeout_seconds": 15,
     "fetch_attempts": 2
   },
   {
     "id": "ministere_energie_communiques",
     "name": "Ministère de la Transition énergétique — Communiqués",
-    "domain": "mem.gov.ma",
+    "domain": "www.mem.gov.ma",
     "target_space": "veille",
     "type": "html_links",
-    "url": "https://mem.gov.ma/Pages/CommuniquesDePresse.html",
+    "url": "https://www.mem.gov.ma/Pages/actualites.html",
     "enabled": true,
     "lang_hint": "fr",
     "default_doc_type": "rapport_institutionnel",
     "max_items": 12,
     "listing_urls": [
-      "https://mem.gov.ma/Pages/CommuniquesDePresse.html"
+      "https://www.mem.gov.ma/Pages/actualites.html"
     ],
     "fetch_details": false,
     "official": true,
@@ -1416,7 +1416,7 @@
       "coopération",
       "stratégie"
     ],
-    "fetch_timeout_seconds": 10,
+    "fetch_timeout_seconds": 15,
     "fetch_attempts": 2
   },
   {

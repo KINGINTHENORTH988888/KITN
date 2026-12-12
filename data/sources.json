@@ -49,7 +49,8 @@
     "listing_urls": [
       "https://www.courdescomptes.ma/publications/"
     ],
-    "fetch_details": true
+    "fetch_details": true,
+    "official": true
   },
   {
     "id": "hcp_maroc",
@@ -96,8 +97,8 @@
     "name": "Conseil économique, social et environnemental (CESE)",
     "domain": "www.cese.ma",
     "target_space": "bibliotheque",
-    "type": "rss_atom",
-    "url": "https://www.cese.ma/feed/",
+    "type": "html_links",
+    "url": "https://www.cese.ma/avis-et-rapports/",
     "enabled": true,
     "lang_hint": "fr",
     "default_doc_type": "rapport_institutionnel",
@@ -112,12 +113,29 @@
       "enquete",
       "intercommunalité",
       "développement régional",
+      "développement rural",
+      "douar",
+      "travail des enfants",
+      "enfants",
+      "comportement civique",
+      "citoyenneté",
+      "développement durable",
+      "formation continue",
+      "secteur privé",
+      "projet de loi",
+      "adoul",
       "cybersécurité",
-      "emploi dans le tiers secteur"
+      "emploi",
+      "régionalisation",
+      "politique publique",
+      "économie",
+      "environnement"
     ],
     "listing_urls": [
-      "https://www.cese.ma/"
-    ]
+      "https://www.cese.ma/avis-et-rapports/"
+    ],
+    "fetch_details": true,
+    "official": true
   },
   {
     "id": "sgg_maroc",
@@ -265,10 +283,12 @@
     "target_space": "veille",
     "type": "html_links",
     "url": "https://www.interieur.gov.ma/",
-    "enabled": true,
+    "enabled": false,
     "lang_hint": "fr",
     "default_doc_type": "rapport_institutionnel",
-    "max_items": 15
+    "max_items": 15,
+    "official": true,
+    "suspension_reason": "Collecte automatique suspendue après échecs répétés de disponibilité depuis GitHub Actions. Réactivation uniquement après vérification technique et validation explicite. Historique conservé."
   },
   {
     "id": "affaires_etrangeres_maroc",
@@ -369,14 +389,16 @@
   {
     "id": "map_actualite",
     "name": "Agence Marocaine de Presse (MAP)",
-    "domain": "www.mapnews.ma",
+    "domain": "www.mapexpress.ma",
     "target_space": "veille",
-    "type": "html_links",
-    "url": "https://www.mapnews.ma/",
-    "enabled": true,
+    "type": "rss_atom",
+    "url": "http://www.mapexpress.ma/feed/",
+    "enabled": false,
     "lang_hint": "fr",
     "default_doc_type": "article_presse",
-    "max_items": 15
+    "max_items": 20,
+    "official": true,
+    "suspension_reason": "Collecte automatique suspendue après échecs répétés de disponibilité depuis GitHub Actions. Réactivation uniquement après vérification technique et validation explicite. Historique conservé."
   },
   {
     "id": "hespress_ar",
@@ -644,14 +666,15 @@
   {
     "id": "medias24_maroc",
     "name": "Médias24 — Économie & politiques au Maroc",
-    "domain": "medias24.com",
+    "domain": "www.medias24.com",
     "target_space": "veille",
-    "type": "html_links",
-    "url": "https://medias24.com/",
-    "enabled": true,
+    "type": "rss_atom",
+    "url": "https://www.medias24.com/rss",
+    "enabled": false,
     "lang_hint": "fr",
     "default_doc_type": "article_presse",
-    "max_items": 15
+    "max_items": 15,
+    "suspension_reason": "Collecte automatique suspendue après échecs répétés de disponibilité depuis GitHub Actions. Réactivation uniquement après vérification technique et validation explicite. Historique conservé."
   },
   {
     "id": "le_economiste_maroc",
@@ -660,10 +683,11 @@
     "target_space": "veille",
     "type": "html_links",
     "url": "https://www.leconomiste.com/",
-    "enabled": true,
+    "enabled": false,
     "lang_hint": "fr",
     "default_doc_type": "article_presse",
-    "max_items": 15
+    "max_items": 15,
+    "suspension_reason": "Collecte automatique suspendue après échecs répétés de disponibilité depuis GitHub Actions. Réactivation uniquement après vérification technique et validation explicite. Historique conservé."
   },
   {
     "id": "chefs_gouvernement_maroc",
@@ -675,7 +699,11 @@
     "enabled": true,
     "lang_hint": "fr",
     "default_doc_type": "rapport_institutionnel",
-    "max_items": 15
+    "max_items": 20,
+    "listing_urls": [
+      "https://www.cg.gov.ma/fr/communiques-de-presse"
+    ],
+    "official": true
   },
   {
     "id": "parlement_chambre_representants",
@@ -1331,5 +1359,132 @@
     "max_items": 20,
     "min_anchor_length": 12,
     "api_key_env": "FIRECRAWL_API_KEY"
+  },
+  {
+    "id": "ministere_education_communiques",
+    "name": "Ministère de l’Éducation nationale — Communiqués",
+    "domain": "www.men.gov.ma",
+    "target_space": "veille",
+    "type": "html_links",
+    "url": "https://www.men.gov.ma/fr/communiqu%C3%A9s?page=0",
+    "enabled": false,
+    "lang_hint": "fr",
+    "default_doc_type": "rapport_institutionnel",
+    "max_items": 12,
+    "listing_urls": [
+      "https://www.men.gov.ma/fr/communiqu%C3%A9s?page=0"
+    ],
+    "fetch_details": false,
+    "official": true,
+    "include_title_tokens": [
+      "concours",
+      "réforme",
+      "éducation",
+      "enseignement",
+      "formation",
+      "université",
+      "école",
+      "pisa",
+      "budget",
+      "rentrée",
+      "examen",
+      "recrutement"
+    ],
+    "fetch_timeout_seconds": 15,
+    "fetch_attempts": 2,
+    "suspension_reason": "Collecte automatique suspendue après échecs répétés de disponibilité depuis GitHub Actions. Réactivation uniquement après vérification technique et validation explicite. Historique conservé."
+  },
+  {
+    "id": "ministere_energie_communiques",
+    "name": "Ministère de la Transition énergétique — Communiqués",
+    "domain": "www.mem.gov.ma",
+    "target_space": "veille",
+    "type": "html_links",
+    "url": "https://www.mem.gov.ma/Pages/CommuniquesDePresse.html",
+    "enabled": false,
+    "lang_hint": "fr",
+    "default_doc_type": "rapport_institutionnel",
+    "max_items": 12,
+    "listing_urls": [
+      "https://www.mem.gov.ma/Pages/CommuniquesDePresse.html"
+    ],
+    "fetch_details": false,
+    "official": true,
+    "include_title_tokens": [
+      "énergie",
+      "électricité",
+      "mines",
+      "hydrogène",
+      "transition",
+      "développement durable",
+      "investissement",
+      "coopération",
+      "stratégie"
+    ],
+    "fetch_timeout_seconds": 15,
+    "fetch_attempts": 2,
+    "suspension_reason": "Collecte automatique suspendue après échecs répétés de disponibilité depuis GitHub Actions. Réactivation uniquement après vérification technique et validation explicite. Historique conservé."
+  },
+  {
+    "id": "mef_maroc_actualites",
+    "name": "Ministère de l’Économie et des Finances — Actualités",
+    "domain": "www.finances.gov.ma",
+    "target_space": "veille",
+    "type": "html_links",
+    "url": "https://www.finances.gov.ma/fr/news/Pages/index.aspx",
+    "enabled": true,
+    "lang_hint": "fr",
+    "default_doc_type": "rapport_institutionnel",
+    "max_items": 12,
+    "listing_urls": [
+      "https://www.finances.gov.ma/fr/news/Pages/index.aspx"
+    ],
+    "fetch_details": false,
+    "official": true,
+    "include_title_tokens": [
+      "loi de finances",
+      "budget",
+      "fiscalité",
+      "réforme",
+      "dette publique",
+      "finances publiques",
+      "investissement public",
+      "croissance",
+      "pouvoir d'achat",
+      "note de conjoncture",
+      "PLF"
+    ]
+  },
+  {
+    "id": "chambre_representants_actualites",
+    "name": "Chambre des Représentants — Actualités parlementaires",
+    "domain": "www.chambredesrepresentants.ma",
+    "target_space": "veille",
+    "type": "html_links",
+    "url": "https://www.chambredesrepresentants.ma/fr/actualite",
+    "enabled": false,
+    "lang_hint": "fr",
+    "default_doc_type": "document_juridique",
+    "max_items": 15,
+    "listing_urls": [
+      "https://www.chambredesrepresentants.ma/fr/actualite"
+    ],
+    "fetch_details": true,
+    "official": true,
+    "include_title_tokens": [
+      "adopte",
+      "projet de loi",
+      "séance plénière",
+      "gouvernement",
+      "budget",
+      "loi de finances",
+      "commission",
+      "élection",
+      "question orale",
+      "parlement",
+      "réforme",
+      "débat"
+    ],
+    "disabled_reason": "HTTP 403 confirmé lors du contrôle CI; réactivation après accès public ou flux officiel autorisé."
   }
 ]

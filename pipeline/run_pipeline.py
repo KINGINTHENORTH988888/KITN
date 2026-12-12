@@ -5,6 +5,7 @@ import os
 import re
 import shutil
 import time
+import traceback
 from datetime import date, datetime, timedelta, timezone
 from difflib import SequenceMatcher
 from pathlib import Path
@@ -1324,6 +1325,18 @@ def _alert_to_index_item(alert: dict, now_iso: str) -> dict | None:
     return _apply_veille_classification(item, is_official=False, now_iso=now_iso)
 
 
+def _veille_bot_options_from_env() -> tuple[int, bool]:
+    """Return bounded legacy RSS-bot limits; defaults preserve production behaviour."""
+    try:
+        requested_items = int(os.environ.get("KITN_VEILLE_BOT_MAX_ITEMS_PER_FEED", "25"))
+    except (TypeError, ValueError):
+        requested_items = 25
+    max_items_per_feed = max(0, min(25, requested_items))
+    enrich_value = os.environ.get("KITN_VEILLE_BOT_ENRICH_HTML", "1").strip().lower()
+    enrich_html = enrich_value not in {"0", "false", "no", "off"}
+    return max_items_per_feed, enrich_html
+
+
 def run() -> dict:
     now_iso = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     sources = _load_json_list(SOURCES_FILE)
@@ -1442,6 +1455,7 @@ def run() -> dict:
         status = "ok"
         stage = "collecte_effectuee"
         error_msg = None
+        error_type = None
         is_official_src = bool(src.get("official") or src.get("is_official_morocco"))
 
         try:
@@ -1583,6 +1597,13 @@ def run() -> dict:
         except Exception as exc:
             fetch_duration_ms = int((time.monotonic() - src_started) * 1000)
             processing_duration_ms = 0
+            error_type = type(exc).__name__
+            frames = traceback.extract_tb(exc.__traceback__)
+            if frames:
+                frame = frames[-1]
+                error_location = f"{Path(frame.filename).name}:{frame.lineno}:{frame.name}"
+            else:
+                error_location = "unknown"
             status = "error"
             stage = "erreur_collecte"
             error_msg = str(exc)
@@ -1610,6 +1631,8 @@ def run() -> dict:
             "statistics_missing_indicators": missing_statistics_codes,
             "statistics_warnings": statistics_warnings,
             "error": error_msg,
+            "error_type": error_type,
+            "error_location": error_location if status == "error" else "",
             "checked_at": now_iso,
         })
 
@@ -1618,15 +1641,33 @@ def run() -> dict:
         for s in active_sources
     )
     if has_enabled_veille_source:
+        veille_feed_diagnostics: list[dict[str, Any]] = []
         try:
-            veille_alerts = run_veille_bot(include_disabled_hespress=False)
-        except Exception:
+            bot_max_items, bot_enrich_html = _veille_bot_options_from_env()
+            veille_alerts = run_veille_bot(
+                include_disabled_hespress=False,
+                enrich_html=bot_enrich_html,
+                max_items_per_feed=bot_max_items,
+                diagnostics=veille_feed_diagnostics,
+            )
+        except Exception as exc:
             veille_alerts = []
+            print(
+                "KITN_RSS_PIPELINE_DIAGNOSTIC "
+                + json.dumps({"status": "error", "error_type": type(exc).__name__}, sort_keys=True),
+                flush=True,
+            )
 
+        feed_metrics = {str(metric["feed_id"]): metric for metric in veille_feed_diagnostics}
         for alert in veille_alerts:
+            feed_metric = feed_metrics.get(str(alert.get("source_id") or ""))
             proc = _alert_to_index_item(alert, now_iso)
             if not proc:
+                if feed_metric is not None:
+                    feed_metric["rejected_by_pipeline"] = feed_metric.get("rejected_by_pipeline", 0) + 1
                 continue
+            if feed_metric is not None:
+                feed_metric["processed_by_pipeline"] = feed_metric.get("processed_by_pipeline", 0) + 1
             iid = proc["id"]
             td = _title_date_key(proc)
             url_key = _url_key(proc)
@@ -1649,6 +1690,13 @@ def run() -> dict:
                     url_to_id[url_key] = iid
                 order_ids.append(iid)
                 total_added += 1
+
+        for metric in veille_feed_diagnostics:
+            print(
+                "KITN_RSS_PIPELINE_DIAGNOSTIC "
+                + json.dumps(metric, ensure_ascii=False, sort_keys=True),
+                flush=True,
+            )
 
     try:
         requested_enrichment_limit = int(os.environ.get("KITN_DOI_ENRICHMENT_LIMIT", "12"))

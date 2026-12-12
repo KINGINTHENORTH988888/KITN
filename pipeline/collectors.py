@@ -182,7 +182,7 @@ def _retry_delay_seconds(retry_after: str | None, attempt: int, now: datetime | 
     return delay + random.uniform(0, min(1.0, delay * 0.2))
 
 
-def _fetch_text(url: str, timeout: int = 20, referer: str | None = None, extra_headers: dict | None = None) -> str:
+def _fetch_text(url: str, timeout: int = 20, referer: str | None = None, extra_headers: dict | None = None, attempts: int = 4) -> str:
     parsed = urlsplit(url)
     origin = f"{parsed.scheme}://{parsed.netloc}" if parsed.scheme and parsed.netloc else "https://www.bkam.ma/"
     host = parsed.hostname or ""
@@ -200,7 +200,8 @@ def _fetch_text(url: str, timeout: int = 20, referer: str | None = None, extra_h
     }
     headers.update(extra_headers or {})
     req = Request(url, headers=headers)
-    for attempt in range(4):
+    max_attempts = max(1, min(4, int(attempts)))
+    for attempt in range(max_attempts):
         _wait_for_openalex_slot(host)
         try:
             with urlopen(req, timeout=timeout) as resp:
@@ -234,7 +235,7 @@ def _fetch_text(url: str, timeout: int = 20, referer: str | None = None, extra_h
                 # A spent daily budget cannot recover until midnight UTC, so do
                 # not waste retries or keep sending the remaining thematic queries.
                 non_retryable_reasons = {"daily_budget", "not_enough_credits"}
-                if reason not in non_retryable_reasons and attempt < 3:
+                if reason not in non_retryable_reasons and attempt < max_attempts - 1:
                     retry_after = exc.headers.get("Retry-After") if exc.headers else None
                     delay = _retry_delay_seconds(retry_after, attempt)
                     if delay is not None:
@@ -242,7 +243,7 @@ def _fetch_text(url: str, timeout: int = 20, referer: str | None = None, extra_h
                         continue
                 _openalex_record_rate_limit()
                 raise
-            if exc.code not in (429, 500, 502, 503, 504) or attempt == 3:
+            if exc.code not in (429, 500, 502, 503, 504) or attempt >= max_attempts - 1:
                 raise
             retry_after = exc.headers.get("Retry-After") if exc.headers else None
             delay = _retry_delay_seconds(retry_after, attempt)
@@ -257,7 +258,7 @@ def _fetch_text(url: str, timeout: int = 20, referer: str | None = None, extra_h
                 reason,
                 (TimeoutError, ConnectionError, ConnectionResetError, ConnectionAbortedError),
             )
-            if not transient or attempt == 3:
+            if not transient or attempt >= max_attempts - 1:
                 raise
             time.sleep(min(2 ** attempt, 4))
 
@@ -1421,7 +1422,11 @@ def collect_html_links(source: dict) -> list[dict]:
 
     for page_url in listing_urls:
         try:
-            html_body = _fetch_text(page_url)
+            html_body = _fetch_text(
+                page_url,
+                timeout=int(source.get("fetch_timeout_seconds", 20)),
+                attempts=int(source.get("fetch_attempts", 4)),
+            )
         except HTTPError as exc:
             if exc.code == 403 and "bkam.ma" in page_url.lower():
                 fallback_urls = [urljoin(page_url, "/fr"), urljoin(page_url, "/Publications-et-recherche")]
@@ -1438,6 +1443,14 @@ def collect_html_links(source: dict) -> list[dict]:
                     raise
             else:
                 raise
+
+        if not isinstance(html_body, str):
+            page_host = (urlsplit(str(page_url)).hostname or "").lower()
+            payload_type = type(html_body).__name__
+            raise TypeError(
+                f"Invalid HTML response for source {src_id or 'unknown'} "
+                f"(host={page_host}): expected str, received {payload_type}"
+            )
 
         parser = _AnchorExtractor()
         parser.feed(html_body)

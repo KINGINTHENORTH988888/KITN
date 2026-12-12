@@ -210,25 +210,50 @@ jobs:
       - name: Enforce complete and fresh source health report (final gate)
         run: PYTHONPATH=. python scripts/validate_sources_health.py --strict --max-error-ratio 0.5
 
+      - name: Prepare sanitized private source health export
+        run: |
+          PYTHONPATH=. python scripts/export_source_health.py \
+            --input data/index/sources-health.json \
+            --output /tmp/kitn-source-health.json
+          python -m json.tool /tmp/kitn-source-health.json > /dev/null
+          echo "Sanitized export prepared outside the repository workspace."
+
+      - name: Transfer sanitized source health report to private KITN-ops
+        env:
+          GH_TOKEN: ${{ secrets.KITN_OPS_TOKEN }}
+        run: |
+          if [ -z "${GH_TOKEN:-}" ]; then
+            echo "::notice::KITN_OPS_TOKEN is not configured; private diagnostics transfer is safely skipped."
+            exit 0
+          fi
+          filename="$(date -u +%Y%m%dT%H%M%SZ)-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}.json"
+          content="$(base64 < /tmp/kitn-source-health.json | tr -d '\n')"
+          gh api --method PUT \
+            "repos/KINGINTHENORTH988888/KITN-ops/contents/reports/source-health/${filename}" \
+            -f message="ops: archive sanitized source health report ${GITHUB_RUN_ID}" \
+            -f content="${content}" \
+            -f branch="main" > /dev/null
+          echo "Sanitized source health report archived privately: ${filename}"
+
       - name: Upload generated data snapshots for isolated audit
-        if: github.ref == 'refs/heads/audit/kitn-reconciled-main-2026-11-29'
+        if: github.ref == 'refs/heads/audit/kitn-reconciled-main-2026-11-29' && github.event.repository.private
         uses: actions/upload-artifact@v4
         with:
           name: kitn-generated-data-audit
           path: |
             data/statistics.json
             data/regional-statistics.json
-            data/sources-health.json
+            data/index/sources-health.json
             data/index/search-index.json
           if-no-files-found: ignore
           retention-days: 1
 
       - name: Archive source health report (private artifact)
-        if: always()
+        if: always() && github.event.repository.private
         uses: actions/upload-artifact@v4
         with:
           name: kitn-source-health-${{ github.run_id }}
-          path: data/sources-health.json
+          path: data/index/sources-health.json
           retention-days: 14
           if-no-files-found: warn
 
@@ -287,12 +312,13 @@ jobs:
           fi
 
   audit-source-health-preview:
-    # Exécuter la collecte complète uniquement dans le runner éphémère de cette PR.
+    # Exécuter un aperçu isolé ; les sources nécessitant un secret sont explicitement omises.
     # Aucun snapshot ne peut être poussé : permissions contents: read et aucun git commit/push.
     if: >-
       github.event_name == 'pull_request' &&
       (github.event.pull_request.head.ref == 'fix/p0-stabilisation-post-main-2026-12-06' ||
-       github.event.pull_request.head.ref == 'fix/private-source-health-diagnostics-2026-12') &&
+       github.event.pull_request.head.ref == 'fix/private-source-health-diagnostics-2026-12' ||
+       github.event.pull_request.head.ref == 'feat/lot-3-source-reliability-2026-12-12') &&
       github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -307,7 +333,7 @@ jobs:
       - name: Verify isolated review revision
         run: |
           case "$GITHUB_HEAD_REF" in
-            fix/p0-stabilisation-post-main-2026-12-06|fix/private-source-health-diagnostics-2026-12) ;;
+            fix/p0-stabilisation-post-main-2026-12-06|fix/private-source-health-diagnostics-2026-12|feat/lot-3-source-reliability-2026-12-12) ;;
             *) echo "Unexpected review branch: $GITHUB_HEAD_REF"; exit 1 ;;
           esac
           test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha }}"
@@ -325,15 +351,43 @@ jobs:
 
       - name: Remove checked-out health snapshots from runner workspace
         run: |
-          rm -f data/sources-health.json public/data/sources-health.json
-          test ! -e data/sources-health.json
-          test ! -e public/data/sources-health.json
+          rm -f data/index/sources-health.json public/data/index/sources-health.json
+          test ! -e data/index/sources-health.json
+          test ! -e public/data/index/sources-health.json
+
+      - name: Run independent source transport differential probes
+        # One GET per client and source; no pipeline retries, parser or filters.
+        # Output contains status/metadata only, never response bodies or full URLs.
+        run: PYTHONPATH=. python scripts/diagnose_source_transport.py
+
+      - name: Probe alternate public source endpoints (read-only)
+        # Reachability only: do not promote candidates without parser and editorial validation.
+        run: PYTHONPATH=. python scripts/probe_source_alternates.py
 
       - name: Run isolated read-only pipeline preview
         env:
           KITN_DOI_ENRICHMENT_LIMIT: "0"
-          OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
-        run: PYTHONPATH=. python -m pipeline.run_pipeline
+          KITN_VEILLE_BOT_MAX_ITEMS_PER_FEED: "5"
+          KITN_VEILLE_BOT_ENRICH_HTML: "0"
+        run: |
+          set -euo pipefail
+          cp data/sources.json "$RUNNER_TEMP/kitn-sources-original.json"
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          path = Path("data/sources.json")
+          sources = json.loads(path.read_text(encoding="utf-8"))
+          skipped = [
+              source for source in sources
+              if source.get("enabled", True) is not False and source.get("type") == "openalex"
+          ]
+          for source in skipped:
+              source["enabled"] = False
+          path.write_text(json.dumps(sources, ensure_ascii=False, indent=2), encoding="utf-8")
+          print("PR PREVIEW: OpenAlex sources intentionally skipped because the API secret is withheld from PR-controlled code:", len(skipped))
+          PY
+          PYTHONPATH=. python -m pipeline.run_pipeline
 
       - name: Enforce complete and fresh diagnostics
         run: |
@@ -344,7 +398,7 @@ jobs:
           from pathlib import Path
 
           configured = json.loads(Path("data/sources.json").read_text(encoding="utf-8"))
-          report = json.loads(Path("data/sources-health.json").read_text(encoding="utf-8"))
+          report = json.loads(Path("data/index/sources-health.json").read_text(encoding="utf-8"))
           active = [item for item in configured if item.get("enabled", True) is not False]
           rows = report.get("sources", [])
           counts = Counter(row.get("status") for row in rows)
@@ -360,15 +414,56 @@ jobs:
               raise SystemExit("Fresh diagnostics do not cover every active source.")
           PY
 
-      - name: Upload fresh generated snapshots for review only
+      - name: Validate sanitized export against the fresh pipeline report
+        run: |
+          PYTHONPATH=. python scripts/export_source_health.py \
+            --input data/index/sources-health.json \
+            --output /tmp/kitn-source-health-preview.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          path = Path("/tmp/kitn-source-health-preview.json")
+          payload = json.loads(path.read_text(encoding="utf-8"))
+          rows = payload.get("sources")
+          summary = payload.get("summary", {})
+          forbidden = {"error", "statistics_warnings", "url"}
+          if not isinstance(rows, list):
+              raise SystemExit("Sanitized export has no sources list.")
+          if summary.get("sources_total") != len(rows):
+              raise SystemExit("Sanitized export source count is inconsistent.")
+          if any(forbidden.intersection(row) for row in rows):
+              raise SystemExit("Private diagnostic fields leaked into sanitized export.")
+          if sum(summary.get(key, 0) for key in ("ok", "warning", "error")) != len(rows):
+              raise SystemExit("Sanitized export status totals are inconsistent.")
+          print("SANITIZED EXPORT PREVIEW OK:", json.dumps({
+              "sources": len(rows),
+              "summary": summary,
+              "output_outside_repository": True,
+          }, ensure_ascii=False, sort_keys=True))
+          PY
+          test -f /tmp/kitn-source-health-preview.json
+          test ! -e ops-export/source-health.json
+
+      - name: Restore original source configuration after preview
         if: always()
+        run: |
+          if [ -f "$RUNNER_TEMP/kitn-sources-original.json" ]; then
+            cp "$RUNNER_TEMP/kitn-sources-original.json" data/sources.json
+            rm -f "$RUNNER_TEMP/kitn-sources-original.json"
+          fi
+
+      # Private diagnostics archival is deferred to the trusted main-branch collection job.
+
+      - name: Upload fresh generated snapshots for review only
+        if: always() && github.event.repository.private
         uses: actions/upload-artifact@v4
         with:
           name: kitn-fresh-source-health-${{ github.event.pull_request.head.sha }}
           path: |
             data/statistics.json
             data/regional-statistics.json
-            data/sources-health.json
+            data/index/sources-health.json
             data/index/search-index.json
             public/data/statistics.json
             public/data/regional-statistics.json

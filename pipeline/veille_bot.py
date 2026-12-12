@@ -1,5 +1,8 @@
 import hashlib
+import json
+import logging
 import re
+import time
 from datetime import datetime, timezone
 from typing import Any
 from urllib.parse import urljoin, urlparse
@@ -9,10 +12,13 @@ import requests
 from bs4 import BeautifulSoup
 
 USER_AGENT = "KITN-VeilleBot/1.0 (+https://kitn.pages.dev)"
+logger = logging.getLogger(__name__)
 
 VEILLE_FEEDS: list[dict[str, Any]] = [
     {
         "id": "map_fr",
+        "enabled": False,
+        "disabled_reason": "HTTP 403 during isolated preview on 2026-12-12; paused pending source-side access restoration.",
         "nom": "MAP — Maghreb Arabe Presse (FR)",
         "url": "https://www.mapnews.ma/fr/rss.xml",
         "langue": "fr",
@@ -22,6 +28,8 @@ VEILLE_FEEDS: list[dict[str, Any]] = [
     },
     {
         "id": "map_ar",
+        "enabled": False,
+        "disabled_reason": "HTTP 403 during isolated preview on 2026-12-12; paused pending source-side access restoration.",
         "nom": "وكالة المغرب العربي للأنباء — MAP (AR)",
         "url": "https://www.mapnews.ma/ar/rss.xml",
         "langue": "ar",
@@ -49,6 +57,8 @@ VEILLE_FEEDS: list[dict[str, Any]] = [
     },
     {
         "id": "medias24",
+        "enabled": False,
+        "disabled_reason": "HTTP 403 during isolated preview on 2026-12-12; paused pending source-side access restoration.",
         "nom": "Médias24",
         "url": "https://medias24.com/feed/",
         "langue": "fr",
@@ -58,6 +68,8 @@ VEILLE_FEEDS: list[dict[str, Any]] = [
     },
     {
         "id": "lematin",
+        "enabled": False,
+        "disabled_reason": "HTTP 404 during isolated preview on 2026-12-12; paused pending verification of a valid feed endpoint.",
         "nom": "Le Matin",
         "url": "https://lematin.ma/feed",
         "langue": "fr",
@@ -67,6 +79,8 @@ VEILLE_FEEDS: list[dict[str, Any]] = [
     },
     {
         "id": "alyaoum24",
+        "enabled": False,
+        "disabled_reason": "HTTP 403 during isolated preview on 2026-12-12; paused pending source-side access restoration.",
         "nom": "اليوم 24",
         "url": "https://alyaoum24.com/feed",
         "langue": "ar",
@@ -76,6 +90,8 @@ VEILLE_FEEDS: list[dict[str, Any]] = [
     },
     {
         "id": "hibapress_ar",
+        "enabled": False,
+        "disabled_reason": "HTTP 403 during isolated preview on 2026-12-12; paused pending source-side access restoration.",
         "nom": "هبة بريس",
         "url": "https://ar.hibapress.com/feed",
         "langue": "ar",
@@ -544,7 +560,13 @@ def run_veille_bot(
     include_disabled_hespress: bool = False,
     enrich_html: bool = True,
     max_items_per_feed: int = 25,
+    diagnostics: list[dict[str, Any]] | None = None,
 ) -> list[dict[str, Any]]:
+    """Collect RSS items and optionally expose per-feed operational counters.
+
+    Diagnostics contain feed IDs and aggregate counters only; never URLs,
+    response bodies, article content, or credentials.
+    """
     now_iso = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     alerts: list[dict[str, Any]] = []
     seen_urls: set[str] = set()
@@ -553,61 +575,129 @@ def run_veille_bot(
         fid = str(feed_cfg["id"])
         if fid.startswith("hespress") and not include_disabled_hespress:
             continue
-        feed_url = str(feed_cfg["url"])
-        try:
-            parsed = feedparser.parse(feed_url, agent=USER_AGENT)
-        except Exception:
+        if feed_cfg.get("enabled", True) is False:
+            metric = {
+                "feed_id": fid,
+                "language": str(feed_cfg.get("langue") or ""),
+                "status": "disabled",
+                "http_status": None,
+                "fetched_entries": 0,
+                "selected_entries": 0,
+                "examined_entries": 0,
+                "accepted_entries": 0,
+                "duplicate_entries": 0,
+                "invalid_entries": 0,
+                "parser_warning": False,
+                "error_type": "",
+                "duration_ms": 0,
+                "disabled_reason": str(feed_cfg.get("disabled_reason") or "Manually disabled."),
+            }
+            if diagnostics is not None:
+                diagnostics.append(metric)
+            logger.info(
+                "KITN_RSS_FEED_DIAGNOSTIC %s",
+                json.dumps(metric, ensure_ascii=False, sort_keys=True),
+            )
             continue
 
-        entries = list(getattr(parsed, "entries", []) or [])[:max_items_per_feed]
-        for entry in entries:
-            titre = clean_rss_text(getattr(entry, "title", ""))
-            url = str(getattr(entry, "link", "") or "").strip()
-            if not titre or not url or url in seen_urls:
-                continue
-            seen_urls.add(url)
-
-            extrait = clean_rss_text(
-                getattr(entry, "summary", "")
-                or (entry.get("content", [{}])[0].get("value") if isinstance(entry.get("content"), list) and entry.get("content") else "")
+        started = time.monotonic()
+        metric: dict[str, Any] = {
+            "feed_id": fid,
+            "language": str(feed_cfg.get("langue") or ""),
+            "status": "pending",
+            "http_status": None,
+            "fetched_entries": 0,
+            "selected_entries": 0,
+            "examined_entries": 0,
+            "accepted_entries": 0,
+            "duplicate_entries": 0,
+            "invalid_entries": 0,
+            "parser_warning": False,
+            "error_type": "",
+            "duration_ms": 0,
+        }
+        try:
+            response = requests.get(
+                str(feed_cfg["url"]),
+                headers={"User-Agent": USER_AGENT},
+                timeout=10,
             )
-            html_data = extraire_article_html(url) if enrich_html else {"texte": "", "image": "", "auteur": ""}
-            contenu_complet = html_data["texte"] or extrait
-            langue = str(feed_cfg.get("langue") or ("ar" if re.search(r"[\u0600-\u06FF]", titre + contenu_complet) else "fr"))
-            pub_date = _parser_date_entree(entry, now_iso)
-            auteur = html_data["auteur"] or clean_rss_text(getattr(entry, "author", ""))
+            http_status = getattr(response, "status_code", None)
+            metric["http_status"] = http_status if isinstance(http_status, int) else None
+            response.raise_for_status()
+            parsed = feedparser.parse(response.content)
+            metric["parser_warning"] = bool(getattr(parsed, "bozo", False))
+            entries = list(getattr(parsed, "entries", []) or [])
+            metric["fetched_entries"] = len(entries)
+            selected_entries = entries[:max(0, max_items_per_feed)]
+            metric["selected_entries"] = len(selected_entries)
 
-            classification = analyser_et_classifier(titre, contenu_complet or extrait, langue, feed_cfg)
-            resumes = _construire_resumes(titre, contenu_complet or extrait)
+            for entry in selected_entries:
+                metric["examined_entries"] += 1
+                titre = clean_rss_text(getattr(entry, "title", ""))
+                url = str(getattr(entry, "link", "") or "").strip()
+                if not titre or not url:
+                    metric["invalid_entries"] += 1
+                    continue
+                if url in seen_urls:
+                    metric["duplicate_entries"] += 1
+                    continue
+                seen_urls.add(url)
 
-            alert_id = "veille_" + hashlib.sha256(url.encode("utf-8")).hexdigest()[:14]
-            host = urlparse(url).hostname or ""
+                extrait = clean_rss_text(
+                    getattr(entry, "summary", "")
+                    or (entry.get("content", [{}])[0].get("value") if isinstance(entry.get("content"), list) and entry.get("content") else "")
+                )
+                html_data = extraire_article_html(url) if enrich_html else {"texte": "", "image": "", "auteur": ""}
+                contenu_complet = html_data["texte"] or extrait
+                langue = str(feed_cfg.get("langue") or ("ar" if re.search(r"[\u0600-\u06FF]", titre + contenu_complet) else "fr"))
+                pub_date = _parser_date_entree(entry, now_iso)
+                auteur = html_data["auteur"] or clean_rss_text(getattr(entry, "author", ""))
 
-            alerts.append({
-                "id": alert_id,
-                "titre": titre,
-                "url": url,
-                "domaine_site": host,
-                "source_id": fid,
-                "source_nom": feed_cfg["nom"],
-                "langue": langue,
-                "date_publication": pub_date,
-                "auteur": auteur,
-                "image_url": html_data["image"],
-                "texte_extrait": contenu_complet[:1500],
-                "resume": resumes["resume_court"],
-                "resume_court": resumes["resume_court"],
-                "resume_detaille": resumes["resume_detaille"],
-                "faits_essentiels": resumes["faits_essentiels"],
-                "chiffres_cles": resumes["chiffres_cles"],
-                "institutions_concernees": resumes["institutions_concernees"],
-                "domaine": classification["domaine"],
-                "domaines_secondaires": classification["domaines_secondaires"],
-                "mots_cles": classification["mots_cles"],
-                "score_pertinence": classification["score_pertinence"],
-                "niveau_pertinence": classification["niveau_pertinence"],
-                "statut_workflow": classification["statut_workflow"],
-                "detecte_le": now_iso,
-            })
+                classification = analyser_et_classifier(titre, contenu_complet or extrait, langue, feed_cfg)
+                resumes = _construire_resumes(titre, contenu_complet or extrait)
+
+                alert_id = "veille_" + hashlib.sha256(url.encode("utf-8")).hexdigest()[:14]
+                host = urlparse(url).hostname or ""
+                alerts.append({
+                    "id": alert_id,
+                    "titre": titre,
+                    "url": url,
+                    "domaine_site": host,
+                    "source_id": fid,
+                    "source_nom": feed_cfg["nom"],
+                    "langue": langue,
+                    "date_publication": pub_date,
+                    "auteur": auteur,
+                    "image_url": html_data["image"],
+                    "texte_extrait": contenu_complet[:1500],
+                    "resume": resumes["resume_court"],
+                    "resume_court": resumes["resume_court"],
+                    "resume_detaille": resumes["resume_detaille"],
+                    "faits_essentiels": resumes["faits_essentiels"],
+                    "chiffres_cles": resumes["chiffres_cles"],
+                    "institutions_concernees": resumes["institutions_concernees"],
+                    "domaine": classification["domaine"],
+                    "domaines_secondaires": classification["domaines_secondaires"],
+                    "mots_cles": classification["mots_cles"],
+                    "score_pertinence": classification["score_pertinence"],
+                    "niveau_pertinence": classification["niveau_pertinence"],
+                    "statut_workflow": classification["statut_workflow"],
+                    "detecte_le": now_iso,
+                })
+                metric["accepted_entries"] += 1
+
+            metric["status"] = "warning" if metric["parser_warning"] else "ok"
+        except Exception as exc:
+            metric["status"] = "error"
+            metric["error_type"] = type(exc).__name__
+        finally:
+            metric["duration_ms"] = int((time.monotonic() - started) * 1000)
+            if diagnostics is not None:
+                diagnostics.append(metric)
+            logger.info(
+                "KITN_RSS_FEED_DIAGNOSTIC %s",
+                json.dumps(metric, ensure_ascii=False, sort_keys=True),
+            )
 
     return alerts

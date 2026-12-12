@@ -4,9 +4,10 @@ import tempfile
 import unittest
 from datetime import date
 from pathlib import Path
+from urllib.error import URLError
 from unittest.mock import patch
 
-from pipeline.collectors import collect_bank_al_maghrib, collect_bank_al_maghrib_api, collect_crossref_by_doi, collect_from_source, collect_world_bank_api
+from pipeline.collectors import _fetch_text, collect_bank_al_maghrib, collect_bank_al_maghrib_api, collect_crossref_by_doi, collect_from_source, collect_html_links, collect_world_bank_api
 from pipeline.processors import (
     build_stable_id,
     classify_document,
@@ -20,7 +21,7 @@ from pipeline.processors import (
     validate_publication_date,
 )
 pipeline_runner = importlib.import_module("pipeline.run_pipeline")
-from pipeline.run_pipeline import _content_fingerprint, _doi_key, _merge_preserving_rich_fields, _merge_statistics_series, _refresh_publication_date_status, _statistics_warning_stage, run
+from pipeline.run_pipeline import _content_fingerprint, _doi_key, _merge_preserving_rich_fields, _merge_statistics_series, _refresh_publication_date_status, _statistics_warning_stage, _veille_bot_options_from_env, run
 
 
 class TestPipelineProcessors(unittest.TestCase):
@@ -348,6 +349,20 @@ class TestPipelineProcessors(unittest.TestCase):
         self.assertTrue(direct["is_relevant"])
         self.assertEqual(direct["lien_maroc"], "direct")
         self.assertGreaterEqual(direct["score"], 45)
+
+        cese_publication = evaluate_morocco_relevance(
+            "L’intercommunalité au service du développement régional",
+            "Le Conseil économique, social et environnemental (CESE) a adopté un avis sur la coopération intercommunale au Maroc et le développement territorial.",
+            {"id": "cese_maroc", "type": "html_links"},
+        )
+        self.assertTrue(cese_publication["is_relevant"], cese_publication)
+
+        cour_publication = evaluate_morocco_relevance(
+            "Rapport annuel de la Cour des comptes au titre de 2025-2026",
+            "La Cour des comptes présente ses travaux de contrôle supérieur des finances publiques et de renforcement de la bonne gouvernance.",
+            {"id": "cour_des_comptes_maroc", "type": "html_links"},
+        )
+        self.assertTrue(cour_publication["is_relevant"], cour_publication)
 
         isolated_mention = evaluate_morocco_relevance(
             "Notes on Morocco",
@@ -1599,6 +1614,132 @@ class TestPipelineProcessors(unittest.TestCase):
         self.assertEqual(fetch.call_args.kwargs["referer"], page_url)
         self.assertEqual(fetch.call_args.args[0], csv_url)
 
+
+    def test_official_source_curated_title_tokens_support_national_relevance(self):
+        official_source = {
+            "id": "ministere_education_communiques",
+            "official": True,
+            "include_title_tokens": ["budget", "réforme", "concours"],
+        }
+        accepted = evaluate_morocco_relevance(
+            "Réforme du budget 2027 de l'enseignement",
+            "Présentation des orientations et des priorités de la politique publique.",
+            official_source,
+        )
+        self.assertTrue(accepted["is_relevant"], accepted)
+        self.assertEqual(accepted["lien_maroc"], "direct")
+
+        unverified_source = {
+            "id": "ministere_education_communiques",
+            "official": False,
+            "include_title_tokens": ["budget", "réforme", "concours"],
+        }
+        rejected = evaluate_morocco_relevance(
+            "Réforme du budget 2027 de l'enseignement",
+            "Présentation des orientations et des priorités de la politique publique.",
+            unverified_source,
+        )
+        self.assertFalse(rejected["is_relevant"], rejected)
+
+
+    def test_institutional_html_source_can_bound_listing_fetch_time_and_retries(self):
+        source = {
+            "id": "ministere_education_communiques",
+            "name": "MEN",
+            "type": "html_links",
+            "url": "https://www.men.gov.ma/fr/communiques",
+            "listing_urls": ["https://www.men.gov.ma/fr/communiques"],
+            "include_title_tokens": ["concours"],
+            "fetch_timeout_seconds": 10,
+            "fetch_attempts": 2,
+            "fetch_details": False,
+            "max_items": 5,
+        }
+        html = '<a href="/fr/communiques/concours-2026">Communiqué relatif aux concours 2026</a>'
+        with patch("pipeline.collectors._fetch_text", return_value=html) as fetch:
+            items = collect_html_links(source)
+        fetch.assert_called_once_with(
+            "https://www.men.gov.ma/fr/communiques",
+            timeout=10,
+            attempts=2,
+        )
+        self.assertEqual(len(items), 1)
+        self.assertIn("concours", items[0]["title"].lower())
+
+
+
+class TestInstitutionalHtmlResponseValidation(unittest.TestCase):
+    def test_html_links_reports_source_and_payload_type_when_fetch_returns_none(self):
+        source = {
+            "id": "ministere_education_communiques",
+            "type": "html_links",
+            "url": "https://www.men.gov.ma/fr/communiques",
+            "listing_urls": ["https://www.men.gov.ma/fr/communiques"],
+        }
+        with patch("pipeline.collectors._fetch_text", return_value=None):
+            with self.assertRaises(TypeError) as raised:
+                collect_html_links(source)
+        self.assertIn("ministere_education_communiques", str(raised.exception))
+        self.assertIn("www.men.gov.ma", str(raised.exception))
+        self.assertIn("NoneType", str(raised.exception))
+
+    def test_html_links_rejects_bytes_before_html_parser(self):
+        source = {
+            "id": "ministere_energie_communiques",
+            "type": "html_links",
+            "url": "https://www.mem.gov.ma/Pages/actualites.html",
+            "listing_urls": ["https://www.mem.gov.ma/Pages/actualites.html"],
+        }
+        with patch("pipeline.collectors._fetch_text", return_value=b"<html></html>"):
+            with self.assertRaises(TypeError) as raised:
+                collect_html_links(source)
+        self.assertIn("ministere_energie_communiques", str(raised.exception))
+        self.assertIn("www.mem.gov.ma", str(raised.exception))
+        self.assertIn("bytes", str(raised.exception))
+
+
+
+class TestVeilleBotOptions(unittest.TestCase):
+    def test_defaults_preserve_production_bot_behaviour(self):
+        with patch.dict("os.environ", {}, clear=True):
+            self.assertEqual(_veille_bot_options_from_env(), (25, True))
+
+    def test_preview_can_bound_items_and_disable_html_enrichment(self):
+        with patch.dict(
+            "os.environ",
+            {
+                "KITN_VEILLE_BOT_MAX_ITEMS_PER_FEED": "5",
+                "KITN_VEILLE_BOT_ENRICH_HTML": "0",
+            },
+            clear=True,
+        ):
+            self.assertEqual(_veille_bot_options_from_env(), (5, False))
+
+    def test_preview_item_limit_is_clamped(self):
+        with patch.dict(
+            "os.environ",
+            {"KITN_VEILLE_BOT_MAX_ITEMS_PER_FEED": "100"},
+            clear=True,
+        ):
+            self.assertEqual(_veille_bot_options_from_env(), (25, True))
+
+
+class TestFetchTextRetryLimits(unittest.TestCase):
+    def test_last_transient_failure_with_two_attempts_raises_instead_of_returning_none(self):
+        transient = URLError(TimeoutError("temporary network failure"))
+        with patch("pipeline.collectors.urlopen", side_effect=[transient, transient]) as request, patch(
+            "pipeline.collectors.time.sleep"
+        ):
+            with self.assertRaises(URLError):
+                _fetch_text("https://example.org/listing", timeout=1, attempts=2)
+        self.assertEqual(request.call_count, 2)
+
+    def test_single_attempt_configuration_does_not_retry(self):
+        transient = URLError(TimeoutError("temporary network failure"))
+        with patch("pipeline.collectors.urlopen", side_effect=transient) as request:
+            with self.assertRaises(URLError):
+                _fetch_text("https://example.org/listing", timeout=1, attempts=1)
+        self.assertEqual(request.call_count, 1)
 
 
 if __name__ == "__main__":

@@ -28,3 +28,6 @@ Thumbs.db
 
 # Generated operational diagnostics stay in CI runners, not the public repository
 data/sources-health.json
+
+# Actual private operational diagnostics path (pipeline/config.py)
+data/index/sources-health.json

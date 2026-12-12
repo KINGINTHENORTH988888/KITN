@@ -118,7 +118,8 @@ test("full source-health audit runs only on the review PR in a read-only tempora
   const marker = "  audit-source-health-preview:";
   const start = workflow.indexOf(marker);
   assert.ok(start >= 0, "isolated source-health audit job must exist");
-  const previewJob = workflow.slice(start);
+  const end = workflow.indexOf("  firecrawl-institutional-preview:", start);
+  const previewJob = workflow.slice(start, end >= 0 ? end : undefined);
   for (const expected of [
     "github.event_name == 'pull_request'",
     "github.event.pull_request.head.ref == 'fix/p0-stabilisation-post-main-2026-12-06'",
@@ -127,8 +128,13 @@ test("full source-health audit runs only on the review PR in a read-only tempora
     "contents: read",
     "github.event.pull_request.head.sha",
     "git rev-parse HEAD",
-    "rm -f data/sources-health.json public/data/sources-health.json",
+    "rm -f data/index/sources-health.json public/data/index/sources-health.json",
     "python -m pipeline.run_pipeline",
+    'KITN_VEILLE_BOT_MAX_ITEMS_PER_FEED: "5"',
+    'KITN_VEILLE_BOT_ENRICH_HTML: "0"',
+    'source.get("type") == "openalex"',
+    'source["enabled"] = False',
+    "Restore original source configuration after preview",
     "scripts/validate_sources_health.py --strict --max-age-hours 24",
     "actions/upload-artifact@v4",
     "retention-days: 3",
@@ -136,21 +142,36 @@ test("full source-health audit runs only on the review PR in a read-only tempora
     assert.ok(previewJob.includes(expected), `isolated audit job must include ${expected}`);
   }
   assert.ok(
-    previewJob.indexOf("rm -f data/sources-health.json") <
+    previewJob.indexOf("rm -f data/index/sources-health.json") <
       previewJob.indexOf("python -m pipeline.run_pipeline"),
     "the isolated pipeline must not reuse stale health snapshots",
   );
   assert.ok(!previewJob.includes("contents: write"));
   assert.ok(
-    previewJob.includes("OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}"),
-    "the trusted read-only audit may receive the optional OpenAlex key",
+    previewJob.indexOf("Validate sanitized export against the fresh pipeline report") <
+      previewJob.indexOf("Restore original source configuration after preview"),
+    "the temporary source configuration must remain in place until health validation completes",
+  );
+  assert.doesNotMatch(
+    previewJob,
+    /secrets[.]|KITN_OPS_TOKEN|KITN-ops/,
+    "the PR-controlled preview must never receive secrets or write to the private ops repository",
   );
   assert.ok(
-    !previewJob.split("\\n").some((line) => /echo.*OPENALEX_API_KEY/.test(line)),
+    !previewJob.split("\n").some((line) => /echo.*OPENALEX_API_KEY/.test(line)),
     "the audit must never print the OpenAlex key",
   );
   assert.ok(
-    !previewJob.split("\\n").some((line) => /^\\s*git (?:add|commit|push)\\b/.test(line)),
+    !previewJob.split("\n").some((line) => /^\s*git (?:add|commit|push)\b/.test(line)),
     "the isolated audit must never write generated data back to Git",
   );
+});
+
+
+test("source-health diagnostics use the configured private path and are not exposed as public artifacts", () => {
+  const gitignore = readFileSync(new URL("../.gitignore", import.meta.url), "utf8");
+  assert.ok(gitignore.includes("data/index/sources-health.json"));
+  assert.ok(workflow.includes("path: data/index/sources-health.json"));
+  assert.ok(workflow.includes("if: always() && github.event.repository.private"));
+  assert.ok(workflow.includes('Path("data/index/sources-health.json")'));
 });

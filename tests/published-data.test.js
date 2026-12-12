@@ -186,7 +186,7 @@ test("French summaries have explicit language and translation-review status", ()
     );
     const resumeFr = String(item.resume_fr || "").trim();
     assert.equal(
-      /[\\u0600-\\u06FF]/u.test(resumeFr),
+      /[\u0600-\u06FF]/u.test(resumeFr),
       false,
       `${item.id} must not place Arabic source text in resume_fr`,
     );

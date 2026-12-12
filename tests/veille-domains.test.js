@@ -46,5 +46,6 @@ test("French UI never presents an unverified translation as a French summary", (
 test("summary fallback follows the original publication language", () => {
   assert.equal(getVeilleSummary({ langue_originale: "fr", resume: "Résumé original" }, "fr"), "Résumé original");
   assert.equal(getVeilleSummary({ langue_originale: "en", resume: "Original English summary" }, "fr"), "");
-  assert.equal(getVeilleSummary({ langue_originale: "en", resume_ar: "ملخص عربي" }, "ar"), "ملخص عربي");
+  assert.equal(getVeilleSummary({ langue_originale: "en", resume_ar: "ملخص عربي" }, "ar"), "");
+  assert.equal(getVeilleSummary({ langue_originale: "ar", resume_ar: "ملخص أصلي" }, "ar"), "ملخص أصلي");
 });

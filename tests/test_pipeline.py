@@ -536,6 +536,29 @@ class TestPipelineProcessors(unittest.TestCase):
         self.assertEqual(item["resume_fr"], "")
         self.assertEqual(item["resume_traduction_statut"], "absente")
 
+    def test_english_source_text_is_not_kept_in_resume_fr(self):
+        source = {
+            "id": "test_english_veille_source",
+            "name": "Test English source",
+            "target_space": "veille",
+            "default_doc_type": "article_presse",
+        }
+        english_summary = "The government announced a new public administration reform in Morocco."
+        raw = {
+            "title": "Morocco announces a new public administration reform",
+            "abstract": english_summary,
+            "resume_fr": english_summary,
+            "url": "https://example.org/morocco-reform",
+            "published_date": "2026-12-01",
+            "source_lang_hint": "en",
+        }
+        item = process_raw_item(
+            raw, source, now_iso="2026-12-12T12:00:00Z", bypass_relevance=True
+        )
+        self.assertEqual(item["resume"], english_summary)
+        self.assertEqual(item["resume_fr"], "")
+        self.assertEqual(item["resume_traduction_statut"], "absente")
+
     def test_veille_classification_does_not_overwrite_existing_validation(self):
         item = {
             "id": "test_existing_review",

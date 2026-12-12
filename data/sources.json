@@ -1362,15 +1362,15 @@
     "domain": "www.men.gov.ma",
     "target_space": "veille",
     "type": "html_links",
-    "url": "https://www.men.gov.ma/fr/communiqu%C3%A9s",
+    "url": "https://www.men.gov.ma/fr/communiqu%C3%A9s?page=0",
     "enabled": true,
     "lang_hint": "fr",
     "default_doc_type": "rapport_institutionnel",
     "max_items": 12,
     "listing_urls": [
-      "https://www.men.gov.ma/fr/communiqu%C3%A9s"
+      "https://www.men.gov.ma/fr/communiqu%C3%A9s?page=0"
     ],
-    "fetch_details": true,
+    "fetch_details": false,
     "official": true,
     "include_title_tokens": [
       "concours",
@@ -1390,18 +1390,18 @@
   {
     "id": "ministere_energie_communiques",
     "name": "Ministère de la Transition énergétique — Communiqués",
-    "domain": "www.mem.gov.ma",
+    "domain": "mem.gov.ma",
     "target_space": "veille",
     "type": "html_links",
-    "url": "https://www.mem.gov.ma/Pages/CommuniquesDePresse.html",
+    "url": "https://mem.gov.ma/Pages/CommuniquesDePresse.html",
     "enabled": true,
     "lang_hint": "fr",
     "default_doc_type": "rapport_institutionnel",
     "max_items": 12,
     "listing_urls": [
-      "https://www.mem.gov.ma/Pages/CommuniquesDePresse.html"
+      "https://mem.gov.ma/Pages/CommuniquesDePresse.html"
     ],
-    "fetch_details": true,
+    "fetch_details": false,
     "official": true,
     "include_title_tokens": [
       "énergie",
@@ -1429,7 +1429,7 @@
     "listing_urls": [
       "https://www.finances.gov.ma/fr/news/Pages/index.aspx"
     ],
-    "fetch_details": true,
+    "fetch_details": false,
     "official": true,
     "include_title_tokens": [
       "loi de finances",
@@ -1452,7 +1452,7 @@
     "target_space": "veille",
     "type": "html_links",
     "url": "https://www.chambredesrepresentants.ma/fr/actualite",
-    "enabled": true,
+    "enabled": false,
     "lang_hint": "fr",
     "default_doc_type": "document_juridique",
     "max_items": 15,
@@ -1474,6 +1474,7 @@
       "parlement",
       "réforme",
       "débat"
-    ]
+    ],
+    "disabled_reason": "HTTP 403 confirmé lors du contrôle CI; réactivation après accès public ou flux officiel autorisé."
   }
 ]

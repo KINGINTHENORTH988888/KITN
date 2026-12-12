@@ -325,7 +325,26 @@ class TestPipelineProcessors(unittest.TestCase):
         self.assertFalse(items[1]["date_anomalie"])
         self.assertEqual(items[2]["date_statut"], "date_future_a_verifier")
         self.assertTrue(items[2]["date_anomalie"])
+        self.assertEqual(items[2]["date_anomalie_motif"], "date_future_a_verifier")
         self.assertEqual(items[3]["date_statut"], "date_confirmee")
+        self.assertIsNone(items[3]["date_anomalie_motif"])
+
+    def test_normalize_legacy_editorial_fields(self):
+        items = [
+            {
+                "pole": "relations_internationales_geopolitique",
+                "lien_maroc": "indirect_ou_source_nationale",
+            },
+            {"pole": "interieur_securite", "lien_maroc": "direct"},
+            {"pole": "emploi_travail", "lien_maroc": "aucun"},
+        ]
+        updated = pipeline_runner._normalize_legacy_editorial_fields(items)
+        self.assertEqual(updated, 3)
+        self.assertEqual(items[0]["pole"], "relations_internationales_diplomatie")
+        self.assertEqual(items[0]["lien_maroc"], "indirect_comparatif")
+        self.assertEqual(items[1]["pole"], "securite_affaires_interieures")
+        self.assertEqual(items[2]["pole"], "emploi_travail")
+        self.assertEqual(items[2]["lien_maroc"], "aucun")
 
     def test_clean_text_and_sanitize_url(self):
         cleaned = clean_text("<p>Les m\ufb01tiers du Care &amp; \u200b\u202e\u201cd\u2019analyse\u201d</p>")

@@ -49,7 +49,8 @@
     "listing_urls": [
       "https://www.courdescomptes.ma/publications/"
     ],
-    "fetch_details": true
+    "fetch_details": true,
+    "official": true
   },
   {
     "id": "hcp_maroc",
@@ -133,7 +134,8 @@
     "listing_urls": [
       "https://www.cese.ma/avis-et-rapports/"
     ],
-    "fetch_details": true
+    "fetch_details": true,
+    "official": true
   },
   {
     "id": "sgg_maroc",
@@ -284,7 +286,8 @@
     "enabled": true,
     "lang_hint": "fr",
     "default_doc_type": "rapport_institutionnel",
-    "max_items": 15
+    "max_items": 15,
+    "official": true
   },
   {
     "id": "affaires_etrangeres_maroc",
@@ -392,7 +395,8 @@
     "enabled": true,
     "lang_hint": "fr",
     "default_doc_type": "article_presse",
-    "max_items": 20
+    "max_items": 20,
+    "official": true
   },
   {
     "id": "hespress_ar",
@@ -694,7 +698,8 @@
     "max_items": 20,
     "listing_urls": [
       "https://www.cg.gov.ma/fr/communiques-de-presse"
-    ]
+    ],
+    "official": true
   },
   {
     "id": "parlement_chambre_representants",

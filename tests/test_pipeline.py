@@ -1356,6 +1356,7 @@ class TestPipelineProcessors(unittest.TestCase):
                     "url": "https://doi.org/10.1000/enrich.1",
                     "doi": "10.1000/enrich.1",
                     "default_doc_type": "publication_scientifique",
+                    "work_type": "journal-article",
                 }),
                 patch("pipeline.run_pipeline.collect_crossref_by_title", return_value=[{
                     "title": "Étude scientifique sans DOI sur la gouvernance au Maroc",
@@ -1367,6 +1368,7 @@ class TestPipelineProcessors(unittest.TestCase):
                     "url": "https://doi.org/10.1000/title-match",
                     "doi": "10.1000/title-match",
                     "default_doc_type": "publication_scientifique",
+                    "work_type": "journal-article",
                 }]),
             ):
                 payload = run()

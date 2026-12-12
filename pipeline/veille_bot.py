@@ -17,6 +17,8 @@ logger = logging.getLogger(__name__)
 VEILLE_FEEDS: list[dict[str, Any]] = [
     {
         "id": "map_fr",
+        "enabled": False,
+        "disabled_reason": "HTTP 403 during isolated preview on 2026-12-12; paused pending source-side access restoration.",
         "nom": "MAP — Maghreb Arabe Presse (FR)",
         "url": "https://www.mapnews.ma/fr/rss.xml",
         "langue": "fr",
@@ -26,6 +28,8 @@ VEILLE_FEEDS: list[dict[str, Any]] = [
     },
     {
         "id": "map_ar",
+        "enabled": False,
+        "disabled_reason": "HTTP 403 during isolated preview on 2026-12-12; paused pending source-side access restoration.",
         "nom": "وكالة المغرب العربي للأنباء — MAP (AR)",
         "url": "https://www.mapnews.ma/ar/rss.xml",
         "langue": "ar",
@@ -53,6 +57,8 @@ VEILLE_FEEDS: list[dict[str, Any]] = [
     },
     {
         "id": "medias24",
+        "enabled": False,
+        "disabled_reason": "HTTP 403 during isolated preview on 2026-12-12; paused pending source-side access restoration.",
         "nom": "Médias24",
         "url": "https://medias24.com/feed/",
         "langue": "fr",
@@ -62,6 +68,8 @@ VEILLE_FEEDS: list[dict[str, Any]] = [
     },
     {
         "id": "lematin",
+        "enabled": False,
+        "disabled_reason": "HTTP 404 during isolated preview on 2026-12-12; paused pending verification of a valid feed endpoint.",
         "nom": "Le Matin",
         "url": "https://lematin.ma/feed",
         "langue": "fr",
@@ -71,6 +79,8 @@ VEILLE_FEEDS: list[dict[str, Any]] = [
     },
     {
         "id": "alyaoum24",
+        "enabled": False,
+        "disabled_reason": "HTTP 403 during isolated preview on 2026-12-12; paused pending source-side access restoration.",
         "nom": "اليوم 24",
         "url": "https://alyaoum24.com/feed",
         "langue": "ar",
@@ -80,6 +90,8 @@ VEILLE_FEEDS: list[dict[str, Any]] = [
     },
     {
         "id": "hibapress_ar",
+        "enabled": False,
+        "disabled_reason": "HTTP 403 during isolated preview on 2026-12-12; paused pending source-side access restoration.",
         "nom": "هبة بريس",
         "url": "https://ar.hibapress.com/feed",
         "langue": "ar",
@@ -562,6 +574,30 @@ def run_veille_bot(
     for feed_cfg in VEILLE_FEEDS:
         fid = str(feed_cfg["id"])
         if fid.startswith("hespress") and not include_disabled_hespress:
+            continue
+        if feed_cfg.get("enabled", True) is False:
+            metric = {
+                "feed_id": fid,
+                "language": str(feed_cfg.get("langue") or ""),
+                "status": "disabled",
+                "http_status": None,
+                "fetched_entries": 0,
+                "selected_entries": 0,
+                "examined_entries": 0,
+                "accepted_entries": 0,
+                "duplicate_entries": 0,
+                "invalid_entries": 0,
+                "parser_warning": False,
+                "error_type": "",
+                "duration_ms": 0,
+                "disabled_reason": str(feed_cfg.get("disabled_reason") or "Manually disabled."),
+            }
+            if diagnostics is not None:
+                diagnostics.append(metric)
+            logger.info(
+                "KITN_RSS_FEED_DIAGNOSTIC %s",
+                json.dumps(metric, ensure_ascii=False, sort_keys=True),
+            )
             continue
 
         started = time.monotonic()

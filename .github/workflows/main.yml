@@ -218,6 +218,23 @@ jobs:
           python -m json.tool /tmp/kitn-source-health.json > /dev/null
           echo "Sanitized export prepared outside the repository workspace."
 
+      - name: Transfer sanitized source health report to private KITN-ops
+        env:
+          GH_TOKEN: ${{ secrets.KITN_OPS_TOKEN }}
+        run: |
+          if [ -z "${GH_TOKEN:-}" ]; then
+            echo "::notice::KITN_OPS_TOKEN is not configured; private diagnostics transfer is safely skipped."
+            exit 0
+          fi
+          filename="$(date -u +%Y%m%dT%H%M%SZ)-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}.json"
+          content="$(base64 < /tmp/kitn-source-health.json | tr -d '\n')"
+          gh api --method PUT \
+            "repos/KINGINTHENORTH988888/KITN-ops/contents/reports/source-health/${filename}" \
+            -f message="ops: archive sanitized source health report ${GITHUB_RUN_ID}" \
+            -f content="${content}" \
+            -f branch="main" > /dev/null
+          echo "Sanitized source health report archived privately: ${filename}"
+
       - name: Upload generated data snapshots for isolated audit
         if: github.ref == 'refs/heads/audit/kitn-reconciled-main-2026-11-29' && github.event.repository.private
         uses: actions/upload-artifact@v4

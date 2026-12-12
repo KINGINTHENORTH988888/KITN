@@ -28,6 +28,18 @@ export const POLE_LABELS: Record<string, { fr: string; ar: string }> = {
 };
 
 export const DOC_TYPE_LABELS: Record<string, { fr: string; ar: string }> = {
+  article_presse: {
+    fr: 'Article de presse',
+    ar: 'مقال صحفي'
+  },
+  communique_officiel: {
+    fr: 'Communiqué officiel',
+    ar: 'بلاغ رسمي'
+  },
+  rapport: {
+    fr: 'Rapport',
+    ar: 'تقرير'
+  },
   publication_scientifique: {
     fr: 'Publication scientifique',
     ar: 'منشور علمي'

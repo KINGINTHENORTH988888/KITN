@@ -765,6 +765,52 @@ class TestPipelineProcessors(unittest.TestCase):
         self.assertEqual(items[0]["published_date"], "2024")
         self.assertIn("query.title=", fetch.call_args.args[0])
 
+    def test_crossref_enrichment_rejects_generic_titles_and_non_article_types(self):
+        item = {
+            "titre_original": "Concepts et définitions",
+            "auteurs": ["Haut-Commissariat au Plan (HCP)"],
+            "date_publication": "2010-08-23",
+        }
+        candidate = {
+            "title": "Concepts et définitions",
+            "authors": ["United Nations"],
+            "published_date": "2010",
+            "work_type": "book-chapter",
+        }
+        self.assertFalse(pipeline_runner._crossref_candidate_matches_item(item, candidate))
+
+        substantive = {
+            "titre_original": "Étude approfondie sur la gouvernance territoriale au Maroc",
+            "auteurs": ["Nadia Test"],
+            "date_publication": "2024",
+        }
+        non_article = {
+            "title": substantive["titre_original"],
+            "authors": ["Nadia Test"],
+            "published_date": "2024",
+            "work_type": "monograph",
+        }
+        self.assertFalse(pipeline_runner._crossref_candidate_matches_item(substantive, non_article))
+
+    def test_crossref_enrichment_requires_author_and_year_corroboration_when_present(self):
+        item = {
+            "titre_original": "Étude approfondie sur la gouvernance territoriale au Maroc",
+            "auteurs": ["Nadia Test"],
+            "date_publication": "2024-06-01",
+        }
+        candidate = {
+            "title": item["titre_original"],
+            "authors": ["Autre Auteur"],
+            "published_date": "2024",
+            "work_type": "journal-article",
+        }
+        self.assertFalse(pipeline_runner._crossref_candidate_matches_item(item, candidate))
+        candidate["authors"] = ["Nadia Test"]
+        candidate["published_date"] = "2021"
+        self.assertFalse(pipeline_runner._crossref_candidate_matches_item(item, candidate))
+        candidate["published_date"] = "2024"
+        self.assertTrue(pipeline_runner._crossref_candidate_matches_item(item, candidate))
+
     def test_collect_crossref_api_mocked(self):
         payload = {
             "message": {
@@ -1310,6 +1356,7 @@ class TestPipelineProcessors(unittest.TestCase):
                     "url": "https://doi.org/10.1000/enrich.1",
                     "doi": "10.1000/enrich.1",
                     "default_doc_type": "publication_scientifique",
+                    "work_type": "journal-article",
                 }),
                 patch("pipeline.run_pipeline.collect_crossref_by_title", return_value=[{
                     "title": "Étude scientifique sans DOI sur la gouvernance au Maroc",
@@ -1321,6 +1368,7 @@ class TestPipelineProcessors(unittest.TestCase):
                     "url": "https://doi.org/10.1000/title-match",
                     "doi": "10.1000/title-match",
                     "default_doc_type": "publication_scientifique",
+                    "work_type": "journal-article",
                 }]),
             ):
                 payload = run()

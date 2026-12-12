@@ -1,237 +1,613 @@
-from __future__ import annotations
-
 import hashlib
-import json
 import re
 from datetime import datetime, timezone
-from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
+from typing import Any
+from urllib.parse import urljoin, urlparse
 
-from pipeline.collectors import collect_hespress_news, collect_rss_atom
-from pipeline.config import SOURCES_FILE
+import feedparser
+import requests
+from bs4 import BeautifulSoup
 
-DOMAINE_KEYWORDS: dict[str, tuple[str, ...]] = {
-    "institutions_gouvernance": (
-        "gouvernement", "conseil de gouvernement", "réforme", "politique publique",
-        "administration", "parlement", "loi", "décret", "gouvernance", "service public",
-        "الحكومة", "المجلس الحكومي", "إصلاح", "السياسات العمومية", "الإدارة",
-        "البرلمان", "قانون", "مرسوم", "الحكامة",
-    ),
-    "economie_finances": (
-        "économie", "croissance", "inflation", "investissement", "budget",
-        "loi de finances", "fiscalité", "dette", "banque", "pouvoir d'achat", "exportation",
-        "الاقتصاد", "النمو", "التضخم", "الاستثمار", "الميزانية", "قانون المالية",
-        "الضرائب", "المديونية", "البنك", "القدرة الشرائية",
-    ),
-    "administration_territoriale": (
-        "régionalisation", "collectivités territoriales", "commune", "conseil régional",
-        "wali", "gouverneur", "développement territorial", "décentralisation",
-        "الجهوية", "الجماعات الترابية", "الجماعة", "مجلس الجهة", "الوالي",
-        "العامل", "التنمية المجالية", "اللامركزية",
-    ),
-    "interieur_securite": (
-        "sécurité", "sécurité publique", "police", "dgsn", "gendarmerie",
-        "protection civile", "intérieur", "prévention", "ordre public", "cybersécurité",
-        "الأمن", "الأمن العمومي", "الشرطة", "الأمن الوطني", "الدرك الملكي",
-        "الوقاية المدنية", "الداخلية", "الوقاية", "النظام العام",
-    ),
-    "relations_internationales": (
-        "diplomatie", "coopération", "relations internationales", "accord",
-        "partenariat", "sahara", "afrique", "union européenne", "sommet", "ambassade",
-        "الدبلوماسية", "التعاون", "العلاقات الدولية", "اتفاقية", "شراكة",
-        "الصحراء المغربية", "إفريقيا", "الاتحاد الأوروبي", "قمة",
-    ),
-    "societe": (
-        "éducation", "enseignement", "université", "santé", "hôpital",
-        "protection sociale", "démographie", "population", "jeunesse", "logement", "social",
-        "التعليم", "التربية", "الجامعة", "الصحة", "المستشفى", "الحماية الاجتماعية",
-        "الديمغرافيا", "السكان", "الشباب", "السكن",
-    ),
+USER_AGENT = "KITN-VeilleBot/1.0 (+https://kitn.pages.dev)"
+
+VEILLE_FEEDS: list[dict[str, Any]] = [
+    {
+        "id": "map_fr",
+        "nom": "MAP — Maghreb Arabe Presse (FR)",
+        "url": "https://www.mapnews.ma/fr/rss.xml",
+        "langue": "fr",
+        "priorite_source": "tres_elevee",
+        "officiel": True,
+        "domaine_defaut": "institutions_gouvernance",
+    },
+    {
+        "id": "map_ar",
+        "nom": "وكالة المغرب العربي للأنباء — MAP (AR)",
+        "url": "https://www.mapnews.ma/ar/rss.xml",
+        "langue": "ar",
+        "priorite_source": "tres_elevee",
+        "officiel": True,
+        "domaine_defaut": "institutions_gouvernance",
+    },
+    {
+        "id": "hespress_fr",
+        "nom": "Hespress FR",
+        "url": "https://fr.hespress.com/feed",
+        "langue": "fr",
+        "priorite_source": "elevee",
+        "officiel": False,
+        "domaine_defaut": "institutions_gouvernance",
+    },
+    {
+        "id": "hespress_ar",
+        "nom": "هسبريس — Hespress (AR)",
+        "url": "https://www.hespress.com/feed",
+        "langue": "ar",
+        "priorite_source": "tres_elevee",
+        "officiel": False,
+        "domaine_defaut": "institutions_gouvernance",
+    },
+    {
+        "id": "medias24",
+        "nom": "Médias24",
+        "url": "https://medias24.com/feed/",
+        "langue": "fr",
+        "priorite_source": "tres_elevee",
+        "officiel": False,
+        "domaine_defaut": "economie_finances_publiques",
+    },
+    {
+        "id": "lematin",
+        "nom": "Le Matin",
+        "url": "https://lematin.ma/feed",
+        "langue": "fr",
+        "priorite_source": "elevee",
+        "officiel": False,
+        "domaine_defaut": "institutions_gouvernance",
+    },
+    {
+        "id": "alyaoum24",
+        "nom": "اليوم 24",
+        "url": "https://alyaoum24.com/feed",
+        "langue": "ar",
+        "priorite_source": "elevee",
+        "officiel": False,
+        "domaine_defaut": "institutions_gouvernance",
+    },
+    {
+        "id": "hibapress_ar",
+        "nom": "هبة بريس",
+        "url": "https://ar.hibapress.com/feed",
+        "langue": "ar",
+        "priorite_source": "elevee",
+        "officiel": False,
+        "domaine_defaut": "institutions_gouvernance",
+    },
+]
+
+DOMAINES_MOTS_CLES: dict[str, dict[str, list[str]]] = {
+    "institutions_gouvernance": {
+        "fr": [
+            "gouvernement",
+            "conseil de gouvernement",
+            "réforme institutionnelle",
+            "politique publique",
+            "réforme administrative",
+            "décret",
+            "projet de loi",
+            "adoption d'un projet de loi",
+            "conseil des ministres",
+            "fonction publique",
+            "modernisation de l'administration",
+            "gouvernance",
+            "stratégie nationale",
+            "dialogue social",
+            "bulletin officiel",
+            "chef du gouvernement",
+            "parlement",
+        ],
+        "ar": [
+            "الحكومة",
+            "المجلس الحكومي",
+            "إصلاح المؤسسات",
+            "السياسات العمومية",
+            "الإصلاح الإداري",
+            "مرسوم",
+            "مشروع قانون",
+            "المصادقة على مشروع قانون",
+            "المجلس الوزاري",
+            "الوظيفة العمومية",
+            "تحديث الإدارة",
+            "الحكامة",
+            "الاستراتيجية الوطنية",
+            "الحوار الاجتماعي",
+            "رئيس الحكومة",
+            "البرلمان",
+        ],
+    },
+    "economie_finances_publiques": {
+        "fr": [
+            "croissance économique",
+            "produit intérieur brut",
+            "pib",
+            "inflation",
+            "pouvoir d'achat",
+            "budget de l'état",
+            "loi de finances",
+            "déficit budgétaire",
+            "dette publique",
+            "investissement public",
+            "investissement privé",
+            "fiscalité",
+            "taux directeur",
+            "commerce extérieur",
+            "exportations",
+            "importations",
+            "bank al-maghrib",
+            "finances publiques",
+        ],
+        "ar": [
+            "النمو الاقتصادي",
+            "الناتج الداخلي الإجمالي",
+            "التضخم",
+            "القدرة الشرائية",
+            "ميزانية الدولة",
+            "قانون المالية",
+            "العجز المالي",
+            "الدين العمومي",
+            "الاستثمار العمومي",
+            "الاستثمار الخاص",
+            "الضرائب",
+            "سعر الفائدة الرئيسي",
+            "التجارة الخارجية",
+            "الصادرات",
+            "الواردات",
+            "بنك المغرب",
+        ],
+    },
+    "administration_territoriale": {
+        "fr": [
+            "régionalisation avancée",
+            "décentralisation",
+            "déconcentration",
+            "collectivités territoriales",
+            "conseil régional",
+            "conseil communal",
+            "développement territorial",
+            "développement régional",
+            "programme de développement",
+            "gouvernance locale",
+            "finances locales",
+            "aménagement du territoire",
+        ],
+        "ar": [
+            "الجهوية المتقدمة",
+            "اللامركزية",
+            "اللاتمركز الإداري",
+            "الجماعات الترابية",
+            "مجلس الجهة",
+            "المجلس الجماعي",
+            "التنمية الترابية",
+            "التنمية الجهوية",
+            "برنامج التنمية",
+            "الحكامة المحلية",
+            "المالية المحلية",
+            "إعداد التراب",
+        ],
+    },
+    "emploi_travail": {
+        "fr": [
+            "emploi",
+            "chômage",
+            "marché du travail",
+            "recrutement public",
+            "concours de recrutement",
+            "fonction publique",
+            "postes budétaires",
+            "création d'emplois",
+            "formation professionnelle",
+            "statut des fonctionnaires",
+            "dialogue social",
+            "salaire minimum",
+            "smig",
+        ],
+        "ar": [
+            "التشغيل",
+            "البطالة",
+            "سوق الشغل",
+            "التوظيف العمومي",
+            "مباريات التوظيف",
+            "الوظيفة العمومية",
+            "المناصب المالية",
+            "إحداث مناصب الشغل",
+            "التكوين المهني",
+            "النظام الأساسي للموظفين",
+            "الحوار الاجتماعي",
+            "الحد الأدنى للأجور",
+        ],
+    },
+    "interieur_securite": {
+        "fr": [
+            "ministère de l'intérieur",
+            "sécurité publique",
+            "protection civile",
+            "administration territoriale",
+            "prévention des risques",
+            "gestion des crises",
+            "sécurité civile",
+            "services déconcentrés",
+            "gestion des catastrophes",
+            "sûreté nationale",
+            "gendarmerie royale",
+        ],
+        "ar": [
+            "وزارة الداخلية",
+            "الأمن العمومي",
+            "الوقاية المدنية",
+            "الإدارة الترابية",
+            "الوقاية من المخاطر",
+            "تدبير الأزمات",
+            "الأمن المدني",
+            "المصالح اللاممركزة",
+            "تدبير الكوارث",
+            "الأمن الوطني",
+        ],
+    },
+    "relations_internationales_diplomatie": {
+        "fr": [
+            "diplomatie marocaine",
+            "relations bilatérales",
+            "coopération internationale",
+            "accord de coopération",
+            "partenariat stratégique",
+            "relations maroc-afrique",
+            "relations maroc-union européenne",
+            "sommet international",
+            "diplomatie économique",
+            "relations extérieures",
+            "sahara marocain",
+        ],
+        "ar": [
+            "الدبلوماسية المغربية",
+            "العلاقات الثنائية",
+            "التعاون الدولي",
+            "اتفاقية التعاون",
+            "الشراكة الاستراتيجية",
+            "العلاقات المغربية الإفريقية",
+            "العلاقات المغربية الأوروبية",
+            "قمة دولية",
+            "الدبلوماسية الاقتصادية",
+            "العلاقات الخارجية",
+            "الصحراء المغربية",
+        ],
+    },
+    "societe_developpement_humain": {
+        "fr": [
+            "éducation nationale",
+            "réforme de l'enseignement",
+            "enseignement supérieur",
+            "santé publique",
+            "protection sociale",
+            "couverture médicale",
+            "démographie",
+            "pauvreté",
+            "inégalités sociales",
+            "développement humain",
+            "jeunesse",
+            "habitat",
+        ],
+        "ar": [
+            "التعليم الوطني",
+            "إصلاح التعليم",
+            "التعليم العالي",
+            "الصحة العمومية",
+            "الحماية الاجتماعية",
+            "التغطية الصحية",
+            "الديموغرافيا",
+            "الفقر",
+            "الفوارق الاجتماعية",
+            "التنمية البشرية",
+            "الشباب",
+            "السكن",
+        ],
+    },
 }
 
-EXCLUDE_KEYWORDS: tuple[str, ...] = (
-    "football", "match", "mercato", "concert", "festival", "horoscope",
-    "concours", "épisode", "saison", "télévision", "émission", "people", "célébrité",
-    "كرة القدم", "مباراة", "البطولة", "الدوري", "مهرجان", "أغنية", "فيلم", "مسابقة", "حلقة",
-)
+INSTITUTIONS_MAROC = [
+    "Chef du Gouvernement",
+    "Secrétariat général du gouvernement",
+    "Ministère de l'Économie et des Finances",
+    "Haut-Commissariat au Plan",
+    "Bank Al-Maghrib",
+    "Ministère de l'Intérieur",
+    "Ministère des Affaires étrangères",
+    "Conseil économique, social et environnemental",
+    "Parlement",
+    "Chambre des représentants",
+    "Chambre des conseillers",
+    "Conseil de la concurrence",
+    "Office des changes",
+    "AMMC",
+    "رئاسة الحكومة",
+    "الأمانة العامة للحكومة",
+    "وزارة الاقتصاد والمالية",
+    "المندوبية السامية للتخطيط",
+    "بنك المغرب",
+    "وزارة الداخلية",
+    "وزارة الشؤون الخارجية",
+    "المجلس الاقتصادي والاجتماعي والبيئي",
+]
 
-RSS_BOILERPLATE_PATTERNS: tuple[re.Pattern[str], ...] = (
-    re.compile(r"\s*The post\b.*?\bappeared first on\b.*$", re.IGNORECASE),
-    re.compile(r"\s*appeared first on\s+.*$", re.IGNORECASE),
-    re.compile(r"\s*ظهرت المقالة أولاً على\s+.*$"),
-    re.compile(r"\s*ظهر المقال أولاً على\s+.*$"),
-)
-
-TRACKING_PARAMS = {
-    "utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "fbclid", "gclid"
-}
+_TAG_RE = re.compile(r"<[^>]+>")
+_WS_RE = re.compile(r"\s+")
+_AR_DIACRITICS = re.compile(r"[\u064B-\u065F\u0670]")
+_PUNCT_RE = re.compile(r"[^\w\s\u0600-\u06FF]", re.UNICODE)
+_NUM_RE = re.compile(r"\b\d+(?:[.,]\d+)?\s*(?:%|milliards?|millions?|mdh|mad|dh|مليار|مليون|درهم)?\b", re.IGNORECASE)
 
 
-def clean_rss_text(text: str | None) -> str:
-    cleaned = re.sub(r"\s+", " ", (text or "").strip())
-    for pattern in RSS_BOILERPLATE_PATTERNS:
-        cleaned = pattern.sub("", cleaned).strip()
-    return re.sub(r"\s+", " ", cleaned).strip()
+def clean_rss_text(val: Any) -> str:
+    if not val:
+        return ""
+    text = str(val)
+    if "<" in text and ">" in text:
+        text = BeautifulSoup(_TAG_RE.sub(" ", text), "html.parser").get_text(" ")
+    return _WS_RE.sub(" ", text).strip()
 
 
-def normalize_url(url: str | None) -> str:
+def normaliser_arabe(texte: str) -> str:
+    t = _AR_DIACRITICS.sub("", texte or "")
+    t = re.sub(r"[إأآا]", "ا", t)
+    t = re.sub(r"[ىي]", "ي", t)
+    t = t.replace("ة", "ه")
+    return t
+
+
+def normaliser_recherche(texte: str, langue: str = "") -> str:
+    t = (texte or "").lower().strip()
+    if langue.startswith("ar") or re.search(r"[\u0600-\u06FF]", t):
+        t = normaliser_arabe(t)
+    t = _PUNCT_RE.sub(" ", t)
+    return _WS_RE.sub(" ", t).strip()
+
+
+def extraire_article_html(url: str, timeout: int = 10) -> dict[str, str]:
+    """Extract clean article text, main image and author when allowed and reachable."""
     if not url:
-        return ""
+        return {"texte": "", "image": "", "auteur": ""}
     try:
-        parts = urlsplit(url.strip())
-    except ValueError:
-        return ""
-    if parts.scheme.lower() not in ("http", "https") or not parts.netloc:
-        return ""
-    kept = [(k, v) for k, v in parse_qsl(parts.query) if k.lower() not in TRACKING_PARAMS]
-    return urlunsplit((parts.scheme.lower(), parts.netloc.lower(), parts.path.rstrip("/"), urlencode(kept), ""))
+        resp = requests.get(
+            url,
+            headers={"User-Agent": USER_AGENT, "Accept-Language": "fr,ar;q=0.9,en;q=0.7"},
+            timeout=timeout,
+        )
+        if resp.status_code != 200 or not resp.text:
+            return {"texte": "", "image": "", "auteur": ""}
+        soup = BeautifulSoup(resp.text, "html.parser")
+        for tag in soup(["script", "style", "nav", "footer", "header", "aside", "noscript", "form"]):
+            tag.decompose()
+
+        container = soup.find("article") or soup.find("main") or soup.body
+        paragraphs = []
+        if container:
+            for p in container.find_all("p"):
+                txt = clean_rss_text(p.get_text(" "))
+                if len(txt) >= 35:
+                    paragraphs.append(txt)
+
+        texte = " ".join(paragraphs)[:2500].strip()
+
+        image = ""
+        og_img = soup.find("meta", property="og:image")
+        if og_img and og_img.get("content"):
+            image = urljoin(url, str(og_img["content"]).strip())
+        elif container:
+            img_tag = container.find("img")
+            if img_tag and img_tag.get("src"):
+                image = urljoin(url, str(img_tag["src"]).strip())
+
+        auteur = ""
+        meta_author = soup.find("meta", attrs={"name": "author"})
+        if meta_author and meta_author.get("content"):
+            auteur = clean_rss_text(meta_author["content"])
+
+        return {"texte": texte, "image": image, "auteur": auteur}
+    except Exception:
+        return {"texte": "", "image": "", "auteur": ""}
 
 
-def make_news_id(url: str | None, title: str, pub_date: str | None = None) -> str:
-    clean_url = normalize_url(url)
-    if clean_url:
-        raw = f"url:{clean_url}"
-    else:
-        norm_title = re.sub(r"\s+", " ", (title or "").strip().lower())
-        raw = f"title:{norm_title}|date:{(pub_date or '')[:10]}"
-    return "veille_" + hashlib.sha256(raw.encode("utf-8")).hexdigest()[:14]
+def _extraire_institutions(texte_brut: str) -> list[str]:
+    trouvees = []
+    norm_txt = normaliser_recherche(texte_brut)
+    for inst in INSTITUTIONS_MAROC:
+        if normaliser_recherche(inst) in norm_txt:
+            trouvees.append(inst)
+    return list(dict.fromkeys(trouvees))
 
 
-def detect_lang(text: str) -> str:
-    return "ar" if re.search(r"[\u0600-\u06FF]", text or "") else "fr"
+def _extraire_chiffres(texte_brut: str) -> list[str]:
+    matches = _NUM_RE.findall(texte_brut or "")
+    cleaned = [clean_rss_text(m) for m in matches if clean_rss_text(m)]
+    return list(dict.fromkeys(cleaned))[:8]
 
 
-def detect_domaine(title: str, summary: str = "") -> str | None:
-    hay = f"{title} {summary}".lower()
-    best_domaine: str | None = None
-    best_hits = 0
-    for domaine, words in DOMAINE_KEYWORDS.items():
-        hits = sum(1 for w in words if w.lower() in hay)
-        if hits > best_hits:
-            best_hits = hits
-            best_domaine = domaine
-    return best_domaine if best_hits > 0 else None
+def _construire_resumes(titre: str, contenu: str) -> dict[str, Any]:
+    base = clean_rss_text(contenu or titre)
+    if not base:
+        return {
+            "resume_court": "",
+            "resume_detaille": "",
+            "faits_essentiels": [],
+            "chiffres_cles": [],
+            "institutions_concernees": [],
+        }
 
+    phrases = [p.strip() for p in re.split(r"(?<=[.!?؟])\s+", base) if len(p.strip()) > 15]
+    if not phrases:
+        phrases = [base]
 
-def is_noise(title: str, summary: str = "") -> bool:
-    hay = f"{title} {summary}".lower()
-    return any(bad.lower() in hay for bad in EXCLUDE_KEYWORDS)
-
-
-def build_veille_alert(raw_item: dict, source_name: str, source_id: str) -> dict | None:
-    title = clean_rss_text(raw_item.get("title"))
-    summary = clean_rss_text(raw_item.get("summary"))
-    url = normalize_url(raw_item.get("url"))
-
-    if len(title) < 6 or not url:
-        return None
-    if is_noise(title, summary):
-        return None
-
-    domaine = detect_domaine(title, summary)
-    if not domaine:
-        return None
-
-    pub_date = (raw_item.get("published_date") or "")[:10] or None
-    now_iso = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    resume_court = " ".join(phrases[:2])[:260].strip()
+    resume_detaille = " ".join(phrases[:6])[:900].strip()
+    faits_essentiels = phrases[:4]
+    chiffres_cles = _extraire_chiffres(base)
+    institutions = _extraire_institutions(f"{titre} {base}")
 
     return {
-        "id": make_news_id(url, title, pub_date),
-        "titre": title,
-        "resume": summary,
-        "url": url,
-        "date_publication": pub_date,
-        "detecte_le": now_iso,
-        "langue": detect_lang(f"{title} {summary}"),
-        "domaine": domaine,
-        "espace": "veille",
-        "source_id": source_id,
-        "source_nom": source_name,
+        "resume_court": resume_court,
+        "resume_detaille": resume_detaille,
+        "faits_essentiels": faits_essentiels,
+        "chiffres_cles": chiffres_cles,
+        "institutions_concernees": institutions,
     }
 
 
-def deduplicate_alerts(existing_items: list[dict], new_items: list[dict]) -> list[dict]:
-    merged: dict[str, dict] = {}
-    for item in existing_items:
-        item_id = item.get("id") or make_news_id(
-            item.get("url"),
-            item.get("titre") or item.get("titre_original") or "",
-            item.get("date_publication"),
-        )
-        merged[item_id] = item
+def analyser_et_classifier(
+    titre: str,
+    contenu: str,
+    langue: str,
+    source_meta: dict[str, Any],
+) -> dict[str, Any]:
+    norm_t = normaliser_recherche(titre, langue)
+    norm_c = normaliser_recherche(contenu, langue)
+    scores: dict[str, float] = {}
+    mots_cles_trouves: list[str] = []
 
-    for item in new_items:
-        item_id = item.get("id")
-        if not item_id:
-            continue
-        if item_id not in merged:
-            merged[item_id] = item
-        else:
-            merged[item_id]["detecte_le"] = item.get("detecte_le") or merged[item_id].get("detecte_le")
+    for dom, d_kws in DOMAINES_MOTS_CLES.items():
+        s = 0.0
+        for kw in d_kws.get("fr", []) + d_kws.get("ar", []):
+            kw_n = normaliser_recherche(kw, langue)
+            if not kw_n:
+                continue
+            in_t = kw_n in norm_t
+            in_c = kw_n in norm_c
+            if in_t or in_c:
+                s += (2.5 if in_t else 1.0)
+                mots_cles_trouves.append(kw)
+        if s > 0:
+            scores[dom] = round(s, 2)
 
-    return list(merged.values())
+    if scores:
+        ordonnes = sorted(scores.items(), key=lambda x: x[1], reverse=True)
+        domaine_principal = ordonnes[0][0]
+        domaines_secondaires = [d for d, _ in ordonnes[1:3]]
+    else:
+        domaine_principal = source_meta.get("domaine_defaut") or "institutions_gouvernance"
+        domaines_secondaires = []
+
+    prio_map = {"tres_elevee": 3.0, "elevee": 1.8, "complementaire": 0.8}
+    score_pertinence = round(
+        sum(scores.values())
+        + prio_map.get(str(source_meta.get("priorite_source") or "elevee"), 1.0)
+        + (1.5 if source_meta.get("officiel") else 0.0),
+        2,
+    )
+
+    if score_pertinence >= 5.0 or (source_meta.get("officiel") and score_pertinence >= 3.0):
+        niveau_pertinence = "elevee"
+    elif score_pertinence >= 2.0:
+        niveau_pertinence = "moyenne"
+    else:
+        niveau_pertinence = "faible"
+
+    if source_meta.get("officiel") and niveau_pertinence in ("elevee", "moyenne") and mots_cles_trouves:
+        statut_workflow = "verifiee"
+    elif mots_cles_trouves and niveau_pertinence == "elevee" and contenu:
+        statut_workflow = "a_verifier"
+    else:
+        statut_workflow = "a_verifier"
+
+    return {
+        "domaine": domaine_principal,
+        "domaines_secondaires": domaines_secondaires,
+        "mots_cles": sorted(set(mots_cles_trouves)),
+        "score_pertinence": score_pertinence,
+        "niveau_pertinence": niveau_pertinence,
+        "statut_workflow": statut_workflow,
+    }
+
+
+def _parser_date_entree(entry: Any, now_iso: str) -> str:
+    for attr in ("published_parsed", "updated_parsed"):
+        parsed = getattr(entry, attr, None)
+        if parsed:
+            try:
+                dt = datetime(*parsed[:6], tzinfo=timezone.utc)
+                return dt.strftime("%Y-%m-%d")
+            except Exception:
+                pass
+    raw_dt = str(getattr(entry, "published", "") or getattr(entry, "updated", "") or "").strip()
+    if re.match(r"^\d{4}-\d{2}-\d{2}", raw_dt):
+        return raw_dt[:10]
+    return now_iso[:10]
 
 
 def run_veille_bot(
-    existing_alerts: list[dict] | None = None,
     include_disabled_hespress: bool = False,
-) -> list[dict]:
-    if not SOURCES_FILE.exists():
-        return deduplicate_alerts(existing_alerts or [], [])
+    enrich_html: bool = True,
+    max_items_per_feed: int = 25,
+) -> list[dict[str, Any]]:
+    now_iso = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    alerts: list[dict[str, Any]] = []
+    seen_urls: set[str] = set()
 
-    sources = json.loads(SOURCES_FILE.read_text(encoding="utf-8"))
-    if not isinstance(sources, list):
-        return deduplicate_alerts(existing_alerts or [], [])
-
-    collected_alerts: list[dict] = []
-    for src in sources:
-        if not isinstance(src, dict):
+    for feed_cfg in VEILLE_FEEDS:
+        fid = str(feed_cfg["id"])
+        if fid.startswith("hespress") and not include_disabled_hespress:
             continue
-        space = (src.get("target_space") or src.get("space") or "").lower()
-        if space != "veille":
-            continue
-
-        sid = str(src.get("id") or "")
-        enabled = bool(src.get("enabled", False))
-        if not enabled and not (include_disabled_hespress and sid == "hespress_ar"):
-            continue
-
-        stype = (src.get("type") or "").lower()
-        source_name = str(src.get("name") or sid)
-
+        feed_url = str(feed_cfg["url"])
         try:
-            if sid.startswith("hespress") or stype == "hespress_news":
-                raw_items = collect_hespress_news(src)
-            elif stype == "rss_atom":
-                raw_items = collect_rss_atom(src)
-            else:
-                continue
+            parsed = feedparser.parse(feed_url, agent=USER_AGENT)
         except Exception:
             continue
 
-        for raw in raw_items:
-            if not isinstance(raw, dict):
+        entries = list(getattr(parsed, "entries", []) or [])[:max_items_per_feed]
+        for entry in entries:
+            titre = clean_rss_text(getattr(entry, "title", ""))
+            url = str(getattr(entry, "link", "") or "").strip()
+            if not titre or not url or url in seen_urls:
                 continue
-            alert = build_veille_alert(
-                {
-                    "title": raw.get("title"),
-                    "summary": raw.get("abstract") or raw.get("summary") or "",
-                    "url": raw.get("url"),
-                    "published_date": raw.get("published_date"),
-                },
-                source_name=source_name,
-                source_id=sid,
+            seen_urls.add(url)
+
+            extrait = clean_rss_text(
+                getattr(entry, "summary", "")
+                or (entry.get("content", [{}])[0].get("value") if isinstance(entry.get("content"), list) and entry.get("content") else "")
             )
-            if alert:
-                collected_alerts.append(alert)
+            html_data = extraire_article_html(url) if enrich_html else {"texte": "", "image": "", "auteur": ""}
+            contenu_complet = html_data["texte"] or extrait
+            langue = str(feed_cfg.get("langue") or ("ar" if re.search(r"[\u0600-\u06FF]", titre + contenu_complet) else "fr"))
+            pub_date = _parser_date_entree(entry, now_iso)
+            auteur = html_data["auteur"] or clean_rss_text(getattr(entry, "author", ""))
 
-    return deduplicate_alerts(existing_alerts or [], collected_alerts)
+            classification = analyser_et_classifier(titre, contenu_complet or extrait, langue, feed_cfg)
+            resumes = _construire_resumes(titre, contenu_complet or extrait)
 
+            alert_id = "veille_" + hashlib.sha256(url.encode("utf-8")).hexdigest()[:14]
+            host = urlparse(url).hostname or ""
 
-if __name__ == "__main__":
-    alerts = run_veille_bot(include_disabled_hespress=True)
-    print(f"Alertes veille collectées : {len(alerts)}")
-    for idx, alert in enumerate(alerts, start=1):
-        print(
-            f"{idx}. [{alert.get('domaine')}] ({alert.get('source_nom')}) "
-            f"{alert.get('titre')} -> {alert.get('url')}"
-        )
+            alerts.append({
+                "id": alert_id,
+                "titre": titre,
+                "url": url,
+                "domaine_site": host,
+                "source_id": fid,
+                "source_nom": feed_cfg["nom"],
+                "langue": langue,
+                "date_publication": pub_date,
+                "auteur": auteur,
+                "image_url": html_data["image"],
+                "texte_extrait": contenu_complet[:1500],
+                "resume": resumes["resume_court"],
+                "resume_court": resumes["resume_court"],
+                "resume_detaille": resumes["resume_detaille"],
+                "faits_essentiels": resumes["faits_essentiels"],
+                "chiffres_cles": resumes["chiffres_cles"],
+                "institutions_concernees": resumes["institutions_concernees"],
+                "domaine": classification["domaine"],
+                "domaines_secondaires": classification["domaines_secondaires"],
+                "mots_cles": classification["mots_cles"],
+                "score_pertinence": classification["score_pertinence"],
+                "niveau_pertinence": classification["niveau_pertinence"],
+                "statut_workflow": classification["statut_workflow"],
+                "detecte_le": now_iso,
+            })
+
+    return alerts

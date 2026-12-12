@@ -96,8 +96,8 @@
     "name": "Conseil économique, social et environnemental (CESE)",
     "domain": "www.cese.ma",
     "target_space": "bibliotheque",
-    "type": "rss_atom",
-    "url": "https://www.cese.ma/feed/",
+    "type": "html_links",
+    "url": "https://www.cese.ma/avis-et-rapports/",
     "enabled": true,
     "lang_hint": "fr",
     "default_doc_type": "rapport_institutionnel",
@@ -116,8 +116,9 @@
       "emploi dans le tiers secteur"
     ],
     "listing_urls": [
-      "https://www.cese.ma/"
-    ]
+      "https://www.cese.ma/avis-et-rapports/"
+    ],
+    "fetch_details": true
   },
   {
     "id": "sgg_maroc",

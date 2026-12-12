@@ -1,0 +1,74 @@
+import unittest
+from datetime import datetime, timezone
+
+from scripts.export_source_health import build_export
+
+
+class ExportSourceHealthTests(unittest.TestCase):
+    def setUp(self):
+        self.report = {
+            "updated_at": "2026-12-12T16:02:00Z",
+            "active_sources": 1,
+            "total_fetched": 4,
+            "total_accepted": 2,
+            "sources": [{
+                "source_id": "source_a",
+                "source_name": "Source A",
+                "domain": "example.ma",
+                "target_space": "veille",
+                "type": "rss",
+                "status": "warning",
+                "stage": "collecte_partielle",
+                "duration_ms": 1200,
+                "fetch_duration_ms": 700,
+                "processing_duration_ms": 500,
+                "fetched": 4,
+                "accepted": 2,
+                "statistics_collected": 0,
+                "regional_statistics_collected": 0,
+                "error": "private diagnostic text",
+                "statistics_warnings": ["private warning"],
+                "url": "https://example.ma/feed?token=secret",
+            }],
+        }
+
+    def test_exports_only_allowlisted_fields(self):
+        result = build_export(
+            self.report,
+            run_id="123",
+            commit="abcdef1234567",
+            branch="feature/test",
+            generated_at=datetime(2026, 12, 12, tzinfo=timezone.utc),
+        )
+        row = result["sources"][0]
+        self.assertEqual(result["summary"]["warning"], 1)
+        self.assertEqual(row["fetched"], 4)
+        self.assertNotIn("error", row)
+        self.assertNotIn("statistics_warnings", row)
+        self.assertNotIn("url", row)
+        self.assertNotIn("secret", str(result))
+
+    def test_rejects_inconsistent_aggregate(self):
+        self.report["total_fetched"] = 5
+        with self.assertRaisesRegex(ValueError, "total_fetched"):
+            build_export(self.report)
+
+    def test_rejects_unknown_status(self):
+        self.report["sources"][0]["status"] = "unknown"
+        with self.assertRaisesRegex(ValueError, "Statut invalide"):
+            build_export(self.report)
+
+    def test_rejects_naive_timestamp(self):
+        self.report["updated_at"] = "2026-12-12T16:02:00"
+        with self.assertRaisesRegex(ValueError, "Fuseau horaire"):
+            build_export(self.report)
+
+    def test_rejects_accepted_above_fetched(self):
+        self.report["sources"][0]["accepted"] = 5
+        self.report["total_accepted"] = 5
+        with self.assertRaisesRegex(ValueError, "dépasse"):
+            build_export(self.report)
+
+
+if __name__ == "__main__":
+    unittest.main()

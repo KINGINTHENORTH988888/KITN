@@ -174,11 +174,32 @@ test("document index only omits external URLs for explicitly manual contribution
 });
 
 
-test("reviewed French editorial summaries are limited to validated English publications", () => {
-  const translated = (searchIndex.items || []).filter((item) => String(item.resume_fr || "").trim());
-  assert.ok(translated.length >= 167, "priority French summaries should be present");
-  for (const item of translated) {
-    assert.equal(item.langue_originale, "en", `${item.id} translation must belong to an English-language publication`);
+test("French summaries have explicit language and translation-review status", () => {
+  const items = searchIndex.items || [];
+  const allowedStatuses = new Set(["verifiee", "a_verifier", "absente", "original_fr"]);
+  const verifiedTranslations = items.filter((item) => item.resume_traduction_statut === "verifiee");
+
+  for (const item of items) {
+    assert.ok(
+      allowedStatuses.has(item.resume_traduction_statut),
+      `${item.id} needs an explicit French-summary status`,
+    );
+    const resumeFr = String(item.resume_fr || "").trim();
+    assert.equal(
+      /[\\u0600-\\u06FF]/u.test(resumeFr),
+      false,
+      `${item.id} must not place Arabic source text in resume_fr`,
+    );
+    if (item.resume_traduction_statut === "absente") {
+      assert.equal(resumeFr, "", `${item.id} cannot have a French summary marked absent`);
+    }
+    if (item.resume_traduction_statut === "original_fr") {
+      assert.equal(item.langue_originale, "fr", `${item.id} original French text must come from a French source`);
+    }
+  }
+
+  for (const item of verifiedTranslations) {
+    assert.equal(item.langue_originale, "en", `${item.id} verified translation must belong to an English-language publication`);
     assert.equal(item.statut_validation, "valide", `${item.id} must be editorially validated`);
     assert.equal(Boolean(item.date_anomalie), false, `${item.id} must not have an anomalous date`);
     assert.ok(String(item.resume_fr).trim().length >= 100, `${item.id} needs a substantive French summary`);

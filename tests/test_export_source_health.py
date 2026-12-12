@@ -65,6 +65,18 @@ class ExportSourceHealthTests(unittest.TestCase):
         self.assertNotIn("private URL", str(result))
         self.assertNotIn("secret", str(result))
 
+    def test_exports_safe_exception_location_without_absolute_paths(self):
+        self.report["sources"][0]["status"] = "error"
+        self.report["sources"][0]["error_type"] = "TypeError"
+        self.report["sources"][0]["error_location"] = "collectors.py:123:collect_html_links"
+        result = build_export(self.report)
+        row = result["sources"][0]
+        self.assertEqual(row["error_location"], "collectors.py:123:collect_html_links")
+        self.report["sources"][0]["error_location"] = "/home/runner/work/KITN/pipeline/collectors.py:123:collect_html_links"
+        result = build_export(self.report)
+        self.assertEqual(result["sources"][0]["error_location"], "unknown")
+        self.assertNotIn("/home/runner", str(result))
+
     def test_rejects_unsafe_exception_class_name(self):
         self.report["sources"][0]["error_type"] = "HTTPError: token=secret"
         result = build_export(self.report)

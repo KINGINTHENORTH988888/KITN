@@ -1713,7 +1713,7 @@ def run() -> dict:
             continue
         is_science = item.get("espace") == "science" or item.get("type_document") == "publication_scientifique"
         doi = normalize_doi(item.get("doi"))
-        if not is_science or not doi:
+        if not is_science:
             continue
         needs_metadata = (
             not str(item.get("resume") or "").strip()

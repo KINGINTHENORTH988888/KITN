@@ -39,8 +39,8 @@ class TestVeilleBotFeedRequests(unittest.TestCase):
         mock_get.return_value = response
         mock_parse.return_value = SimpleNamespace(
             entries=[
-                {"title": "Government reform in Morocco", "link": "https://example.org/a", "summary": "A relevant public policy update."},
-                {"title": "", "link": "https://example.org/invalid"},
+                SimpleNamespace(title="Government reform in Morocco", link="https://example.org/a", summary="A relevant public policy update."),
+                SimpleNamespace(title="", link="https://example.org/invalid", summary="Invalid test entry."),
             ],
             bozo=False,
         )

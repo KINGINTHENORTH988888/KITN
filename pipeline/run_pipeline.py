@@ -460,8 +460,10 @@ def _apply_veille_classification(item: dict, is_official: bool, now_iso: str) ->
         translation_status = "absente"
 
     if resume_fr:
-        if translation_status != "verifiee":
-            translation_status = "original_fr" if lang.startswith("fr") else "a_verifier"
+        if lang.startswith("fr"):
+            translation_status = "original_fr"
+        elif not (lang.startswith("en") and translation_status == "verifiee"):
+            translation_status = "a_verifier"
     elif body and lang.startswith("fr"):
         resume_fr = body[:450].strip()
         translation_status = "original_fr"
@@ -709,7 +711,15 @@ def _merge_preserving_rich_fields(existing: dict, incoming: dict, now_iso: str) 
 
     incoming_translation_status = incoming.get("resume_traduction_statut")
     current_translation_status = merged.get("resume_traduction_statut")
-    if incoming_translation_status == "verifiee":
+    incoming_french_summary = str(incoming.get("resume_fr") or "").strip()
+    incoming_is_verified_french = bool(
+        incoming_translation_status == "verifiee"
+        and str(incoming.get("langue_originale") or "").lower().startswith("en")
+        and incoming_french_summary
+        and not re.search(r"[\\u0600-\\u06FF]", incoming_french_summary)
+        and detect_real_language(incoming_french_summary, hint="en") == "fr"
+    )
+    if incoming_is_verified_french:
         if current_translation_status != "verifiee":
             merged["resume_traduction_statut"] = "verifiee"
             changed = True

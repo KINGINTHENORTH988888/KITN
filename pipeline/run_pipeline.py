@@ -589,16 +589,22 @@ def _refresh_publication_date_status(items: list[dict], reference_date: date | N
             continue
         date_info = validate_publication_date(publication_date, reference_date=reference_date)
         anomaly_reason = date_info["date_statut"] if date_info["date_anomalie"] else None
-        if (
-            item.get("date_statut") == date_info["date_statut"]
-            and item.get("date_anomalie") == date_info["date_anomalie"]
-            and item.get("date_anomalie_motif") == anomaly_reason
-        ):
-            continue
-        item["date_statut"] = date_info["date_statut"]
-        item["date_anomalie"] = date_info["date_anomalie"]
-        item["date_anomalie_motif"] = anomaly_reason
-        updated += 1
+        changed = False
+        if item.get("date_statut") != date_info["date_statut"]:
+            item["date_statut"] = date_info["date_statut"]
+            changed = True
+        if item.get("date_anomalie") != date_info["date_anomalie"]:
+            item["date_anomalie"] = date_info["date_anomalie"]
+            changed = True
+        if anomaly_reason:
+            if item.get("date_anomalie_motif") != anomaly_reason:
+                item["date_anomalie_motif"] = anomaly_reason
+                changed = True
+        elif item.get("date_anomalie_motif"):
+            item.pop("date_anomalie_motif", None)
+            changed = True
+        if changed:
+            updated += 1
     return updated
 
 

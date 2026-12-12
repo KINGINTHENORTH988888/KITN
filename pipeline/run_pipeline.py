@@ -680,7 +680,7 @@ def _merge_preserving_rich_fields(existing: dict, incoming: dict, now_iso: str) 
         if sf == "pdf_direct" and merged.get("pdf_direct_blocked") is True:
             continue
         val = _clean_index_text(incoming.get(sf)) if sf in ("resume", "resume_fr", "analyse_strategique") else incoming.get(sf)
-        if sf == "resume_fr" and isinstance(val, str) and re.search(r"[\\u0600-\\u06FF]", val):
+        if sf == "resume_fr" and isinstance(val, str) and re.search(r"[\u0600-\u06FF]", val):
             continue
         if val is None or (isinstance(val, str) and not val.strip()):
             continue

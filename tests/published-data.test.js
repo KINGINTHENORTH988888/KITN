@@ -178,6 +178,18 @@ test("French summaries have explicit language and translation-review status", ()
   const items = searchIndex.items || [];
   const allowedStatuses = new Set(["verifiee", "a_verifier", "absente", "original_fr"]);
   const verifiedTranslations = items.filter((item) => item.resume_traduction_statut === "verifiee");
+  const translationCandidates = items.filter(
+    (item) => item.langue_originale === "en" && String(item.resume_fr || "").trim(),
+  );
+  const frenchSignals = [
+    " le ", " la ", " les ", " des ", " du ", " au ", " aux ",
+    " politique ", " gouvernance ", " économie ", " maroc ", " sécurité ", " rapport ",
+  ];
+  const englishSignals = [
+    " the ", " and ", " of ", " in ", " for ", " to ", " with ",
+    " policy ", " economic ", " morocco ", " security ", " analysis ",
+  ];
+  assert.ok(translationCandidates.length >= 167, "the 167 priority French translation candidates should remain available");
 
   for (const item of items) {
     assert.ok(
@@ -196,6 +208,19 @@ test("French summaries have explicit language and translation-review status", ()
     if (item.resume_traduction_statut === "original_fr") {
       assert.equal(item.langue_originale, "fr", `${item.id} original French text must come from a French source`);
     }
+  }
+
+  for (const item of translationCandidates) {
+    const summary = ` ${String(item.resume_fr).toLowerCase()} `;
+    const frHits = frenchSignals.filter((signal) => summary.includes(signal)).length;
+    const enHits = englishSignals.filter((signal) => summary.includes(signal)).length;
+    assert.ok(frHits > enHits, `${item.id} resume_fr must contain French text, not its English source text`);
+    assert.equal(Boolean(item.date_anomalie), false, `${item.id} must not have an anomalous date`);
+    assert.ok(String(item.resume_fr).trim().length >= 100, `${item.id} needs a substantive French summary`);
+    assert.ok(
+      ["a_verifier", "verifiee"].includes(item.resume_traduction_statut),
+      `${item.id} translation must be awaiting or have completed editorial review`,
+    );
   }
 
   for (const item of verifiedTranslations) {

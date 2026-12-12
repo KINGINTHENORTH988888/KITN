@@ -71,9 +71,9 @@ def _error_category(value: Any, *, status: str) -> str:
     if not isinstance(value, str):
         raise ValueError("Diagnostic d'erreur invalide.")
     message = value.casefold()
-    http = re.search(r"\\bhttp(?: error)?\\s*[: ]?\\s*(\\d{3})\\b", message)
+    http = re.search(r"\bhttp(?: error)?\s*[: ]?\s*(\d{3})\b", message)
     if not http:
-        http = re.search(r"\\b(4\\d{2}|5\\d{2})\\b", message)
+        http = re.search(r"\b(4\d{2}|5\d{2})\b", message)
     if http:
         return f"http_{http.group(1)}"
     if any(token in message for token in ("timeout", "timed out", "délai dépassé", "temps imparti")):

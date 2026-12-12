@@ -64,6 +64,31 @@ def _timestamp(value: Any, field: str) -> str:
     return parsed.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+def _error_category(value: Any, *, status: str) -> str:
+    """Reduce private exception text to a non-sensitive troubleshooting category."""
+    if value is None or value == "":
+        return "unknown" if status == "error" else "none"
+    if not isinstance(value, str):
+        raise ValueError("Diagnostic d'erreur invalide.")
+    message = value.casefold()
+    http = re.search(r"\\bhttp(?: error)?\\s*[: ]?\\s*(\\d{3})\\b", message)
+    if not http:
+        http = re.search(r"\\b(4\\d{2}|5\\d{2})\\b", message)
+    if http:
+        return f"http_{http.group(1)}"
+    if any(token in message for token in ("timeout", "timed out", "délai dépassé", "temps imparti")):
+        return "timeout"
+    if any(token in message for token in ("ssl", "certificate verify", "certificat")):
+        return "tls_error"
+    if any(token in message for token in ("urlerror", "name or service not known", "temporary failure in name resolution", "connection refused", "connection reset", "remote end closed", "network is unreachable", "nodename nor servname")):
+        return "network_error"
+    if any(token in message for token in ("xml", "parseerror", "no element found", "not well-formed")):
+        return "xml_parse_error"
+    if any(token in message for token in ("jsondecodeerror", "json", "expecting value")):
+        return "json_parse_error"
+    return "runtime_error"
+
+
 def build_export(
     report: dict[str, Any],
     *,
@@ -93,6 +118,7 @@ def build_export(
         safe = {
             "source_id": source_id,
             "status": status,
+            "error_category": _error_category(row.get("error"), status=status),
         }
         for field, limit in TEXT_FIELDS.items():
             safe[field] = _text(row.get(field), field, limit, required=(field == "stage"))
@@ -115,7 +141,7 @@ def build_export(
     safe_workflow = _text(workflow, "workflow", 120) if workflow else None
     timestamp = (generated_at or datetime.now(timezone.utc)).astimezone(timezone.utc)
     return {
-        "schema_version": "1.0",
+        "schema_version": "1.1",
         "generated_at": timestamp.strftime("%Y-%m-%dT%H:%M:%SZ"),
         "source_report_updated_at": report_time,
         "pipeline": {

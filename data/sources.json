@@ -1355,5 +1355,94 @@
     "max_items": 20,
     "min_anchor_length": 12,
     "api_key_env": "FIRECRAWL_API_KEY"
+  },
+  {
+    "id": "ministere_education_communiques",
+    "name": "Ministère de l’Éducation nationale — Communiqués",
+    "domain": "www.men.gov.ma",
+    "target_space": "veille",
+    "type": "html_links",
+    "url": "https://www.men.gov.ma/fr/communiqu%C3%A9s",
+    "enabled": true,
+    "lang_hint": "fr",
+    "default_doc_type": "rapport_institutionnel",
+    "max_items": 12,
+    "listing_urls": [
+      "https://www.men.gov.ma/fr/communiqu%C3%A9s"
+    ],
+    "fetch_details": true,
+    "official": true,
+    "include_title_tokens": [
+      "concours",
+      "réforme",
+      "éducation",
+      "enseignement",
+      "formation",
+      "université",
+      "école",
+      "pisa",
+      "budget",
+      "rentrée",
+      "examen",
+      "recrutement"
+    ]
+  },
+  {
+    "id": "ministere_energie_communiques",
+    "name": "Ministère de la Transition énergétique — Communiqués",
+    "domain": "www.mem.gov.ma",
+    "target_space": "veille",
+    "type": "html_links",
+    "url": "https://www.mem.gov.ma/Pages/CommuniquesDePresse.html",
+    "enabled": true,
+    "lang_hint": "fr",
+    "default_doc_type": "rapport_institutionnel",
+    "max_items": 12,
+    "listing_urls": [
+      "https://www.mem.gov.ma/Pages/CommuniquesDePresse.html"
+    ],
+    "fetch_details": true,
+    "official": true,
+    "include_title_tokens": [
+      "énergie",
+      "électricité",
+      "mines",
+      "hydrogène",
+      "transition",
+      "développement durable",
+      "investissement",
+      "coopération",
+      "stratégie"
+    ]
+  },
+  {
+    "id": "mef_maroc_actualites",
+    "name": "Ministère de l’Économie et des Finances — Actualités",
+    "domain": "www.finances.gov.ma",
+    "target_space": "veille",
+    "type": "html_links",
+    "url": "https://www.finances.gov.ma/fr/Pages/index.aspx",
+    "enabled": true,
+    "lang_hint": "fr",
+    "default_doc_type": "rapport_institutionnel",
+    "max_items": 12,
+    "listing_urls": [
+      "https://www.finances.gov.ma/fr/Pages/index.aspx"
+    ],
+    "fetch_details": true,
+    "official": true,
+    "include_title_tokens": [
+      "loi de finances",
+      "budget",
+      "fiscalité",
+      "réforme",
+      "dette publique",
+      "finances publiques",
+      "investissement public",
+      "croissance",
+      "pouvoir d'achat",
+      "note de conjoncture",
+      "PLF"
+    ]
   }
 ]

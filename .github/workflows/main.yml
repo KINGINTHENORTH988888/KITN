@@ -360,6 +360,10 @@ jobs:
         # Output contains status/metadata only, never response bodies or full URLs.
         run: PYTHONPATH=. python scripts/diagnose_source_transport.py
 
+      - name: Probe alternate public source endpoints (read-only)
+        # Reachability only: do not promote candidates without parser and editorial validation.
+        run: PYTHONPATH=. python scripts/probe_source_alternates.py
+
       - name: Run isolated read-only pipeline preview
         env:
           KITN_DOI_ENRICHMENT_LIMIT: "0"

@@ -675,7 +675,10 @@
     "enabled": true,
     "lang_hint": "fr",
     "default_doc_type": "rapport_institutionnel",
-    "max_items": 15
+    "max_items": 20,
+    "listing_urls": [
+      "https://www.cg.gov.ma/fr/communiques-de-presse"
+    ]
   },
   {
     "id": "parlement_chambre_representants",

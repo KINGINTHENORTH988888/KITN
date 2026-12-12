@@ -521,14 +521,12 @@ def process_raw_item(raw: dict, source: dict, now_iso: str | None = None, bypass
     )
     resume_fr = "" if resume_fr_is_arabic or resume_fr_is_not_french else resume_fr_raw
     explicit_translation_status = raw.get("resume_traduction_statut")
-    if resume_fr_is_arabic or resume_fr_is_not_french:
-        resume_traduction_statut = "absente"
-    elif explicit_translation_status in ("verifiee", "a_verifier", "absente", "original_fr"):
-        resume_traduction_statut = explicit_translation_status
-    elif not resume_fr:
+    if resume_fr_is_arabic or resume_fr_is_not_french or not resume_fr:
         resume_traduction_statut = "absente"
     elif lang_code.startswith("fr"):
         resume_traduction_statut = "original_fr"
+    elif explicit_translation_status == "verifiee" and lang_code.startswith("en"):
+        resume_traduction_statut = "verifiee"
     else:
         resume_traduction_statut = "a_verifier"
 

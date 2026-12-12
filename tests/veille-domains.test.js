@@ -8,6 +8,7 @@ import {
   getVeilleSummary,
   isVeilleItem,
 } from "../src/veille/domains.js";
+import { computeVeilleStats, filterAndSortVeilleItems } from "../src/veille/veilleModule.js";
 
 test("Veille taxonomy contains exactly the seven required strategic domains", () => {
   assert.deepEqual(VEILLE_DOMAINS_7.map((domain) => domain.id), [
@@ -50,4 +51,15 @@ test("summary fallback follows the original publication language", () => {
   assert.equal(getVeilleSummary({ langue_originale: "en", resume: "Original English summary" }, "fr"), "");
   assert.equal(getVeilleSummary({ langue_originale: "en", resume_ar: "ملخص عربي" }, "ar"), "");
   assert.equal(getVeilleSummary({ langue_originale: "ar", resume_ar: "ملخص أصلي" }, "ar"), "ملخص أصلي");
+});
+
+test("Veille filters accept secondary domains and never import other spaces", () => {
+  const records = [
+    { id: "a", espace: "veille", pole: "societe", poles_secondaires: ["institutions_gouvernance"], langue_originale: "ar" },
+    { id: "b", espace: "science", type_document: "article_presse", pole: "institutions_gouvernance" },
+  ];
+  assert.deepEqual(filterAndSortVeilleItems(records, { domain: "institutions_gouvernance" }).map((item) => item.id), ["a"]);
+  assert.equal(computeVeilleStats(records).collectedCount, 1);
+  assert.equal(computeVeilleStats(records).domainCounts.institutions_gouvernance, 1);
+  assert.equal(computeVeilleStats(records).domainCounts.societe_developpement_humain, 1);
 });

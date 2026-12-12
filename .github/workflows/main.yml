@@ -358,7 +358,6 @@ jobs:
       - name: Run isolated read-only pipeline preview
         env:
           KITN_DOI_ENRICHMENT_LIMIT: "0"
-          OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
         run: PYTHONPATH=. python -m pipeline.run_pipeline
 
       - name: Enforce complete and fresh diagnostics

@@ -15,6 +15,8 @@ on:
       - "requirements.txt"
       - "wrangler.jsonc"
       - "public/**"
+      - "clean_search_index.py"
+      - ".github/workflows/clean-index.yml"
       - ".github/workflows/tests.yml"
   push:
     branches: [main, "audit/kitn-quality-review-2026-11", "audit/kitn-reconciled-main-2026-11-29"]
@@ -28,6 +30,8 @@ on:
       - "tests/**"
       - "data/sources.json"
       - "requirements.txt"
+      - "clean_search_index.py"
+      - ".github/workflows/clean-index.yml"
       - ".github/workflows/tests.yml"
 
 permissions:
@@ -35,7 +39,6 @@ permissions:
 
 jobs:
   python-tests:
-    # Les commits HCP générés ne changent pas le code Python ni les tests.
     if: github.event_name != 'pull_request' || !contains(github.event.pull_request.head.commit.message, '[skip hcp data refresh]')
     runs-on: ubuntu-latest
     steps:

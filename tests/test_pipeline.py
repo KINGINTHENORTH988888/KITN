@@ -471,6 +471,111 @@ class TestPipelineProcessors(unittest.TestCase):
         self.assertIsNone(merged["pdf_direct"])
         self.assertFalse(changed)
 
+    def test_new_veille_items_require_editorial_review_by_default(self):
+        source = {
+            "id": "test_veille_source",
+            "name": "Test source",
+            "target_space": "veille",
+            "default_doc_type": "article_presse",
+        }
+        raw = {
+            "title": "Le gouvernement annonce une réforme administrative au Maroc",
+            "abstract": "Le gouvernement marocain présente une réforme de l'administration publique.",
+            "resume_fr": "Le gouvernement marocain présente une réforme de l'administration publique.",
+            "url": "https://example.org/actualite-maroc",
+            "published_date": "2026-12-01",
+            "source_lang_hint": "fr",
+        }
+        item = process_raw_item(
+            raw, source, now_iso="2026-12-12T12:00:00Z", bypass_relevance=True
+        )
+        self.assertIsNotNone(item)
+        self.assertEqual(item["statut_validation"], "a_verifier")
+        self.assertEqual(item["resume_traduction_statut"], "original_fr")
+
+    def test_explicit_editorial_status_is_preserved_for_veille_items(self):
+        source = {
+            "id": "test_veille_source",
+            "name": "Test source",
+            "target_space": "veille",
+            "default_doc_type": "article_presse",
+        }
+        raw = {
+            "title": "Le gouvernement annonce une réforme administrative au Maroc",
+            "abstract": "Le gouvernement marocain présente une réforme de l'administration publique.",
+            "url": "https://example.org/actualite-maroc",
+            "published_date": "2026-12-01",
+            "source_lang_hint": "fr",
+            "statut_validation": "valide",
+        }
+        item = process_raw_item(
+            raw, source, now_iso="2026-12-12T12:00:00Z", bypass_relevance=True
+        )
+        self.assertEqual(item["statut_validation"], "valide")
+
+    def test_arabic_text_is_not_kept_in_resume_fr(self):
+        source = {
+            "id": "test_veille_source",
+            "name": "Test source",
+            "target_space": "veille",
+            "default_doc_type": "article_presse",
+        }
+        arabic_summary = "أعلنت الحكومة المغربية عن إصلاح جديد للإدارة العمومية."
+        raw = {
+            "title": "الحكومة تعلن إصلاحا جديدا للإدارة العمومية",
+            "abstract": arabic_summary,
+            "resume_fr": arabic_summary,
+            "url": "https://example.org/actualite-maroc-ar",
+            "published_date": "2026-12-01",
+            "source_lang_hint": "ar",
+        }
+        item = process_raw_item(
+            raw, source, now_iso="2026-12-12T12:00:00Z", bypass_relevance=True
+        )
+        self.assertEqual(item["resume"], arabic_summary)
+        self.assertEqual(item["resume_fr"], "")
+        self.assertEqual(item["resume_traduction_statut"], "absente")
+
+    def test_english_source_text_is_not_kept_in_resume_fr(self):
+        source = {
+            "id": "test_english_veille_source",
+            "name": "Test English source",
+            "target_space": "veille",
+            "default_doc_type": "article_presse",
+        }
+        english_summary = "The government announced a new public administration reform in Morocco."
+        raw = {
+            "title": "Morocco announces a new public administration reform",
+            "abstract": english_summary,
+            "resume_fr": english_summary,
+            "url": "https://example.org/morocco-reform",
+            "published_date": "2026-12-01",
+            "source_lang_hint": "en",
+        }
+        item = process_raw_item(
+            raw, source, now_iso="2026-12-12T12:00:00Z", bypass_relevance=True
+        )
+        self.assertEqual(item["resume"], english_summary)
+        self.assertEqual(item["resume_fr"], "")
+        self.assertEqual(item["resume_traduction_statut"], "absente")
+
+    def test_veille_classification_does_not_overwrite_existing_validation(self):
+        item = {
+            "id": "test_existing_review",
+            "titre_original": "Actualité institutionnelle",
+            "resume": "",
+            "resume_fr": "",
+            "langue_originale": "fr",
+            "espace": "veille",
+            "type_document": "article_presse",
+            "pole": "institutions_gouvernance",
+            "statut_validation": "valide",
+        }
+        pipeline_runner._apply_veille_classification(
+            item, is_official=False, now_iso="2026-12-12T12:00:00Z"
+        )
+        self.assertEqual(item["statut_validation"], "valide")
+
     def test_merge_preserves_rich_resume(self):
         existing = {
             "id": "kitn_test_merge",

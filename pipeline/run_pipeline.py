@@ -26,6 +26,7 @@ from pipeline.config import (
 )
 from pipeline.processors import (
     clean_text,
+    detect_real_language,
     normalize_doi,
     process_raw_item,
     resolve_space,
@@ -415,7 +416,6 @@ def _apply_veille_classification(item: dict, is_official: bool, now_iso: str) ->
         else:
             primary_pole = "institutions_gouvernance"
             secondary_poles = []
-            item["statut_validation"] = "a_verifier"
 
     raw_lien = str(item.get("lien_maroc") or "").strip()
     lien_maroc = LIEN_MAROC_MAP.get(raw_lien) or _detect_morocco_link(combined_norm, is_official)
@@ -440,14 +440,42 @@ def _apply_veille_classification(item: dict, is_official: bool, now_iso: str) ->
     )
 
     resume_fr = str(item.get("resume_fr") or "").strip()
-    if not resume_fr and body:
+    translation_status = str(item.get("resume_traduction_statut") or "").strip()
+    resume_fr_is_not_french = bool(
+        resume_fr
+        and (
+            re.search(r"[\u0600-\u06FF]", resume_fr)
+            or (
+                lang.startswith("en")
+                and detect_real_language(resume_fr, hint="en") != "fr"
+            )
+        )
+    )
+    if resume_fr_is_not_french:
+        # A source-language excerpt must never be mislabeled as French.
+        if not body:
+            body = resume_fr
+            item["resume"] = body
+        resume_fr = ""
+        translation_status = "absente"
+
+    if resume_fr:
+        if lang.startswith("fr"):
+            translation_status = "original_fr"
+        elif not (lang.startswith("en") and translation_status == "verifiee"):
+            translation_status = "a_verifier"
+    elif body and lang.startswith("fr"):
+        resume_fr = body[:450].strip()
+        translation_status = "original_fr"
+    elif body:
         translated = _translate_to_french_local(body, lang)
-        if translated:
+        if translated and not re.search(r"[\u0600-\u06FF]", translated):
             resume_fr = translated
-        elif not lang.startswith("fr"):
-            item["statut_validation"] = "a_verifier"
-    elif not resume_fr and not body:
-        item["statut_validation"] = "a_verifier"
+            translation_status = "a_verifier"
+        else:
+            translation_status = "absente"
+    else:
+        translation_status = "absente"
 
     merged_keywords = list(dict.fromkeys((item.get("mots_cles") or []) + sorted(set(matched_keywords))))
 
@@ -460,6 +488,7 @@ def _apply_veille_classification(item: dict, is_official: bool, now_iso: str) ->
         "confiance_classification": confiance,
         "mots_cles": merged_keywords,
         "resume_fr": resume_fr,
+        "resume_traduction_statut": translation_status,
         "date_verification_le": now_iso,
     })
     return item
@@ -631,6 +660,7 @@ def _content_fingerprint(item: dict) -> str:
         "pdf_direct": item.get("pdf_direct"),
         "resume": item.get("resume"),
         "resume_fr": item.get("resume_fr"),
+        "resume_traduction_statut": item.get("resume_traduction_statut"),
         "analyse_strategique": item.get("analyse_strategique"),
     }
     raw = json.dumps(payload, ensure_ascii=False, sort_keys=True)
@@ -663,6 +693,11 @@ def _merge_preserving_rich_fields(existing: dict, incoming: dict, now_iso: str) 
         if sf == "pdf_direct" and merged.get("pdf_direct_blocked") is True:
             continue
         val = _clean_index_text(incoming.get(sf)) if sf in ("resume", "resume_fr", "analyse_strategique") else incoming.get(sf)
+        if sf == "resume_fr" and isinstance(val, str):
+            if re.search(r"[\u0600-\u06FF]", val):
+                continue
+            if str(incoming.get("langue_originale") or "").lower().startswith("en") and detect_real_language(val, hint="en") != "fr":
+                continue
         if val is None or (isinstance(val, str) and not val.strip()):
             continue
         cur = merged.get(sf)
@@ -672,6 +707,26 @@ def _merge_preserving_rich_fields(existing: dict, incoming: dict, now_iso: str) 
         if not cur or (sf == "resume" and len(str(val)) > len(str(cur))):
             if cur != val:
                 merged[sf] = val
+                changed = True
+
+    incoming_translation_status = incoming.get("resume_traduction_statut")
+    current_translation_status = merged.get("resume_traduction_statut")
+    incoming_french_summary = str(incoming.get("resume_fr") or "").strip()
+    incoming_is_verified_french = bool(
+        incoming_translation_status == "verifiee"
+        and str(incoming.get("langue_originale") or "").lower().startswith("en")
+        and incoming_french_summary
+        and not re.search(r"[\u0600-\u06FF]", incoming_french_summary)
+        and detect_real_language(incoming_french_summary, hint="en") == "fr"
+    )
+    if incoming_is_verified_french:
+        if current_translation_status != "verifiee":
+            merged["resume_traduction_statut"] = "verifiee"
+            changed = True
+    elif current_translation_status != "verifiee" and incoming_translation_status in ("a_verifier", "absente", "original_fr"):
+        if not current_translation_status or current_translation_status == "absente" or incoming_translation_status == "original_fr":
+            if current_translation_status != incoming_translation_status:
+                merged["resume_traduction_statut"] = incoming_translation_status
                 changed = True
 
     incoming_doi = incoming.get("doi")
@@ -1247,7 +1302,7 @@ def _alert_to_index_item(alert: dict, now_iso: str) -> dict | None:
         "date_publication": pub_date,
         "date_statut": date_info["date_statut"],
         "date_anomalie": date_info["date_anomalie"],
-        "statut_validation": "valide",
+        "statut_validation": "a_verifier",
         "langue_originale": langue,
         "type_document": "article_presse",
         "espace": "veille",
@@ -1259,6 +1314,7 @@ def _alert_to_index_item(alert: dict, now_iso: str) -> dict | None:
         "texte_integral_disponible": False,
         "resume": summary,
         "resume_fr": summary if langue == "fr" else "",
+        "resume_traduction_statut": "original_fr" if langue.startswith("fr") else "absente",
         "analyse_strategique": "",
         "origine": "veille_bot",
         "source_id": source_id,

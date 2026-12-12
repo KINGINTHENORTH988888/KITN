@@ -503,7 +503,32 @@ def process_raw_item(raw: dict, source: dict, now_iso: str | None = None, bypass
 
     has_anomaly = bool(date_info["date_anomalie"]) or classification["confiance_classification"] == "faible"
     explicit_status = raw.get("statut_validation")
-    statut_validation = explicit_status if explicit_status in ("valide", "a_verifier", "archive") else ("a_verifier" if has_anomaly else "valide")
+    if explicit_status in ("valide", "a_verifier", "archive"):
+        statut_validation = explicit_status
+    elif has_anomaly or classification["espace"] == "veille" or classification["type_document"] == "article_presse":
+        # Technical acceptance is not editorial approval. Newly collected press/Veille
+        # records stay in review until a human explicitly validates them.
+        statut_validation = "a_verifier"
+    else:
+        statut_validation = "valide"
+
+    resume_fr_raw = clean_text(raw.get("resume_fr"))
+    resume_fr_is_arabic = bool(re.search(r"[\u0600-\u06FF]", resume_fr_raw))
+    resume_fr_is_not_french = bool(
+        resume_fr_raw
+        and lang_code.startswith("en")
+        and detect_real_language(resume_fr_raw, hint="en") != "fr"
+    )
+    resume_fr = "" if resume_fr_is_arabic or resume_fr_is_not_french else resume_fr_raw
+    explicit_translation_status = raw.get("resume_traduction_statut")
+    if resume_fr_is_arabic or resume_fr_is_not_french or not resume_fr:
+        resume_traduction_statut = "absente"
+    elif lang_code.startswith("fr"):
+        resume_traduction_statut = "original_fr"
+    elif explicit_translation_status == "verifiee" and lang_code.startswith("en"):
+        resume_traduction_statut = "verifiee"
+    else:
+        resume_traduction_statut = "a_verifier"
 
     item_id = clean_text(raw.get("id")) or build_stable_id(normalized_doi, url_pub, title, pub_date_raw)
     stamp = now_iso or ""
@@ -536,7 +561,8 @@ def process_raw_item(raw: dict, source: dict, now_iso: str | None = None, bypass
         "pdf_direct": pdf_url,
         "texte_integral_disponible": bool(pdf_url or raw.get("texte_integral_disponible")),
         "resume": abstract,
-        "resume_fr": clean_text(raw.get("resume_fr")),
+        "resume_fr": resume_fr,
+        "resume_traduction_statut": resume_traduction_statut,
         "analyse_strategique": clean_text(raw.get("analyse_strategique")),
         "origine": clean_text(raw.get("origine")) or "automatique",
     }

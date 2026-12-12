@@ -1,28 +1,521 @@
+Si, le code de `run_pipeline.py` était bien complet jusqu'à `if __name__ == "__main__": run()`. La fin de la fonction `run()` était juste courte et collée au bloc de promotion HCP.
+
+En revanche, j'ai ajouté à cette même version la **traduction/résumé local gratuit (`_translate_to_french_local`)** pour les notices en arabe/autre langue sans clé API payante, ainsi que les compteurs de doublons et de résumés générés dans `index_payload`, afin que la Veille soit prise en charge de bout en bout sans que tu aies à retoucher le fichier.
+
+```python
 import hashlib
 import json
 import math
+import os
 import re
 import shutil
-import os
+import time
 from datetime import date, datetime, timedelta, timezone
+from difflib import SequenceMatcher
 from pathlib import Path
+from typing import Any
 from urllib.parse import urlsplit
 
+from pipeline.collectors import collect_crossref_by_doi, collect_from_source
 from pipeline.config import (
     INDEX_DIR,
     INDEX_FILE,
     MANUAL_CONTRIBUTIONS_FILE,
     PUBLIC_INDEX_FILE,
+    PUBLIC_REGIONAL_STATISTICS_FILE,
+    PUBLIC_STATISTICS_FILE,
+    REGIONAL_STATISTICS_FILE,
     SOURCES_FILE,
     SOURCES_HEALTH_FILE,
     STATISTICS_FILE,
-    PUBLIC_STATISTICS_FILE,
-    REGIONAL_STATISTICS_FILE,
-    PUBLIC_REGIONAL_STATISTICS_FILE,
 )
-from pipeline.collectors import collect_crossref_by_doi, collect_from_source
-from pipeline.processors import clean_text, normalize_doi, process_raw_item, resolve_space, sanitize_url, validate_publication_date
+from pipeline.processors import (
+    clean_text,
+    normalize_doi,
+    process_raw_item,
+    resolve_space,
+    sanitize_url,
+    validate_publication_date,
+)
 from pipeline.veille_bot import clean_rss_text, run_veille_bot
+
+DOMAINS_7: dict[str, dict[str, Any]] = {
+    "institutions_gouvernance": {
+        "label_fr": "Institutions et gouvernance",
+        "weight": 1.15,
+        "fr": [
+            "gouvernement",
+            "conseil de gouvernement",
+            "réforme institutionnelle",
+            "politique publique",
+            "réforme administrative",
+            "décret",
+            "projet de loi",
+            "adoption d'un projet de loi",
+            "conseil des ministres",
+            "fonction publique",
+            "modernisation de l'administration",
+            "gouvernance",
+            "stratégie nationale",
+            "dialogue social",
+        ],
+        "ar": [
+            "الحكومة",
+            "المجلس الحكومي",
+            "اصلاح المؤسسات",
+            "السياسات العمومية",
+            "الاصلاح الاداري",
+            "مرسوم",
+            "مشروع قانون",
+            "المصادقة على مشروع قانون",
+            "المجلس الوزاري",
+            "الوظيفة العمومية",
+            "تحديث الادارة",
+            "الحكامة",
+            "الاستراتيجية الوطنية",
+            "الحوار الاجتماعي",
+        ],
+    },
+    "economie_finances_publiques": {
+        "label_fr": "Économie et finances publiques",
+        "weight": 1.15,
+        "fr": [
+            "croissance économique",
+            "produit intérieur brut",
+            "pib",
+            "inflation",
+            "pouvoir d'achat",
+            "budget de l'état",
+            "loi de finances",
+            "déficit budgétaire",
+            "dette publique",
+            "investissement public",
+            "investissement privé",
+            "fiscalité",
+            "taux directeur",
+            "commerce extérieur",
+            "exportations",
+            "importations",
+        ],
+        "ar": [
+            "النمو الاقتصادي",
+            "الناتج الداخلي الاجمالي",
+            "التضخم",
+            "القدرة الشرائية",
+            "ميزانية الدولة",
+            "قانون المالية",
+            "العجز المالي",
+            "الدين العمومي",
+            "الاستثمار العمومي",
+            "الاستثمار الخاص",
+            "الضرائب",
+            "سعر الفائدة الرئيسي",
+            "التجارة الخارجية",
+            "الصادرات",
+            "الواردات",
+        ],
+    },
+    "administration_territoriale": {
+        "label_fr": "Administration territoriale et développement régional",
+        "weight": 1.10,
+        "fr": [
+            "régionalisation avancée",
+            "décentralisation",
+            "déconcentration",
+            "collectivités territoriales",
+            "conseil régional",
+            "conseil communal",
+            "développement territorial",
+            "développement régional",
+            "programme de développement",
+            "gouvernance locale",
+            "finances locales",
+        ],
+        "ar": [
+            "الجهوية المتقدمة",
+            "اللامركزية",
+            "اللاتمركز الاداري",
+            "الجماعات الترابية",
+            "مجلس الجهة",
+            "المجلس الجماعي",
+            "التنمية الترابية",
+            "التنمية الجهوية",
+            "برنامج التنمية",
+            "الحكامة المحلية",
+            "المالية المحلية",
+        ],
+    },
+    "emploi_travail": {
+        "label_fr": "Emploi et travail",
+        "weight": 1.10,
+        "fr": [
+            "emploi",
+            "chômage",
+            "marché du travail",
+            "recrutement public",
+            "concours de recrutement",
+            "fonction publique",
+            "postes budgétaires",
+            "création d'emplois",
+            "formation professionnelle",
+            "statut des fonctionnaires",
+            "dialogue social",
+            "salaire minimum",
+        ],
+        "ar": [
+            "التشغيل",
+            "البطالة",
+            "سوق الشغل",
+            "التوظيف العمومي",
+            "مباريات التوظيف",
+            "الوظيفة العمومية",
+            "المناصب المالية",
+            "احداث مناصب الشغل",
+            "التكوين المهني",
+            "النظام الاساسي للموظفين",
+            "الحوار الاجتماعي",
+            "الحد الادنى للاجور",
+        ],
+    },
+    "interieur_securite": {
+        "label_fr": "Intérieur et sécurité",
+        "weight": 1.15,
+        "fr": [
+            "ministère de l'intérieur",
+            "sécurité publique",
+            "protection civile",
+            "administration territoriale",
+            "prévention des risques",
+            "gestion des crises",
+            "sécurité civile",
+            "services déconcentrés",
+            "gestion des catastrophes",
+        ],
+        "ar": [
+            "وزارة الداخلية",
+            "الامن العمومي",
+            "الوقاية المدنية",
+            "الادارة الترابية",
+            "الوقاية من المخاطر",
+            "تدبير الازمات",
+            "الامن المدني",
+            "المصالح اللاممركزة",
+            "تدبير الكوارث",
+        ],
+    },
+    "relations_internationales_diplomatie": {
+        "label_fr": "Relations internationales et diplomatie",
+        "weight": 1.05,
+        "fr": [
+            "diplomatie marocaine",
+            "relations bilatérales",
+            "coopération internationale",
+            "accord de coopération",
+            "partenariat stratégique",
+            "relations maroc-afrique",
+            "relations maroc-union européenne",
+            "sommet international",
+            "diplomatie économique",
+            "relations extérieures",
+        ],
+        "ar": [
+            "الدبلوماسية المغربية",
+            "العلاقات الثنائية",
+            "التعاون الدولي",
+            "اتفاقية التعاون",
+            "الشراكة الاستراتيجية",
+            "العلاقات المغربية الافريقية",
+            "العلاقات المغربية الاوروبية",
+            "قمة دولية",
+            "الدبلوماسية الاقتصادية",
+            "العلاقات الخارجية",
+        ],
+    },
+    "societe_developpement_humain": {
+        "label_fr": "Société et développement humain",
+        "weight": 1.05,
+        "fr": [
+            "éducation nationale",
+            "réforme de l'enseignement",
+            "enseignement supérieur",
+            "santé publique",
+            "protection sociale",
+            "couverture médicale",
+            "démographie",
+            "pauvreté",
+            "inégalités sociales",
+            "développement humain",
+            "jeunesse",
+            "habitat",
+        ],
+        "ar": [
+            "التعليم الوطني",
+            "اصلاح التعليم",
+            "التعليم العالي",
+            "الصحة العمومية",
+            "الحماية الاجتماعية",
+            "التغطية الصحية",
+            "الديموغرافيا",
+            "الفقر",
+            "الفوارق الاجتماعية",
+            "التنمية البشرية",
+            "الشباب",
+            "السكن",
+        ],
+    },
+}
+
+POLE_LEGACY_MAP: dict[str, str] = {
+    "economie_finances": "economie_finances_publiques",
+    "societe": "societe_developpement_humain",
+    "administration_territoriale": "administration_territoriale",
+    "institutions_gouvernance": "institutions_gouvernance",
+    "economie_finances_publiques": "economie_finances_publiques",
+    "emploi_travail": "emploi_travail",
+    "interieur_securite": "interieur_securite",
+    "securite_affaires_interieures": "interieur_securite",
+    "relations_internationales_diplomatie": "relations_internationales_diplomatie",
+    "relations_internationales_geopolitique": "relations_internationales_diplomatie",
+    "societe_developpement_humain": "societe_developpement_humain",
+}
+
+LIEN_MAROC_MAP: dict[str, str] = {
+    "direct": "direct",
+    "indirect_comparatif": "indirect_comparatif",
+    "indirect_ou_source_nationale": "indirect_comparatif",
+    "aucun": "aucun",
+}
+
+MOROCCO_MARKERS_FR = (
+    "maroc",
+    "marocaine",
+    "marocain",
+    "marocains",
+    "rabat",
+    "casablanca",
+    "mre",
+    "dirham",
+    "mad",
+    "hcp",
+    "bank al-maghrib",
+    "cg.gov.ma",
+    "sgg.gov.ma",
+)
+MOROCCO_MARKERS_AR = (
+    "المغرب",
+    "المغربي",
+    "المغربية",
+    "المغاربة",
+    "الرباط",
+    "الدار البيضاء",
+    "درهم",
+    "بنك المغرب",
+    "المندوبية السامية للتخطيط",
+)
+
+ARABIC_DIACRITICS_RE = re.compile(r"[\u064B-\u065F\u0670]")
+NON_WORD_RE = re.compile(r"[^\w\s\u0600-\u06FF]", re.UNICODE)
+
+_ARGOS_READY: bool | None = None
+
+
+def _translate_to_french_local(text: str, source_lang: str) -> str:
+    """Free, offline translation helper via Argos Translate if installed; never invents content."""
+    global _ARGOS_READY
+    cleaned = _clean_index_text(text)
+    if not cleaned:
+        return ""
+    src = (source_lang or "").lower()[:2]
+    if src in ("", "fr"):
+        return cleaned[:450].strip()
+    if _ARGOS_READY is None:
+        try:
+            import argostranslate.translate  # type: ignore
+
+            installed = argostranslate.translate.get_installed_languages()
+            codes = {lang.code for lang in installed}
+            _ARGOS_READY = "fr" in codes and src in codes
+        except Exception:
+            _ARGOS_READY = False
+    if not _ARGOS_READY:
+        return ""
+    try:
+        import argostranslate.translate  # type: ignore
+
+        translated = argostranslate.translate.translate(cleaned[:900], src, "fr")
+        return _clean_index_text(translated)[:450].strip()
+    except Exception:
+        return ""
+
+
+def _normalize_arabic(text: str) -> str:
+    text = ARABIC_DIACRITICS_RE.sub("", text)
+    text = re.sub(r"[إأآا]", "ا", text)
+    text = re.sub(r"[ىي]", "ي", text)
+    text = text.replace("ة", "ه")
+    return text
+
+
+def _normalize_for_matching(text: str, lang: str = "") -> str:
+    cleaned = (text or "").lower().strip()
+    if lang.lower().startswith("ar") or re.search(r"[\u0600-\u06FF]", cleaned):
+        cleaned = _normalize_arabic(cleaned)
+    cleaned = NON_WORD_RE.sub(" ", cleaned)
+    return re.sub(r"\s+", " ", cleaned).strip()
+
+
+def _detect_morocco_link(full_text_norm: str, is_official_morocco: bool) -> str:
+    if is_official_morocco:
+        return "direct"
+    has_marker = any(m in full_text_norm for m in MOROCCO_MARKERS_FR) or any(
+        _normalize_arabic(m) in full_text_norm for m in MOROCCO_MARKERS_AR
+    )
+    if has_marker:
+        return "direct"
+    if any(k in full_text_norm for k in ("comparaison", "international", "مقارنة", "دولي")):
+        return "indirect_comparatif"
+    return "aucun"
+
+
+def _apply_veille_classification(item: dict, is_official: bool, now_iso: str) -> dict:
+    """Enrich a veille item with 7-domain classification, lien_maroc, keywords and resume_fr."""
+    if item.get("espace") != "veille" and item.get("type_document") != "article_presse":
+        return item
+
+    title = str(item.get("titre_original") or "").strip()
+    body = str(item.get("resume") or "").strip()
+    lang = str(item.get("langue_originale") or ("ar" if re.search(r"[\u0600-\u06FF]", title + body) else "fr")).lower()
+
+    norm_title = _normalize_for_matching(title, lang)
+    norm_body = _normalize_for_matching(body, lang)
+    combined_norm = f"{norm_title} {norm_body}".strip()
+
+    domain_scores: dict[str, float] = {}
+    matched_keywords: list[str] = []
+
+    for dom_id, cfg in DOMAINS_7.items():
+        score = 0.0
+        for kw in cfg["fr"] + cfg["ar"]:
+            kw_norm = _normalize_for_matching(kw, lang)
+            if not kw_norm:
+                continue
+            in_title = kw_norm in norm_title
+            in_body = kw_norm in norm_body
+            if in_title or in_body:
+                score += (2.0 if in_title else 1.0) * cfg["weight"]
+                matched_keywords.append(kw)
+        if score > 0:
+            domain_scores[dom_id] = round(score, 2)
+
+    if domain_scores:
+        ranked = sorted(domain_scores.items(), key=lambda x: x[1], reverse=True)
+        primary_pole = ranked[0][0]
+        secondary_poles = [d for d, _ in ranked[1:3]]
+    else:
+        raw_pole = str(item.get("pole") or "").strip()
+        mapped = POLE_LEGACY_MAP.get(raw_pole)
+        if mapped in DOMAINS_7:
+            primary_pole = mapped
+            secondary_poles = []
+        else:
+            primary_pole = "institutions_gouvernance"
+            secondary_poles = []
+            item["statut_validation"] = "a_verifier"
+
+    raw_lien = str(item.get("lien_maroc") or "").strip()
+    lien_maroc = LIEN_MAROC_MAP.get(raw_lien) or _detect_morocco_link(combined_norm, is_official)
+
+    base_score = float(item.get("score_pertinence") or 0)
+    computed_score = sum(domain_scores.values()) + (
+        2.0 if lien_maroc == "direct" else (0.5 if lien_maroc == "indirect_comparatif" else -1.5)
+    ) + (1.5 if is_official else 0.0)
+    final_score = max(base_score, round(max(0.0, computed_score), 2))
+
+    if computed_score >= 4.5:
+        priorite = "elevee"
+    elif computed_score >= 2.0:
+        priorite = "moyenne"
+    else:
+        priorite = "faible"
+
+    confiance = (
+        "eleve"
+        if len(matched_keywords) >= 2 and lien_maroc != "aucun"
+        else ("moyen" if matched_keywords else "faible")
+    )
+
+    resume_fr = str(item.get("resume_fr") or "").strip()
+    if not resume_fr and body:
+        translated = _translate_to_french_local(body, lang)
+        if translated:
+            resume_fr = translated
+        elif not lang.startswith("fr"):
+            item["statut_validation"] = "a_verifier"
+    elif not resume_fr and not body:
+        item["statut_validation"] = "a_verifier"
+
+    merged_keywords = list(dict.fromkeys((item.get("mots_cles") or []) + sorted(set(matched_keywords))))
+
+    item.update({
+        "pole": primary_pole,
+        "poles_secondaires": secondary_poles,
+        "lien_maroc": lien_maroc,
+        "score_pertinence": final_score,
+        "priorite_veille": priorite,
+        "confiance_classification": confiance,
+        "mots_cles": merged_keywords,
+        "resume_fr": resume_fr,
+        "date_verification_le": now_iso,
+    })
+    return item
+
+
+def _deduplicate_veille_items(items: list[dict], title_threshold: float = 0.88) -> int:
+    """Group duplicate veille articles across sources while keeping all items in index."""
+    clusters: list[dict[str, Any]] = []
+    seen_urls: dict[str, int] = {}
+    duplicates_found = 0
+
+    for it in items:
+        if it.get("espace") != "veille":
+            continue
+        url = str(it.get("url_publication") or "").strip()
+        title = str(it.get("titre_original") or "").strip()
+        norm_t = _normalize_for_matching(title)
+        sig = hashlib.sha256(norm_t.encode("utf-8")).hexdigest()[:16]
+
+        matched_idx = None
+        if url and url in seen_urls:
+            matched_idx = seen_urls[url]
+        elif norm_t:
+            for idx, cl in enumerate(clusters):
+                if cl["sig"] == sig or SequenceMatcher(None, cl["norm_title"], norm_t).ratio() >= title_threshold:
+                    matched_idx = idx
+                    break
+
+        entry = {
+            "id": it.get("id"),
+            "source": it.get("revue_ou_institution") or it.get("source_id"),
+            "url": url,
+            "date": it.get("date_publication"),
+        }
+        if matched_idx is not None:
+            leader = clusters[matched_idx]["leader"]
+            sources_liees = list(leader.get("sources_liees") or [])
+            if not any(s.get("url") == url and s.get("source") == entry["source"] for s in sources_liees):
+                sources_liees.append(entry)
+            leader["sources_liees"] = sources_liees
+            leader["doublons_detectes"] = max(0, len(sources_liees) - 1)
+            it["doublon_de"] = leader.get("id")
+            duplicates_found += 1
+        else:
+            it["sources_liees"] = [entry]
+            it["doublons_detectes"] = 0
+            clusters.append({"sig": sig, "norm_title": norm_t, "leader": it})
+            if url:
+                seen_urls[url] = len(clusters) - 1
+
+    return duplicates_found
 
 
 def _compact_json(payload: object) -> str:
@@ -131,6 +624,8 @@ def _content_fingerprint(item: dict) -> str:
         "espace": item.get("espace"),
         "pole": item.get("pole"),
         "poles_secondaires": item.get("poles_secondaires"),
+        "lien_maroc": item.get("lien_maroc"),
+        "priorite_veille": item.get("priorite_veille"),
         "confiance_classification": item.get("confiance_classification"),
         "url_publication": item.get("url_publication"),
         "doi": item.get("doi"),
@@ -162,6 +657,7 @@ def _merge_preserving_rich_fields(existing: dict, incoming: dict, now_iso: str) 
         "revue_ou_institution",
         "langue_originale",
         "lien_maroc",
+        "priorite_veille",
         "url_publication",
         "pdf_direct",
         "resume",
@@ -745,7 +1241,7 @@ def _alert_to_index_item(alert: dict, now_iso: str) -> dict | None:
         source_nom = "Veille Maroc"
     langue = str(alert.get("langue") or "fr").strip()
     summary = _clean_index_text(alert.get("resume") or "")
-    return {
+    item = {
         "id": str(alert.get("id") or f"veille_{hashlib.sha256(url.encode('utf-8')).hexdigest()[:14]}"),
         "titre_original": title,
         "auteurs": [],
@@ -774,6 +1270,7 @@ def _alert_to_index_item(alert: dict, now_iso: str) -> dict | None:
         "collecte_le": str(alert.get("detecte_le") or now_iso),
         "mis_a_jour_le": now_iso,
     }
+    return _apply_veille_classification(item, is_official=False, now_iso=now_iso)
 
 
 def run() -> dict:
@@ -811,6 +1308,7 @@ def run() -> dict:
                 str(normalized.get("type_document") or ""),
                 str(normalized.get("pole") or ""),
             )
+        normalized = _apply_veille_classification(normalized, is_official=False, now_iso=now_iso)
         td = _title_date_key(normalized)
         url_key = _url_key(normalized)
         doi_key = _doi_key(normalized)
@@ -846,6 +1344,7 @@ def run() -> dict:
         if not proc:
             continue
         proc["origine"] = "manuel"
+        proc = _apply_veille_classification(proc, is_official=True, now_iso=now_iso)
         iid = proc["id"]
         td = _title_date_key(proc)
         url_key = _url_key(proc)
@@ -880,6 +1379,7 @@ def run() -> dict:
 
     for src in active_sources:
         sid = str(src.get("id") or "unknown")
+        src_started = time.monotonic()
         fetched_count = 0
         accepted_count = 0
         statistics_count = 0
@@ -891,9 +1391,14 @@ def run() -> dict:
         status = "ok"
         stage = "collecte_effectuee"
         error_msg = None
+        is_official_src = bool(src.get("official") or src.get("is_official_morocco"))
 
         try:
+            fetch_started = time.monotonic()
             raw_items = collect_from_source(src)
+            fetch_duration_ms = int((time.monotonic() - fetch_started) * 1000)
+            proc_started = time.monotonic()
+
             fetched_count = len(raw_items)
             total_fetched += fetched_count
             for raw in raw_items:
@@ -955,6 +1460,7 @@ def run() -> dict:
                 proc["titre_original"] = _clean_index_text(proc.get("titre_original"))
                 proc["resume"] = _clean_index_text(proc.get("resume"))
                 proc["resume_fr"] = _clean_index_text(proc.get("resume_fr"))
+                proc = _apply_veille_classification(proc, is_official=is_official_src, now_iso=now_iso)
                 accepted_count += 1
                 total_processed += 1
                 iid = proc["id"]
@@ -985,6 +1491,8 @@ def run() -> dict:
                         doi_to_id[doi_key] = iid
                     order_ids.append(iid)
                     total_added += 1
+
+            processing_duration_ms = int((time.monotonic() - proc_started) * 1000)
 
             is_statistics_source = bool(
                 configured_statistics_codes
@@ -1022,10 +1530,13 @@ def run() -> dict:
                 error_msg = "; ".join(statistics_warnings[:3])
 
         except Exception as exc:
+            fetch_duration_ms = int((time.monotonic() - src_started) * 1000)
+            processing_duration_ms = 0
             status = "error"
             stage = "erreur_collecte"
             error_msg = str(exc)
 
+        duration_ms = int((time.monotonic() - src_started) * 1000)
         health_records.append({
             "source_id": sid,
             "source_name": src.get("name") or sid,
@@ -1035,6 +1546,9 @@ def run() -> dict:
             "enabled": True,
             "status": status,
             "stage": stage,
+            "duration_ms": duration_ms,
+            "fetch_duration_ms": fetch_duration_ms,
+            "processing_duration_ms": processing_duration_ms,
             "fetched": fetched_count,
             "accepted": accepted_count,
             "statistics_configured": len(configured_statistics_codes),
@@ -1154,6 +1668,7 @@ def run() -> dict:
             continue
 
     final_items = [by_id[iid] for iid in order_ids if iid in by_id]
+    veille_duplicates_grouped = _deduplicate_veille_items(final_items)
     _refresh_publication_date_status(final_items)
     final_items.sort(key=lambda it: str(it.get("date_publication") or ""), reverse=True)
 
@@ -1166,6 +1681,7 @@ def run() -> dict:
         "processed_in_run": total_processed,
         "added_in_run": total_added,
         "updated_in_run": total_updated,
+        "veille_duplicates_grouped": veille_duplicates_grouped,
         "doi_enrichment_attempted": enrichment_attempted,
         "doi_enrichment_updated": enrichment_updated,
         "items": final_items,

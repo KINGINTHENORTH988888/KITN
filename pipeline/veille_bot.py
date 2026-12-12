@@ -613,7 +613,7 @@ def run_veille_bot(
                 )
                 html_data = extraire_article_html(url) if enrich_html else {"texte": "", "image": "", "auteur": ""}
                 contenu_complet = html_data["texte"] or extrait
-                langue = str(feed_cfg.get("langue") or ("ar" if re.search(r"[\\u0600-\\u06FF]", titre + contenu_complet) else "fr"))
+                langue = str(feed_cfg.get("langue") or ("ar" if re.search(r"[\u0600-\u06FF]", titre + contenu_complet) else "fr"))
                 pub_date = _parser_date_entree(entry, now_iso)
                 auteur = html_data["auteur"] or clean_rss_text(getattr(entry, "author", ""))
 

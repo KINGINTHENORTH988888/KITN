@@ -2,8 +2,11 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { loadSearchIndex } from '../lib/data';
 import { DOC_TYPE_LABELS, POLE_LABELS, UI_TEXT } from '../lib/i18n';
+import { getVeilleSummary, isVeilleItem } from '../../../src/veille/domains.js';
 
 const indexData = loadSearchIndex();
+const veilleItems = indexData.items.filter(isVeilleItem);
+const summaryById = Object.fromEntries(veilleItems.map((item) => [item.id, { fr: getVeilleSummary(item, 'fr'), ar: getVeilleSummary(item, 'ar') }]));
 ---
 
 <BaseLayout title="Fiche analytique" activeNav="watch">
@@ -16,7 +19,8 @@ const indexData = loadSearchIndex();
   <script
     is:inline
     define:vars={{
-      allItems: indexData.items,
+      allItems: veilleItems,
+      summaryById,
       poleLabels: POLE_LABELS,
       docTypeLabels: DOC_TYPE_LABELS,
       uiText: UI_TEXT
@@ -130,6 +134,7 @@ const indexData = loadSearchIndex();
       const isFav = hasFavorite(getFavs(), item.id);
       const sourceUrl = safeExternalUrl(item.url_publication);
       const pdfUrl = safeExternalUrl(item.pdf_direct);
+      const summary = summaryById[item.id]?.[lang] || '';
       const authorsList =
         Array.isArray(item.auteurs) && item.auteurs.length
           ? item.auteurs.join(', ')
@@ -173,7 +178,7 @@ const indexData = loadSearchIndex();
 
         <div class="abstract-box">
           <h2>${escapeHtml(t.ficheAbstract)}</h2>
-          <p>${escapeHtml(item.resume && item.resume.trim() ? item.resume : t.noAbstract)}</p>
+          <p>${escapeHtml(summary || t.noAbstract)}</p>
         </div>
 
         <div class="fiche-actions">

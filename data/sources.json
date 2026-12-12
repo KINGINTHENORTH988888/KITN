@@ -385,10 +385,10 @@
   {
     "id": "map_actualite",
     "name": "Agence Marocaine de Presse (MAP)",
-    "domain": "www.mapexpress.ma",
+    "domain": "www.mapnews.ma",
     "target_space": "veille",
     "type": "rss_atom",
-    "url": "http://www.mapexpress.ma/feed/",
+    "url": "https://www.mapnews.ma/fr/rss.xml",
     "enabled": true,
     "lang_hint": "fr",
     "default_doc_type": "article_presse",

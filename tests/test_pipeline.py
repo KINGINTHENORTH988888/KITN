@@ -1614,6 +1614,33 @@ class TestPipelineProcessors(unittest.TestCase):
         self.assertEqual(fetch.call_args.args[0], csv_url)
 
 
+    def test_official_source_curated_title_tokens_support_national_relevance(self):
+        official_source = {
+            "id": "ministere_education_communiques",
+            "official": True,
+            "include_title_tokens": ["budget", "réforme", "concours"],
+        }
+        accepted = evaluate_morocco_relevance(
+            "Réforme du budget 2027 de l'enseignement",
+            "Présentation des orientations et des priorités de la politique publique.",
+            official_source,
+        )
+        self.assertTrue(accepted["is_relevant"], accepted)
+        self.assertEqual(accepted["lien_maroc"], "direct")
+
+        unverified_source = {
+            "id": "ministere_education_communiques",
+            "official": False,
+            "include_title_tokens": ["budget", "réforme", "concours"],
+        }
+        rejected = evaluate_morocco_relevance(
+            "Réforme du budget 2027 de l'enseignement",
+            "Présentation des orientations et des priorités de la politique publique.",
+            unverified_source,
+        )
+        self.assertFalse(rejected["is_relevant"], rejected)
+
+
 
 if __name__ == "__main__":
     unittest.main()

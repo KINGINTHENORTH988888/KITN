@@ -78,10 +78,13 @@ def _error_category(value: Any, *, status: str, stage: str = "", error_type: Any
     if status == "warning" and stage in {"aucun_document_pertinent", "aucun_contenu"}:
         return "none"
     if value is None or value == "":
-        return "unknown" if status == "error" else "none"
-    if not isinstance(value, str):
+        if status != "error":
+            return "none"
+        message = ""
+    elif isinstance(value, str):
+        message = value.casefold()
+    else:
         raise ValueError("Diagnostic d'erreur invalide.")
-    message = value.casefold()
     http = re.search(r"\bhttp(?: error)?\s*[: ]?\s*(\d{3})\b", message)
     if not http:
         http = re.search(r"\b(4\d{2}|5\d{2})\b", message)
@@ -98,6 +101,8 @@ def _error_category(value: Any, *, status: str, stage: str = "", error_type: Any
     if any(token in message for token in ("jsondecodeerror", "json", "expecting value")):
         return "json_parse_error"
     safe_type = _error_type(error_type)
+    if safe_type in {"", "unknown"}:
+        return "unknown"
     if safe_type in {"URLError", "ConnectionError", "ConnectionResetError", "ConnectionAbortedError", "ConnectionRefusedError", "gaierror"}:
         return "network_error"
     if safe_type in {"TimeoutError", "TimeoutException"}:

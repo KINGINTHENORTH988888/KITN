@@ -481,6 +481,7 @@ class TestPipelineProcessors(unittest.TestCase):
         raw = {
             "title": "Le gouvernement annonce une réforme administrative au Maroc",
             "abstract": "Le gouvernement marocain présente une réforme de l'administration publique.",
+            "resume_fr": "Le gouvernement marocain présente une réforme de l'administration publique.",
             "url": "https://example.org/actualite-maroc",
             "published_date": "2026-12-01",
             "source_lang_hint": "fr",

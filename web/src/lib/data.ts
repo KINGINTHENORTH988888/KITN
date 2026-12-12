@@ -24,6 +24,15 @@ export interface PublicationItem {
   resume: string | null;
   justification_pertinence?: string;
   statut_lien?: string;
+  espace?: string;
+  poles_secondaires?: string[];
+  statut_workflow?: string;
+  statut_validation?: string;
+  resume_fr?: string;
+  resume_ar?: string;
+  resume_court?: string;
+  resume_traduction_statut?: string;
+  lien_maroc?: string;
 }
 
 export interface SearchIndexPayload {

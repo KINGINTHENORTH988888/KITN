@@ -358,7 +358,25 @@ jobs:
       - name: Run isolated read-only pipeline preview
         env:
           KITN_DOI_ENRICHMENT_LIMIT: "0"
-        run: PYTHONPATH=. python -m pipeline.run_pipeline
+        run: |
+          set -euo pipefail
+          cp data/sources.json "$RUNNER_TEMP/kitn-sources-original.json"
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          path = Path("data/sources.json")
+          sources = json.loads(path.read_text(encoding="utf-8"))
+          skipped = [
+              source for source in sources
+              if source.get("enabled", True) is not False and source.get("type") == "openalex"
+          ]
+          for source in skipped:
+              source["enabled"] = False
+          path.write_text(json.dumps(sources, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+          print("PR PREVIEW: OpenAlex sources intentionally skipped because the API secret is withheld from PR-controlled code:", len(skipped))
+          PY
+          PYTHONPATH=. python -m pipeline.run_pipeline
 
       - name: Enforce complete and fresh diagnostics
         run: |
@@ -415,6 +433,14 @@ jobs:
           PY
           test -f /tmp/kitn-source-health-preview.json
           test ! -e ops-export/source-health.json
+
+      - name: Restore original source configuration after preview
+        if: always()
+        run: |
+          if [ -f "$RUNNER_TEMP/kitn-sources-original.json" ]; then
+            cp "$RUNNER_TEMP/kitn-sources-original.json" data/sources.json
+            rm -f "$RUNNER_TEMP/kitn-sources-original.json"
+          fi
 
       # Private diagnostics archival is deferred to the trusted main-branch collection job.
 

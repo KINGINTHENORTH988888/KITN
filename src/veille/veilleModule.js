@@ -1,4 +1,4 @@
-import { VEILLE_DOMAINS_7, getVeilleDomainId, getVeilleSummary, isVeilleItem } from "./domains.js";
+import { VEILLE_DOMAINS_7, getVeilleDomainId, getVeilleDomainIds, getVeilleSummary, isVeilleItem } from "./domains.js";
 export { VEILLE_DOMAINS_7 };
 
 const WORKFLOW_LABELS = {
@@ -80,9 +80,8 @@ export function computeVeilleStats(items, activeSourcesCount = 0) {
     else if (st === "publiee") publishedCount += 1;
     else toVerifyCount += 1;
 
-    const domainId = getVeilleDomainId(it);
-    if (domainId && Object.prototype.hasOwnProperty.call(domainCounts, domainId)) {
-      domainCounts[domainId] += 1;
+    for (const domainId of getVeilleDomainIds(it)) {
+      if (Object.prototype.hasOwnProperty.call(domainCounts, domainId)) domainCounts[domainId] += 1;
     }
   }
 
@@ -117,7 +116,7 @@ export function filterAndSortVeilleItems(items, filters = {}) {
 
   const filtered = (Array.isArray(items) ? items : []).filter((it) => {
     if (!isVeilleItem(it)) return false;
-    if (domain && getVeilleDomainId(it) !== domain) {
+    if (domain && !getVeilleDomainIds(it).includes(domain)) {
       return false;
     }
     if (source && getSourceName(it).toLowerCase() !== String(source).toLowerCase()) {

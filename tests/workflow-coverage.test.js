@@ -143,7 +143,7 @@ test("full source-health audit runs only on the review PR in a read-only tempora
   assert.ok(!previewJob.includes("contents: write"));
   assert.doesNotMatch(
     previewJob,
-    /secrets\\.|KITN_OPS_TOKEN|KITN-ops/,
+    /secrets[.]|KITN_OPS_TOKEN|KITN-ops/,
     "the PR-controlled preview must never receive secrets or write to the private ops repository",
   );
   assert.ok(

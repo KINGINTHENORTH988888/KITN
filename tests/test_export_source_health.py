@@ -55,6 +55,22 @@ class ExportSourceHealthTests(unittest.TestCase):
         result = build_export(self.report)
         self.assertEqual(result["sources"][0]["error_category"], "none")
 
+    def test_exports_exception_class_without_private_message(self):
+        self.report["sources"][0]["status"] = "error"
+        self.report["sources"][0]["error"] = "HTTPError: private URL and token=secret"
+        self.report["sources"][0]["error_type"] = "HTTPError"
+        result = build_export(self.report)
+        row = result["sources"][0]
+        self.assertEqual(row["error_type"], "HTTPError")
+        self.assertNotIn("private URL", str(result))
+        self.assertNotIn("secret", str(result))
+
+    def test_rejects_unsafe_exception_class_name(self):
+        self.report["sources"][0]["error_type"] = "HTTPError: token=secret"
+        result = build_export(self.report)
+        self.assertEqual(result["sources"][0]["error_type"], "unknown")
+        self.assertNotIn("secret", str(result))
+
     def test_exports_safe_http_error_category_without_message(self):
         self.report["sources"][0]["status"] = "error"
         self.report["sources"][0]["error"] = "HTTP Error 403: Forbidden at https://private.example/path?token=secret"

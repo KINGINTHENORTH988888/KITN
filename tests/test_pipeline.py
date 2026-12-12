@@ -6,7 +6,7 @@ from datetime import date
 from pathlib import Path
 from unittest.mock import patch
 
-from pipeline.collectors import collect_bank_al_maghrib, collect_bank_al_maghrib_api, collect_crossref_by_doi, collect_from_source, collect_world_bank_api
+from pipeline.collectors import collect_bank_al_maghrib, collect_bank_al_maghrib_api, collect_crossref_by_doi, collect_from_source, collect_html_links, collect_world_bank_api
 from pipeline.processors import (
     build_stable_id,
     classify_document,
@@ -1639,6 +1639,31 @@ class TestPipelineProcessors(unittest.TestCase):
             unverified_source,
         )
         self.assertFalse(rejected["is_relevant"], rejected)
+
+
+    def test_institutional_html_source_can_bound_listing_fetch_time_and_retries(self):
+        source = {
+            "id": "ministere_education_communiques",
+            "name": "MEN",
+            "type": "html_links",
+            "url": "https://www.men.gov.ma/fr/communiques",
+            "listing_urls": ["https://www.men.gov.ma/fr/communiques"],
+            "include_title_tokens": ["concours"],
+            "fetch_timeout_seconds": 10,
+            "fetch_attempts": 2,
+            "fetch_details": False,
+            "max_items": 5,
+        }
+        html = '<a href="/fr/communiques/concours-2026">Communiqué relatif aux concours 2026</a>'
+        with patch("pipeline.collectors._fetch_text", return_value=html) as fetch:
+            items = collect_html_links(source)
+        fetch.assert_called_once_with(
+            "https://www.men.gov.ma/fr/communiques",
+            timeout=10,
+            attempts=2,
+        )
+        self.assertEqual(len(items), 1)
+        self.assertIn("concours", items[0]["title"].lower())
 
 
 

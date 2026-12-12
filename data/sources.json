@@ -1444,5 +1444,36 @@
       "note de conjoncture",
       "PLF"
     ]
+  },
+  {
+    "id": "chambre_representants_actualites",
+    "name": "Chambre des Représentants — Actualités parlementaires",
+    "domain": "www.chambredesrepresentants.ma",
+    "target_space": "veille",
+    "type": "html_links",
+    "url": "https://www.chambredesrepresentants.ma/fr/actualite",
+    "enabled": true,
+    "lang_hint": "fr",
+    "default_doc_type": "document_juridique",
+    "max_items": 15,
+    "listing_urls": [
+      "https://www.chambredesrepresentants.ma/fr/actualite"
+    ],
+    "fetch_details": true,
+    "official": true,
+    "include_title_tokens": [
+      "adopte",
+      "projet de loi",
+      "séance plénière",
+      "gouvernement",
+      "budget",
+      "loi de finances",
+      "commission",
+      "élection",
+      "question orale",
+      "parlement",
+      "réforme",
+      "débat"
+    ]
   }
 ]

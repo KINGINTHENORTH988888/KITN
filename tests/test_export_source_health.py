@@ -81,6 +81,15 @@ class ExportSourceHealthTests(unittest.TestCase):
         self.assertNotIn("private.example", str(result))
         self.assertNotIn("secret", str(result))
 
+    def test_classifies_url_error_as_network_error(self):
+        self.report["sources"][0]["status"] = "error"
+        self.report["sources"][0]["error"] = ""
+        self.report["sources"][0]["error_type"] = "URLError"
+        result = build_export(self.report)
+        row = result["sources"][0]
+        self.assertEqual(row["error_category"], "network_error")
+        self.assertEqual(row["error_type"], "URLError")
+
     def test_classifies_timeout_without_leaking_message(self):
         self.report["sources"][0]["status"] = "error"
         self.report["sources"][0]["error"] = "TimeoutError: request timed out after 20 seconds"

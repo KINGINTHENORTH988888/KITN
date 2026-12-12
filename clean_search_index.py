@@ -2,11 +2,6 @@ import json
 from datetime import datetime, timezone
 from pathlib import Path
 
-TARGET_PATHS = [
-    Path("search-index.json"),
-    Path("public/search-index.json"),
-    Path("data/search-index.json"),
-]
 TODAY_STR = datetime.now(timezone.utc).strftime("%Y-%m-%d")
 
 
@@ -65,20 +60,32 @@ def clean_index(data: dict) -> dict:
     return data
 
 
+def find_index_files() -> list[Path]:
+    ignore_dirs = {".git", "node_modules", ".venv", "venv", "__pycache__"}
+    matches: list[Path] = []
+    for path in Path(".").rglob("*.json"):
+        if any(part in ignore_dirs for part in path.parts):
+            continue
+        if "search-index" in path.name or "search_index" in path.name:
+            matches.append(path)
+    return matches
+
+
 def main() -> None:
-    updated = 0
-    for path in TARGET_PATHS:
-        if path.exists():
-            raw = json.loads(path.read_text(encoding="utf-8"))
+    targets = find_index_files()
+    if not targets:
+        print("Aucun fichier search-index trouvé dans le dépôt.")
+        return
+
+    for path in targets:
+        raw = json.loads(path.read_text(encoding="utf-8"))
+        if isinstance(raw, dict) and isinstance(raw.get("items"), list):
             cleaned = clean_index(raw)
             path.write_text(
                 json.dumps(cleaned, ensure_ascii=False, indent=2),
                 encoding="utf-8",
             )
             print(f"OK -> {path} ({cleaned['total_items']} items)")
-            updated += 1
-    if updated == 0:
-        raise FileNotFoundError("Aucun fichier search-index.json trouvé dans les chemins prévus.")
 
 
 if __name__ == "__main__":

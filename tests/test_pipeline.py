@@ -327,7 +327,7 @@ class TestPipelineProcessors(unittest.TestCase):
         self.assertTrue(items[2]["date_anomalie"])
         self.assertEqual(items[2]["date_anomalie_motif"], "date_future_a_verifier")
         self.assertEqual(items[3]["date_statut"], "date_confirmee")
-        self.assertIsNone(items[3]["date_anomalie_motif"])
+        self.assertNotIn("date_anomalie_motif", items[3])
 
     def test_normalize_legacy_editorial_fields(self):
         items = [

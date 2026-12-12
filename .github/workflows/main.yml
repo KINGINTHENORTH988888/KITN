@@ -416,7 +416,7 @@ jobs:
           test -f /tmp/kitn-source-health-preview.json
           test ! -e ops-export/source-health.json
 
-      # Private KITN-ops archival is deferred to the trusted main-branch collection job.
+      # Private diagnostics archival is deferred to the trusted main-branch collection job.
 
       - name: Upload fresh generated snapshots for review only
         if: always() && github.event.repository.private

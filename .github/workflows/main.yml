@@ -355,6 +355,11 @@ jobs:
           test ! -e data/index/sources-health.json
           test ! -e public/data/index/sources-health.json
 
+      - name: Run independent source transport differential probes
+        # One GET per client and source; no pipeline retries, parser or filters.
+        # Output contains status/metadata only, never response bodies or full URLs.
+        run: PYTHONPATH=. python scripts/diagnose_source_transport.py
+
       - name: Run isolated read-only pipeline preview
         env:
           KITN_DOI_ENRICHMENT_LIMIT: "0"

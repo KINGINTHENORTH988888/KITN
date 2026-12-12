@@ -118,7 +118,7 @@ test("full source-health audit runs only on the review PR in a read-only tempora
   const marker = "  audit-source-health-preview:";
   const start = workflow.indexOf(marker);
   assert.ok(start >= 0, "isolated source-health audit job must exist");
-  const end = workflow.indexOf("\\n  firecrawl-institutional-preview:", start);
+  const end = workflow.indexOf("  firecrawl-institutional-preview:", start);
   const previewJob = workflow.slice(start, end >= 0 ? end : undefined);
   for (const expected of [
     "github.event_name == 'pull_request'",

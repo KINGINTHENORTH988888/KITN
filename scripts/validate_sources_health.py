@@ -394,6 +394,3 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
-```[cite: 6, 11]
-
-Tu peux coller ce code dans `scripts/validate_sources_health.py`, commit et lancer le workflow[cite: 10, 11].

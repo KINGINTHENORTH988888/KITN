@@ -253,6 +253,18 @@ def evaluate_morocco_relevance(title: str, abstract: str = "", source: dict | No
     strong_matches = [sig for sig in MOROCCO_STRONG_SIGNALS if _contains_phrase(combined, sig)]
     title_matches = [sig for sig in MOROCCO_STRONG_SIGNALS if _contains_phrase(clean_t, sig)]
 
+    # Official institutions may publish highly relevant national notices without
+    # repeating "Maroc" in every headline. Their curated title allowlist is an
+    # explicit thematic signal, not a blanket relevance bypass.
+    source_config = source or {}
+    configured_title_matches = []
+    if source_config.get("official") is True:
+        configured_title_matches = [
+            clean_text(token).casefold()
+            for token in (source_config.get("include_title_tokens") or [])
+            if clean_text(token) and _contains_phrase(clean_t, clean_text(token))
+        ]
+
     pole_hits = 0
     for pole in POLE_KEYWORDS:
         if pole == "recherche_scientifique":
@@ -265,12 +277,15 @@ def evaluate_morocco_relevance(title: str, abstract: str = "", source: dict | No
         token in source_id
         for token in ("openalex", "crossref", "hal_", "arxiv", "semantic_scholar")
     )
-    is_national_source = not is_research_aggregator and any(
-        k in source_id
-        for k in (
-            "maroc", "hcp", "bam", "bkam", "bank_al_maghrib", "finances", "tgr",
-            "cour_des_comptes", "cese", "sgg", "interieur",
-            "emploi_public", "prsm", "imist", "map", "hespress", "alalam", "medias24"
+    is_national_source = not is_research_aggregator and (
+        source_config.get("official") is True
+        or any(
+            k in source_id
+            for k in (
+                "maroc", "hcp", "bam", "bkam", "bank_al_maghrib", "finances", "tgr",
+                "cour_des_comptes", "cese", "sgg", "interieur",
+                "emploi_public", "prsm", "imist", "map", "hespress", "alalam", "medias24"
+            )
         )
     )
 
@@ -279,7 +294,7 @@ def evaluate_morocco_relevance(title: str, abstract: str = "", source: dict | No
         sig for sig in _ARABIC_PUBLIC_AFFAIRS_SIGNALS if _contains_phrase(combined, sig)
     ]
 
-    effective_signals = list(strong_matches)
+    effective_signals = list(dict.fromkeys(strong_matches + configured_title_matches))
     if not effective_signals and not has_foreign_exclusion and arabic_public_matches and (
         "alalam" in source_id or is_national_source or pole_hits >= 1
     ):

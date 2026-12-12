@@ -84,12 +84,9 @@ export function getVeilleSummary(item, language = "fr") {
   const translationStatus = String(item.resume_traduction_statut || "").trim().toLowerCase();
 
   if (uiLanguage === "ar") {
-    if (typeof item.resume_ar === "string" && item.resume_ar.trim()) return item.resume_ar.trim();
-    if (originalLanguage.startsWith("ar")) {
-      const original = item.resume_court || item.resume;
-      return typeof original === "string" ? original.trim() : "";
-    }
-    return "";
+    if (!originalLanguage.startsWith("ar")) return "";
+    const original = item.resume_ar || item.resume_court || item.resume;
+    return typeof original === "string" ? original.trim() : "";
   }
 
   if (originalLanguage.startsWith("fr")) {

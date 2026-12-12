@@ -130,6 +130,9 @@ test("full source-health audit runs only on the review PR in a read-only tempora
     "git rev-parse HEAD",
     "rm -f data/index/sources-health.json public/data/index/sources-health.json",
     "python -m pipeline.run_pipeline",
+    'source.get("type") == "openalex"',
+    'source["enabled"] = False',
+    "Restore original source configuration after preview",
     "scripts/validate_sources_health.py --strict --max-age-hours 24",
     "actions/upload-artifact@v4",
     "retention-days: 3",
@@ -142,6 +145,11 @@ test("full source-health audit runs only on the review PR in a read-only tempora
     "the isolated pipeline must not reuse stale health snapshots",
   );
   assert.ok(!previewJob.includes("contents: write"));
+  assert.ok(
+    previewJob.indexOf("Validate sanitized export against the fresh pipeline report") <
+      previewJob.indexOf("Restore original source configuration after preview"),
+    "the temporary source configuration must remain in place until health validation completes",
+  );
   assert.doesNotMatch(
     previewJob,
     /secrets[.]|KITN_OPS_TOKEN|KITN-ops/,

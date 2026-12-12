@@ -1444,6 +1444,14 @@ def collect_html_links(source: dict) -> list[dict]:
             else:
                 raise
 
+        if not isinstance(html_body, str):
+            page_host = (urlsplit(str(page_url)).hostname or "").lower()
+            payload_type = type(html_body).__name__
+            raise TypeError(
+                f"Invalid HTML response for source {src_id or 'unknown'} "
+                f"(host={page_host}): expected str, received {payload_type}"
+            )
+
         parser = _AnchorExtractor()
         parser.feed(html_body)
         base_host = (urlsplit(page_url).hostname or "").lower()

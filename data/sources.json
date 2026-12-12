@@ -399,6 +399,19 @@
     "official": true
   },
   {
+    "id": "map_actualite_ar",
+    "name": "وكالة المغرب العربي للأنباء (MAP) — العربية",
+    "domain": "www.mapexpress.ma",
+    "target_space": "veille",
+    "type": "rss_atom",
+    "url": "https://www.mapexpress.ma/ar/feed/",
+    "enabled": true,
+    "lang_hint": "ar",
+    "default_doc_type": "article_presse",
+    "max_items": 20,
+    "official": true
+  },
+  {
     "id": "hespress_ar",
     "name": "Hespress — الرصد الإخباري المغربي",
     "domain": "www.hespress.com",

@@ -5,6 +5,7 @@ import os
 import re
 import shutil
 import time
+import traceback
 from datetime import date, datetime, timedelta, timezone
 from difflib import SequenceMatcher
 from pathlib import Path
@@ -1585,6 +1586,12 @@ def run() -> dict:
             fetch_duration_ms = int((time.monotonic() - src_started) * 1000)
             processing_duration_ms = 0
             error_type = type(exc).__name__
+            frames = traceback.extract_tb(exc.__traceback__)
+            if frames:
+                frame = frames[-1]
+                error_location = f"{Path(frame.filename).name}:{frame.lineno}:{frame.name}"
+            else:
+                error_location = "unknown"
             status = "error"
             stage = "erreur_collecte"
             error_msg = str(exc)
@@ -1613,6 +1620,7 @@ def run() -> dict:
             "statistics_warnings": statistics_warnings,
             "error": error_msg,
             "error_type": error_type,
+            "error_location": error_location if status == "error" else "",
             "checked_at": now_iso,
         })
 

@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
 
-from pipeline.collectors import collect_crossref_by_doi, collect_from_source
+from pipeline.collectors import collect_crossref_by_doi, collect_crossref_by_title, collect_from_source
 from pipeline.config import (
     INDEX_DIR,
     INDEX_FILE,
@@ -1739,6 +1739,8 @@ def run() -> dict:
         requested_enrichment_limit = 12
     enrichment_limit = max(0, min(30, requested_enrichment_limit))
     enrichment_attempted = 0
+    doi_enrichment_attempted = 0
+    title_lookup_attempted = 0
     enrichment_updated = 0
     for iid in order_ids:
         if enrichment_attempted >= enrichment_limit:
@@ -1748,7 +1750,7 @@ def run() -> dict:
             continue
         is_science = item.get("espace") == "science" or item.get("type_document") == "publication_scientifique"
         doi = normalize_doi(item.get("doi"))
-        if not is_science or not doi:
+        if not is_science:
             continue
         needs_metadata = (
             not str(item.get("resume") or "").strip()
@@ -1770,9 +1772,38 @@ def run() -> dict:
                 pass
 
         enrichment_attempted += 1
+        if doi:
+            doi_enrichment_attempted += 1
+        else:
+            title_lookup_attempted += 1
         item["metadata_enrichissement_tente_le"] = now_iso
         try:
-            raw_enrichment = collect_crossref_by_doi(doi)
+            if doi:
+                raw_enrichment = collect_crossref_by_doi(doi)
+            else:
+                title = str(item.get("titre_original") or "").strip()
+                normalized_title = _normalize_for_matching(title, str(item.get("langue_originale") or ""))
+                candidates = collect_crossref_by_title(title)
+                ranked_candidates = sorted(
+                    candidates,
+                    key=lambda candidate: SequenceMatcher(
+                        None,
+                        normalized_title,
+                        _normalize_for_matching(str(candidate.get("title") or "")),
+                    ).ratio(),
+                    reverse=True,
+                )
+                best = ranked_candidates[0] if ranked_candidates else None
+                if not best:
+                    continue
+                match_score = SequenceMatcher(
+                    None,
+                    normalized_title,
+                    _normalize_for_matching(str(best.get("title") or "")),
+                ).ratio()
+                if match_score < 0.97:
+                    continue
+                raw_enrichment = best
             if not raw_enrichment:
                 continue
             enrichment_source = {
@@ -1817,7 +1848,9 @@ def run() -> dict:
         "added_in_run": total_added,
         "updated_in_run": total_updated,
         "veille_duplicates_grouped": veille_duplicates_grouped,
-        "doi_enrichment_attempted": enrichment_attempted,
+        "doi_enrichment_attempted": doi_enrichment_attempted,
+        "crossref_title_lookup_attempted": title_lookup_attempted,
+        "crossref_enrichment_attempted": enrichment_attempted,
         "doi_enrichment_updated": enrichment_updated,
         "items": final_items,
     }

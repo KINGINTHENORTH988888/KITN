@@ -1641,20 +1641,33 @@ def run() -> dict:
         for s in active_sources
     )
     if has_enabled_veille_source:
+        veille_feed_diagnostics: list[dict[str, Any]] = []
         try:
             bot_max_items, bot_enrich_html = _veille_bot_options_from_env()
             veille_alerts = run_veille_bot(
                 include_disabled_hespress=False,
                 enrich_html=bot_enrich_html,
                 max_items_per_feed=bot_max_items,
+                diagnostics=veille_feed_diagnostics,
             )
-        except Exception:
+        except Exception as exc:
             veille_alerts = []
+            print(
+                "KITN_RSS_PIPELINE_DIAGNOSTIC "
+                + json.dumps({"status": "error", "error_type": type(exc).__name__}, sort_keys=True),
+                flush=True,
+            )
 
+        feed_metrics = {str(metric["feed_id"]): metric for metric in veille_feed_diagnostics}
         for alert in veille_alerts:
+            feed_metric = feed_metrics.get(str(alert.get("source_id") or ""))
             proc = _alert_to_index_item(alert, now_iso)
             if not proc:
+                if feed_metric is not None:
+                    feed_metric["rejected_by_pipeline"] = feed_metric.get("rejected_by_pipeline", 0) + 1
                 continue
+            if feed_metric is not None:
+                feed_metric["processed_by_pipeline"] = feed_metric.get("processed_by_pipeline", 0) + 1
             iid = proc["id"]
             td = _title_date_key(proc)
             url_key = _url_key(proc)
@@ -1677,6 +1690,13 @@ def run() -> dict:
                     url_to_id[url_key] = iid
                 order_ids.append(iid)
                 total_added += 1
+
+        for metric in veille_feed_diagnostics:
+            print(
+                "KITN_RSS_PIPELINE_DIAGNOSTIC "
+                + json.dumps(metric, ensure_ascii=False, sort_keys=True),
+                flush=True,
+            )
 
     try:
         requested_enrichment_limit = int(os.environ.get("KITN_DOI_ENRICHMENT_LIMIT", "12"))

@@ -361,6 +361,45 @@ def _normalize_for_matching(text: str, lang: str = "") -> str:
     return re.sub(r"\s+", " ", cleaned).strip()
 
 
+def _crossref_candidate_matches_item(item: dict, candidate: dict, lang: str = "") -> bool:
+    """Require bibliographic identity, not title similarity alone, before enrichment."""
+    allowed_types = {"journal-article", "book-chapter", "proceedings-article"}
+    if str(candidate.get("work_type") or "").strip().lower() not in allowed_types:
+        return False
+
+    source_title = str(item.get("titre_original") or "").strip()
+    candidate_title = str(candidate.get("title") or "").strip()
+    source_norm = _normalize_for_matching(source_title, lang or str(item.get("langue_originale") or ""))
+    candidate_norm = _normalize_for_matching(candidate_title)
+    source_tokens = [token for token in source_norm.split() if len(token) > 2]
+    if len(source_title) < 30 or len(set(source_tokens)) < 4:
+        return False
+    if SequenceMatcher(None, source_norm, candidate_norm).ratio() < 0.97:
+        return False
+
+    source_authors = item.get("auteurs") or []
+    candidate_authors = candidate.get("authors") or []
+    if source_authors and candidate_authors:
+        def surnames(values):
+            result = set()
+            for value in values:
+                normalized = _normalize_for_matching(str(value))
+                parts = normalized.split()
+                if parts:
+                    result.add(parts[-1])
+            return result
+        if not (surnames(source_authors) & surnames(candidate_authors)):
+            return False
+
+    source_date = str(item.get("date_publication") or "").strip()
+    candidate_date = str(candidate.get("published_date") or "").strip()
+    source_year = source_date[:4] if re.match(r"^\\d{4}", source_date) else ""
+    candidate_year = candidate_date[:4] if re.match(r"^\\d{4}", candidate_date) else ""
+    if source_year and candidate_year and source_year != candidate_year:
+        return False
+    return True
+
+
 def _detect_morocco_link(full_text_norm: str, is_official_morocco: bool) -> str:
     if is_official_morocco:
         return "direct"
@@ -1809,18 +1848,18 @@ def run() -> dict:
                     ).ratio(),
                     reverse=True,
                 )
-                best = ranked_candidates[0] if ranked_candidates else None
-                if not best:
-                    continue
-                match_score = SequenceMatcher(
+                raw_enrichment = next(
+                    (
+                        candidate for candidate in ranked_candidates
+                        if _crossref_candidate_matches_item(item, candidate)
+                    ),
                     None,
-                    normalized_title,
-                    _normalize_for_matching(str(best.get("title") or "")),
-                ).ratio()
-                if match_score < 0.97:
-                    continue
-                raw_enrichment = best
+                )
             if not raw_enrichment:
+                continue
+            if not doi and not _crossref_candidate_matches_item(item, raw_enrichment):
+                continue
+            if doi and not _crossref_candidate_matches_item(item, raw_enrichment):
                 continue
             enrichment_source = {
                 "id": "crossref_doi_enrichment",

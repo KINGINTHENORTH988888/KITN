@@ -1395,13 +1395,13 @@
     "domain": "www.mem.gov.ma",
     "target_space": "veille",
     "type": "html_links",
-    "url": "https://www.mem.gov.ma/Pages/actualites.html",
+    "url": "https://www.mem.gov.ma/Pages/CommuniquesDePresse.html",
     "enabled": true,
     "lang_hint": "fr",
     "default_doc_type": "rapport_institutionnel",
     "max_items": 12,
     "listing_urls": [
-      "https://www.mem.gov.ma/Pages/actualites.html"
+      "https://www.mem.gov.ma/Pages/CommuniquesDePresse.html"
     ],
     "fetch_details": false,
     "official": true,

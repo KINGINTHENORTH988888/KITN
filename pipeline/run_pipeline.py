@@ -1442,6 +1442,7 @@ def run() -> dict:
         status = "ok"
         stage = "collecte_effectuee"
         error_msg = None
+        error_type = None
         is_official_src = bool(src.get("official") or src.get("is_official_morocco"))
 
         try:
@@ -1583,6 +1584,7 @@ def run() -> dict:
         except Exception as exc:
             fetch_duration_ms = int((time.monotonic() - src_started) * 1000)
             processing_duration_ms = 0
+            error_type = type(exc).__name__
             status = "error"
             stage = "erreur_collecte"
             error_msg = str(exc)
@@ -1610,6 +1612,7 @@ def run() -> dict:
             "statistics_missing_indicators": missing_statistics_codes,
             "statistics_warnings": statistics_warnings,
             "error": error_msg,
+            "error_type": error_type,
             "checked_at": now_iso,
         })
 

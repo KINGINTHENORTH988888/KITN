@@ -73,6 +73,18 @@ def _error_type(value: Any) -> str:
     return value
 
 
+def _error_location(value: Any) -> str:
+    """Allow only basename:line:function; never export absolute paths or exception text."""
+    if value is None or value == "":
+        return ""
+    if not isinstance(value, str):
+        return "unknown"
+    match = re.fullmatch(r"([A-Za-z0-9_.-]{1,100}):(\d{1,7}):([A-Za-z][A-Za-z0-9_]{0,79})", value)
+    if not match:
+        return "unknown"
+    return f"{match.group(1)}:{match.group(2)}:{match.group(3)}"
+
+
 def _error_category(value: Any, *, status: str, stage: str = "", error_type: Any = None) -> str:
     """Reduce private exception text to a non-sensitive troubleshooting category."""
     if status == "warning" and stage in {"aucun_document_pertinent", "aucun_contenu"}:
@@ -147,6 +159,7 @@ def build_export(
             "status": status,
             "error_category": _error_category(row.get("error"), status=status, stage=row.get("stage") or "", error_type=row.get("error_type")),
             "error_type": _error_type(row.get("error_type")),
+            "error_location": _error_location(row.get("error_location")),
         }
         for field, limit in TEXT_FIELDS.items():
             safe[field] = _text(row.get(field), field, limit, required=(field == "stage"))

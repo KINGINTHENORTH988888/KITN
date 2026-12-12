@@ -23,6 +23,34 @@ REQUEST_TIMEOUT = int(os.environ.get("KITN_REQUEST_TIMEOUT", "15"))
 MAX_ITEMS_PER_SOURCE = int(os.environ.get("KITN_MAX_ITEMS_PER_SOURCE", "40"))
 USER_AGENT = os.environ.get("KITN_USER_AGENT", "KITN-Observatory/1.0 (+https://kitn.pages.dev)")
 
+DOCUMENT_TYPES: dict[str, dict[str, str]] = {
+    "article_presse": {
+        "label_fr": "Article de presse",
+        "label_ar": "مقال صحفي",
+        "espace": "veille",
+    },
+    "rapport_officiel": {
+        "label_fr": "Rapport officiel",
+        "label_ar": "تقرير رسمي",
+        "espace": "veille",
+    },
+    "note_analyse": {
+        "label_fr": "Note d'analyse",
+        "label_ar": "مذكرة تحليلية",
+        "espace": "veille",
+    },
+    "publication_scientifique": {
+        "label_fr": "Publication scientifique",
+        "label_ar": "منشور علمي",
+        "espace": "science",
+    },
+    "statistique_officielle": {
+        "label_fr": "Statistique officielle",
+        "label_ar": "إحصاء رسمي",
+        "espace": "statistiques",
+    },
+}
+
 VEILLE_DOMAINS: dict[str, dict[str, str]] = {
     "institutions_gouvernance": {
         "label_fr": "Institutions et gouvernance",

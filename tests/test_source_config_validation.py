@@ -4,6 +4,8 @@ import unittest
 from pathlib import Path
 
 from pipeline.run_pipeline import _select_active_sources
+from scripts.diagnose_source_transport import TARGET_IDS, select_diagnostic_sources
+from scripts.probe_source_alternates import select_enabled_candidates
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -89,6 +91,17 @@ class TestSelectActiveSources(unittest.TestCase):
                 self.assertTrue(by_id[source_id].get("suspension_reason"))
         active_ids = {source["id"] for source in _select_active_sources(sources)}
         self.assertTrue(suspended_ids.isdisjoint(active_ids))
+
+
+    def test_suspended_sources_are_not_probed_by_transport_or_alternate_diagnostics(self):
+        sources = json.loads((ROOT / "data" / "sources.json").read_text(encoding="utf-8"))
+        selected, suspended = select_diagnostic_sources(sources)
+        self.assertEqual(selected, [])
+        self.assertEqual(set(suspended), TARGET_IDS)
+
+        candidates, skipped = select_enabled_candidates(sources)
+        self.assertTrue(TARGET_IDS.isdisjoint({candidate[0] for candidate in candidates}))
+        self.assertTrue(TARGET_IDS.issubset(set(skipped)))
 
 
 if __name__ == "__main__":

@@ -413,7 +413,7 @@ def collect_crossref_by_title(title: str, limit: int = 5) -> list[dict]:
     params = urlencode({
         "query.title": query,
         "rows": bounded_limit,
-        "select": "DOI,title,abstract,author,container-title,publisher,subject,published,URL",
+        "select": "DOI,title,abstract,author,container-title,publisher,subject,published,URL,type",
     })
     endpoint = f"https://api.crossref.org/works?{params}"
     payload = json.loads(_fetch_text(endpoint))
@@ -444,6 +444,7 @@ def collect_crossref_by_title(title: str, limit: int = 5) -> list[dict]:
             "doi": work.get("DOI"),
             "source_lang_hint": "en",
             "default_doc_type": "publication_scientifique",
+            "work_type": clean_text(work.get("type") or ""),
         })
     return candidates
 

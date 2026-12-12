@@ -64,8 +64,10 @@ def _timestamp(value: Any, field: str) -> str:
     return parsed.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def _error_category(value: Any, *, status: str) -> str:
+def _error_category(value: Any, *, status: str, stage: str = "") -> str:
     """Reduce private exception text to a non-sensitive troubleshooting category."""
+    if status == "warning" and stage in {"aucun_document_pertinent", "aucun_contenu"}:
+        return "none"
     if value is None or value == "":
         return "unknown" if status == "error" else "none"
     if not isinstance(value, str):
@@ -118,7 +120,7 @@ def build_export(
         safe = {
             "source_id": source_id,
             "status": status,
-            "error_category": _error_category(row.get("error"), status=status),
+            "error_category": _error_category(row.get("error"), status=status, stage=row.get("stage") or ""),
         }
         for field, limit in TEXT_FIELDS.items():
             safe[field] = _text(row.get(field), field, limit, required=(field == "stage"))

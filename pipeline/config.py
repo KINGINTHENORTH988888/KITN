@@ -23,6 +23,8 @@ REQUEST_TIMEOUT = int(os.environ.get("KITN_REQUEST_TIMEOUT", "15"))
 MAX_ITEMS_PER_SOURCE = int(os.environ.get("KITN_MAX_ITEMS_PER_SOURCE", "40"))
 USER_AGENT = os.environ.get("KITN_USER_AGENT", "KITN-Observatory/1.0 (+https://kitn.pages.dev)")
 
+SUPPORTED_LANGUAGES: tuple[str, ...] = ("fr", "ar", "en", "es")
+
 SPACES: dict[str, dict[str, str]] = {
     "veille": {
         "label_fr": "Veille",

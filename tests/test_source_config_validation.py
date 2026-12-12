@@ -43,6 +43,33 @@ class TestSelectActiveSources(unittest.TestCase):
         active = _select_active_sources([{"id": "legacy-source"}])
         self.assertEqual(len(active), 1)
 
+    def test_ministry_news_sources_use_verified_official_listing_endpoints(self):
+        sources = json.loads((ROOT / "data" / "sources.json").read_text(encoding="utf-8"))
+        by_id = {source["id"]: source for source in sources}
+
+        men = by_id["ministere_education_communiques"]
+        self.assertTrue(men["official"])
+        self.assertEqual(
+            men["url"],
+            "https://www.men.gov.ma/fr/communiqu%C3%A9s?page=0",
+        )
+        self.assertEqual(men["listing_urls"], [men["url"]])
+
+        mem = by_id["ministere_energie_communiques"]
+        self.assertTrue(mem["official"])
+        self.assertEqual(mem["domain"], "www.mem.gov.ma")
+        self.assertEqual(
+            mem["url"],
+            "https://www.mem.gov.ma/Pages/actualites.html",
+        )
+        self.assertEqual(mem["listing_urls"], [mem["url"]])
+
+        for source in (men, mem):
+            with self.subTest(source_id=source["id"]):
+                self.assertFalse(source["fetch_details"])
+                self.assertEqual(source["fetch_attempts"], 2)
+                self.assertEqual(source["fetch_timeout_seconds"], 15)
+
 
 if __name__ == "__main__":
     unittest.main()

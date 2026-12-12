@@ -1670,7 +1670,7 @@ class TestPipelineProcessors(unittest.TestCase):
 
 class TestFetchTextRetryLimits(unittest.TestCase):
     def test_last_transient_failure_with_two_attempts_raises_instead_of_returning_none(self):
-        transient = URLError("temporary network failure")
+        transient = URLError(TimeoutError("temporary network failure"))
         with patch("pipeline.collectors.urlopen", side_effect=[transient, transient]) as request, patch(
             "pipeline.collectors.time.sleep"
         ):
@@ -1679,7 +1679,7 @@ class TestFetchTextRetryLimits(unittest.TestCase):
         self.assertEqual(request.call_count, 2)
 
     def test_single_attempt_configuration_does_not_retry(self):
-        transient = URLError("temporary network failure")
+        transient = URLError(TimeoutError("temporary network failure"))
         with patch("pipeline.collectors.urlopen", side_effect=transient) as request:
             with self.assertRaises(URLError):
                 _fetch_text("https://example.org/listing", timeout=1, attempts=1)

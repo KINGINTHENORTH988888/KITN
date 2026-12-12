@@ -210,6 +210,14 @@ jobs:
       - name: Enforce complete and fresh source health report (final gate)
         run: PYTHONPATH=. python scripts/validate_sources_health.py --strict --max-error-ratio 0.5
 
+      - name: Prepare sanitized private source health export
+        run: |
+          PYTHONPATH=. python scripts/export_source_health.py \
+            --input data/index/sources-health.json \
+            --output /tmp/kitn-source-health.json
+          python -m json.tool /tmp/kitn-source-health.json > /dev/null
+          echo "Sanitized export prepared outside the repository workspace."
+
       - name: Upload generated data snapshots for isolated audit
         if: github.ref == 'refs/heads/audit/kitn-reconciled-main-2026-11-29' && github.event.repository.private
         uses: actions/upload-artifact@v4

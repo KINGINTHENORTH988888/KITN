@@ -588,14 +588,43 @@ def _refresh_publication_date_status(items: list[dict], reference_date: date | N
         if not isinstance(publication_date, str) or not publication_date.strip():
             continue
         date_info = validate_publication_date(publication_date, reference_date=reference_date)
+        anomaly_reason = date_info["date_statut"] if date_info["date_anomalie"] else None
         if (
             item.get("date_statut") == date_info["date_statut"]
             and item.get("date_anomalie") == date_info["date_anomalie"]
+            and item.get("date_anomalie_motif") == anomaly_reason
         ):
             continue
         item["date_statut"] = date_info["date_statut"]
         item["date_anomalie"] = date_info["date_anomalie"]
+        item["date_anomalie_motif"] = anomaly_reason
         updated += 1
+    return updated
+
+
+def _normalize_legacy_editorial_fields(items: list[dict]) -> int:
+    """Normalize known legacy taxonomy aliases without changing document identity or content."""
+    pole_aliases = {
+        "relations_internationales_geopolitique": "relations_internationales_diplomatie",
+        "interieur_securite": "securite_affaires_interieures",
+    }
+    lien_aliases = {
+        "indirect_ou_source_nationale": "indirect_comparatif",
+    }
+    updated = 0
+    for item in items:
+        if not isinstance(item, dict):
+            continue
+        pole = str(item.get("pole") or "").strip()
+        normalized_pole = pole_aliases.get(pole)
+        if normalized_pole and normalized_pole != pole:
+            item["pole"] = normalized_pole
+            updated += 1
+        lien = str(item.get("lien_maroc") or "").strip()
+        normalized_lien = lien_aliases.get(lien)
+        if normalized_lien and normalized_lien != lien:
+            item["lien_maroc"] = normalized_lien
+            updated += 1
     return updated
 
 
@@ -1769,6 +1798,7 @@ def run() -> dict:
     final_items = [by_id[iid] for iid in order_ids if iid in by_id]
     veille_duplicates_grouped = _deduplicate_veille_items(final_items)
     _refresh_publication_date_status(final_items)
+    _normalize_legacy_editorial_fields(final_items)
     final_items.sort(key=lambda it: str(it.get("date_publication") or ""), reverse=True)
 
     INDEX_DIR.mkdir(parents=True, exist_ok=True)

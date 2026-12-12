@@ -60,7 +60,7 @@ class TestSelectActiveSources(unittest.TestCase):
         self.assertEqual(mem["domain"], "www.mem.gov.ma")
         self.assertEqual(
             mem["url"],
-            "https://www.mem.gov.ma/Pages/actualites.html",
+            "https://www.mem.gov.ma/Pages/CommuniquesDePresse.html",
         )
         self.assertEqual(mem["listing_urls"], [mem["url"]])
 

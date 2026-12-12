@@ -404,6 +404,50 @@ def collect_crossref_by_doi(doi: str) -> dict | None:
     }
 
 
+def collect_crossref_by_title(title: str, limit: int = 5) -> list[dict]:
+    """Search Crossref by exact-ish title; callers must independently verify title identity."""
+    query = clean_text(title)
+    if len(query) < 12:
+        return []
+    bounded_limit = max(1, min(5, int(limit)))
+    params = urlencode({
+        "query.title": query,
+        "rows": bounded_limit,
+        "select": "DOI,title,abstract,author,container-title,publisher,subject,published,URL",
+    })
+    endpoint = f"https://api.crossref.org/works?{params}"
+    payload = json.loads(_fetch_text(endpoint))
+    message = payload.get("message") or {}
+    candidates: list[dict] = []
+    for work in message.get("items") or []:
+        if not isinstance(work, dict) or not work.get("DOI"):
+            continue
+        titles = work.get("title") or []
+        candidate_title = clean_text(titles[0] if titles else "")
+        if not candidate_title:
+            continue
+        authors = []
+        for author in work.get("author") or []:
+            if isinstance(author, dict):
+                name = clean_text(" ".join(filter(None, [author.get("given"), author.get("family")])))
+                if name:
+                    authors.append(name)
+        container = work.get("container-title") or []
+        candidates.append({
+            "title": candidate_title,
+            "abstract": clean_text(work.get("abstract") or ""),
+            "authors": authors,
+            "venue": clean_text(container[0] if container else work.get("publisher") or ""),
+            "keywords": [clean_text(value) for value in (work.get("subject") or []) if clean_text(value)],
+            "published_date": _crossref_date(work),
+            "url": work.get("URL") or f"https://doi.org/{work.get('DOI')}",
+            "doi": work.get("DOI"),
+            "source_lang_hint": "en",
+            "default_doc_type": "publication_scientifique",
+        })
+    return candidates
+
+
 def collect_crossref(source: dict) -> list[dict]:
     url = source.get("url")
     if not url:

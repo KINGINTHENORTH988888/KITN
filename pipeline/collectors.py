@@ -399,6 +399,7 @@ def collect_crossref_by_doi(doi: str) -> dict | None:
         "published_date": _crossref_date(work),
         "url": work.get("URL") or f"https://doi.org/{normalized_doi}",
         "doi": work.get("DOI"),
+        "work_type": clean_text(work.get("type") or ""),
         "source_lang_hint": "en",
         "default_doc_type": "publication_scientifique",
     }

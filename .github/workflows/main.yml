@@ -417,40 +417,7 @@ jobs:
           test -f /tmp/kitn-source-health-preview.json
           test ! -e ops-export/source-health.json
 
-      - name: Archive sanitized preview in private KITN-ops and verify retrieval
-        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
-        env:
-          GH_TOKEN: ${{ secrets.KITN_OPS_TOKEN }}
-        run: |
-          if [ -z "${GH_TOKEN:-}" ]; then
-            echo "::error::KITN_OPS_TOKEN is required to verify private diagnostics transfer."
-            exit 1
-          fi
-          filename="preview-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}.json"
-          path="reports/source-health/${filename}"
-          content="$(base64 < /tmp/kitn-source-health-preview.json | tr -d '\n')"
-          gh api --method PUT \
-            "repos/KINGINTHENORTH988888/KITN-ops/contents/${path}" \
-            -f message="ops: verify sanitized source health preview transfer ${GITHUB_RUN_ID}" \
-            -f content="${content}" \
-            -f branch="main" > /dev/null
-          gh api "repos/KINGINTHENORTH988888/KITN-ops/contents/${path}?ref=main" \
-            --jq '.content' | base64 --decode > /tmp/kitn-source-health-roundtrip.json
-          cmp /tmp/kitn-source-health-preview.json /tmp/kitn-source-health-roundtrip.json
-          python - <<'PY'
-          import json
-          from pathlib import Path
-
-          report = json.loads(Path("/tmp/kitn-source-health-roundtrip.json").read_text(encoding="utf-8"))
-          summary = report.get("summary", {})
-          print("PRIVATE SOURCE HEALTH TRANSFER VERIFIED:", json.dumps({
-              "schema_version": report.get("schema_version"),
-              "sources_total": summary.get("sources_total"),
-              "status_counts": {key: summary.get(key) for key in ("ok", "warning", "error")},
-              "run_id": report.get("pipeline", {}).get("run_id"),
-              "stored_in": "KINGINTHENORTH988888/KITN-ops",
-          }, ensure_ascii=False, sort_keys=True))
-          PY
+      # Private KITN-ops archival is deferred to the trusted main-branch collection job.
 
       - name: Upload fresh generated snapshots for review only
         if: always() && github.event.repository.private

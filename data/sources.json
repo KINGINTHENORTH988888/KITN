@@ -283,11 +283,12 @@
     "target_space": "veille",
     "type": "html_links",
     "url": "https://www.interieur.gov.ma/",
-    "enabled": true,
+    "enabled": false,
     "lang_hint": "fr",
     "default_doc_type": "rapport_institutionnel",
     "max_items": 15,
-    "official": true
+    "official": true,
+    "suspension_reason": "Collecte automatique suspendue après échecs répétés de disponibilité depuis GitHub Actions. Réactivation uniquement après vérification technique et validation explicite. Historique conservé."
   },
   {
     "id": "affaires_etrangeres_maroc",
@@ -392,11 +393,12 @@
     "target_space": "veille",
     "type": "rss_atom",
     "url": "http://www.mapexpress.ma/feed/",
-    "enabled": true,
+    "enabled": false,
     "lang_hint": "fr",
     "default_doc_type": "article_presse",
     "max_items": 20,
-    "official": true
+    "official": true,
+    "suspension_reason": "Collecte automatique suspendue après échecs répétés de disponibilité depuis GitHub Actions. Réactivation uniquement après vérification technique et validation explicite. Historique conservé."
   },
   {
     "id": "hespress_ar",
@@ -668,10 +670,11 @@
     "target_space": "veille",
     "type": "rss_atom",
     "url": "https://www.medias24.com/rss",
-    "enabled": true,
+    "enabled": false,
     "lang_hint": "fr",
     "default_doc_type": "article_presse",
-    "max_items": 15
+    "max_items": 15,
+    "suspension_reason": "Collecte automatique suspendue après échecs répétés de disponibilité depuis GitHub Actions. Réactivation uniquement après vérification technique et validation explicite. Historique conservé."
   },
   {
     "id": "le_economiste_maroc",
@@ -680,10 +683,11 @@
     "target_space": "veille",
     "type": "html_links",
     "url": "https://www.leconomiste.com/",
-    "enabled": true,
+    "enabled": false,
     "lang_hint": "fr",
     "default_doc_type": "article_presse",
-    "max_items": 15
+    "max_items": 15,
+    "suspension_reason": "Collecte automatique suspendue après échecs répétés de disponibilité depuis GitHub Actions. Réactivation uniquement après vérification technique et validation explicite. Historique conservé."
   },
   {
     "id": "chefs_gouvernement_maroc",
@@ -1363,7 +1367,7 @@
     "target_space": "veille",
     "type": "html_links",
     "url": "https://www.men.gov.ma/fr/communiqu%C3%A9s?page=0",
-    "enabled": true,
+    "enabled": false,
     "lang_hint": "fr",
     "default_doc_type": "rapport_institutionnel",
     "max_items": 12,
@@ -1387,7 +1391,8 @@
       "recrutement"
     ],
     "fetch_timeout_seconds": 15,
-    "fetch_attempts": 2
+    "fetch_attempts": 2,
+    "suspension_reason": "Collecte automatique suspendue après échecs répétés de disponibilité depuis GitHub Actions. Réactivation uniquement après vérification technique et validation explicite. Historique conservé."
   },
   {
     "id": "ministere_energie_communiques",
@@ -1396,7 +1401,7 @@
     "target_space": "veille",
     "type": "html_links",
     "url": "https://www.mem.gov.ma/Pages/CommuniquesDePresse.html",
-    "enabled": true,
+    "enabled": false,
     "lang_hint": "fr",
     "default_doc_type": "rapport_institutionnel",
     "max_items": 12,
@@ -1417,7 +1422,8 @@
       "stratégie"
     ],
     "fetch_timeout_seconds": 15,
-    "fetch_attempts": 2
+    "fetch_attempts": 2,
+    "suspension_reason": "Collecte automatique suspendue après échecs répétés de disponibilité depuis GitHub Actions. Réactivation uniquement après vérification technique et validation explicite. Historique conservé."
   },
   {
     "id": "mef_maroc_actualites",

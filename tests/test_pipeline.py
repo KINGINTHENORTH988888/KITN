@@ -21,7 +21,7 @@ from pipeline.processors import (
     validate_publication_date,
 )
 pipeline_runner = importlib.import_module("pipeline.run_pipeline")
-from pipeline.run_pipeline import _content_fingerprint, _doi_key, _merge_preserving_rich_fields, _merge_statistics_series, _refresh_publication_date_status, _statistics_warning_stage, run
+from pipeline.run_pipeline import _content_fingerprint, _doi_key, _merge_preserving_rich_fields, _merge_statistics_series, _refresh_publication_date_status, _statistics_warning_stage, _veille_bot_options_from_env, run
 
 
 class TestPipelineProcessors(unittest.TestCase):
@@ -1666,6 +1666,31 @@ class TestPipelineProcessors(unittest.TestCase):
         self.assertEqual(len(items), 1)
         self.assertIn("concours", items[0]["title"].lower())
 
+
+
+class TestVeilleBotOptions(unittest.TestCase):
+    def test_defaults_preserve_production_bot_behaviour(self):
+        with patch.dict("os.environ", {}, clear=True):
+            self.assertEqual(_veille_bot_options_from_env(), (25, True))
+
+    def test_preview_can_bound_items_and_disable_html_enrichment(self):
+        with patch.dict(
+            "os.environ",
+            {
+                "KITN_VEILLE_BOT_MAX_ITEMS_PER_FEED": "5",
+                "KITN_VEILLE_BOT_ENRICH_HTML": "0",
+            },
+            clear=True,
+        ):
+            self.assertEqual(_veille_bot_options_from_env(), (5, False))
+
+    def test_preview_item_limit_is_clamped(self):
+        with patch.dict(
+            "os.environ",
+            {"KITN_VEILLE_BOT_MAX_ITEMS_PER_FEED": "100"},
+            clear=True,
+        ):
+            self.assertEqual(_veille_bot_options_from_env(), (25, True))
 
 
 class TestFetchTextRetryLimits(unittest.TestCase):

@@ -23,6 +23,48 @@ REQUEST_TIMEOUT = int(os.environ.get("KITN_REQUEST_TIMEOUT", "15"))
 MAX_ITEMS_PER_SOURCE = int(os.environ.get("KITN_MAX_ITEMS_PER_SOURCE", "40"))
 USER_AGENT = os.environ.get("KITN_USER_AGENT", "KITN-Observatory/1.0 (+https://kitn.pages.dev)")
 
+MOROCCO_STRONG_SIGNALS: tuple[str, ...] = (
+    "maroc",
+    "marocaine",
+    "marocain",
+    "marocains",
+    "marocaines",
+    "morocco",
+    "moroccan",
+    "rabat",
+    "casablanca",
+    "marrakech",
+    "fès",
+    "fes",
+    "tanger",
+    "agadir",
+    "oujda",
+    "laâyoune",
+    "dakhla",
+    "dirham",
+    "mad",
+    "hcp",
+    "bank al-maghrib",
+    "bam",
+    "cg.gov.ma",
+    "sgg.gov.ma",
+    "المغرب",
+    "المغربي",
+    "المغربية",
+    "المغاربة",
+    "الرباط",
+    "الدار البيضاء",
+    "مراكش",
+    "فاس",
+    "طنجة",
+    "أكادير",
+    "العيون",
+    "الداخلة",
+    "درهم",
+    "بنك المغرب",
+    "المندوبية السامية للتخطيط",
+)
+
 DOCUMENT_TYPES: dict[str, dict[str, str]] = {
     "article_presse": {
         "label_fr": "Article de presse",

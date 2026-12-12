@@ -1387,7 +1387,7 @@
       "recrutement"
     ],
     "fetch_timeout_seconds": 30,
-    "fetch_attempts": 1
+    "fetch_attempts": 2
   },
   {
     "id": "ministere_energie_communiques",
@@ -1417,7 +1417,7 @@
       "stratégie"
     ],
     "fetch_timeout_seconds": 30,
-    "fetch_attempts": 1
+    "fetch_attempts": 2
   },
   {
     "id": "mef_maroc_actualites",

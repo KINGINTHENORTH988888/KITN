@@ -12,8 +12,21 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 FUTURE_TIMESTAMP_TOLERANCE = timedelta(minutes=5)
-SOURCES_FILE = ROOT / "data" / "sources.json"
-HEALTH_FILE = ROOT / "data" / "sources-health.json"
+try:
+    from pipeline.config import (
+        SOURCES_FILE as _CFG_SOURCES_FILE,
+        SOURCES_HEALTH_FILE as _CFG_HEALTH_FILE,
+    )
+
+    SOURCES_FILE = _CFG_SOURCES_FILE
+    HEALTH_FILE = (
+        _CFG_HEALTH_FILE
+        if _CFG_HEALTH_FILE.exists() or (ROOT / "data" / "index").exists()
+        else ROOT / "data" / "sources-health.json"
+    )
+except ImportError:
+    SOURCES_FILE = ROOT / "data" / "sources.json"
+    HEALTH_FILE = ROOT / "data" / "sources-health.json"
 
 
 def _unique_ids(items: list[Any], key: str) -> tuple[list[str], list[str]]:
@@ -33,12 +46,12 @@ def _unique_ids(items: list[Any], key: str) -> tuple[list[str], list[str]]:
     return values, duplicates
 
 
-
 def _is_finite_threshold(value: int | float) -> bool:
     try:
         return math.isfinite(float(value))
     except (OverflowError, TypeError, ValueError):
         return False
+
 
 def compare_source_health(
     sources: list[Any],
@@ -381,3 +394,6 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+```[cite: 6, 11]
+
+Tu peux coller ce code dans `scripts/validate_sources_health.py`, commit et lancer le workflow[cite: 10, 11].

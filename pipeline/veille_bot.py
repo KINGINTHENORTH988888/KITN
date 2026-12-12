@@ -555,7 +555,13 @@ def run_veille_bot(
             continue
         feed_url = str(feed_cfg["url"])
         try:
-            parsed = feedparser.parse(feed_url, agent=USER_AGENT)
+            response = requests.get(
+                feed_url,
+                headers={"User-Agent": USER_AGENT},
+                timeout=10,
+            )
+            response.raise_for_status()
+            parsed = feedparser.parse(response.content)
         except Exception:
             continue
 

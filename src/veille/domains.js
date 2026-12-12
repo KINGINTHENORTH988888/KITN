@@ -66,15 +66,14 @@ export function canonicalVeilleDomain(value) {
   return LEGACY_DOMAIN_MAP[key] || null;
 }
 
+export function getVeilleDomainIds(item) {
+  if (!item || typeof item !== "object") return [];
+  const values = [item.pole, ...(Array.isArray(item.poles_secondaires) ? item.poles_secondaires : [])];
+  return [...new Set(values.map(canonicalVeilleDomain).filter(Boolean))];
+}
+
 export function getVeilleDomainId(item) {
-  if (!item || typeof item !== "object") return null;
-  const primary = canonicalVeilleDomain(item.pole);
-  if (primary) return primary;
-  for (const value of Array.isArray(item.poles_secondaires) ? item.poles_secondaires : []) {
-    const secondary = canonicalVeilleDomain(value);
-    if (secondary) return secondary;
-  }
-  return null;
+  return getVeilleDomainIds(item)[0] || null;
 }
 
 export function getVeilleSummary(item, language = "fr") {

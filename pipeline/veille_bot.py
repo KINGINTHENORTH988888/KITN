@@ -586,7 +586,8 @@ def run_veille_bot(
                 headers={"User-Agent": USER_AGENT},
                 timeout=10,
             )
-            metric["http_status"] = getattr(response, "status_code", None)
+            http_status = getattr(response, "status_code", None)
+            metric["http_status"] = http_status if isinstance(http_status, int) else None
             response.raise_for_status()
             parsed = feedparser.parse(response.content)
             metric["parser_warning"] = bool(getattr(parsed, "bozo", False))

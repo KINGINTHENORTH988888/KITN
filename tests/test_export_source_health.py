@@ -43,10 +43,28 @@ class ExportSourceHealthTests(unittest.TestCase):
         row = result["sources"][0]
         self.assertEqual(result["summary"]["warning"], 1)
         self.assertEqual(row["fetched"], 4)
+        self.assertEqual(row["error_category"], "none")
         self.assertNotIn("error", row)
         self.assertNotIn("statistics_warnings", row)
         self.assertNotIn("url", row)
         self.assertNotIn("secret", str(result))
+
+    def test_exports_safe_http_error_category_without_message(self):
+        self.report["sources"][0]["status"] = "error"
+        self.report["sources"][0]["error"] = "HTTP Error 403: Forbidden at https://private.example/path?token=secret"
+        result = build_export(self.report)
+        row = result["sources"][0]
+        self.assertEqual(row["error_category"], "http_403")
+        self.assertNotIn("Forbidden", str(result))
+        self.assertNotIn("private.example", str(result))
+        self.assertNotIn("secret", str(result))
+
+    def test_classifies_timeout_without_leaking_message(self):
+        self.report["sources"][0]["status"] = "error"
+        self.report["sources"][0]["error"] = "TimeoutError: request timed out after 20 seconds"
+        result = build_export(self.report)
+        self.assertEqual(result["sources"][0]["error_category"], "timeout")
+        self.assertNotIn("timed out", str(result))
 
     def test_rejects_inconsistent_aggregate(self):
         self.report["total_fetched"] = 5

@@ -71,5 +71,25 @@ class TestSelectActiveSources(unittest.TestCase):
                 self.assertEqual(source["fetch_timeout_seconds"], 15)
 
 
+    def test_persistently_unreachable_sources_are_suspended_not_deleted(self):
+        sources = json.loads((ROOT / "data" / "sources.json").read_text(encoding="utf-8"))
+        by_id = {source["id"]: source for source in sources}
+        suspended_ids = {
+            "interieur_maroc",
+            "map_actualite",
+            "medias24_maroc",
+            "le_economiste_maroc",
+            "ministere_education_communiques",
+            "ministere_energie_communiques",
+        }
+        for source_id in suspended_ids:
+            with self.subTest(source_id=source_id):
+                self.assertIn(source_id, by_id)
+                self.assertFalse(by_id[source_id]["enabled"])
+                self.assertTrue(by_id[source_id].get("suspension_reason"))
+        active_ids = {source["id"] for source in _select_active_sources(sources)}
+        self.assertTrue(suspended_ids.isdisjoint(active_ids))
+
+
 if __name__ == "__main__":
     unittest.main()

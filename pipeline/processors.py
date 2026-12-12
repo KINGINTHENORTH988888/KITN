@@ -44,6 +44,74 @@ _INVISIBLE_CONTROL_RE = re.compile(
     r"[\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff\x00-\x08\x0b\x0c\x0e-\x1f\x7f]"
 )
 
+_EXTRA_POLE_KEYWORDS_EN: dict[str, tuple[str, ...]] = {
+    "institutions_gouvernance": (
+        "governance",
+        "public administration",
+        "public policy",
+        "institutional reform",
+        "administrative reform",
+    ),
+    "economie_finances_publiques": (
+        "public finance",
+        "fiscal policy",
+        "economic growth",
+        "gdp",
+        "inflation",
+        "budget",
+        "public debt",
+    ),
+    "administration_territoriale": (
+        "regionalization",
+        "decentralization",
+        "local governance",
+        "territorial development",
+    ),
+    "emploi_travail": (
+        "employment",
+        "unemployment",
+        "labor market",
+        "labour market",
+    ),
+    "interieur_securite": (
+        "public security",
+        "internal security",
+        "police",
+        "law enforcement",
+        "public order",
+        "civil protection",
+    ),
+    "relations_internationales_diplomatie": (
+        "diplomacy",
+        "bilateral relations",
+        "international cooperation",
+        "foreign policy",
+    ),
+    "societe_developpement_humain": (
+        "education",
+        "public health",
+        "social protection",
+        "poverty",
+        "human development",
+    ),
+}
+
+_ARABIC_PUBLIC_AFFAIRS_SIGNALS: tuple[str, ...] = (
+    "الداخلية",
+    "الأمن الوطني",
+    "الشرطة المغربية",
+    "الانتخابات",
+    "القدرة الشرائية",
+    "الأجور",
+    "الأسعار",
+    "الشغل",
+)
+
+_FOREIGN_INSTITUTION_EXCLUSIONS: tuple[str, ...] = (
+    "الداخلية الفرنسية",
+    "باريس",
+)
+
 
 def clean_text(raw: str | None) -> str:
     if not raw:
@@ -164,6 +232,19 @@ def _contains_phrase(text: str, phrase: str) -> bool:
     return re.search(pattern, normalized_text, flags=re.UNICODE) is not None
 
 
+def _all_pole_keywords(pole: str) -> list[str]:
+    base = list(POLE_KEYWORDS.get(pole) or [])
+    extra = list(_EXTRA_POLE_KEYWORDS_EN.get(pole) or ())
+    seen: set[str] = set()
+    merged: list[str] = []
+    for kw in base + extra:
+        key = kw.casefold()
+        if key not in seen:
+            seen.add(key)
+            merged.append(kw)
+    return merged
+
+
 def evaluate_morocco_relevance(title: str, abstract: str = "", source: dict | None = None) -> dict:
     clean_t = clean_text(title).casefold()
     clean_a = clean_text(abstract).casefold()
@@ -173,12 +254,10 @@ def evaluate_morocco_relevance(title: str, abstract: str = "", source: dict | No
     title_matches = [sig for sig in MOROCCO_STRONG_SIGNALS if _contains_phrase(clean_t, sig)]
 
     pole_hits = 0
-    for pole, keywords in POLE_KEYWORDS.items():
-        # "Research", "study" or "analysis" alone are generic academic words,
-        # not evidence that a paper has a Morocco-related policy topic.
+    for pole in POLE_KEYWORDS:
         if pole == "recherche_scientifique":
             continue
-        if any(_contains_phrase(combined, kw) for kw in keywords):
+        if any(_contains_phrase(combined, kw) for kw in _all_pole_keywords(pole)):
             pole_hits += 1
 
     source_id = str((source or {}).get("id") or "").lower()
@@ -195,24 +274,42 @@ def evaluate_morocco_relevance(title: str, abstract: str = "", source: dict | No
         )
     )
 
+    has_foreign_exclusion = any(_contains_phrase(combined, excl) for excl in _FOREIGN_INSTITUTION_EXCLUSIONS)
+    arabic_public_matches = [
+        sig for sig in _ARABIC_PUBLIC_AFFAIRS_SIGNALS if _contains_phrase(combined, sig)
+    ]
+
+    effective_signals = list(strong_matches)
+    if not effective_signals and not has_foreign_exclusion and arabic_public_matches and (
+        "alalam" in source_id or is_national_source or pole_hits >= 1
+    ):
+        effective_signals = arabic_public_matches
+
     score = 0
-    if strong_matches:
-        score += 35 if title_matches else 25
-        score += min(20, 10 * max(0, len(strong_matches) - 1))
+    if effective_signals:
+        has_title_signal = bool(title_matches) or any(
+            _contains_phrase(clean_t, sig) for sig in effective_signals
+        )
+        score += 35 if has_title_signal else 25
+        score += min(20, 10 * max(0, len(effective_signals) - 1))
     if pole_hits >= 1:
         score += min(30, 15 * pole_hits)
-    if is_national_source and (strong_matches or pole_hits >= 1):
+    if is_national_source and (effective_signals or pole_hits >= 1) and not has_foreign_exclusion:
         score += 15
 
     score = min(100, score)
 
-    # Une mention seule dans le titre sans signal thématique (pole_hits == 0) ni source nationale est rejetée
     has_thematic_context = pole_hits >= 1 or is_national_source
-    is_relevant = score >= 40 and len(strong_matches) >= 1 and has_thematic_context
+    is_relevant = (
+        not has_foreign_exclusion
+        and score >= 40
+        and len(effective_signals) >= 1
+        and has_thematic_context
+    )
 
-    if title_matches and pole_hits >= 1:
+    if (title_matches or any(_contains_phrase(clean_t, sig) for sig in effective_signals)) and pole_hits >= 1:
         lien_maroc = "direct"
-    elif len(strong_matches) >= 2 and pole_hits >= 1:
+    elif len(effective_signals) >= 2 and pole_hits >= 1:
         lien_maroc = "direct"
     elif is_relevant:
         lien_maroc = "indirect_comparatif"
@@ -223,20 +320,33 @@ def evaluate_morocco_relevance(title: str, abstract: str = "", source: dict | No
         "is_relevant": is_relevant,
         "score": score,
         "lien_maroc": lien_maroc,
-        "signals": strong_matches,
+        "signals": effective_signals,
     }
 
 
+def _canonical_pole(pole: str | None) -> str | None:
+    if not pole:
+        return None
+    if pole in POLES:
+        return pole
+    if pole == "securite_affaires_interieures" and "interieur_securite" in POLES:
+        return "securite_affaires_interieures"
+    if pole == "interieur_securite":
+        return "securite_affaires_interieures"
+    return None
+
+
 def resolve_space(doc_type: str, pole: str, explicit_space: str | None = None) -> str:
-    if explicit_space in SPACES:
+    allowed_spaces = set(SPACES.keys()) | {"chiffres", "statistiques", "bibliotheque"}
+    if explicit_space in allowed_spaces:
         return explicit_space
     if doc_type == "ressource_pedagogique":
         return "bibliotheque"
     if doc_type == "publication_scientifique" or pole == "recherche_scientifique":
         return "science"
-    if doc_type == "statistique":
-        return "chiffres"
-    if doc_type in ("rapport", "rapport_institutionnel", "document_juridique"):
+    if doc_type in ("statistique", "statistique_officielle"):
+        return "chiffres" if "chiffres" in allowed_spaces else "statistiques"
+    if doc_type in ("rapport", "rapport_institutionnel", "rapport_officiel", "document_juridique"):
         return "bibliotheque"
     return "veille"
 
@@ -252,9 +362,9 @@ def classify_document(
     clean_a = clean_text(abstract)
     scores: dict[str, int] = {}
 
-    for pole, keywords in POLE_KEYWORDS.items():
+    for pole in POLE_KEYWORDS:
         pole_score = 0
-        for kw in keywords:
+        for kw in _all_pole_keywords(pole):
             in_title = _contains_phrase(clean_t, kw)
             in_abstract = _contains_phrase(clean_a, kw)
             if in_title:
@@ -264,19 +374,20 @@ def classify_document(
         if pole_score > 0:
             scores[pole] = pole_score
 
-    if explicit_pole in POLES:
-        primary_pole = explicit_pole
+    canonical_explicit = _canonical_pole(explicit_pole)
+    if canonical_explicit is not None:
+        primary_pole = canonical_explicit
         secondary_poles = [
             p for p, _ in sorted(scores.items(), key=lambda kv: kv[1], reverse=True)
-            if p != primary_pole and p in POLES
+            if _canonical_pole(p) != primary_pole
         ][:2]
         confidence = "eleve"
     elif scores:
         ordered = sorted(scores.items(), key=lambda kv: kv[1], reverse=True)
-        primary_pole = ordered[0][0]
-        top_score = ordered[0][1]
+        raw_top_pole, top_score = ordered[0]
+        primary_pole = _canonical_pole(raw_top_pole) or raw_top_pole
         secondary_poles = [
-            p for p, s in ordered[1:] if s >= 2 and p in POLES
+            (_canonical_pole(p) or p) for p, s in ordered[1:] if s >= 2
         ][:2]
         if top_score >= 4:
             confidence = "eleve"
@@ -294,7 +405,7 @@ def classify_document(
         secondary_poles = []
         confidence = "faible"
 
-    doc_type = default_doc_type if default_doc_type in DOCUMENT_TYPES else "rapport_institutionnel"
+    doc_type = default_doc_type if default_doc_type in DOCUMENT_TYPES or default_doc_type in ("statistique", "rapport", "rapport_institutionnel") else "rapport_institutionnel"
     space = resolve_space(doc_type, primary_pole, explicit_space)
 
     return {
@@ -363,8 +474,6 @@ def process_raw_item(raw: dict, source: dict, now_iso: str | None = None, bypass
     )
 
     source_space = source.get("target_space") or source.get("space")
-    # The HCP publishes both statistical releases and institutional news.
-    # Its configured default space applies to statistics, not to every article.
     if str(source.get("id") or "").lower() == "hcp_maroc":
         incoming_type = raw.get("default_doc_type") or source.get("default_doc_type")
         if incoming_type != "statistique":

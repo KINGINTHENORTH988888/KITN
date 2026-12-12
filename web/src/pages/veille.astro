@@ -165,14 +165,14 @@ const uniqueMonths = [
     const PAGE_SIZE = 12;
     let currentPage = 1;
 
-    function domainId(item) {
+    function domainIds(item) {
       const map = domainAliases || {};
-      const primary = map[item?.pole] || null;
-      if (primary) return primary;
-      for (const legacy of Array.isArray(item?.poles_secondaires) ? item.poles_secondaires : []) {
-        if (map[legacy]) return map[legacy];
-      }
-      return null;
+      const values = [item?.pole, ...(Array.isArray(item?.poles_secondaires) ? item.poles_secondaires : [])];
+      return [...new Set(values.map((value) => map[value]).filter(Boolean))];
+    }
+
+    function domainId(item) {
+      return domainIds(item)[0] || null;
     }
 
     function restoreFromUrl() {
@@ -300,7 +300,7 @@ const uniqueMonths = [
       let filtered = allItems.filter((item) => {
         const itemDomain = domainId(item);
         if (pole === '__unclassified__' && itemDomain) return false;
-        if (pole && pole !== '__unclassified__' && itemDomain !== pole) return false;
+        if (pole && pole !== '__unclassified__' && !domainIds(item).includes(pole)) return false;
         if (docType && item.type_document !== docType) return false;
         if (itemLang && item.langue_originale !== itemLang) return false;
         if (source && item.source_nom !== source) return false;

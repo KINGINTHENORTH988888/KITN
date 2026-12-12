@@ -4,9 +4,10 @@ import tempfile
 import unittest
 from datetime import date
 from pathlib import Path
+from urllib.error import URLError
 from unittest.mock import patch
 
-from pipeline.collectors import collect_bank_al_maghrib, collect_bank_al_maghrib_api, collect_crossref_by_doi, collect_from_source, collect_html_links, collect_world_bank_api
+from pipeline.collectors import _fetch_text, collect_bank_al_maghrib, collect_bank_al_maghrib_api, collect_crossref_by_doi, collect_from_source, collect_html_links, collect_world_bank_api
 from pipeline.processors import (
     build_stable_id,
     classify_document,
@@ -1665,6 +1666,24 @@ class TestPipelineProcessors(unittest.TestCase):
         self.assertEqual(len(items), 1)
         self.assertIn("concours", items[0]["title"].lower())
 
+
+
+class TestFetchTextRetryLimits(unittest.TestCase):
+    def test_last_transient_failure_with_two_attempts_raises_instead_of_returning_none(self):
+        transient = URLError("temporary network failure")
+        with patch("pipeline.collectors.urlopen", side_effect=[transient, transient]) as request, patch(
+            "pipeline.collectors.time.sleep"
+        ):
+            with self.assertRaises(URLError):
+                _fetch_text("https://example.org/listing", timeout=1, attempts=2)
+        self.assertEqual(request.call_count, 2)
+
+    def test_single_attempt_configuration_does_not_retry(self):
+        transient = URLError("temporary network failure")
+        with patch("pipeline.collectors.urlopen", side_effect=transient) as request:
+            with self.assertRaises(URLError):
+                _fetch_text("https://example.org/listing", timeout=1, attempts=1)
+        self.assertEqual(request.call_count, 1)
 
 
 if __name__ == "__main__":

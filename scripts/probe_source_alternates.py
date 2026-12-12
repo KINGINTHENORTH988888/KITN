@@ -87,9 +87,26 @@ def probe(candidate: tuple[str, str, str], transport: str) -> dict:
         return {"source_id": source_id, "candidate": candidate_id, "transport": transport, "exception": classify(exc), "elapsed_ms": round((time.monotonic()-start)*1000)}
 
 
+def select_enabled_candidates(sources: list[dict]) -> tuple[list[tuple[str, str, str]], list[str]]:
+    """Probe alternatives only for sources that remain enabled in KITN."""
+    enabled_ids = {
+        source.get("id") for source in sources
+        if isinstance(source, dict) and source.get("enabled", True) is not False
+    }
+    selected = [candidate for candidate in CANDIDATES if candidate[0] in enabled_ids]
+    skipped = sorted({candidate[0] for candidate in CANDIDATES if candidate[0] not in enabled_ids})
+    return selected, skipped
+
+
 def main() -> int:
+    sources = json.loads(Path("data/sources.json").read_text(encoding="utf-8"))
+    candidates, skipped = select_enabled_candidates(sources)
     print("ALTERNATE SOURCE ENDPOINT PROBES (read-only; candidates are not auto-promoted)")
-    tasks = [(candidate, transport) for candidate in CANDIDATES for transport in ("requests", "urllib")]
+    print(json.dumps({
+        "active_candidates": len(candidates),
+        "suspended_sources_skipped": skipped,
+    }, ensure_ascii=False, sort_keys=True))
+    tasks = [(candidate, transport) for candidate in candidates for transport in ("requests", "urllib")]
     with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
         for result in pool.map(lambda item: probe(*item), tasks):
             print(json.dumps(result, ensure_ascii=False, sort_keys=True))

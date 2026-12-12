@@ -131,15 +131,31 @@ def probe_urllib(source: dict) -> dict:
         }
 
 
+def select_diagnostic_sources(sources: list[dict]) -> tuple[list[dict], list[str]]:
+    """Return only enabled targets; suspended sources are never probed again."""
+    by_id = {source.get("id"): source for source in sources if isinstance(source, dict)}
+    missing = sorted(TARGET_IDS - set(by_id))
+    if missing:
+        raise ValueError("Missing configured diagnostic sources: " + ", ".join(missing))
+    selected = [
+        by_id[source_id] for source_id in sorted(TARGET_IDS)
+        if by_id[source_id].get("enabled", True) is not False
+    ]
+    suspended = sorted(
+        source_id for source_id in TARGET_IDS
+        if by_id[source_id].get("enabled", True) is False
+    )
+    return selected, suspended
+
+
 def main() -> int:
     sources = json.loads(Path("data/sources.json").read_text(encoding="utf-8"))
-    selected = [s for s in sources if s.get("enabled", True) is not False and s.get("id") in TARGET_IDS]
-    found = {s["id"] for s in selected}
-    missing = sorted(TARGET_IDS - found)
-    if missing:
-        raise SystemExit("Missing enabled diagnostic sources: " + ", ".join(missing))
-
-    print("INDEPENDENT SOURCE TRANSPORT DIAGNOSTIC (no pipeline parser/retries)")
+    selected, suspended = select_diagnostic_sources(sources)
+    print(
+        "INDEPENDENT SOURCE TRANSPORT DIAGNOSTIC:",
+        json.dumps({"configured_targets": len(TARGET_IDS), "active_probes": len(selected), "suspended_skipped": suspended}),
+        "(suspended sources are intentionally not contacted)",
+    )
     for source in selected:
         result = {
             "source_id": source["id"],

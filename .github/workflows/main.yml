@@ -358,6 +358,8 @@ jobs:
       - name: Run isolated read-only pipeline preview
         env:
           KITN_DOI_ENRICHMENT_LIMIT: "0"
+          KITN_VEILLE_BOT_MAX_ITEMS_PER_FEED: "5"
+          KITN_VEILLE_BOT_ENRICH_HTML: "0"
         run: |
           set -euo pipefail
           cp data/sources.json "$RUNNER_TEMP/kitn-sources-original.json"

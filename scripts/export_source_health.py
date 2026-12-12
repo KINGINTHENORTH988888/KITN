@@ -102,7 +102,7 @@ def _error_category(value: Any, *, status: str, stage: str = "", error_type: Any
         return "json_parse_error"
     safe_type = _error_type(error_type)
     if safe_type in {"", "unknown"}:
-        return "unknown"
+        return "runtime_error" if message else "unknown"
     if safe_type in {"URLError", "ConnectionError", "ConnectionResetError", "ConnectionAbortedError", "ConnectionRefusedError", "gaierror"}:
         return "network_error"
     if safe_type in {"TimeoutError", "TimeoutException"}:

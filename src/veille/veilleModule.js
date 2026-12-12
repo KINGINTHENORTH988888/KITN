@@ -1,47 +1,5 @@
-export const VEILLE_DOMAINS_7 = [
-  {
-    id: "institutions_gouvernance",
-    labelFr: "Institutions et gouvernance",
-    labelAr: "المؤسسات والحكامة",
-    description: "Réformes institutionnelles, décisions gouvernementales, textes législatifs et dialogue social.",
-  },
-  {
-    id: "economie_finances_publiques",
-    labelFr: "Économie et finances publiques",
-    labelAr: "الاقتصاد والمالية العمومية",
-    description: "Croissance, loi de finances, fiscalité, politique monétaire, dette et échanges extérieurs.",
-  },
-  {
-    id: "administration_territoriale",
-    labelFr: "Administration territoriale et développement régional",
-    labelAr: "الإدارة الترابية والتنمية الجهوية",
-    description: "Régionalisation avancée, collectivités territoriales, gouvernance locale et projets territoriaux.",
-  },
-  {
-    id: "emploi_travail",
-    labelFr: "Emploi et travail",
-    labelAr: "التشغيل والشغل",
-    description: "Marché du travail, recrutement public, concours, formation professionnelle et rémunérations.",
-  },
-  {
-    id: "interieur_securite",
-    labelFr: "Intérieur et sécurité",
-    labelAr: "الداخلية والأمن",
-    description: "Administration intérieure, sécurité publique, protection civile et gestion des crises.",
-  },
-  {
-    id: "relations_internationales_diplomatie",
-    labelFr: "Relations internationales et diplomatie",
-    labelAr: "العلاقات الدولية والدبلوماسية",
-    description: "Diplomatie marocaine, accords bilatéraux, coopération régionale/internationale et MRE.",
-  },
-  {
-    id: "societe_developpement_humain",
-    labelFr: "Société et développement humain",
-    labelAr: "المجتمع والتنمية البشرية",
-    description: "Éducation, enseignement supérieur, santé, protection sociale, démographie et habitat.",
-  },
-];
+import { VEILLE_DOMAINS_7, getVeilleDomainId, getVeilleSummary, isVeilleItem } from "./domains.js";
+export { VEILLE_DOMAINS_7 };
 
 const WORKFLOW_LABELS = {
   a_verifier: { fr: "À vérifier", ar: "قيد التحقق" },
@@ -91,8 +49,8 @@ function getTitle(item) {
   return item?.titre_original || item?.titre || item?.title || "Notice sans titre";
 }
 
-function getShortSummary(item) {
-  return item?.resume_court || item?.resume_fr || item?.resume || "";
+function getShortSummary(item, language = normalizeLang(item)) {
+  return getVeilleSummary(item, language);
 }
 
 function getDetailedSummary(item) {
@@ -109,7 +67,7 @@ function getOriginalUrl(item) {
 
 export function computeVeilleStats(items, activeSourcesCount = 0) {
   const veilleItems = (Array.isArray(items) ? items : []).filter(
-    (it) => it && (it.espace === "veille" || it.type_document === "article_presse")
+    (it) => it && isVeilleItem(it)
   );
   let verifiedCount = 0;
   let toVerifyCount = 0;
@@ -122,9 +80,9 @@ export function computeVeilleStats(items, activeSourcesCount = 0) {
     else if (st === "publiee") publishedCount += 1;
     else toVerifyCount += 1;
 
-    const pole = it.pole;
-    if (pole && Object.prototype.hasOwnProperty.call(domainCounts, pole)) {
-      domainCounts[pole] += 1;
+    const domainId = getVeilleDomainId(it);
+    if (domainId && Object.prototype.hasOwnProperty.call(domainCounts, domainId)) {
+      domainCounts[domainId] += 1;
     }
   }
 
@@ -158,8 +116,8 @@ export function filterAndSortVeilleItems(items, filters = {}) {
   const favSet = new Set(Array.isArray(favoriteIds) ? favoriteIds : []);
 
   const filtered = (Array.isArray(items) ? items : []).filter((it) => {
-    if (!it || (it.espace !== "veille" && it.type_document !== "article_presse")) return false;
-    if (domain && it.pole !== domain && !(Array.isArray(it.poles_secondaires) && it.poles_secondaires.includes(domain))) {
+    if (!isVeilleItem(it)) return false;
+    if (domain && getVeilleDomainId(it) !== domain) {
       return false;
     }
     if (source && getSourceName(it).toLowerCase() !== String(source).toLowerCase()) {

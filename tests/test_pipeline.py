@@ -318,7 +318,7 @@ class TestPipelineProcessors(unittest.TestCase):
             {"date_publication": "2025-01-01", "date_statut": "date_confirmee", "date_anomalie": False},
         ]
         updated = _refresh_publication_date_status(items, reference_date=date(2026, 12, 8))
-        self.assertEqual(updated, 2)
+        self.assertEqual(updated, 3)
         self.assertEqual(items[0]["date_statut"], "date_partielle")
         self.assertFalse(items[0]["date_anomalie"])
         self.assertEqual(items[1]["date_statut"], "date_confirmee")

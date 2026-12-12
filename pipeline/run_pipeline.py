@@ -393,8 +393,8 @@ def _crossref_candidate_matches_item(item: dict, candidate: dict, lang: str = ""
 
     source_date = str(item.get("date_publication") or "").strip()
     candidate_date = str(candidate.get("published_date") or "").strip()
-    source_year = source_date[:4] if re.match(r"^\\d{4}", source_date) else ""
-    candidate_year = candidate_date[:4] if re.match(r"^\\d{4}", candidate_date) else ""
+    source_year = source_date[:4] if re.match(r"^\d{4}", source_date) else ""
+    candidate_year = candidate_date[:4] if re.match(r"^\d{4}", candidate_date) else ""
     if source_year and candidate_year and source_year != candidate_year:
         return False
     return True

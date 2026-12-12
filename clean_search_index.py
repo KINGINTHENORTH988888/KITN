@@ -3,27 +3,34 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 TODAY_STR = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+CURRENT_YEAR = datetime.now(timezone.utc).year
+
+
+def pick_first_str(item: dict, keys: tuple[str, ...]) -> str:
+    for key in keys:
+        val = item.get(key)
+        if isinstance(val, str) and val.strip():
+            return val.strip()
+    return ""
 
 
 def normalize_date(raw_date: str | None) -> tuple[str | None, bool, str | None]:
     if not raw_date:
         return None, False, None
     clean = raw_date.strip()
+    if not clean:
+        return None, False, None
     year_part = clean[:4]
-    if year_part.isdigit() and int(year_part) > datetime.now(timezone.utc).year:
+    if year_part.isdigit() and int(year_part) > CURRENT_YEAR:
         return clean, True, "date_future_a_verifier"
     return clean, False, None
 
 
 def build_resume_fr(item: dict) -> str:
-    existing = (item.get("resume_fr") or "").strip()
+    existing = pick_first_str(item, ("resume_fr", "resume_court", "resume", "resume_ar", "description"))
     if existing:
         return existing
-    for key in ("resume", "resume_ar", "description", "titre_fr", "titre"):
-        val = (item.get(key) or "").strip()
-        if val:
-            return val
-    return ""
+    return pick_first_str(item, ("titre_original", "titre_fr", "titre", "title"))
 
 
 def clean_index(data: dict) -> dict:
@@ -33,30 +40,51 @@ def clean_index(data: dict) -> dict:
     for item in items:
         row = dict(item)
 
-        date_val, is_future, anomaly_reason = normalize_date(row.get("date"))
+        raw_date = pick_first_str(row, ("date_publication", "date")) or None
+        date_val, is_future, anomaly_reason = normalize_date(raw_date)
         row["date"] = date_val
+        row["date_publication"] = date_val
         row["date_anomalie"] = is_future
         row["date_anomalie_motif"] = anomaly_reason
 
-        row["resume_fr"] = build_resume_fr(row)
+        title_val = pick_first_str(row, ("titre_original", "titre_fr", "titre", "title"))
+        if title_val and not pick_first_str(row, ("titre_original",)):
+            row["titre_original"] = title_val
 
-        current_status = (row.get("statut_validation") or "").strip().lower()
-        has_title = bool((row.get("titre") or row.get("titre_fr") or "").strip())
-        has_url = bool((row.get("url") or row.get("lien") or "").strip())
+        url_val = pick_first_str(row, ("url_publication", "url", "lien"))
+        if url_val and not pick_first_str(row, ("url_publication",)):
+            row["url_publication"] = url_val
 
-        if current_status == "archive":
+        resume_val = build_resume_fr(row)
+        row["resume_fr"] = resume_val
+        if resume_val and not pick_first_str(row, ("resume_court",)):
+            row["resume_court"] = resume_val
+
+        current_validation = pick_first_str(row, ("statut_validation",)).lower()
+        current_workflow = pick_first_str(row, ("statut_workflow",)).lower()
+        has_title = bool(title_val)
+        has_url = bool(url_val)
+
+        if current_validation == "archive" or current_workflow == "archive":
             row["statut_validation"] = "archive"
+            row["statut_workflow"] = "a_verifier"
         elif is_future or not has_title or not has_url:
             row["statut_validation"] = "a_verifier"
+            row["statut_workflow"] = "a_verifier"
         else:
             row["statut_validation"] = "valide"
+            if current_workflow not in ("verifiee", "publiee"):
+                row["statut_workflow"] = "verifiee"
 
         cleaned_items.append(row)
 
+    now_iso = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     data["items"] = cleaned_items
-    data["generated_at"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    data["generated_at"] = now_iso
+    data["updated_at"] = now_iso
     data["cleaned_on"] = TODAY_STR
     data["total_items"] = len(cleaned_items)
+    data["total"] = len(cleaned_items)
     return data
 
 

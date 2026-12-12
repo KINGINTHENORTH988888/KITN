@@ -49,6 +49,12 @@ class ExportSourceHealthTests(unittest.TestCase):
         self.assertNotIn("url", row)
         self.assertNotIn("secret", str(result))
 
+    def test_non_relevant_documents_are_not_reported_as_runtime_errors(self):
+        self.report["sources"][0]["stage"] = "aucun_document_pertinent"
+        self.report["sources"][0]["error"] = "Des éléments ont été collectés, mais aucun n'a passé les contrôles de pertinence."
+        result = build_export(self.report)
+        self.assertEqual(result["sources"][0]["error_category"], "none")
+
     def test_exports_safe_http_error_category_without_message(self):
         self.report["sources"][0]["status"] = "error"
         self.report["sources"][0]["error"] = "HTTP Error 403: Forbidden at https://private.example/path?token=secret"

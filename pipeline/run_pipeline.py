@@ -52,6 +52,8 @@ DOMAINS_7: dict[str, dict[str, Any]] = {
             "conseil des ministres",
             "fonction publique",
             "modernisation de l'administration",
+            "coopération institutionnelle",
+            "gouvernance des données",
             "gouvernance",
             "stratégie nationale",
             "dialogue social",
@@ -365,6 +367,8 @@ DOMAINS_7: dict[str, dict[str, Any]] = {
             "diplomatie marocaine",
             "relations bilatérales",
             "coopération internationale",
+            "coopération statistique internationale",
+            "Statistics Denmark",
             "accord de coopération",
             "partenariat stratégique",
             "relations maroc-afrique",
@@ -773,6 +777,17 @@ def _apply_veille_classification(item: dict, is_official: bool, now_iso: str) ->
 
     title = str(item.get("titre_original") or "").strip()
     body = str(item.get("resume") or "").strip()
+    resume_fr_candidate = str(item.get("resume_fr") or "").strip()
+    body_from_resume_fr = bool(
+        not body
+        and resume_fr_candidate
+        and not re.search(r"[\u0600-\u06FF]", resume_fr_candidate)
+    )
+    if body_from_resume_fr:
+        # Some official collectors store the usable French abstract only in
+        # resume_fr. Use it for classification rather than silently falling
+        # back to title-only scoring; translation confidence is handled below.
+        body = resume_fr_candidate
     lang = str(item.get("langue_originale") or ("ar" if re.search(r"[\u0600-\u06FF]", title + body) else "fr")).lower()
 
     norm_title = _normalize_for_matching(title, lang)
@@ -830,9 +845,14 @@ def _apply_veille_classification(item: dict, is_official: bool, now_iso: str) ->
     else:
         priorite = "faible"
 
+    fallback_translation_unverified = bool(
+        body_from_resume_fr
+        and not lang.startswith("fr")
+        and str(item.get("resume_traduction_statut") or "").strip() != "verifiee"
+    )
     computed_confidence = (
         "eleve"
-        if len(matched_keywords) >= 2 and lien_maroc != "aucun"
+        if len(matched_keywords) >= 2 and lien_maroc != "aucun" and not fallback_translation_unverified
         else ("moyen" if matched_keywords else "faible")
     )
     confidence_rank = {"faible": 0, "moyen": 1, "eleve": 2}

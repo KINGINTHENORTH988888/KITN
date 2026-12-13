@@ -136,3 +136,18 @@ if __name__ == "__main__":
         }
         errors = validate_search_index({"total": 1, "items": [item]}, today=date(2026, 11, 28))
         self.assertTrue(any("classification_statut does not match" in error for error in errors))
+
+
+    def test_rejects_malformed_classification_status_without_crashing(self):
+        for invalid in ([], {}, True, 1):
+            item = {
+                "id": "bad-classification-status", "titre_original": "Document",
+                "source_id": "source", "source_nom": "Source",
+                "pole": "institutions_gouvernance",
+                "url_publication": "https://example.org/item",
+                "confiance_classification": "moyen",
+                "classification_statut": invalid,
+                "date_anomalie": False,
+            }
+            errors = validate_search_index({"total": 1, "items": [item]}, today=date(2026, 11, 28))
+            self.assertTrue(any("classification_statut is invalid" in error for error in errors))

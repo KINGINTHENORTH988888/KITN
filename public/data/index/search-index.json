@@ -13816,7 +13816,14 @@
       "date_anomalie_motif": null,
       "resume_court": "Acteur majeur du commerce international fruitier, le Maroc s'est hissé, ces toutes dernières années, parmi les dix premiers fournisseurs mondiaux d'avocat avec des exportations approchant 50 000 tonnes en 2022-23. Le développement rapide de cette filière nouvelle repose principalement sur les conditions pédoclimatiques bien adaptées à la culture du Hass de la bande côtière située entre Rabat et Larache dans le nord du pays, et sur un excellent niveau de compétitivité économique en particulier pour desservir le marché communautaire. Avec un verger qui compterait environ 12 000 hectares en 2023, le potentiel export devrait doubler d'ici 2027 ou 2028 pour atteindre 100 000 tonnes.",
       "statut_workflow": "verifiee",
-      "resume_traduction_statut": "original_fr"
+      "resume_traduction_statut": "original_fr",
+      "nature_document": "fiche_sectorielle",
+      "verification_bibliographique": {
+        "statut": "verifiee",
+        "date_verification": "2026-12-13",
+        "source_url": "https://publications.cirad.fr/auteur.php?mat=4634",
+        "motif": "La base bibliographique officielle des Publications du CIRAD référence explicitement « Fiche pays producteur. L’avocat au Maroc », Eric Imbert, 2023, Fruitrop (édition française), n° 289, p. 62–73. Il s’agit d’une fiche sectorielle publiée dans une revue professionnelle, et non d’un article de recherche ordinaire."
+      }
     },
     {
       "id": "kitn_7c07e9034f9363d3",

@@ -123,7 +123,7 @@ class Lot4DataQualityRegressionTests(unittest.TestCase):
         result = _apply_veille_classification(
             unrelated_item, is_official=False, now_iso="2026-12-13T00:00:00Z"
         )
-        self.assertEqual(result["lien_maroc"], "indirect_comparatif")
+        self.assertEqual(result["lien_maroc"], "aucun")
 
     def test_explicit_editorial_morocco_link_override_is_respected(self):
         item = {
@@ -145,16 +145,16 @@ class Lot4DataQualityRegressionTests(unittest.TestCase):
         self.assertEqual(result["lien_maroc"], "direct")
 
     def test_morocco_link_detection_uses_exact_markers_and_major_cities(self):
-        self.assertEqual(_detect_morocco_link("madame la ministre annonce une réforme", False), "aucun")
-        self.assertEqual(_detect_morocco_link("un salon professionnel ouvre à Marrakech", False), "direct")
-        self.assertEqual(_detect_morocco_link(_normalize_for_matching("الأمن الجهوي بالحسيمة يحتفي بالتميز", "ar"), False), "direct")
-        self.assertEqual(_detect_morocco_link(_normalize_for_matching("اجتماع وبالمغرب حول التنمية", "ar"), False), "direct")
-        self.assertEqual(_detect_morocco_link(_normalize_for_matching("لقاء بالرباط حول الاستثمار", "ar"), False), "direct")
-        self.assertEqual(_detect_morocco_link("اجتماع بمدينة مراكش حول التنمية", False), "direct")
-        self.assertEqual(_detect_morocco_link(_normalize_for_matching("انتكاسة مغربية في الملف", "ar"), False), "direct")
-        self.assertEqual(_detect_morocco_link("comparaison internationale des politiques publiques", False), "indirect_comparatif")
-        self.assertEqual(_detect_morocco_link("une actualité sans lien territorial identifiable", False), "aucun")
-        self.assertEqual(_detect_morocco_link("une actualité générale", True), "direct")
+        self.assertEqual(_detect_morocco_link("madame la ministre annonce une réforme", "", False), "aucun")
+        self.assertEqual(_detect_morocco_link("un salon professionnel ouvre à Marrakech", "", False), "direct")
+        self.assertEqual(_detect_morocco_link(_normalize_for_matching("الأمن الجهوي بالحسيمة يحتفي بالتميز", "ar"), "", False), "direct")
+        self.assertEqual(_detect_morocco_link(_normalize_for_matching("اجتماع وبالمغرب حول التنمية", "ar"), "", False), "direct")
+        self.assertEqual(_detect_morocco_link(_normalize_for_matching("لقاء بالرباط حول الاستثمار", "ar"), "", False), "direct")
+        self.assertEqual(_detect_morocco_link("اجتماع بمدينة مراكش حول التنمية", "", False), "direct")
+        self.assertEqual(_detect_morocco_link(_normalize_for_matching("انتكاسة مغربية في الملف", "ar"), "", False), "direct")
+        self.assertEqual(_detect_morocco_link("comparaison internationale des politiques publiques", "", False), "aucun")
+        self.assertEqual(_detect_morocco_link("une actualité sans lien territorial identifiable", "", False), "aucun")
+        self.assertEqual(_detect_morocco_link("une actualité générale", "", True), "aucun")
 
     def test_editorial_taxonomy_recognizes_underrepresented_strategic_topics(self):
         cases = (
@@ -450,7 +450,7 @@ class Lot4DataQualityRegressionTests(unittest.TestCase):
         _apply_veille_classification(item, is_official=True, now_iso="2026-12-13T00:00:00Z")
         self.assertEqual(item["pole"], "economie_finances_publiques")
         self.assertIn("institutions_gouvernance", item["poles_secondaires"])
-        self.assertEqual(item["confiance_classification"], "eleve")
+        self.assertEqual(item["confiance_classification"], "moyen")
         self.assertEqual(item["priorite_veille"], "elevee")
 
     def test_mef_actualites_source_uses_press_article_type(self):

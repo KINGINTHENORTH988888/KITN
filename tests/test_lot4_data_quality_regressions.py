@@ -4,7 +4,7 @@ from datetime import date
 from pathlib import Path
 from unittest.mock import patch
 
-from pipeline.collectors import _extract_date_hint, collect_html_links
+from pipeline.collectors import _extract_date_hint, _openalex_publication_date, collect_html_links
 from pipeline.processors import classify_document, evaluate_morocco_relevance, process_raw_item, validate_publication_date
 from pipeline.run_pipeline import _apply_veille_classification, _clear_generic_summary_placeholders, _deduplicate_veille_items, _detect_morocco_link, _is_doi_enrichment_candidate, _merge_preserving_rich_fields, _needs_crossref_enrichment, _normalize_for_matching
 
@@ -131,6 +131,21 @@ class Lot4DataQualityRegressionTests(unittest.TestCase):
                 self.assertEqual(result["pole"], expected_pole)
                 self.assertIn(result["confiance_classification"], ("moyen", "eleve"))
                 self.assertEqual(result["classification_statut"], "classement_etaye")
+
+    def test_openalex_year_only_dates_do_not_gain_a_fake_january_first(self):
+        self.assertEqual(
+            _openalex_publication_date({"publication_date": "2000-01-01", "publication_year": 2000}),
+            "2000",
+        )
+        self.assertEqual(
+            _openalex_publication_date({"publication_date": "2000-01-02", "publication_year": 2000}),
+            "2000-01-02",
+        )
+        self.assertEqual(
+            _openalex_publication_date({"publication_date": "2000-01-01", "publication_year": 1999}),
+            "2000-01-01",
+        )
+        self.assertEqual(_openalex_publication_date({"publication_year": 2000}), "2000")
 
     def test_title_year_is_not_mistaken_for_publication_date(self):
         self.assertIsNone(

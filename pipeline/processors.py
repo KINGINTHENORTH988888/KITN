@@ -581,5 +581,22 @@ def process_raw_item(raw: dict, source: dict, now_iso: str | None = None, bypass
         "resume_fr": resume_fr,
         "resume_traduction_statut": resume_traduction_statut,
         "analyse_strategique": clean_text(raw.get("analyse_strategique")),
+        **({
+            "hal_metadata": {
+                key: value
+                for key, value in {
+                    "publication_date_calculated": clean_text(raw.get("hal_publication_date")),
+                    "produced_date": clean_text(raw.get("hal_produced_date")),
+                    "submitted_date": clean_text(raw.get("hal_submitted_date")),
+                    "released_date": clean_text(raw.get("hal_released_date")),
+                    "document_type": clean_text(raw.get("hal_doc_type")),
+                    "journal_title": clean_text(raw.get("hal_journal_title")),
+                }.items()
+                if value
+            }
+        } if any(raw.get(key) for key in (
+            "hal_publication_date", "hal_produced_date", "hal_submitted_date",
+            "hal_released_date", "hal_doc_type", "hal_journal_title"
+        )) else {}),
         "origine": clean_text(raw.get("origine")) or "automatique",
     }

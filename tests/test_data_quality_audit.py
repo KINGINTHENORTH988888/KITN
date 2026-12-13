@@ -43,6 +43,23 @@ class AuditDataQualityTests(unittest.TestCase):
         self.assertEqual(len(report["duplicates"]["exact_titles_in_veille"]), 1)
         self.assertEqual(len(report["duplicates"]["similar_title_candidates_in_veille"]), 0)
 
+    def test_distinguishes_missing_french_translation_from_missing_original_summary(self):
+        items = [{
+            "id": "arabic",
+            "espace": "veille",
+            "titre_original": "عنوان حول المغرب",
+            "langue_originale": "ar",
+            "resume": "ملخص أصلي باللغة العربية حول الموضوع.",
+            "resume_fr": "",
+        }]
+        report = audit_items(items)
+        veille = report["by_space"]["veille"]
+        self.assertEqual(veille["resume_fr_empty"], 1)
+        self.assertEqual(veille["resume_original_available"], 1)
+        self.assertEqual(veille["resume_original_non_french_available"], 1)
+        self.assertEqual(veille["resume_fr_missing_with_original"], 1)
+        self.assertEqual(veille["resume_original_empty"], 0)
+
     def test_audit_does_not_mutate_input_records(self):
         item = {"id": "a", "espace": "veille", "titre_original": "Titre", "resume_fr": ""}
         before = dict(item)

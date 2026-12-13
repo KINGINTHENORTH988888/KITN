@@ -445,7 +445,17 @@ def _detect_morocco_link(full_text_norm: str, is_official_morocco: bool) -> str:
 
 def _apply_veille_classification(item: dict, is_official: bool, now_iso: str) -> dict:
     """Enrich a veille item with 7-domain classification, lien_maroc, keywords and resume_fr."""
-    if item.get("espace") != "veille" and item.get("type_document") != "article_presse":
+    doc_type = str(item.get("type_document") or "").strip()
+    content_nature = str(item.get("nature_contenu") or "").strip()
+    if item.get("espace") == "veille" and (
+        doc_type == "page_institutionnelle" or content_nature == "page_permanente"
+    ):
+        # Permanent institutional reference pages belong in the Library, not the
+        # current-affairs stream. Preserve the record and its stable identifier.
+        item["espace"] = "bibliotheque"
+        item["espace_classement_motif"] = "page_institutionnelle_permanente"
+        return item
+    if item.get("espace") != "veille" and doc_type != "article_presse":
         return item
 
     title = str(item.get("titre_original") or "").strip()

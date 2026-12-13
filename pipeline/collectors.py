@@ -1462,6 +1462,7 @@ def collect_html_links(source: dict) -> list[dict]:
     max_items = int(source.get("max_items", 20))
     min_anchor_length = int(source.get("min_anchor_length", 16))
     include_tokens = [str(token).lower() for token in (source.get("include_title_tokens") or [])]
+    exclude_titles = {clean_text(value).casefold() for value in (source.get("exclude_title_exact") or []) if clean_text(value)}
     listing_urls = source.get("listing_urls") or [base_url]
     seen_urls: set[str] = set()
     items: list[dict] = []
@@ -1507,6 +1508,8 @@ def collect_html_links(source: dict) -> list[dict]:
                 continue
             title = clean_text(anchor_text)
             if len(title) < min_anchor_length:
+                continue
+            if title.casefold() in exclude_titles:
                 continue
             if include_tokens and not any(token in title.lower() for token in include_tokens):
                 continue

@@ -18,6 +18,9 @@ class Lot4DataQualityRegressionTests(unittest.TestCase):
             ("L'économie du care et la prise en charge sociale", "fr", "societe_developpement_humain"),
             ("Violence contre les enseignants dans l'école publique", "fr", "societe_developpement_humain"),
             ("L'intelligence artificielle stimule l'innovation technologique", "fr", "economie_finances_publiques"),
+            ("Gastronomie et restauration touristique à Marrakech", "fr", "economie_finances_publiques"),
+            ("Spectacle vivant et industries culturelles et créatives", "fr", "economie_finances_publiques"),
+            ("Les relations franco-algériennes et la diplomatie bilatérale", "fr", "relations_internationales_diplomatie"),
             ("الأمن الجهوي يحتفي بأبناء أسرة الأمن الوطني", "ar", "securite_affaires_interieures"),
         )
         for title, language, expected_pole in cases:

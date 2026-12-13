@@ -44,7 +44,7 @@ def _classify_preview(item: dict, source_by_id: dict, now_iso: str) -> dict:
     body = str(item.get("resume") or "").strip()
     if not body:
         resume_fr = str(item.get("resume_fr") or "").strip()
-        if resume_fr and not re.search(r"[\\u0600-\\u06FF]", resume_fr):
+        if resume_fr and not re.search(r"[\u0600-\u06FF]", resume_fr):
             body = resume_fr
     lang = str(item.get("langue_originale") or ("ar" if any("\u0600" <= c <= "\u06ff" for c in title + body) else "fr")).lower()
     combined = " ".join(

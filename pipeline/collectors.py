@@ -553,6 +553,19 @@ def _bam_monia_page_url(page_url: str, block_id: str, offset: int) -> str:
     return urlunsplit((parts.scheme, parts.netloc, parts.path, urlencode(query), parts.fragment))
 
 
+def _openalex_publication_date(work: dict) -> str:
+    """Avoid treating OpenAlex's year-only January 1 placeholder as a precise date."""
+    publication_date = clean_text(work.get("publication_date"))
+    publication_year = clean_text(work.get("publication_year"))
+    if (
+        publication_date
+        and re.fullmatch(r"\\d{4}-01-01", publication_date)
+        and publication_year == publication_date[:4]
+    ):
+        return publication_year
+    return publication_date or publication_year
+
+
 def collect_openalex(source: dict) -> list[dict]:
     url = source.get("url")
     if not url:
@@ -687,7 +700,7 @@ def collect_openalex(source: dict) -> list[dict]:
             "authors": authors,
             "venue": clean_text(source_obj.get("display_name")),
             "keywords": keywords,
-            "published_date": work.get("publication_date") or str(work.get("publication_year") or ""),
+            "published_date": _openalex_publication_date(work),
             "url": landing_url,
             "doi": work.get("doi"),
             "pdf_url": pdf_url,

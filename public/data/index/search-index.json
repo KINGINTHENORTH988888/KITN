@@ -20134,7 +20134,14 @@
       "resume_court": "Travail, emploi, activité: transformations salariales en France et au Maroc. Dossier [coord. n° 22-23 de: Annales marocaines d'économie]",
       "statut_workflow": "verifiee",
       "resume_traduction_statut": "original_fr",
-      "metadata_enrichissement_tente_le": "2026-12-12T23:01:02Z"
+      "metadata_enrichissement_tente_le": "2026-12-12T23:01:02Z",
+      "nature_document": "numero_special_revue",
+      "verification_bibliographique": {
+        "statut": "verifiee",
+        "date_verification": "2026-12-13",
+        "source_url": "https://cv.hal.science/laurence-roulleau-berger",
+        "motif": "Le CV HAL de Laurence Roulleau-Berger classe explicitement « Travail, emploi, activité : transformations salariales en France et au Maroc » comme N° spécial de revue / special issue des Annales marocaines d'économie, n° 22-23, 1998, coordonné avec Noureddine El Aoufi."
+      }
     },
     {
       "id": "kitn_7663c92287dea965",

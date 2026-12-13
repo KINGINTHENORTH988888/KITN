@@ -56,6 +56,31 @@ class AuditDataQualityTests(unittest.TestCase):
         self.assertEqual(len(report["duplicates"]["exact_titles_in_veille"]), 1)
         self.assertEqual(len(report["duplicates"]["similar_title_candidates_in_veille"]), 0)
 
+    def test_url_duplicates_ignore_tracking_parameters_and_query_order(self):
+        items = [
+            {
+                "id": "tracked",
+                "espace": "veille",
+                "url_publication": "https://example.ma/story/?utm_source=newsletter&b=2&a=1#top",
+            },
+            {
+                "id": "canonical",
+                "espace": "veille",
+                "url_publication": "https://example.ma/story?a=1&b=2",
+            },
+        ]
+        report = audit_items(items)
+        self.assertEqual(len(report["duplicates"]["urls"]), 1)
+        self.assertEqual(report["duplicates"]["urls"][0]["ids"], ["tracked", "canonical"])
+
+    def test_url_normalization_preserves_content_selecting_query_parameters(self):
+        items = [
+            {"id": "page-a", "url_publication": "https://example.ma/search?q=morocco"},
+            {"id": "page-b", "url_publication": "https://example.ma/search?q=policy"},
+        ]
+        report = audit_items(items)
+        self.assertEqual(report["duplicates"]["urls"], [])
+
     def test_distinguishes_missing_french_translation_from_missing_original_summary(self):
         items = [{
             "id": "arabic",

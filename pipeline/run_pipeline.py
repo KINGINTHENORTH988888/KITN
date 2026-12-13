@@ -55,6 +55,10 @@ DOMAINS_7: dict[str, dict[str, Any]] = {
             "gouvernance",
             "stratégie nationale",
             "dialogue social",
+            "chambre des représentants",
+            "chambre des conseillers",
+            "commission parlementaire",
+            "adoption parlementaire",
         ],
         "ar": [
             "الحكومة",
@@ -71,6 +75,10 @@ DOMAINS_7: dict[str, dict[str, Any]] = {
             "الحكامة",
             "الاستراتيجية الوطنية",
             "الحوار الاجتماعي",
+            "مجلس النواب",
+            "مجلس المستشارين",
+            "لجنة برلمانية",
+            "المصادقة البرلمانية",
         ],
     },
     "economie_finances_publiques": {

@@ -36,6 +36,7 @@ from pipeline.processors import (
     validate_publication_date,
 )
 from pipeline.veille_bot import clean_rss_text, run_veille_bot
+from pipeline.intelligence import build_documentary_intelligence
 
 DOMAINS_7: dict[str, dict[str, Any]] = {
     "institutions_gouvernance": {
@@ -996,6 +997,8 @@ def _apply_veille_classification(item: dict, is_official: bool, now_iso: str) ->
         "resume_traduction_statut": translation_status,
         "date_verification_le": now_iso,
     })
+    if item.get("espace") == "veille":
+        item.update(build_documentary_intelligence(item))
     return item
 
 
@@ -1229,6 +1232,14 @@ def _content_fingerprint(item: dict) -> str:
         "resume": item.get("resume"),
         "resume_fr": item.get("resume_fr"),
         "resume_traduction_statut": item.get("resume_traduction_statut"),
+        "resume_court": item.get("resume_court"),
+        "resume_detaille": item.get("resume_detaille"),
+        "resume_court_fr": item.get("resume_court_fr"),
+        "faits_cles": item.get("faits_cles"),
+        "chiffres_cles": item.get("chiffres_cles"),
+        "institutions_mentionnees": item.get("institutions_mentionnees"),
+        "intelligence_methode": item.get("intelligence_methode"),
+        "intelligence_source_sha256": item.get("intelligence_source_sha256"),
         "analyse_strategique": item.get("analyse_strategique"),
     }
     raw = json.dumps(payload, ensure_ascii=False, sort_keys=True)
@@ -1275,6 +1286,23 @@ def _merge_preserving_rich_fields(existing: dict, incoming: dict, now_iso: str) 
         if not cur or (sf == "resume" and len(str(val)) > len(str(cur))):
             if cur != val:
                 merged[sf] = val
+                changed = True
+
+    # Refresh only machine-generated fields; preserve human-authored overrides.
+    if incoming.get("intelligence_methode") == "extractive_v1" and (
+        not merged.get("intelligence_methode")
+        or merged.get("intelligence_methode") == "extractive_v1"
+    ):
+        for field in (
+            "resume_court", "resume_detaille", "resume_court_fr",
+            "resume_court_langue", "resume_detaille_langue",
+            "faits_cles", "chiffres_cles", "institutions_mentionnees",
+            "intelligence_methode", "intelligence_source_sha256",
+            "intelligence_statut", "intelligence_provenance",
+        ):
+            value = incoming.get(field)
+            if value is not None and merged.get(field) != value:
+                merged[field] = value
                 changed = True
 
     incoming_translation_status = incoming.get("resume_traduction_statut")

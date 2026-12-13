@@ -29,7 +29,7 @@ class Lot4DataQualityRegressionTests(unittest.TestCase):
         expected = {"kitn_b36c48fb0a9b351c", "kitn_64e18d7a65e03c24", "kitn_d892d1fff882faba"}
         for item_id in expected:
             item = by_id[item_id]
-            self.assertEqual(item["revue_ou_institution"], "Académie des sciences doutre-mer (CaRASOM)")
+            self.assertEqual(item["revue_ou_institution"], "Académie des sciences d'outre-mer (CaRASOM)")
             self.assertTrue(item["url_publication"].startswith("https://hal.science/"))
             self.assertTrue(item["url_source_originale"].startswith("https://www.academieoutremer.fr/"))
             self.assertEqual(item["verification_bibliographique"]["statut"], "identite_confirmee_date_non_confirmee")

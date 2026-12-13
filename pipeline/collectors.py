@@ -510,7 +510,16 @@ def collect_hal_api(source: dict) -> list[dict]:
             "authors": [clean_text(a) for a in authors if clean_text(a)],
             "venue": clean_text(doc.get("journalTitle_s") or ""),
             "keywords": [clean_text(k) for k in (doc.get("keyword_s") or []) if clean_text(k)],
+            # Keep the established publication-year field as the canonical KITN date.
+            # HAL's calculated publication date and its deposit/release timestamps are
+            # retained separately; a deposit timestamp must never replace publication.
             "published_date": str(year) if year else "",
+            "hal_publication_date": clean_text(doc.get("publicationDate_s") or ""),
+            "hal_produced_date": clean_text(doc.get("producedDate_tdate") or ""),
+            "hal_submitted_date": clean_text(doc.get("submittedDate_tdate") or ""),
+            "hal_released_date": clean_text(doc.get("releasedDate_tdate") or ""),
+            "hal_doc_type": clean_text(doc.get("docType_s") or ""),
+            "hal_journal_title": clean_text(doc.get("journalTitle_s") or ""),
             "url": doc.get("uri_s") or "",
             "source_lang_hint": source.get("lang_hint") or "fr",
             "default_doc_type": source.get("default_doc_type", "publication_scientifique"),

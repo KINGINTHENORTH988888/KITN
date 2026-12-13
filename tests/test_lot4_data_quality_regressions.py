@@ -760,3 +760,36 @@ if __name__ == "__main__":
             if item.get("langue_originale") == "ar":
                 self.assertFalse(french_summary.strip(), item.get("id"))
             self.assertFalse(any("\\u0600" <= char <= "\\u06FF" for char in french_summary), item.get("id"))
+
+
+    def test_low_confidence_classification_is_flagged_separately_from_editorial_validation(self):
+        item = process_raw_item(
+            {
+                "title": "Une information locale sans signal thématique identifiable",
+                "abstract": "Un court texte descriptif sans mot-clé de classement.",
+                "url": "https://example.ma/local-news",
+                "statut_validation": "valide",
+            },
+            {"id": "generic_local_press", "name": "Presse locale", "lang_hint": "fr", "default_doc_type": "article_presse"},
+            now_iso="2026-12-13T00:00:00Z",
+            bypass_relevance=True,
+        )
+        self.assertIsNotNone(item)
+        self.assertEqual(item["statut_validation"], "valide")
+        self.assertEqual(item["confiance_classification"], "faible")
+        self.assertEqual(item["classification_statut"], "a_revoir")
+
+    def test_supported_classification_gets_distinct_classification_status(self):
+        item = process_raw_item(
+            {
+                "title": "Le gouvernement adopte une réforme des finances publiques",
+                "abstract": "La réforme budgétaire et la gouvernance des finances publiques.",
+                "url": "https://example.ma/budget",
+            },
+            {"id": "test_source", "name": "Test", "lang_hint": "fr", "default_doc_type": "article_presse"},
+            now_iso="2026-12-13T00:00:00Z",
+            bypass_relevance=True,
+        )
+        self.assertIsNotNone(item)
+        self.assertIn(item["confiance_classification"], ("moyen", "eleve"))
+        self.assertEqual(item["classification_statut"], "classement_etaye")

@@ -10,6 +10,29 @@ from pipeline.run_pipeline import _apply_veille_classification, _clear_generic_s
 
 
 class Lot4DataQualityRegressionTests(unittest.TestCase):
+    def test_collector_name_is_not_misrepresented_as_publication_venue(self):
+        item = process_raw_item(
+            {
+                "title": "Literacy policy and human development in Morocco",
+                "abstract": "This study examines education policy and human development.",
+                "authors": ["A. Researcher"],
+                "published_date": "2000",
+                "url": "https://example.org/research",
+            },
+            {
+                "id": "openalex_morocco_social",
+                "name": "OpenAlex - Morocco human development social policy",
+                "target_space": "science",
+                "default_doc_type": "publication_scientifique",
+                "lang_hint": "en",
+            },
+            now_iso="2026-12-13T00:00:00Z",
+            bypass_relevance=True,
+        )
+        self.assertIsNotNone(item)
+        self.assertEqual(item["revue_ou_institution"], "")
+        self.assertEqual(item["source_nom"], "OpenAlex - Morocco human development social policy")
+
     def test_bare_arabic_moroccan_demonyms_are_relevance_signals(self):
         result = evaluate_morocco_relevance("انتكاسة مغربية في الملف", "", source={"id": "alalam_ar"})
         self.assertTrue(result["is_relevant"])

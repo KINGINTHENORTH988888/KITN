@@ -176,6 +176,7 @@ const DOC_TYPES = {
     statistique: "Donnée statistique",
     rapport: "Rapport",
     rapport_institutionnel: "Rapport institutionnel",
+    page_institutionnelle: "Page institutionnelle",
     document_juridique: "Document juridique",
     ressource_pedagogique: "Ressource pédagogique"
   },
@@ -185,6 +186,7 @@ const DOC_TYPES = {
     statistique: "معطى إحصائي",
     rapport: "تقرير",
     rapport_institutionnel: "تقرير مؤسساتي",
+    page_institutionnelle: "صفحة مؤسساتية",
     document_juridique: "وثيقة قانونية",
     ressource_pedagogique: "مورد تعليمي"
   }

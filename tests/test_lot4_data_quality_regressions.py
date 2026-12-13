@@ -312,6 +312,24 @@ class Lot4DataQualityRegressionTests(unittest.TestCase):
         }
         self.assertFalse(_needs_crossref_enrichment(item))
 
+    def test_mendeley_embargo_dates_are_not_used_as_publication_dates(self):
+        root = Path(__file__).resolve().parents[1]
+        payload = json.loads((root / "data" / "index" / "search-index.json").read_text(encoding="utf-8"))
+        items = {item["id"]: item for item in payload["items"]}
+        expected = {
+            "kitn_abe0401f4c9c3bfa": ("2026-10-12", "2027-10-12", "https://data.mendeley.com/datasets/yn282n5kr9/1"),
+            "kitn_a07bf9ea8631e9ff": ("2026-09-09", "2027-09-07", "https://data.mendeley.com/datasets/d2zjdkhbg6/1"),
+        }
+        for item_id, (published, imported, source_url) in expected.items():
+            item = items[item_id]
+            self.assertEqual(item["date_publication"], published)
+            self.assertEqual(item["date"], published)
+            self.assertEqual(item["date_source_initiale"], imported)
+            self.assertEqual(item["date_statut"], "date_confirmee")
+            self.assertFalse(item["date_anomalie"])
+            self.assertEqual(item["date_verification_humaine"]["statut"], "verifiee")
+            self.assertEqual(item["date_verification_humaine"]["source_url"], source_url)
+
 
 if __name__ == "__main__":
     unittest.main()

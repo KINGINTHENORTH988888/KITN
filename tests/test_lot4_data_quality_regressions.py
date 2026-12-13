@@ -6,7 +6,7 @@ from unittest.mock import patch
 
 from pipeline.collectors import _extract_date_hint, collect_html_links
 from pipeline.processors import classify_document, process_raw_item, validate_publication_date
-from pipeline.run_pipeline import _apply_veille_classification, _clear_generic_summary_placeholders, _deduplicate_veille_items, _detect_morocco_link, _is_doi_enrichment_candidate, _merge_preserving_rich_fields, _needs_crossref_enrichment
+from pipeline.run_pipeline import _apply_veille_classification, _clear_generic_summary_placeholders, _deduplicate_veille_items, _detect_morocco_link, _is_doi_enrichment_candidate, _merge_preserving_rich_fields, _needs_crossref_enrichment, _normalize_for_matching
 
 
 class Lot4DataQualityRegressionTests(unittest.TestCase):

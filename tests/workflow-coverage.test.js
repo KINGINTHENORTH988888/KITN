@@ -41,9 +41,9 @@ test("PR and review branches cannot collect or commit generated snapshots", () =
   assert.match(validationJob, /github\.event_name == 'workflow_dispatch'/);
   const collectionJob = workflow.match(/  collect-and-update:\n([\s\S]*)$/)?.[1] || "";
   assert.ok(collectionJob, "collection job must be present");
-  assert.ok(collectionJob.includes("github.event_name == 'schedule'"));
   assert.ok(collectionJob.includes("github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'"));
-  assert.ok(collectionJob.includes("github.event_name == 'push' && github.ref == 'refs/heads/main'"));
+  assert.doesNotMatch(collectionJob, /github\.event_name == 'schedule'/);
+  assert.doesNotMatch(collectionJob, /github\.event_name == 'push'/);
   const collectionCondition = collectionJob.match(/^\s*if:\s*(.*)$/m)?.[1] || "";
   assert.doesNotMatch(collectionCondition, /refs\/heads\/audit\//);
   assert.ok(
@@ -62,7 +62,7 @@ test("audit pushes run integrated checks for frontend and test changes without c
   assert.doesNotMatch(pushBlock, /- "public\/data\/\*\*"/);
 });
 
-test("scheduled data snapshots are published through a protected-branch pull request", () => {
+test("manual data snapshots are published through a protected-branch pull request", () => {
   const collectionJob = workflow.slice(workflow.indexOf("  collect-and-update:"));
   assert.ok(collectionJob.includes("pull-requests: write"));
   assert.ok(collectionJob.includes("automation/kitn-data-refresh"));

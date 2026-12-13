@@ -735,9 +735,6 @@ class Lot4DataQualityRegressionTests(unittest.TestCase):
         self.assertIn("docType_s", url)
         self.assertIn("journalTitle_s", url)
 
-if __name__ == "__main__":
-    unittest.main()
-
     def test_current_veille_event_sequences_remain_separate_records(self):
         root = Path(__file__).resolve().parents[1]
         payload = json.loads((root / "data" / "index" / "search-index.json").read_text(encoding="utf-8"))
@@ -875,3 +872,7 @@ if __name__ == "__main__":
         merged, changed = _merge_preserving_rich_fields(existing, incoming, "2026-12-13T00:00:00Z")
         self.assertTrue(changed)
         self.assertEqual(merged["classification_statut"], "a_revoir")
+
+
+if __name__ == "__main__":
+    unittest.main()

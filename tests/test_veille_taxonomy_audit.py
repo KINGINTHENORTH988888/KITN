@@ -143,6 +143,43 @@ class VeilleTaxonomyAuditTests(unittest.TestCase):
         self.assertEqual(metrics["records_with_institutions"], 1)
         self.assertEqual(metrics["unverified_translations_not_used_as_french"], 1)
 
+
+    def test_audit_reports_similarity_candidates_without_mutating_index(self):
+        items = [
+            {
+                "id": "similar-a",
+                "espace": "veille",
+                "type_document": "article_presse",
+                "titre_original": "Le gouvernement annonce une réforme du marché du travail",
+                "resume": "Le gouvernement annonce une réforme importante du marché du travail. Les mesures seront présentées prochainement.",
+                "langue_originale": "fr",
+                "date_publication": "2026-12-10",
+                "pole": "emploi_travail",
+                "source_id": "press",
+            },
+            {
+                "id": "similar-b",
+                "espace": "veille",
+                "type_document": "article_presse",
+                "titre_original": "Le gouvernement annonce la réforme du marché du travail",
+                "resume": "Le gouvernement annonce la réforme du marché du travail. Les nouvelles mesures seront présentées prochainement.",
+                "langue_originale": "fr",
+                "date_publication": "2026-12-12",
+                "pole": "emploi_travail",
+                "source_id": "press",
+            },
+        ]
+        index = {"items": items}
+        before = copy.deepcopy(index)
+        report = audit_veille_taxonomy(
+            index, [{"id": "press", "official": False}],
+            now_iso="2026-12-13T00:00:00Z",
+        )
+        self.assertEqual(index, before)
+        self.assertEqual(report["similarity_audit"]["unique_candidate_pairs"], 1)
+        self.assertEqual(report["similarity_audit"]["candidate_links_total"], 2)
+        self.assertEqual(report["similarity_audit"]["records_with_candidates"], 2)
+
     def test_audit_ignores_non_veille_and_keeps_source_configuration_read_only(self):
         index = {"items": [{"id": "x", "espace": "science"}]}
         sources = [{"id": "source", "official": True}]

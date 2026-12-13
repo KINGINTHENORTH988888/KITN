@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import Any
 
 from pipeline.run_pipeline import _apply_veille_classification
-from pipeline.intelligence import build_documentary_intelligence
+from pipeline.intelligence import build_documentary_intelligence, link_similar_veille_publications
 
 ROOT = Path(__file__).resolve().parents[1]
 INDEX_PATH = ROOT / "data" / "index" / "search-index.json"
@@ -52,6 +52,25 @@ def audit_veille_taxonomy(
         [{"langue_originale": str(item.get("langue_originale") or "(absent)").lower()[:2]} for item in originals],
         "langue_originale",
     )
+    similarity_items = copy.deepcopy(originals)
+    for item, intelligence in zip(similarity_items, intelligence_rows):
+        item.update(intelligence)
+    similarity_link_count = link_similar_veille_publications(similarity_items)
+    similarity_pairs = {
+        tuple(sorted((str(item.get("id") or ""), str(candidate.get("id") or ""))))
+        for item in similarity_items
+        for candidate in (item.get("publications_similaires_auto") or [])
+        if item.get("id") and candidate.get("id") and item.get("id") != candidate.get("id")
+    }
+    similarity_metrics = {
+        "records_with_candidates": sum(bool(item.get("publications_similaires_auto")) for item in similarity_items),
+        "candidate_links_total": similarity_link_count,
+        "unique_candidate_pairs": len(similarity_pairs),
+        "records_marked_for_review": sum(
+            item.get("similarite_evenement_statut") == "candidats_a_verifier"
+            for item in similarity_items
+        ),
+    }
     intelligence_metrics = {
         "records_with_sufficient_source_text": sum(
             row.get("intelligence_statut") == "a_verifier" for row in intelligence_rows
@@ -194,6 +213,7 @@ def audit_veille_taxonomy(
         "confidence_distribution_after": _counts(after_items, "confiance_classification"),
         "classification_status_after": _counts(after_items, "classification_statut"),
         "documentary_intelligence": intelligence_metrics,
+        "similarity_audit": similarity_metrics,
         "records_requiring_attention": len(changes),
         "records_without_classifier_keyword_match": sum(bool(x["no_classifier_keyword_match"]) for x in changes),
         "high_score_low_confidence": len(high_score_weak),

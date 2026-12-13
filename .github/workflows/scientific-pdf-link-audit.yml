@@ -1,16 +1,8 @@
 name: KITN Scientific PDF Link Audit
 
 on:
+  # Manual-only while automated external crawling is paused.
   workflow_dispatch:
-  schedule:
-    - cron: "20 5 * * 1"
-  push:
-    branches:
-      - main
-    paths:
-      - "scripts/audit_scientific_pdf_links.py"
-      - ".github/workflows/scientific-pdf-link-audit.yml"
-      - "data/index/search-index.json"
 
 permissions:
   contents: read

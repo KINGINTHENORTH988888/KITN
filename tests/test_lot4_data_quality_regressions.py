@@ -888,5 +888,42 @@ class Lot4DataQualityRegressionTests(unittest.TestCase):
         self.assertEqual(merged["classification_statut"], "a_revoir")
 
 
+    def test_current_low_confidence_veille_records_reclassify_when_evidence_exists(self):
+        root = Path(__file__).resolve().parents[1]
+        payload = json.loads((root / "data" / "index" / "search-index.json").read_text(encoding="utf-8"))
+        items = {item["id"]: item for item in payload["items"]}
+        expected = {
+            "kitn_96061aaa3191a3e4": "securite_affaires_interieures",
+            "kitn_aba69a514cc49408": "relations_internationales_diplomatie",
+            "kitn_e7a579956a227ad0": "economie_finances_publiques",
+            "kitn_a82ce519c4c7002a": "economie_finances_publiques",
+            "kitn_551341cc4a8f6753": "administration_territoriale",
+            "kitn_9a388152bae92e0e": "economie_finances_publiques",
+            "kitn_7a2db48a52d8a293": "economie_finances_publiques",
+            "kitn_9eba1702a53d3da9": "economie_finances_publiques",
+            "kitn_40c3d4090cf06ccf": "relations_internationales_diplomatie",
+            "kitn_0e83fdf4444db9ab": "institutions_gouvernance",
+            "kitn_2e02ce77d15a7491": "economie_finances_publiques",
+            "kitn_14d7a3f2f2438fd0": "societe_developpement_humain",
+            "kitn_095920727ea094f0": "institutions_gouvernance",
+            "kitn_01f290a7ce2805cc": "securite_affaires_interieures",
+            "kitn_13f1180a8387a410": "economie_finances_publiques",
+            "kitn_8562d3692c3da3c2": "societe_developpement_humain",
+            "kitn_e2de67696b909b61": "relations_internationales_diplomatie",
+            "kitn_8219aea4ca9fc7ac": "societe_developpement_humain",
+            "kitn_fe0387dcecfd6c19": "relations_internationales_diplomatie",
+            "kitn_258a8f77693582dd": "relations_internationales_diplomatie",
+            "kitn_7551cfa47217c47f": "relations_internationales_diplomatie",
+            "kitn_42c3f2bc688d145a": "relations_internationales_diplomatie",
+            "kitn_fc964579495b1134": "institutions_gouvernance",
+        }
+        for item_id, expected_pole in expected.items():
+            with self.subTest(item_id=item_id):
+                result = _apply_veille_classification(
+                    dict(items[item_id]), is_official=False, now_iso="2026-12-13T00:00:00Z"
+                )
+                self.assertEqual(result["pole"], expected_pole)
+                self.assertIn(result["confiance_classification"], ("moyen", "eleve"))
+
 if __name__ == "__main__":
     unittest.main()

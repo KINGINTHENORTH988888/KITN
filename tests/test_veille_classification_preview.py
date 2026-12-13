@@ -48,7 +48,7 @@ class TestVeilleClassificationPreview(unittest.TestCase):
             "id": "preview-unmarked-1",
             "espace": "veille",
             "type_document": "article_presse",
-            "titre_original": "Analyse de la conjoncture internationale",
+            "titre_original": "Comparaison des politiques publiques",
             "resume": "",
             "langue_originale": "fr",
             "source_id": "non_official_test_source",

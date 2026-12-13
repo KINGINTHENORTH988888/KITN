@@ -566,6 +566,7 @@ def _apply_veille_classification(item: dict, is_official: bool, now_iso: str) ->
         "score_pertinence": final_score,
         "priorite_veille": priorite,
         "confiance_classification": confiance,
+        "classification_statut": "a_revoir" if confiance == "faible" else "classement_etaye",
         "mots_cles": merged_keywords,
         "resume_fr": resume_fr,
         "resume_traduction_statut": translation_status,
@@ -911,7 +912,7 @@ def _merge_preserving_rich_fields(existing: dict, incoming: dict, now_iso: str) 
     old_rank = confidence_rank.get(str(merged.get("confiance_classification") or ""), 0)
     new_rank = confidence_rank.get(str(incoming.get("confiance_classification") or ""), 0)
     if new_rank >= old_rank and new_rank > 0:
-        for field in ("type_document", "espace", "pole", "confiance_classification"):
+        for field in ("type_document", "espace", "pole", "confiance_classification", "classification_statut"):
             value = incoming.get(field)
             if value and merged.get(field) != value:
                 merged[field] = value

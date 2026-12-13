@@ -48,7 +48,7 @@ _NOISE_PATH_TOKENS = (
 )
 
 _DOC_EXT_RE = re.compile(r"\.(pdf|xlsx?|csv|docx?)($|\?)", re.IGNORECASE)
-_DATE_IN_TEXT_RE = re.compile(r"\b(20\d{2}[-/](?:0[1-9]|1[0-2])(?:[-/](?:0[1-9]|[12]\d|3[01]))?|20\d{2})\b")
+_DATE_IN_TEXT_RE = re.compile(r"\b(20\d{2}[-/](?:0[1-9]|1[0-2])(?:[-/](?:0[1-9]|[12]\d|3[01]))?)\b")
 
 _HCP_RELEVANT_TOKENS = (
     "note",
@@ -1529,7 +1529,7 @@ def collect_html_links(source: dict) -> list[dict]:
             date_hint = _extract_date_hint(title, abs_url)
             item = {
                 "title": title,
-                "abstract": f"Notice documentaire référencée par {source.get('name') or base_host}. Consulter la page institutionnelle pour le résumé, les conclusions et le document intégral.",
+                "abstract": "",  # No source abstract was extracted; never manufacture a summary.
                 "authors": [],
                 "venue": source.get("name") or base_host,
                 "keywords": [],

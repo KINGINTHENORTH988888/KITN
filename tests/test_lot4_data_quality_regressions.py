@@ -471,5 +471,24 @@ class Lot4DataQualityRegressionTests(unittest.TestCase):
         self.assertTrue(all(len(item["sources_liees"]) == 1 for item in items))
 
 
+
+    def test_digital_transformation_article_metadata_uses_publisher_pdf_and_keeps_partial_date(self):
+        root = Path(__file__).resolve().parents[1]
+        payload = json.loads((root / "data" / "index" / "search-index.json").read_text(encoding="utf-8"))
+        item = next(entry for entry in payload["items"] if entry["id"] == "kitn_0e35daf8b71aac9b")
+        self.assertEqual(
+            item["auteurs"],
+            ["Souhaila ElBachiri", "Hind Lehim", "Linda ElHammioui", "Oumaima Saidi", "Daoui Driss"],
+        )
+        self.assertEqual(item["date_publication"], "2024")
+        self.assertEqual(item["date"], "2024")
+        self.assertEqual(item["date_statut"], "date_partielle")
+        self.assertEqual(item["verification_bibliographique"]["statut"], "verifiee")
+        self.assertEqual(
+            item["verification_bibliographique"]["source_url"],
+            "https://www.revue-isg.com/index.php/home/article/download/1929/1509",
+        )
+
+
 if __name__ == "__main__":
     unittest.main()

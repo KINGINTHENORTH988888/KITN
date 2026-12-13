@@ -386,5 +386,25 @@ class Lot4DataQualityRegressionTests(unittest.TestCase):
         self.assertEqual(unresolved.get("resume_qualite_statut"), "placeholder_rejete")
 
 
+    def test_six_missing_dois_are_added_only_with_human_source_provenance(self):
+        root = Path(__file__).resolve().parents[1]
+        payload = json.loads((root / "data" / "index" / "search-index.json").read_text(encoding="utf-8"))
+        items = {item["id"]: item for item in payload["items"]}
+        expected = {
+            "kitn_fc27c13d91af4b2e": "10.5281/zenodo.18195516",
+            "kitn_6d50ddaa418fdacd": "10.48379/IMIST.PRSM/mjqr-v8i3.72235",
+            "kitn_f79f5bb2574691e0": "10.51185/journals/rhca.2026.1001",
+            "kitn_95fc011cfd77faee": "10.5281/9wt8qz74",
+            "kitn_77d8e499c2b8bf6f": "10.48395/IMIST.PRSM/rek-N32.70147",
+            "kitn_6b4e3eb9fededf9c": "10.5281/zenodo.18729712",
+        }
+        for item_id, doi in expected.items():
+            item = items[item_id]
+            self.assertEqual(item["doi"], doi)
+            self.assertEqual(item["doi_statut"], "valide")
+            self.assertEqual(item["doi_verification_humaine"]["statut"], "verifiee")
+            self.assertTrue(item["doi_verification_humaine"]["source_url"].startswith("https://"))
+
+
 if __name__ == "__main__":
     unittest.main()

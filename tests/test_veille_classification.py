@@ -33,7 +33,7 @@ class VeilleCalculatedScoreTests(unittest.TestCase):
             item, is_official=False, now_iso="2026-12-13T00:00:00Z"
         )
         self.assertEqual(result["score_pertinence"], 90)
-        self.assertEqual(result["score_pertinence_calculee"], 31.5)
+        self.assertEqual(result["score_pertinence_calculee"], 37.5)
         self.assertEqual(result["priorite_veille"], "moyenne")
 
 

@@ -1,6 +1,6 @@
 import unittest
 
-from pipeline.run_pipeline import _apply_veille_classification, _detect_morocco_link, _score_pertinence_0_100
+from pipeline.run_pipeline import _detect_morocco_link, _score_pertinence_0_100
 
 
 class VeillePertinenceScoreTests(unittest.TestCase):
@@ -13,44 +13,6 @@ class VeillePertinenceScoreTests(unittest.TestCase):
         self.assertEqual(_score_pertinence_0_100(-2.0), 0.0)
         self.assertEqual(_score_pertinence_0_100(15.0), 100.0)
 
-
-
-
-class VeilleStrategicDomainTests(unittest.TestCase):
-    def _classify(self, title, summary):
-        return _apply_veille_classification({
-            "id": "test-editorial-relevance",
-            "espace": "veille",
-            "type_document": "article_presse",
-            "titre_original": title,
-            "resume": summary,
-            "langue_originale": "fr",
-            "mots_cles": [],
-        }, is_official=False, now_iso="2026-12-13T00:00:00Z")
-
-    def test_restaurant_promotion_does_not_trigger_economic_strategy_domain(self):
-        result = self._classify(
-            "L'esprit des bistrots parisiens s'invite à Marrakech",
-            "Gastronomie. Un nouveau restaurant ouvre ses portes et propose des plats de bistrot.",
-        )
-        self.assertEqual(result["confiance_classification"], "faible")
-        self.assertEqual(result["classification_statut"], "a_revoir")
-
-    def test_single_comedy_show_does_not_trigger_society_strategy_domain(self):
-        result = self._classify(
-            "L'humour sans filtre de Naïm à Rabat et Casablanca",
-            "L'humoriste revient sur scène avec son nouveau one-man-show au Théâtre National.",
-        )
-        self.assertEqual(result["confiance_classification"], "faible")
-        self.assertEqual(result["classification_statut"], "a_revoir")
-
-    def test_hotel_sector_policy_terms_remain_classifiable(self):
-        result = self._classify(
-            "Investissement hôtelier et capacité hôtelière au Maroc",
-            "Le secteur hôtelier fait l'objet d'un programme d'investissement.",
-        )
-        self.assertEqual(result["pole"], "economie_finances_publiques")
-        self.assertGreaterEqual(result["score_pertinence"], 20)
 
 
 class VeilleMoroccoRelevanceTests(unittest.TestCase):

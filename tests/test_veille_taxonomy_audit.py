@@ -98,6 +98,9 @@ class VeilleTaxonomyAuditTests(unittest.TestCase):
         self.assertEqual(row["score_after"], 0)
         self.assertEqual(row["priority_after"], "faible")
         self.assertTrue(row["no_classifier_keyword_match"])
+        self.assertEqual(row["legacy_score_gap"], 95)
+        self.assertIn("legacy_score_exceeds_recomputed", row["attention_reasons"])
+        self.assertFalse(row["score_priority_mismatch"])
 
     def test_audit_ignores_non_veille_and_keeps_source_configuration_read_only(self):
         index = {"items": [{"id": "x", "espace": "science"}]}

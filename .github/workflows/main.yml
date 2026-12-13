@@ -1,9 +1,6 @@
 name: KITN Veille Automatisée
 
 on:
-  schedule:
-    - cron: "30 3 * * *"
-    - cron: "30 15 * * *"
   workflow_dispatch:
   pull_request:
     branches:
@@ -185,7 +182,8 @@ jobs:
   collect-and-update:
     timeout-minutes: 20
     # Generated snapshots may only be collected/committed on main. Review branches stay read-only.
-    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+    # Collection remains manual-only; PR and push validations are read-only.
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write

@@ -330,6 +330,26 @@ class Lot4DataQualityRegressionTests(unittest.TestCase):
             self.assertEqual(item["date_verification_humaine"]["statut"], "verifiee")
             self.assertEqual(item["date_verification_humaine"]["source_url"], source_url)
 
+    def test_permanent_institutional_pages_are_not_classified_as_veille(self):
+        item = {
+            "id": "permanent-page",
+            "type_document": "page_institutionnelle",
+            "nature_contenu": "page_permanente",
+            "espace": "veille",
+            "titre_original": "Composition du gouvernement",
+        }
+        result = _apply_veille_classification(item, is_official=True, now_iso="2026-12-13T00:00:00Z")
+        self.assertEqual(result["espace"], "bibliotheque")
+        self.assertEqual(result["espace_classement_motif"], "page_institutionnelle_permanente")
+        self.assertEqual(result["id"], "permanent-page")
+
+    def test_existing_permanent_pages_keep_their_records_in_library(self):
+        root = Path(__file__).resolve().parents[1]
+        payload = json.loads((root / "data" / "index" / "search-index.json").read_text(encoding="utf-8"))
+        pages = [item for item in payload["items"] if item.get("espace_classement_motif") == "page_institutionnelle_permanente"]
+        self.assertEqual(len(pages), 9)
+        self.assertTrue(all(item["espace"] == "bibliotheque" for item in pages))
+
 
 if __name__ == "__main__":
     unittest.main()

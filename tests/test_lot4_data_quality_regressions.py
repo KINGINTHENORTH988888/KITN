@@ -273,6 +273,7 @@ class Lot4DataQualityRegressionTests(unittest.TestCase):
         for item_id, (online_date, imported_date) in expected.items():
             item = items[item_id]
             self.assertEqual(item["date_publication"], online_date)
+            self.assertEqual(item["date"], online_date)
             self.assertEqual(item["date_source_initiale"], imported_date)
             self.assertEqual(item["date_statut"], "date_confirmee")
             self.assertFalse(item["date_anomalie"])

@@ -148,6 +148,7 @@ def main() -> int:
         default=Path("/tmp/kitn-veille-taxonomy-audit.json"),
         help="Output report path; defaults outside the repository.",
     )
+    parser.add_argument("--details", action="store_true", help="Print the review queue (public index metadata only).")
     args = parser.parse_args()
     index = json.loads(INDEX_PATH.read_text(encoding="utf-8"))
     sources = json.loads(SOURCES_PATH.read_text(encoding="utf-8"))
@@ -159,7 +160,16 @@ def main() -> int:
         json.dumps(report, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
-    print(json.dumps({key: value for key, value in report.items() if key != "records"}, ensure_ascii=False, indent=2))
+    summary = {key: value for key, value in report.items() if key != "records"}
+    reason_counts = Counter(
+        reason for row in report["records"]
+        for reason in row.get("attention_reasons", [])
+    )
+    summary["attention_reason_counts"] = dict(sorted(reason_counts.items()))
+    print(json.dumps(summary, ensure_ascii=False, indent=2))
+    if args.details:
+        print("TAXONOMY_REVIEW_QUEUE:")
+        print(json.dumps(report["records"], ensure_ascii=False, indent=2))
     print(f"TAXONOMY_AUDIT_REPORT: {args.output}")
     return 0
 

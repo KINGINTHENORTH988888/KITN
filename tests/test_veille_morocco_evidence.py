@@ -10,6 +10,11 @@ ROOT = Path(__file__).resolve().parents[1]
 INDEX_PATH = ROOT / "data" / "index" / "search-index.json"
 PUBLIC_INDEX_PATH = ROOT / "public" / "data" / "index" / "search-index.json"
 
+EDITORIAL_INDIRECT_IDS = {
+    "kitn_d014b7f67a6379ea",
+    "kitn_16f530cdb2f1c6e3",
+}
+
 VERIFIED_DIRECT_IDS = {
     "kitn_759ab0d00a07af85",
     "kitn_9878c72fb30815c8",
@@ -53,6 +58,26 @@ class TestVeilleMoroccoEvidenceOverrides(unittest.TestCase):
                     item, is_official=False, now_iso="2026-12-13T00:00:00Z"
                 )
                 self.assertEqual(result.get("lien_maroc"), "direct")
+
+    def test_editorially_justified_indirect_records_keep_explicit_provenance(self):
+        for item_id in EDITORIAL_INDIRECT_IDS:
+            with self.subTest(item_id=item_id):
+                item = self.items[item_id]
+                evidence = item.get("lien_maroc_verification") or {}
+                self.assertEqual(item.get("lien_maroc"), "indirect_comparatif")
+                self.assertEqual(item.get("lien_maroc_override"), "indirect_comparatif")
+                self.assertEqual(evidence.get("statut"), "justifiee_editorialement")
+                self.assertEqual(evidence.get("source_url"), item.get("url_publication"))
+                self.assertIn("Pertinence indirecte", evidence.get("motif", ""))
+
+    def test_production_classifier_respects_indirect_editorial_overrides(self):
+        for item_id in EDITORIAL_INDIRECT_IDS:
+            with self.subTest(item_id=item_id):
+                item = copy.deepcopy(self.items[item_id])
+                result = _apply_veille_classification(
+                    item, is_official=False, now_iso="2026-12-13T00:00:00Z"
+                )
+                self.assertEqual(result.get("lien_maroc"), "indirect_comparatif")
 
     def test_public_search_index_mirror_matches_canonical_index(self):
         canonical_text = INDEX_PATH.read_text(encoding="utf-8")

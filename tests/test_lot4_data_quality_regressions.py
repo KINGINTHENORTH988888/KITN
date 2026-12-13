@@ -22,6 +22,18 @@ class Lot4DataQualityRegressionTests(unittest.TestCase):
                 self.assertNotEqual(venue.replace("—", "-").replace("–", "-"), source_name.replace("—", "-").replace("–", "-"))
 
 
+    def test_hal_book_reviews_keep_original_host_separate_from_repository_archive(self):
+        root = Path(__file__).resolve().parents[1]
+        payload = json.loads((root / "data" / "index" / "search-index.json").read_text(encoding="utf-8"))
+        by_id = {item["id"]: item for item in payload["items"]}
+        expected = {"kitn_b36c48fb0a9b351c", "kitn_64e18d7a65e03c24", "kitn_d892d1fff882faba"}
+        for item_id in expected:
+            item = by_id[item_id]
+            self.assertEqual(item["revue_ou_institution"], "Académie des sciences doutre-mer (CaRASOM)")
+            self.assertTrue(item["url_publication"].startswith("https://hal.science/"))
+            self.assertTrue(item["url_source_originale"].startswith("https://www.academieoutremer.fr/"))
+            self.assertEqual(item["verification_bibliographique"]["statut"], "identite_confirmee_date_non_confirmee")
+
     def test_verified_online_publication_dates_override_future_issue_dates(self):
         root = Path(__file__).resolve().parents[1]
         payload = json.loads((root / "data" / "index" / "search-index.json").read_text(encoding="utf-8"))

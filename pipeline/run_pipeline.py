@@ -651,7 +651,7 @@ def _clear_generic_summary_placeholders(item: dict) -> bool:
     """Remove known collector boilerplate while preserving the notice and its provenance."""
     prefixes = (
         "notice documentaire référencée par ",
-        "publication ou donnée statistique du haut-commissariat au plan (hcp) :",
+        "publication ou donnée statistique du haut-commissariat au plan (hcp):",
     )
     changed = False
     for field in ("resume", "resume_fr", "resume_court", "resume_detaille"):

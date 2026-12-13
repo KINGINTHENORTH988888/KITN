@@ -10,6 +10,62 @@ from pipeline.run_pipeline import _apply_veille_classification, _clear_generic_s
 
 
 class Lot4DataQualityRegressionTests(unittest.TestCase):
+    def test_existing_derived_morocco_link_is_recomputed_from_evidence(self):
+        direct_item = {
+            "id": "kitn_test_recompute_direct",
+            "titre_original": "Forum économique à Rabat",
+            "resume": "Une rencontre institutionnelle réunit plusieurs acteurs.",
+            "resume_fr": "Un forum économique se tient à Rabat.",
+            "resume_traduction_statut": "original_fr",
+            "langue_originale": "fr",
+            "espace": "veille",
+            "type_document": "article_presse",
+            "pole": "institutions_gouvernance",
+            "lien_maroc": "indirect_comparatif",
+            "score_pertinence": 4,
+        }
+        result = _apply_veille_classification(
+            direct_item, is_official=False, now_iso="2026-12-13T00:00:00Z"
+        )
+        self.assertEqual(result["lien_maroc"], "direct")
+
+        unrelated_item = {
+            "id": "kitn_test_recompute_none",
+            "titre_original": "Un débat international sur les institutions",
+            "resume": "Une analyse générale sans référence territoriale identifiable.",
+            "resume_fr": "Une analyse générale sans référence territoriale identifiable.",
+            "resume_traduction_statut": "original_fr",
+            "langue_originale": "fr",
+            "espace": "veille",
+            "type_document": "article_presse",
+            "pole": "institutions_gouvernance",
+            "lien_maroc": "direct",
+            "score_pertinence": 4,
+        }
+        result = _apply_veille_classification(
+            unrelated_item, is_official=False, now_iso="2026-12-13T00:00:00Z"
+        )
+        self.assertEqual(result["lien_maroc"], "indirect_comparatif")
+
+    def test_explicit_editorial_morocco_link_override_is_respected(self):
+        item = {
+            "id": "kitn_test_manual_morocco_override",
+            "titre_original": "Analyse sans référence au Maroc",
+            "resume": "Un contenu général.",
+            "resume_fr": "Un contenu général.",
+            "resume_traduction_statut": "original_fr",
+            "langue_originale": "fr",
+            "espace": "veille",
+            "type_document": "article_presse",
+            "pole": "institutions_gouvernance",
+            "lien_maroc": "aucun",
+            "lien_maroc_override": "direct",
+        }
+        result = _apply_veille_classification(
+            item, is_official=False, now_iso="2026-12-13T00:00:00Z"
+        )
+        self.assertEqual(result["lien_maroc"], "direct")
+
     def test_morocco_link_detection_uses_exact_markers_and_major_cities(self):
         self.assertEqual(_detect_morocco_link("madame la ministre annonce une réforme", False), "aucun")
         self.assertEqual(_detect_morocco_link("un salon professionnel ouvre à Marrakech", False), "direct")

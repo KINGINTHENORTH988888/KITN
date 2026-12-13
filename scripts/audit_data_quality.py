@@ -80,6 +80,13 @@ def _duplicate_groups(items: list[dict], key_fn) -> list[dict]:
     ]
 
 
+def _date_missing(item: dict) -> bool:
+    return (
+        not _text(item.get("date_publication") or item.get("date"))
+        and _text(item.get("date_statut")) != "non_applicable"
+    )
+
+
 def _summary_flags(item: dict) -> dict:
     summary = _text(item.get("resume_fr"))
     title = _normalise(item.get("titre_original"))
@@ -113,7 +120,8 @@ def audit_items(items: list[dict], generated_at: str | None = None) -> dict:
         summary_flags = [_summary_flags(item) for item in subset]
         by_space[space] = {
             "total": len(subset),
-            "date_missing": sum(not _text(item.get("date_publication") or item.get("date")) for item in subset),
+            "date_missing": sum(_date_missing(item) for item in subset),
+            "date_non_applicable": sum(_text(item.get("date_statut")) == "non_applicable" for item in subset),
             "date_anomaly_flagged": sum(item.get("date_anomalie") is True for item in subset),
             "resume_fr_empty": sum(flag["empty"] for flag in summary_flags),
             "resume_fr_generic_placeholder": sum(flag["generic_placeholder"] for flag in summary_flags),
@@ -166,7 +174,7 @@ def audit_items(items: list[dict], generated_at: str | None = None) -> dict:
         row = source_stats.setdefault(source, {"total": 0, "date_missing": 0, "resume_fr_empty": 0, "resume_fr_generic_placeholder": 0})
         flags = _summary_flags(item)
         row["total"] += 1
-        row["date_missing"] += int(not _text(item.get("date_publication") or item.get("date")))
+        row["date_missing"] += int(_date_missing(item))
         row["resume_fr_empty"] += int(flags["empty"])
         row["resume_fr_generic_placeholder"] += int(flags["generic_placeholder"])
         row["resume_original_available"] = row.get("resume_original_available", 0) + int(flags["original_available"])
@@ -180,7 +188,8 @@ def audit_items(items: list[dict], generated_at: str | None = None) -> dict:
         "totals": {
             "items": len(records),
             "duplicate_ids": len(records) - len({_text(item.get("id")) for item in records if _text(item.get("id"))}),
-            "date_missing": sum(not _text(item.get("date_publication") or item.get("date")) for item in records),
+            "date_missing": sum(_date_missing(item) for item in records),
+            "date_non_applicable": sum(_text(item.get("date_statut")) == "non_applicable" for item in records),
             "date_anomaly_flagged": sum(item.get("date_anomalie") is True for item in records),
             "resume_fr_empty": sum(not _text(item.get("resume_fr")) for item in records),
             "resume_fr_generic_placeholder": sum(_summary_flags(item)["generic_placeholder"] for item in records),

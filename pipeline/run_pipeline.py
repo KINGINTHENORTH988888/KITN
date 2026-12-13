@@ -844,9 +844,7 @@ def _apply_veille_classification(item: dict, is_official: bool, now_iso: str) ->
     # classification when its primary domain remains unchanged. Official
     # Moroccan institutional sources also carry provenance evidence even when
     # their short title/summary contains too few thematic keywords.
-    if lien_maroc == "aucun":
-        confiance = "faible"
-    elif (
+    if (
         previous_status == "classement_etaye"
         and previous_pole == primary_pole
         and previous_confidence in confidence_rank

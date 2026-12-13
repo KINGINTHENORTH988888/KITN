@@ -14,7 +14,7 @@ import unicodedata
 from collections import Counter, defaultdict
 from difflib import SequenceMatcher
 from pathlib import Path
-from urllib.parse import urlsplit, urlunsplit
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_INDEX = ROOT / "data" / "index" / "search-index.json"
@@ -48,6 +48,7 @@ def _normalise(value: object) -> str:
 
 
 def _normalise_url(value: object) -> str:
+    """Normalise URL noise without erasing content-selecting query parameters."""
     raw = _text(value)
     if not raw:
         return ""
@@ -55,7 +56,16 @@ def _normalise_url(value: object) -> str:
         parts = urlsplit(raw)
         if not parts.scheme or not parts.netloc:
             return raw.rstrip("/").casefold()
-        return urlunsplit((parts.scheme.casefold(), parts.netloc.casefold(), parts.path.rstrip("/"), parts.query, ""))
+
+        tracking_keys = {"fbclid", "gclid", "dclid", "mc_cid", "mc_eid"}
+        query_pairs = [
+            (key, val)
+            for key, val in parse_qsl(parts.query, keep_blank_values=True)
+            if key.casefold() not in tracking_keys and not key.casefold().startswith("utm_")
+        ]
+        query = urlencode(sorted(query_pairs))
+        path = parts.path.rstrip("/") or "/"
+        return urlunsplit((parts.scheme.casefold(), parts.netloc.casefold(), path, query, ""))
     except ValueError:
         return raw.rstrip("/").casefold()
 

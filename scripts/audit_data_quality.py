@@ -102,10 +102,10 @@ def _summary_flags(item: dict) -> dict:
         "title_only": bool(summary_norm and title and summary_norm == title),
         "same_as_original_non_french": bool(
             summary_norm and original_norm and summary_norm == original_norm
-            and not original_lang.startswith("fr")
+            and original_lang and not original_lang.startswith("fr")
         ),
         "original_available": original_available,
-        "original_non_french_available": bool(original_available and not original_lang.startswith("fr")),
+        "original_non_french_available": bool(original_available and original_lang and not original_lang.startswith("fr")),
         "french_missing_with_original": bool(not summary and original_available),
     }
 
@@ -152,6 +152,21 @@ def audit_items(items: list[dict], generated_at: str | None = None) -> dict:
     science_non_publications = [
         item for item in science if _text(item.get("type_document")) != "publication_scientifique"
     ]
+    id_groups = _duplicate_groups(records, lambda item: _text(item.get("id")))
+    missing_id_items = [item for item in records if not _text(item.get("id"))]
+    missing_date_items = [item for item in records if _date_missing(item)]
+    date_anomaly_items = [item for item in records if item.get("date_anomalie") is True]
+    science_doi_missing_items = [item for item in science_publications if not _text(item.get("doi"))]
+    summary_quality_items = []
+    for item in records:
+        flags = _summary_flags(item)
+        if flags["empty"] or flags["generic_placeholder"] or flags["title_only"] or flags["same_as_original_non_french"]:
+            summary_quality_items.append({
+                "id": _text(item.get("id")),
+                "espace": _text(item.get("espace")),
+                "source_id": _text(item.get("source_id")),
+                "flags": flags,
+            })
 
     similar_titles = []
     for i, left in enumerate(veille):
@@ -197,7 +212,8 @@ def audit_items(items: list[dict], generated_at: str | None = None) -> dict:
         "read_only": True,
         "totals": {
             "items": len(records),
-            "duplicate_ids": len(records) - len({_text(item.get("id")) for item in records if _text(item.get("id"))}),
+            "duplicate_ids": sum(group["count"] - 1 for group in id_groups),
+            "missing_ids": len(missing_id_items),
             "date_missing": sum(_date_missing(item) for item in records),
             "date_non_applicable": sum(_text(item.get("date_statut")) == "non_applicable" for item in records),
             "date_anomaly_flagged": sum(item.get("date_anomalie") is True for item in records),
@@ -206,7 +222,8 @@ def audit_items(items: list[dict], generated_at: str | None = None) -> dict:
             "resume_original_empty": sum(not _text(item.get("resume")) for item in records),
             "resume_original_available": sum(bool(_text(item.get("resume"))) for item in records),
             "resume_original_non_french_available": sum(
-                bool(_text(item.get("resume"))) and not _text(item.get("langue_originale")).lower().startswith("fr")
+                bool(_text(item.get("resume"))) and bool(_text(item.get("langue_originale")))
+                and not _text(item.get("langue_originale")).lower().startswith("fr")
                 for item in records
             ),
             "resume_fr_missing_with_original": sum(
@@ -224,6 +241,22 @@ def audit_items(items: list[dict], generated_at: str | None = None) -> dict:
             "lien_maroc_invalid": len(link_invalid),
         },
         "by_space": by_space,
+        "review_queues": {
+            "missing_ids": [_text(item.get("id")) for item in missing_id_items],
+            "missing_dates": [
+                {"id": _text(item.get("id")), "source_id": _text(item.get("source_id")), "title": _text(item.get("titre_original"))}
+                for item in missing_date_items
+            ],
+            "date_anomalies": [
+                {"id": _text(item.get("id")), "source_id": _text(item.get("source_id")), "title": _text(item.get("titre_original")), "date": _text(item.get("date_publication")), "status": _text(item.get("date_statut"))}
+                for item in date_anomaly_items
+            ],
+            "scientific_publications_missing_doi": [
+                {"id": _text(item.get("id")), "source_id": _text(item.get("source_id")), "title": _text(item.get("titre_original")), "date": _text(item.get("date_publication"))}
+                for item in science_doi_missing_items
+            ],
+            "summary_quality": summary_quality_items,
+        },
         "taxonomy": {
             "canonical_veille_domains": sorted(VEILLE_DOMAINS),
             "veille_pole_outliers": [
@@ -238,6 +271,7 @@ def audit_items(items: list[dict], generated_at: str | None = None) -> dict:
             ],
         },
         "duplicates": {
+            "ids": id_groups,
             "urls": _duplicate_groups(records, lambda item: _normalise_url(item.get("url_publication"))),
             "dois": _duplicate_groups(records, lambda item: _normalise_doi(item.get("doi"))),
             "exact_titles_in_veille": _duplicate_groups(veille, lambda item: _normalise(item.get("titre_original"))),

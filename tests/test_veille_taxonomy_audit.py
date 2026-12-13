@@ -48,6 +48,29 @@ class VeilleTaxonomyAuditTests(unittest.TestCase):
         self.assertEqual(report["records"][0]["pole_after"], "relations_internationales_diplomatie")
         self.assertIn("pole", report["records"][0]["changed_fields"])
 
+    def test_legacy_keywords_do_not_hide_missing_current_classifier_matches(self):
+        index = {
+            "items": [{
+                "id": "veille-legacy-tags",
+                "espace": "veille",
+                "type_document": "article_presse",
+                "titre_original": "Une exposition artistique locale",
+                "resume": "Une exposition artistique locale présente plusieurs œuvres contemporaines.",
+                "langue_originale": "fr",
+                "source_id": "press",
+                "pole": "institutions_gouvernance",
+                "mots_cles": ["ancien-tag-editorial"],
+            }]
+        }
+        report = audit_veille_taxonomy(
+            index, [{"id": "press", "official": False}],
+            now_iso="2026-12-13T00:00:00Z",
+        )
+        row = next(row for row in report["records"] if row["id"] == "veille-legacy-tags")
+        self.assertEqual(row["classifier_keywords"], [])
+        self.assertTrue(row["no_classifier_keyword_match"])
+        self.assertEqual(report["records_without_classifier_keyword_match"], 1)
+
     def test_audit_ignores_non_veille_and_keeps_source_configuration_read_only(self):
         index = {"items": [{"id": "x", "espace": "science"}]}
         sources = [{"id": "source", "official": True}]

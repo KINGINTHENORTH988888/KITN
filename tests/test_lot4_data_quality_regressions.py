@@ -11,7 +11,7 @@ from pipeline.run_pipeline import _apply_veille_classification, _clear_generic_s
 
 class Lot4DataQualityRegressionTests(unittest.TestCase):
     def test_bare_arabic_moroccan_demonyms_are_relevance_signals(self):
-        result = evaluate_morocco_relevance("انتكاسة مغربية في الملف", "")
+        result = evaluate_morocco_relevance("انتكاسة مغربية في الملف", "", source={"id": "alalam_ar"})
         self.assertTrue(result["is_relevant"])
         self.assertIn("مغربية", result["signals"])
 

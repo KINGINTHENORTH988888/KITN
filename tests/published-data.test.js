@@ -185,6 +185,15 @@ test("Belkadi HAL record uses the publisher title, publication year and DOI", ()
   assert.equal(item.nature_document, "article_revue");
 });
 
+test("IRES solar and wind report uses its verified 2020 publication year", () => {
+  const item = (searchIndex.items || []).find((entry) => entry.id === "kitn_909786c8a6373ced");
+  assert.ok(item, "IRES report should remain in the documentary index");
+  assert.equal(item.date_publication, "2020");
+  assert.equal(item.date, "2020");
+  assert.equal(item.date_statut, "date_confirmee");
+  assert.equal(item.verification_bibliographique?.statut, "verifiee");
+});
+
 test("French summaries have explicit language and translation-review status", () => {
   const items = searchIndex.items || [];
   const allowedStatuses = new Set(["verifiee", "a_verifier", "absente", "original_fr"]);

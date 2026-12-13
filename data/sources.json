@@ -395,7 +395,7 @@
     "domain": "api.archives-ouvertes.fr",
     "target_space": "science",
     "type": "hal_api",
-    "url": "https://api.archives-ouvertes.fr/search/?q=((title_t%3Amorocco%20OR%20title_t%3Amaroc)%20AND%20(title_t%3Agouvernance%20OR%20title_t%3A%C3%A9conomie%20OR%20title_t%3Apolitique%20OR%20title_t%3Aadministration%20OR%20title_t%3As%C3%A9curit%C3%A9%20OR%20title_t%3Aterritoire%20OR%20title_t%3Aemploi%20OR%20title_t%3Afinance))&wt=json&rows=20&fl=docid,title_s,authFullName_s,producedDateY_i,abstract_s,uri_s",
+    "url": "https://api.archives-ouvertes.fr/search/?q=((title_t%3Amorocco%20OR%20title_t%3Amaroc)%20AND%20(title_t%3Agouvernance%20OR%20title_t%3A%C3%A9conomie%20OR%20title_t%3Apolitique%20OR%20title_t%3Aadministration%20OR%20title_t%3As%C3%A9curit%C3%A9%20OR%20title_t%3Aterritoire%20OR%20title_t%3Aemploi%20OR%20title_t%3Afinance))&wt=json&rows=20&fl=docid,title_s,authFullName_s,producedDateY_i,producedDate_tdate,publicationDate_s,submittedDate_tdate,releasedDate_tdate,docType_s,journalTitle_s,abstract_s,uri_s",
     "enabled": true,
     "lang_hint": "fr",
     "default_doc_type": "publication_scientifique",

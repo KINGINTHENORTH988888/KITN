@@ -732,4 +732,3 @@ if __name__ == "__main__":
         self.assertNotEqual(water_opening["url_publication"], minister_meetings["url_publication"])
         self.assertIsNone(water_opening.get("doublon_de"))
         self.assertIsNone(minister_meetings.get("doublon_de"))
-\n

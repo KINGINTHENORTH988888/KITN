@@ -747,17 +747,30 @@ def _contains_marker_phrase(text: str, phrase: str) -> bool:
     return re.search(pattern, normalized_text, flags=re.UNICODE) is not None
 
 
-def _detect_morocco_link(full_text_norm: str, is_official_morocco: bool) -> str:
-    if is_official_morocco:
-        return "direct"
-    # Match complete words/phrases: substring checks made "mad" match
-    # unrelated French words such as "Madame".
-    has_marker = any(_contains_marker_phrase(full_text_norm, marker) for marker in MOROCCO_MARKERS_FR) or any(
-        _contains_marker_phrase(full_text_norm, _normalize_arabic(marker)) for marker in MOROCCO_MARKERS_AR
+def _detect_morocco_link(title_norm: str, body_norm: str = "", is_official_morocco: bool = False) -> str:
+    """Classify Morocco relevance from editorial content, never source provenance alone.
+
+    A Morocco marker in the headline is strong evidence of a direct subject.
+    A marker found only in the body is retained as a cautious comparative/indirect
+    link until an editor or stronger title evidence establishes centrality.
+    """
+    def has_morocco_marker(text: str) -> bool:
+        return any(_contains_marker_phrase(text, marker) for marker in MOROCCO_MARKERS_FR) or any(
+            _contains_marker_phrase(text, _normalize_arabic(marker)) for marker in MOROCCO_MARKERS_AR
+        )
+
+    comparative_terms = ("comparaison", "international", "مقارنة", "دولي")
+    has_comparative_context = any(
+        _contains_marker_phrase(f"{title_norm} {body_norm}", term) for term in comparative_terms
     )
-    if has_marker:
+    title_has_marker = has_morocco_marker(title_norm)
+    body_has_marker = has_morocco_marker(body_norm)
+
+    if title_has_marker and has_comparative_context:
+        return "indirect_comparatif"
+    if title_has_marker:
         return "direct"
-    if any(_contains_marker_phrase(full_text_norm, k) for k in ("comparaison", "international", "مقارنة", "دولي")):
+    if body_has_marker:
         return "indirect_comparatif"
     return "aucun"
 
@@ -837,7 +850,7 @@ def _apply_veille_classification(item: dict, is_official: bool, now_iso: str) ->
     # permanent override and prevented improved evidence/markers from taking effect.
     # Only an explicit editorial override is authoritative.
     raw_override = str(item.get("lien_maroc_override") or "").strip()
-    lien_maroc = LIEN_MAROC_MAP.get(raw_override) or _detect_morocco_link(combined_norm, is_official)
+    lien_maroc = LIEN_MAROC_MAP.get(raw_override) or _detect_morocco_link(norm_title, norm_body, is_official)
 
     base_score = float(item.get("score_pertinence") or 0)
     computed_score = sum(domain_scores.values()) + (
@@ -1925,7 +1938,7 @@ def run() -> dict:
         if not proc:
             continue
         proc["origine"] = "manuel"
-        proc = _apply_veille_classification(proc, is_official=True, now_iso=now_iso)
+        proc = _apply_veille_classification(proc, is_official=False, now_iso=now_iso)
         iid = proc["id"]
         td = _title_date_key(proc)
         url_key = _url_key(proc)

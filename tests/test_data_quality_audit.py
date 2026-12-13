@@ -22,7 +22,7 @@ class AuditDataQualityTests(unittest.TestCase):
             "espace": "science",
             "titre_original": "L'indice des prix du mois",
             "langue_originale": "fr",
-            "resume": "Publication ou donnée statistique du Haut-Commissariat au Plan (HCP) : L'indice des prix du mois.",
+            "resume": "Publication ou donnée statistique du Haut-Commissariat au Plan (HCP): L'indice des prix du mois.",
             "resume_fr": "Publication ou donnée statistique du Haut-Commissariat au Plan (HCP) : L'indice des prix du mois.",
         }]
         report = audit_items(items)

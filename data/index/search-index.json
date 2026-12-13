@@ -18871,7 +18871,14 @@
         "source_url": "https://www.cairn.info/load_pdf.php?ID_ARTICLE=AFCO_223_0309&download=1",
         "motif": "Le PDF officiel Cairn.info situe l’article dans Afrique contemporaine 2007/3-4, n° 223-224, p. 309–324. La date 2011 de cette notice HAL correspond au dépôt/à la version HAL, non à l’année de publication de l’article. La mise en ligne Cairn est datée du 03/06/2008. Le DOI 10.3917/afco.223.0309 est déjà attribué à une autre notice HAL du même article (kitn_d9a1a9d576597fc8) ; il n’est donc pas dupliqué sur cette notice."
       },
-      "date_source_initiale": "2011"
+      "date_source_initiale": "2011",
+      "nature_document": "article_revue",
+      "verification_bibliographique": {
+        "statut": "verifiee",
+        "date_verification": "2026-12-13",
+        "source_url": "https://www.cairn.info/load_pdf.php?ID_ARTICLE=AFCO_223_0309&download=1",
+        "motif": "Le PDF éditeur Cairn situe explicitement l'article dans Afrique contemporaine 2007/3-4, n° 223-224, pages 309–324. Le DOI 10.3917/afco.223.0309 reste attribué uniquement à la notice jumelle qui le possédait déjà ; cette notice conserve donc doi=null afin d'éviter un doublon d'identifiant."
+      }
     },
     {
       "id": "kitn_fcd9514b7bf1be5f",

@@ -13862,19 +13862,20 @@
       "lien_maroc": "direct",
       "score_pertinence": 75,
       "url_publication": "https://hal.science/hal-05720155v1",
-      "doi": null,
+      "doi": "10.5281/zenodo.8386597",
       "pdf_direct": null,
       "texte_integral_disponible": false,
       "resume": "This article focuses on analyzing the main elements shaping entrepreneurial governance within Moroccan public universities, with particular emphasis on the Moroccan context. From this perspective, we will identify the factors influencing this form of governance, which aims to generate additional sources of revenue for Moroccan universities, complementing government funding. To achieve these objectives, the research adopted a qualitative methodology, based on semi-structured interviews with managers and stakeholders of Moroccan higher education institutions. The sample size was determined according to the principle of theoretical saturation. Indeed, the findings of this study highlight several key elements that play a central role in the implementation of entrepreneurial governance within Moroccan universities. These factors include the creation of time-based training courses, research projects, the commercial exploitation of infrastructure on university campuses, and the provision of consulting services to socio-economic players. These results contribute to a better understanding of this dynamic, which is essential to the performance and financial stability of these higher education establishments.",
       "analyse_strategique": "",
       "origine": "automatique",
-      "doi_statut": "absent",
+      "doi_statut": "valide",
       "resume_fr": "Cette étude identifie les facteurs qui structurent la gouvernance entrepreneuriale des universités publiques marocaines, entendue comme la recherche de ressources complémentaires au financement de l'État. La démarche est qualitative et repose sur des entretiens semi-directifs avec des responsables et parties prenantes d'établissements d'enseignement supérieur, jusqu'à saturation théorique de l'échantillon. Les résultats mettent en avant plusieurs leviers: formations continues, projets de recherche, valorisation commerciale des infrastructures universitaires et prestations de conseil aux acteurs socio-économiques. L'article présente ces activités comme des facteurs pouvant soutenir la performance et la stabilité financière des établissements.",
       "date": "2023",
       "date_anomalie_motif": null,
       "resume_court": "Cette étude identifie les facteurs qui structurent la gouvernance entrepreneuriale des universités publiques marocaines, entendue comme la recherche de ressources complémentaires au financement de l'État. La démarche est qualitative et repose sur des entretiens semi-directifs avec des responsables et parties prenantes d'établissements d'enseignement supérieur, jusqu'à saturation théorique de l'échantillon. Les résultats mettent en avant plusieurs leviers: formations continues, projets de recherche, valorisation commerciale des infrastructures universitaires et prestations de conseil aux acteurs socio-économiques. L'article présente ces activités comme des facteurs pouvant soutenir la performance et la stabilité financière des établissements.",
       "statut_workflow": "verifiee",
-      "resume_traduction_statut": "a_verifier"
+      "resume_traduction_statut": "a_verifier",
+      "date_verification_humaine": "2026-12-13"
     },
     {
       "id": "kitn_b3efe7b762cfc477",

@@ -18715,19 +18715,26 @@
       "lien_maroc": "direct",
       "score_pertinence": 65,
       "url_publication": "https://shs.hal.science/halshs-00557066v1",
-      "doi": null,
+      "doi": "10.3917/afco.223.0309",
       "pdf_direct": null,
       "texte_integral_disponible": false,
       "resume": "L'objet de cet article est de mettre en évidence le rôle crucial dans les réformes des facteurs d'économie politique très souvent négligés dans les pays en développement mais qui, ces dernières années, ont constitué un obstacle très important aux réformes de transition fiscale. Les auteurs ont considéré le cas du Maroc. Dans ce pays, les autorités utilisent de nombreux instruments pour agir sur des facteurs d'économie politique et créer un climat favorable à un programme ambitieux de réforme fiscale. Des constats de cette analyse peuvent certainement être tirées des leçons utiles pour les nombreux pays en développement s'engageant dans des réformes similaires.",
       "analyse_strategique": "",
       "origine": "automatique",
-      "doi_statut": "absent",
+      "doi_statut": "valide",
       "resume_fr": "L'objet de cet article est de mettre en évidence le rôle crucial dans les réformes des facteurs d'économie politique très souvent négligés dans les pays en développement mais qui, ces dernières années, ont constitué un obstacle très important aux réformes de transition fiscale. Les auteurs ont considéré le cas du Maroc. Dans ce pays, les autorités utilisent de nombreux instruments pour agir sur des facteurs d'économie politique et créer un climat favorable à un programme ambitieux de réforme fiscale. Des constats de cette analyse peuvent certainement être tirées des leçons utiles pour les nombreux pays en développement s'engageant dans des réformes similaires.",
       "date": "2011",
       "date_anomalie_motif": null,
       "resume_court": "L'objet de cet article est de mettre en évidence le rôle crucial dans les réformes des facteurs d'économie politique très souvent négligés dans les pays en développement mais qui, ces dernières années, ont constitué un obstacle très important aux réformes de transition fiscale. Les auteurs ont considéré le cas du Maroc. Dans ce pays, les autorités utilisent de nombreux instruments pour agir sur des facteurs d'économie politique et créer un climat favorable à un programme ambitieux de réforme fiscale. Des constats de cette analyse peuvent certainement être tirées des leçons utiles pour les nombreux pays en développement s'engageant dans des réformes similaires.",
       "statut_workflow": "verifiee",
-      "resume_traduction_statut": "original_fr"
+      "resume_traduction_statut": "original_fr",
+      "metadata_source_enrichissement": "PDF officiel de l’éditeur (Cairn.info)",
+      "date_verification_humaine": {
+        "statut": "verifiee",
+        "date_verification": "2026-12-13",
+        "source_url": "https://www.cairn.info/load_pdf.php?ID_ARTICLE=AFCO_223_0309&download=1",
+        "motif": "Le PDF officiel de l’éditeur Cairn.info indique explicitement le DOI 10.3917/afco.223.0309 pour l’article de Jean-François Brun, Gérard Chambas et Martial Laurent, publié dans Afrique contemporaine 2007/3-4, n° 223-224, p. 309–324. Le titre, les auteurs et les pages concordent avec la notice HAL."
+      }
     },
     {
       "id": "kitn_fcd9514b7bf1be5f",

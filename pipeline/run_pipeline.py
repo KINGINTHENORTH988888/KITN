@@ -380,6 +380,17 @@ def _is_doi_enrichment_candidate(item: dict) -> bool:
     return str(item.get("type_document") or "").strip() == "publication_scientifique"
 
 
+def _needs_crossref_enrichment(item: dict) -> bool:
+    """Look up a DOI even when the publication's other metadata is already complete."""
+    return (
+        not normalize_doi(item.get("doi"))
+        or not str(item.get("resume") or "").strip()
+        or not (item.get("auteurs") or [])
+        or not str(item.get("revue_ou_institution") or "").strip()
+        or not str(item.get("date_publication") or "").strip()
+    )
+
+
 def _crossref_candidate_matches_item(item: dict, candidate: dict, lang: str = "") -> bool:
     """Require bibliographic identity, not title similarity alone, before enrichment."""
     allowed_types = {"journal-article", "book-chapter", "proceedings-article"}
@@ -1846,12 +1857,7 @@ def run() -> dict:
         doi = normalize_doi(item.get("doi"))
         if not is_scientific_publication:
             continue
-        needs_metadata = (
-            not str(item.get("resume") or "").strip()
-            or not (item.get("auteurs") or [])
-            or not str(item.get("revue_ou_institution") or "").strip()
-            or not str(item.get("date_publication") or "").strip()
-        )
+        needs_metadata = _needs_crossref_enrichment(item)
         if not needs_metadata:
             continue
 

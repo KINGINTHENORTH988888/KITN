@@ -131,6 +131,60 @@ class Lot4DataQualityRegressionTests(unittest.TestCase):
             self.assertEqual(items[item_id]["date_statut"], "non_applicable")
             self.assertEqual(items[item_id]["nature_contenu"], "page_permanente")
 
+    def test_hcp_press_releases_have_a_dedicated_veille_source(self):
+        root = Path(__file__).resolve().parents[1]
+        sources = json.loads((root / "data" / "sources.json").read_text(encoding="utf-8"))
+        legacy = next(item for item in sources if item.get("id") == "hcp_maroc")
+        press = next(item for item in sources if item.get("id") == "hcp_press_releases")
+        self.assertNotIn("Communiques-de-presse_r7.html", " ".join(legacy.get("listing_urls", [])))
+        self.assertEqual(press["target_space"], "veille")
+        self.assertEqual(press["default_doc_type"], "article_presse")
+        self.assertTrue(press["fetch_details"])
+
+    def test_hcp_press_releases_are_reclassified_and_require_human_review(self):
+        root = Path(__file__).resolve().parents[1]
+        payload = json.loads((root / "data" / "index" / "search-index.json").read_text(encoding="utf-8"))
+        items = {item["id"]: item for item in payload["items"]}
+        expected = {
+            "kitn_af6dd924d155ea7e": ("2026-11-25", "relations_internationales_diplomatie"),
+            "kitn_24aa4740f86634cf": ("2026-11-17", "institutions_gouvernance"),
+            "kitn_8980673046cb93bd": ("2026-11-23", "institutions_gouvernance"),
+        }
+        for item_id, (date_value, pole) in expected.items():
+            item = items[item_id]
+            self.assertEqual(item["espace"], "veille")
+            self.assertEqual(item["source_id"], "hcp_press_releases")
+            self.assertEqual(item["type_document"], "article_presse")
+            self.assertEqual(item["date_publication"], date_value)
+            self.assertEqual(item["pole"], pole)
+            self.assertEqual(item["statut_validation"], "a_verifier")
+            self.assertEqual(item["statut_validation_precedent"], "valide")
+        self.assertEqual(items["kitn_8980673046cb93bd"]["titre_original"], "M. Khalil Saïd prend ses fonctions de Directeur de l’École des Sciences de l’Information")
+
+    def test_hcp_reference_pages_and_bam_series_use_non_applicable_publication_dates(self):
+        root = Path(__file__).resolve().parents[1]
+        payload = json.loads((root / "data" / "index" / "search-index.json").read_text(encoding="utf-8"))
+        items = {item["id"]: item for item in payload["items"]}
+        hcp_pages = (
+            "kitn_842c01a25fb6baae", "kitn_663030db19803e95", "kitn_9ce262338e72b152",
+            "kitn_8ec11637bca10f6c", "kitn_4c2dd6f6fdfe563a", "kitn_b0ba09ef9b2d4008",
+            "kitn_a4acb8316ca27134", "kitn_06e2f38f311636c0",
+        )
+        for item_id in hcp_pages:
+            self.assertEqual(items[item_id]["type_document"], "page_institutionnelle")
+            self.assertEqual(items[item_id]["date_statut"], "non_applicable")
+        bam_series = (
+            "kitn_979fca38fe3e4ea6", "kitn_82e2bed1b3ecff97", "kitn_abae3ae2512bad57",
+            "kitn_ad439bec3674784d", "kitn_5b55c2d0af3eb5c7", "kitn_282f88b7f04df0fa",
+        )
+        for item_id in bam_series:
+            self.assertEqual(items[item_id]["nature_contenu"], "serie_statistique")
+            self.assertEqual(items[item_id]["periode_reference"], "2026-08")
+            self.assertEqual(items[item_id]["date_statut"], "non_applicable")
+        crossref = items["kitn_ce836fd2c278ec33"]
+        self.assertEqual(crossref["date_publication"], "2012")
+        self.assertEqual(crossref["date_statut"], "date_confirmee")
+
     def test_real_summary_is_never_cleared(self):
         item = {
             "resume": "Le rapport présente les résultats de l'enquête nationale.",

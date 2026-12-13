@@ -82,7 +82,7 @@ class Lot4DataQualityRegressionTests(unittest.TestCase):
     def test_plf_terms_classify_as_public_finance(self):
         item = {
             "id": "kitn_test_plf",
-            "titre_original": "Adoption du PLF 2027 en deuxième lecture par la Commission des finances et du développement économique",
+            "titre_original": "Adoption du PLF 2027 en deuxième lecture par la Commission des finances et du développement économique de la Chambre des représentants",
             "resume": "",
             "resume_fr": "",
             "langue_originale": "fr",

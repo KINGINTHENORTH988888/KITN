@@ -24,6 +24,7 @@ VERIFIED_DIRECT_IDS = {
     "kitn_cfde4b80381705b1",
     "kitn_fe0387dcecfd6c19",
     "kitn_8219aea4ca9fc7ac",
+    "veille_07fbe751f0b100",
 }
 
 

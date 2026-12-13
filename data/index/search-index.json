@@ -16024,9 +16024,10 @@
       "id": "kitn_cd3be40d6892392e",
       "titre_original": "MOROCCAN ECONOMIC DIPLOMACY IN THE LIGHT OF GAME THEORY",
       "auteurs": [
-        "Mohammed ELKHALDI"
+        "Mohammed ELKHALDI",
+        "Radouane AZENNAR"
       ],
-      "revue_ou_institution": "Zenodo (CERN European Organization for Nuclear Research)",
+      "revue_ou_institution": "IOSR Journal of Humanities and Social Science",
       "mots_cles": [
         "game theory",
         "minimax theorem",
@@ -16050,9 +16051,9 @@
       "confiance_classification": "eleve",
       "lien_maroc": "direct",
       "score_pertinence": 50,
-      "url_publication": "https://zenodo.org/record/3908777",
-      "doi": null,
-      "doi_statut": "absent",
+      "url_publication": "https://doi.org/10.9790/0837-2407066574",
+      "doi": "10.9790/0837-2407066574",
+      "doi_statut": "valide",
       "pdf_direct": "https://zenodo.org/records/3908777/files/Moroccan%20Economic%20Diplomacy%20in%20the%20Light%20Of%20Game%20Theory.pdf",
       "texte_integral_disponible": true,
       "resume": "The purpose of this paper is to develop the Minimax theorem and to demonstrate its conceptual and operational importance by analysing the strategic challenges imposed on Moroccan economic diplomacy.",
@@ -16063,7 +16064,15 @@
       "date_anomalie_motif": null,
       "resume_court": "Ce texte propose d'appliquer la théorie des jeux à l'analyse de la diplomatie économique marocaine. Il prend le théorème du minimax comme cadre conceptuel et cherche à montrer son utilité pour comprendre les choix stratégiques et les contraintes auxquels le Maroc est confronté dans ses relations économiques internationales. Le résumé disponible ne précise ni les cas étudiés, ni la méthode d'application, ni les résultats obtenus; la notice restitue donc uniquement l'objectif annoncé par l'article.",
       "statut_workflow": "verifiee",
-      "resume_traduction_statut": "a_verifier"
+      "resume_traduction_statut": "a_verifier",
+      "archive_url": "https://zenodo.org/records/3908777",
+      "doi_source_url": "https://iosrjournals.org/iosr-jhss/papers/Vol.%2024%20Issue7/Series-6/H2407066574%20.pdf",
+      "doi_verification_humaine": {
+        "statut": "verifiee",
+        "date_verification": "2026-12-13",
+        "source_url": "https://iosrjournals.org/iosr-jhss/papers/Vol.%2024%20Issue7/Series-6/H2407066574%20.pdf",
+        "motif": "Le PDF de l'éditeur IOSR confirme le titre, les deux auteurs (Mohammed Elkhaldi et Radouane Azennar), le volume 24, numéro 7, série 6, pages 65-74, juillet 2019. Le DOI 10.9790/0837-2407066574 figure sur la fiche bibliographique associée au même article. Le dépôt Zenodo est conservé séparément comme archive."
+      }
     },
     {
       "id": "kitn_eadb91f7ad6dfe0f",

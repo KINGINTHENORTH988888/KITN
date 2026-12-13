@@ -147,6 +147,28 @@ class Lot4DataQualityRegressionTests(unittest.TestCase):
         )
         self.assertEqual(_openalex_publication_date({"publication_year": 2000}), "2000")
 
+    def test_openalex_year_only_imports_remain_partial_in_the_index(self):
+        root = Path(__file__).resolve().parents[1]
+        payload = json.loads((root / "data" / "index" / "search-index.json").read_text(encoding="utf-8"))
+        migrated = [
+            item for item in payload["items"]
+            if item.get("date_precision_motif", "").startswith("OpenAlex fournit une date au 1er janvier")
+        ]
+        self.assertEqual(len(migrated), 26)
+        for item in migrated:
+            year = item["date_source_initiale"][:4]
+            self.assertEqual(item["date_publication"], year)
+            self.assertEqual(item["date"], year)
+            if int(year) > 2026:
+                self.assertEqual(item["date_statut"], "date_future_a_verifier")
+                self.assertTrue(item["date_anomalie"])
+            else:
+                self.assertEqual(item["date_statut"], "date_partielle")
+                self.assertFalse(item["date_anomalie"])
+        illiteracy = next(item for item in migrated if item["id"] == "kitn_b5f725f1650913e6")
+        self.assertEqual(illiteracy["date_publication"], "2000")
+        self.assertEqual(illiteracy["date_statut"], "date_partielle")
+
     def test_title_year_is_not_mistaken_for_publication_date(self):
         self.assertIsNone(
             _extract_date_hint(

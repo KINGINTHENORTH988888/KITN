@@ -10446,12 +10446,12 @@
       "auteurs": [
         "Souad Azizi"
       ],
-      "revue_ou_institution": "HAL Archives Ouvertes - Maroc",
+      "revue_ou_institution": "Éditions L'Harmattan",
       "mots_cles": [],
-      "date_publication": "2025",
+      "date_publication": "2022-12-15",
       "collecte_le": "2026-11-26T20:30:49Z",
       "mis_a_jour_le": "2026-11-26T20:30:49Z",
-      "date_statut": "date_partielle",
+      "date_statut": "date_confirmee",
       "date_anomalie": false,
       "statut_validation": "valide",
       "langue_originale": "fr",
@@ -10464,7 +10464,7 @@
       "confiance_classification": "moyen",
       "lien_maroc": "direct",
       "score_pertinence": 47,
-      "url_publication": "https://hal.science/hal-04879229v1",
+      "url_publication": "https://www.editions-harmattan.fr/catalogue/livre/rites-genre-et-pouvoir-au-maroc/2305",
       "doi": null,
       "pdf_direct": null,
       "texte_integral_disponible": false,
@@ -10472,11 +10472,20 @@
       "analyse_strategique": "",
       "origine": "automatique",
       "resume_fr": "Cette introduction présente six textes réunis dans l'ouvrage Rites, Genre et Pouvoir au Maroc, publié en hommage à la mémoire de Camille Lacoste-Dujardin. Ces textes sont répartis sur trois parties, dans un ordre qui tient plus compte de la continuité de ma réflexion sur une question donnée, que de leur temps de production. En effet, les thématiques de ces trois parties sont étroitement interconnectées. Elles rendent compte de mon intérêt constant, sur plus de deux décennies, pour la ritualisation des relations de genre, l'évolution de la symbolique de la royauté dans les rites de passage au Maroc, ainsi que les modalités d'institutionnalisation de rapports sociaux hiérarchiques.",
-      "date": "2025",
+      "date": "2022-12-15",
       "date_anomalie_motif": null,
       "resume_court": "Cette introduction présente six textes réunis dans l'ouvrage Rites, Genre et Pouvoir au Maroc, publié en hommage à la mémoire de Camille Lacoste-Dujardin. Ces textes sont répartis sur trois parties, dans un ordre qui tient plus compte de la continuité de ma réflexion sur une question donnée, que de leur temps de production. En effet, les thématiques de ces trois parties sont étroitement interconnectées. Elles rendent compte de mon intérêt constant, sur plus de deux décennies, pour la ritualisation des relations de genre, l'évolution de la symbolique de la royauté dans les rites de passage au Maroc, ainsi que les modalités d'institutionnalisation de rapports sociaux hiérarchiques.",
       "statut_workflow": "verifiee",
-      "resume_traduction_statut": "original_fr"
+      "resume_traduction_statut": "original_fr",
+      "date_source_initiale": "2025",
+      "archive_url": "https://hal.science/hal-04879229v1",
+      "nature_document": "ouvrage_scientifique",
+      "verification_bibliographique": {
+        "statut": "verifiee",
+        "date_verification": "2026-12-13",
+        "source_url": "https://www.editions-harmattan.fr/catalogue/livre/rites-genre-et-pouvoir-au-maroc/2305",
+        "motif": "La fiche officielle de l'éditeur indique Souad Azizi comme auteure et une date de publication au 15/12/2022. La valeur 2025 de l'index correspond au dépôt HAL (HAL Id hal-04879229 soumis le 21/01/2025), et non à la publication de l'ouvrage. Le dépôt HAL est conservé comme archive. La notice est qualifiée d'ouvrage scientifique."
+      }
     },
     {
       "id": "kitn_fc8d85fcd3af6230",

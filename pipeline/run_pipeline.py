@@ -1839,9 +1839,9 @@ def run() -> dict:
             )
 
     try:
-        requested_enrichment_limit = int(os.environ.get("KITN_DOI_ENRICHMENT_LIMIT", "12"))
+        requested_enrichment_limit = int(os.environ.get("KITN_DOI_ENRICHMENT_LIMIT", "30"))
     except (TypeError, ValueError):
-        requested_enrichment_limit = 12
+        requested_enrichment_limit = 30
     enrichment_limit = max(0, min(30, requested_enrichment_limit))
     enrichment_attempted = 0
     doi_enrichment_attempted = 0
@@ -1866,7 +1866,7 @@ def run() -> dict:
             try:
                 last_attempt_dt = datetime.fromisoformat(last_attempt.replace("Z", "+00:00"))
                 current_dt = datetime.fromisoformat(now_iso.replace("Z", "+00:00"))
-                if current_dt - last_attempt_dt < timedelta(days=7):
+                if current_dt - last_attempt_dt < timedelta(days=1 if not doi else 7):
                     continue
             except ValueError:
                 pass

@@ -19,7 +19,7 @@ on:
       - ".github/workflows/clean-index.yml"
       - ".github/workflows/tests.yml"
   push:
-    branches: [main, "audit/kitn-quality-review-2026-11", "audit/kitn-reconciled-main-2026-11-29"]
+    branches: [main, "audit/kitn-quality-review-2026-11", "audit/kitn-reconciled-main-2026-11-29", "fix/lot-4-data-quality-2026-12-13", "feat/lot-5-intelligence-documentaire-2026-12-13"]
     paths:
       - "docs/**"
       - "src/**"

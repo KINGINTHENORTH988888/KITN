@@ -752,6 +752,12 @@ def _contains_marker_phrase(text: str, phrase: str) -> bool:
     return re.search(pattern, normalized_text, flags=re.UNICODE) is not None
 
 
+def _has_morocco_marker(text: str) -> bool:
+    return any(_contains_marker_phrase(text, marker) for marker in MOROCCO_MARKERS_FR) or any(
+        _contains_marker_phrase(text, _normalize_arabic(marker)) for marker in MOROCCO_MARKERS_AR
+    )
+
+
 def _detect_morocco_link(title_norm: str, body_norm: str = "", is_official_morocco: bool = False) -> str:
     """Classify Morocco relevance from editorial content, never source provenance alone.
 
@@ -759,17 +765,12 @@ def _detect_morocco_link(title_norm: str, body_norm: str = "", is_official_moroc
     A marker found only in the body is retained as a cautious comparative/indirect
     link until an editor or stronger title evidence establishes centrality.
     """
-    def has_morocco_marker(text: str) -> bool:
-        return any(_contains_marker_phrase(text, marker) for marker in MOROCCO_MARKERS_FR) or any(
-            _contains_marker_phrase(text, _normalize_arabic(marker)) for marker in MOROCCO_MARKERS_AR
-        )
-
     comparative_terms = ("comparaison", "comparatif", "comparative", "benchmark", "مقارنة")
     has_comparative_context = any(
         _contains_marker_phrase(f"{title_norm} {body_norm}", term) for term in comparative_terms
     )
-    title_has_marker = has_morocco_marker(title_norm)
-    body_has_marker = has_morocco_marker(body_norm)
+    title_has_marker = _has_morocco_marker(title_norm)
+    body_has_marker = _has_morocco_marker(body_norm)
     # Official Moroccan institutions can establish national context even when
     # the headline omits the country name. Provenance alone is never sufficient:
     # require an explicit institution or constitutional-office marker in title.
@@ -904,7 +905,7 @@ def _apply_veille_classification(item: dict, is_official: bool, now_iso: str) ->
     # Morocco link, but that provenance signal alone must not inflate thematic
     # classification confidence. High confidence requires explicit Morocco
     # evidence in the collected text (or an editorial override).
-    explicit_morocco_evidence = has_morocco_marker(norm_title) or has_morocco_marker(norm_body)
+    explicit_morocco_evidence = _has_morocco_marker(norm_title) or _has_morocco_marker(norm_body)
     has_editorial_link_override = raw_override in LIEN_MAROC_MAP
     computed_confidence = (
         "eleve"

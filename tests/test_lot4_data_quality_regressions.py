@@ -732,3 +732,31 @@ if __name__ == "__main__":
         self.assertNotEqual(water_opening["url_publication"], minister_meetings["url_publication"])
         self.assertIsNone(water_opening.get("doublon_de"))
         self.assertIsNone(minister_meetings.get("doublon_de"))
+
+    def test_arabic_source_abstract_is_never_mislabelled_as_french_translation(self):
+        item = process_raw_item(
+            {
+                "title": "الحوار الاجتماعي بقطاع التعليم",
+                "abstract": "قرارات مالية ومهنية تعيد ملفات الشغيلة التعليمية إلى الواجهة.",
+                "url": "https://example.ma/article",
+                "source_lang_hint": "ar",
+            },
+            {"id": "arabic_press_test", "name": "Arabic press", "lang_hint": "ar"},
+            now_iso="2026-12-13T00:00:00Z",
+            bypass_relevance=True,
+        )
+        self.assertIsNotNone(item)
+        self.assertEqual(item["langue_originale"], "ar")
+        self.assertEqual(item["resume"], "قرارات مالية ومهنية تعيد ملفات الشغيلة التعليمية إلى الواجهة.")
+        self.assertEqual(item["resume_fr"], "")
+        self.assertEqual(item["resume_traduction_statut"], "absente")
+
+    def test_current_veille_index_never_labels_arabic_text_as_french(self):
+        root = Path(__file__).resolve().parents[1]
+        payload = json.loads((root / "data" / "index" / "search-index.json").read_text(encoding="utf-8"))
+        items = [item for item in payload["items"] if item.get("espace") == "veille"]
+        for item in items:
+            french_summary = item.get("resume_fr") or ""
+            if item.get("langue_originale") == "ar":
+                self.assertFalse(french_summary.strip(), item.get("id"))
+            self.assertFalse(any("\\u0600" <= char <= "\\u06FF" for char in french_summary), item.get("id"))

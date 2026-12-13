@@ -257,6 +257,36 @@ class Lot4DataQualityRegressionTests(unittest.TestCase):
         _apply_veille_classification(item, is_official=True, now_iso="2026-12-13T00:00:00Z")
         self.assertEqual(item["pole"], "securite_affaires_interieures")
 
+    def test_future_volume_dates_are_replaced_by_verified_first_online_dates(self):
+        root = Path(__file__).resolve().parents[1]
+        payload = json.loads((root / "data" / "index" / "search-index.json").read_text(encoding="utf-8"))
+        items = {item["id"]: item for item in payload["items"]}
+        expected = {
+            "kitn_14a588891d984fae": ("2026-11-02", "2027-03"),
+            "kitn_d930c50d8def075c": ("2026-10-28", "2027-02"),
+            "kitn_fb05b5753cd5e7d7": ("2026-11-14", "2027-03"),
+            "kitn_596955e4514d6561": ("2026-08-10", "2027-02"),
+            "kitn_57cdbe68937dd5cd": ("2026-08-05", "2027-02"),
+            "kitn_3eea47cf75e66827": ("2026-11-11", "2027-02-02"),
+            "kitn_f09b56973133c464": ("2026-11-19", "2027-02"),
+        }
+        for item_id, (online_date, imported_date) in expected.items():
+            item = items[item_id]
+            self.assertEqual(item["date_publication"], online_date)
+            self.assertEqual(item["date_source_initiale"], imported_date)
+            self.assertEqual(item["date_statut"], "date_confirmee")
+            self.assertFalse(item["date_anomalie"])
+            self.assertEqual(item["date_verification_humaine"]["statut"], "verifiee")
+            self.assertEqual(item["date_verification_humaine"]["date_publication_confirmee"], online_date)
+            self.assertEqual(item["date_verification_humaine"]["date_publication_source_initiale"], imported_date)
+            self.assertTrue(item["date_verification_humaine"]["source_url"].startswith("https://"))
+
+    def test_public_search_index_mirror_matches_canonical_index(self):
+        root = Path(__file__).resolve().parents[1]
+        canonical = json.loads((root / "data" / "index" / "search-index.json").read_text(encoding="utf-8"))
+        public = json.loads((root / "public" / "data" / "index" / "search-index.json").read_text(encoding="utf-8"))
+        self.assertEqual(canonical, public)
+
 
 if __name__ == "__main__":
     unittest.main()

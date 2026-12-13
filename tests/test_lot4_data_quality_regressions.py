@@ -831,7 +831,7 @@ if __name__ == "__main__":
     def test_classification_review_status_survives_record_merge(self):
         existing = {
             "id": "veille_merge_classification_test",
-            "confiance_classification": "moyen",
+            "confiance_classification": "faible",
             "classification_statut": "classement_etaye",
         }
         incoming = {

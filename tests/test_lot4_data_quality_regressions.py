@@ -6,7 +6,7 @@ from unittest.mock import patch
 
 from pipeline.collectors import _extract_date_hint, collect_html_links
 from pipeline.processors import validate_publication_date
-from pipeline.run_pipeline import _apply_veille_classification, _clear_generic_summary_placeholders, _is_doi_enrichment_candidate
+from pipeline.run_pipeline import _apply_veille_classification, _clear_generic_summary_placeholders, _is_doi_enrichment_candidate, _needs_crossref_enrichment
 
 
 class Lot4DataQualityRegressionTests(unittest.TestCase):
@@ -286,6 +286,30 @@ class Lot4DataQualityRegressionTests(unittest.TestCase):
         canonical = json.loads((root / "data" / "index" / "search-index.json").read_text(encoding="utf-8"))
         public = json.loads((root / "public" / "data" / "index" / "search-index.json").read_text(encoding="utf-8"))
         self.assertEqual(canonical, public)
+
+    def test_missing_doi_triggers_title_lookup_even_when_other_metadata_is_complete(self):
+        item = {
+            "type_document": "publication_scientifique",
+            "titre_original": "A sufficiently long scientific publication title for matching",
+            "resume": "A complete abstract.",
+            "auteurs": ["Author One"],
+            "revue_ou_institution": "Journal of Moroccan Studies",
+            "date_publication": "2026-10-01",
+            "doi": "",
+        }
+        self.assertTrue(_needs_crossref_enrichment(item))
+
+    def test_complete_doi_record_does_not_trigger_redundant_crossref_enrichment(self):
+        item = {
+            "type_document": "publication_scientifique",
+            "titre_original": "A sufficiently long scientific publication title for matching",
+            "resume": "A complete abstract.",
+            "auteurs": ["Author One"],
+            "revue_ou_institution": "Journal of Moroccan Studies",
+            "date_publication": "2026-10-01",
+            "doi": "10.1234/example",
+        }
+        self.assertFalse(_needs_crossref_enrichment(item))
 
 
 if __name__ == "__main__":

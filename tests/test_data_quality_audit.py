@@ -131,8 +131,7 @@ class AuditDataQualityTests(unittest.TestCase):
             "resume_fr": "An original summary.",
         }]
         report = audit_items(items)
-        flags = report["review_queues"]["summary_quality"][0]["flags"]
-        self.assertFalse(flags["same_as_original_non_french"])
+        self.assertEqual(report["review_queues"]["summary_quality"], [])
         self.assertEqual(report["totals"]["resume_original_non_french_available"], 0)
 
     def test_review_queues_expose_dates_dois_and_summary_quality_records(self):

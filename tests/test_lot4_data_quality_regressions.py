@@ -597,6 +597,9 @@ class Lot4DataQualityRegressionTests(unittest.TestCase):
             "kitn_447a4c70536680c0": "these_doctorat",
             "kitn_0147fc2c32a699b7": "atlas_scientifique",
             "kitn_e756763756c1af9e": "projet_honours",
+            "kitn_b5a4a034f85d5964": "document_de_travail",
+            "kitn_46ac7728f5513013": "document_de_travail",
+            "kitn_612b9228dedf6f86": "document_de_recherche",
         }
         for item_id, nature in expected.items():
             item = items[item_id]

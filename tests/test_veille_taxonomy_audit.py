@@ -1,0 +1,64 @@
+import copy
+import unittest
+
+from scripts.audit_veille_taxonomy import audit_veille_taxonomy
+
+
+class VeilleTaxonomyAuditTests(unittest.TestCase):
+    def test_audit_is_read_only_and_reports_classifier_diagnostics(self):
+        index = {
+            "generated_at": "2026-12-12T23:01:02Z",
+            "items": [
+                {
+                    "id": "veille-1",
+                    "espace": "veille",
+                    "type_document": "article_presse",
+                    "titre_original": "Marine Le Pen et Tebboune : relations franco-algériennes",
+                    "resume": "Marine Le Pen et Tebboune discutent des relations franco-algériennes.",
+                    "langue_originale": "fr",
+                    "source_id": "press",
+                    "source_nom": "Presse test",
+                    "pole": "institutions_gouvernance",
+                    "mots_cles": [],
+                    "score_pertinence": 40,
+                    "priorite_veille": "faible",
+                    "confiance_classification": "faible",
+                    "classification_statut": "a_revoir",
+                    "lien_maroc": "aucun",
+                },
+                {
+                    "id": "science-1",
+                    "espace": "science",
+                    "type_document": "publication_scientifique",
+                    "titre_original": "Not a Veille record",
+                },
+            ],
+        }
+        sources = [{"id": "press", "official": False}]
+        before = copy.deepcopy(index)
+        report = audit_veille_taxonomy(
+            index, sources, now_iso="2026-12-13T00:00:00Z"
+        )
+
+        self.assertEqual(index, before)
+        self.assertEqual(report["veille_total"], 1)
+        self.assertEqual(report["index_total"], 2)
+        self.assertFalse(report["safety"]["index_mutated"])
+        self.assertEqual(report["domain_distribution_before"], {"institutions_gouvernance": 1})
+        self.assertEqual(report["records"][0]["pole_after"], "relations_internationales_diplomatie")
+        self.assertIn("pole", report["records"][0]["changed_fields"])
+
+    def test_audit_ignores_non_veille_and_keeps_source_configuration_read_only(self):
+        index = {"items": [{"id": "x", "espace": "science"}]}
+        sources = [{"id": "source", "official": True}]
+        before_sources = copy.deepcopy(sources)
+        report = audit_veille_taxonomy(
+            index, sources, now_iso="2026-12-13T00:00:00Z"
+        )
+        self.assertEqual(report["veille_total"], 0)
+        self.assertEqual(sources, before_sources)
+        self.assertEqual(report["records"], [])
+
+
+if __name__ == "__main__":
+    unittest.main()

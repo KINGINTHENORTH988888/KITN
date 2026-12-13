@@ -1,0 +1,149 @@
+#!/usr/bin/env python3
+"""Read-only audit of Veille taxonomy and relevance-score consistency.
+
+The report re-runs the production classifier on deep copies. It never writes
+search-index.json, performs collection, or calls an external translation API.
+"""
+from __future__ import annotations
+
+import argparse
+import copy
+import json
+from collections import Counter
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+from pipeline.run_pipeline import _apply_veille_classification
+
+ROOT = Path(__file__).resolve().parents[1]
+INDEX_PATH = ROOT / "data" / "index" / "search-index.json"
+SOURCES_PATH = ROOT / "data" / "sources.json"
+
+
+def _counts(items: list[dict[str, Any]], field: str) -> dict[str, int]:
+    return dict(sorted(Counter(str(item.get(field) or "(absent)") for item in items).items()))
+
+
+def audit_veille_taxonomy(
+    index: dict[str, Any],
+    sources: list[dict[str, Any]],
+    *,
+    now_iso: str,
+) -> dict[str, Any]:
+    """Return a deterministic diagnostic without mutating index or source data."""
+    source_by_id = {
+        str(source.get("id")): source
+        for source in sources
+        if isinstance(source, dict) and source.get("id")
+    }
+    originals = [
+        item for item in index.get("items", [])
+        if isinstance(item, dict) and item.get("espace") == "veille"
+    ]
+    before_items = copy.deepcopy(originals)
+    after_items = []
+    changes = []
+    for before in before_items:
+        source = source_by_id.get(str(before.get("source_id") or ""), {})
+        official = bool(source.get("official") or source.get("is_official_morocco"))
+        after = _apply_veille_classification(
+            copy.deepcopy(before), is_official=official, now_iso=now_iso
+        )
+        after_items.append(after)
+        added_keywords = sorted(
+            set(after.get("mots_cles") or []) - set(before.get("mots_cles") or [])
+        )
+        changed_fields = [
+            field for field in (
+                "pole", "poles_secondaires", "lien_maroc",
+                "score_pertinence", "priorite_veille",
+                "confiance_classification", "classification_statut",
+            )
+            if before.get(field) != after.get(field)
+        ]
+        score = after.get("score_pertinence")
+        weak = after.get("confiance_classification") == "faible"
+        score_priority_mismatch = (
+            isinstance(score, (int, float)) and score >= 40
+            and after.get("priorite_veille") == "faible"
+        )
+        no_keyword_match = not added_keywords
+        if changed_fields or weak or score_priority_mismatch or no_keyword_match:
+            changes.append({
+                "id": str(before.get("id") or ""),
+                "title": str(before.get("titre_original") or ""),
+                "source": str(before.get("source_nom") or before.get("source_id") or ""),
+                "language": str(before.get("langue_originale") or ""),
+                "pole_before": before.get("pole"),
+                "pole_after": after.get("pole"),
+                "secondary_after": after.get("poles_secondaires") or [],
+                "lien_maroc_before": before.get("lien_maroc"),
+                "lien_maroc_after": after.get("lien_maroc"),
+                "score_before": before.get("score_pertinence"),
+                "score_after": score,
+                "priority_after": after.get("priorite_veille"),
+                "confidence_before": before.get("confiance_classification"),
+                "confidence_after": after.get("confiance_classification"),
+                "added_keywords": added_keywords,
+                "no_keyword_match": no_keyword_match,
+                "score_priority_mismatch": score_priority_mismatch,
+                "changed_fields": changed_fields,
+            })
+
+    high_score_weak = [
+        row for row in changes
+        if isinstance(row.get("score_after"), (int, float))
+        and row["score_after"] >= 40
+        and row.get("confidence_after") == "faible"
+    ]
+    return {
+        "mode": "read_only_taxonomy_audit",
+        "generated_at": now_iso,
+        "index_generated_at": index.get("generated_at"),
+        "index_total": len(index.get("items", [])),
+        "veille_total": len(originals),
+        "domain_distribution_before": _counts(before_items, "pole"),
+        "domain_distribution_after": _counts(after_items, "pole"),
+        "confidence_distribution_before": _counts(before_items, "confiance_classification"),
+        "confidence_distribution_after": _counts(after_items, "confiance_classification"),
+        "classification_status_after": _counts(after_items, "classification_statut"),
+        "records_requiring_attention": len(changes),
+        "records_without_new_keyword_match": sum(bool(x["no_keyword_match"]) for x in changes),
+        "high_score_low_confidence": len(high_score_weak),
+        "score_priority_mismatch": sum(bool(x["score_priority_mismatch"]) for x in changes),
+        "records": changes,
+        "safety": {
+            "index_mutated": False,
+            "sources_mutated": False,
+            "network_collection_performed": False,
+            "external_translation_service_used": False,
+        },
+    }
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--output", type=Path,
+        default=Path("/tmp/kitn-veille-taxonomy-audit.json"),
+        help="Output report path; defaults outside the repository.",
+    )
+    args = parser.parse_args()
+    index = json.loads(INDEX_PATH.read_text(encoding="utf-8"))
+    sources = json.loads(SOURCES_PATH.read_text(encoding="utf-8"))
+    report = audit_veille_taxonomy(
+        index, sources, now_iso=datetime.now(timezone.utc).isoformat()
+    )
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.output.write_text(
+        json.dumps(report, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    print(json.dumps({key: value for key, value in report.items() if key != "records"}, ensure_ascii=False, indent=2))
+    print(f"TAXONOMY_AUDIT_REPORT: {args.output}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -68,6 +68,69 @@ class Lot4DataQualityRegressionTests(unittest.TestCase):
         self.assertEqual(item["url_publication"], "https://example.ma/document")
         self.assertFalse(_clear_generic_summary_placeholders(item))
 
+    def test_cg_listing_excludes_permanent_navigation_pages(self):
+        listing = (
+            '<a href="/fr/biographie-du-chef-du-gouvernement">Biographie de la Cheffe du Gouvernement</a>'
+            '<a href="/fr/activites-du-chef-du-gouvernement/article-test">La Cheffe du gouvernement reçoit une délégation syndicale</a>'
+        )
+        source = {
+            "id": "cg_quality_test",
+            "name": "Chef du Gouvernement",
+            "url": "https://www.cg.gov.ma/fr/communiques-de-presse",
+            "type": "html_links",
+            "listing_urls": ["https://www.cg.gov.ma/fr/communiques-de-presse"],
+            "exclude_title_exact": ["Biographie de la Cheffe du Gouvernement"],
+            "max_items": 10,
+            "fetch_details": False,
+            "lang_hint": "fr",
+            "default_doc_type": "article_presse",
+        }
+        with patch("pipeline.collectors._fetch_text", return_value=listing):
+            items = collect_html_links(source)
+        self.assertEqual(len(items), 1)
+        self.assertIn("reçoit une délégation", items[0]["title"])
+
+    def test_cg_and_mef_sources_enable_detail_extraction(self):
+        root = Path(__file__).resolve().parents[1]
+        sources = json.loads((root / "data" / "sources.json").read_text(encoding="utf-8"))
+        cg = next(item for item in sources if item.get("id") == "chefs_gouvernement_maroc")
+        mef = next(item for item in sources if item.get("id") == "mef_maroc_actualites")
+        self.assertTrue(cg["fetch_details"])
+        self.assertEqual(cg["default_doc_type"], "article_presse")
+        self.assertEqual(len(cg["exclude_title_exact"]), 9)
+        self.assertTrue(mef["fetch_details"])
+
+    def test_cg_article_dates_are_verified_and_permanent_pages_are_not_dated(self):
+        root = Path(__file__).resolve().parents[1]
+        payload = json.loads((root / "data" / "index" / "search-index.json").read_text(encoding="utf-8"))
+        items = {item["id"]: item for item in payload["items"]}
+        expected_dates = {
+            "kitn_2df3b21eb431204f": "2026-12-08",
+            "kitn_515e14b96aa3c05f": "2026-11-30",
+            "kitn_d22dda68e9d3fa01": "2026-11-25",
+            "kitn_2e8a1a6db2b9dc3f": "2026-11-24",
+            "kitn_1e0e88acc0c0384b": "2026-11-19",
+            "kitn_eb399a08ec0c62ba": "2026-11-14",
+            "kitn_c5683c546d15c498": "2026-11-04",
+            "kitn_b349ace1b58e720b": "2026-10-29",
+            "kitn_e1fbb8c502ac5a59": "2026-10-28",
+            "kitn_64b4799b16b9554e": "2026-10-17",
+            "kitn_99db608bca87ab56": "2026-10-22",
+        }
+        for item_id, expected in expected_dates.items():
+            self.assertEqual(items[item_id]["date_publication"], expected)
+            self.assertEqual(items[item_id]["date_statut"], "date_confirmee")
+            self.assertEqual(items[item_id]["date_verification_humaine"]["statut"], "verifiee")
+        permanent_ids = (
+            "kitn_f15483b5eca21f30", "kitn_385cc55fd3f713f6", "kitn_a4dc13a2017747a5",
+            "kitn_c327399e6fc27690", "kitn_4b440d3bbc5297e6", "kitn_74c328785319a1cd",
+            "kitn_17ad8650f9bec15a", "kitn_1af3b203282874c0", "kitn_08fbbba8326d50a4",
+        )
+        for item_id in permanent_ids:
+            self.assertEqual(items[item_id]["type_document"], "page_institutionnelle")
+            self.assertEqual(items[item_id]["date_statut"], "non_applicable")
+            self.assertEqual(items[item_id]["nature_contenu"], "page_permanente")
+
     def test_real_summary_is_never_cleared(self):
         item = {
             "resume": "Le rapport présente les résultats de l'enquête nationale.",

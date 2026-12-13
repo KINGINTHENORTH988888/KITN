@@ -7393,8 +7393,9 @@
         "statut": "verifiee",
         "date_verification": "2026-12-13",
         "source_url": "https://www.rmprs.com/index.php/rmprs/en/article/view/374",
-        "motif": "La page officielle du numéro 19 (juillet 2026) confirme le titre, l'auteure Elham Hussein Ahmed Yassin, la date de publication du 30/07/2026 et la présence de l'article dans le numéro. La route /article/view/357 de l'ancienne notice ne correspond pas à la fiche éditeur trouvée; la fiche officielle correcte est /article/view/374. Aucun DOI n'est affiché sur la fiche consultée."
-      }
+        "motif": "La page officielle de la Moroccan Journal for Publishing Scientific Research identifie le document dans le numéro 19 de juillet 2026, rubrique des études en langues étrangères."
+      },
+      "nature_document": "article_revue"
     },
     {
       "id": "kitn_6063f65bceafea43",
@@ -10052,9 +10053,10 @@
       "verification_bibliographique": {
         "statut": "verifiee",
         "date_verification": "2026-12-13",
-        "source_url": "https://www.revue-isg.com/index.php/home/article/download/1929/1509",
-        "motif": "Le PDF officiel indique les cinq auteurs, Volume 7 numéro 2, une soumission le 13/04/2024 et une acceptation le 20/05/2024. La date exacte de publication n'étant pas explicitement établie dans le document consulté, l'année 2024 est conservée avec une précision partielle. La date 2025-04-18 issue de l'index OpenAlex n'est pas retenue."
-      }
+        "source_url": "https://revue-isg.com/index.php/home/article/download/1929/1509",
+        "motif": "La page PDF officielle de la Revue Internationale des Sciences de Gestion identifie ce texte comme un article publié au volume 7, numéro 2, pages 1091–1106 (2024)."
+      },
+      "nature_document": "article_revue"
     },
     {
       "id": "kitn_e38ef1ada9989470",
@@ -11806,7 +11808,14 @@
       "date_anomalie_motif": null,
       "resume_court": "Cet article présente les transformations de la gouvernance publique au Maroc, notamment la programmation budgétaire pluriannuelle, le budget-programme et la gestion orientée vers les résultats. Il analyse ces instruments comme des leviers possibles de transparence, d'efficacité et de responsabilisation dans la gestion des finances publiques. Le texte relève cependant plusieurs obstacles à leur mise en œuvre: capacités institutionnelles à renforcer, suivi de la performance insuffisant, coordination interministérielle complexe, mobilisation des ressources et résistance au changement dans les administrations. Il s'agit d'une analyse générale des réformes et de leurs défis, plutôt que d'une mesure empirique de leurs effets.",
       "statut_workflow": "verifiee",
-      "resume_traduction_statut": "a_verifier"
+      "resume_traduction_statut": "a_verifier",
+      "nature_document": "article_revue",
+      "verification_bibliographique": {
+        "statut": "verifiee",
+        "date_verification": "2026-12-13",
+        "source_url": "https://www.revuechercheur.com/index.php/home/article/view/1015",
+        "motif": "La page officielle de la Revue Internationale du Chercheur identifie le document dans la rubrique Articles, volume 5, numéro 2, pages 135–144 (2024)."
+      }
     },
     {
       "id": "kitn_53936f23869f43ca",
@@ -15718,7 +15727,14 @@
       "date_anomalie_motif": null,
       "resume_court": "Cet article examine les limites de l'action publique urbaine au Maroc face aux nouvelles stratégies de développement humain. Il soutient que les politiques urbaines ne produisent pas toujours les effets attendus et que les conditions de vie difficiles dans les villes imposent de repenser les modes de gestion. L'auteur plaide pour une implication plus importante des citoyens et de la société civile dans la construction des politiques urbaines, en mettant l'accent sur l'intégration et la mixité sociale.",
       "statut_workflow": "verifiee",
-      "resume_traduction_statut": "a_verifier"
+      "resume_traduction_statut": "a_verifier",
+      "nature_document": "article_revue",
+      "verification_bibliographique": {
+        "statut": "verifiee",
+        "date_verification": "2026-12-13",
+        "source_url": "https://ijias.issr-journals.org/abstract.php?article=IJIAS-19-298-02",
+        "motif": "La page officielle de l’International Journal of Innovation and Applied Studies identifie l’article au volume 30, numéro 1, juillet 2020, pages 395–401."
+      }
     },
     {
       "id": "kitn_26b3ae68a8fbdaa7",
@@ -15825,7 +15841,14 @@
       "date_anomalie_motif": null,
       "resume_court": "Cet article examine le déficit budgétaire au Maroc et la question de sa soutenabilité, en le présentant comme un déséquilibre structurel entre recettes et dépenses publiques. Il analyse les tensions entre financement de la croissance, besoins sociaux et contraintes budgétaires, puis défend une amélioration des recettes fiscales et non fiscales, une rationalisation des dépenses de fonctionnement et une meilleure qualité de l'investissement public. Le résumé expose une analyse générale et une position normative sur les finances publiques; il ne fournit pas de série chiffrée ni de modèle économétrique détaillé.",
       "statut_workflow": "verifiee",
-      "resume_traduction_statut": "a_verifier"
+      "resume_traduction_statut": "a_verifier",
+      "nature_document": "article_revue",
+      "verification_bibliographique": {
+        "statut": "verifiee",
+        "date_verification": "2026-12-13",
+        "source_url": "https://dergipark.org.tr/en/pub/quantrade/article/716601",
+        "motif": "La page officielle DergiPark classe le document comme Research Article dans Quantrade Journal of Complex Systems in Social Sciences, volume 2, numéro 1, 24 juin 2020, pages 25–36."
+      }
     },
     {
       "id": "kitn_9df18b229ed7e725",
@@ -16395,7 +16418,14 @@
       "date_anomalie_motif": null,
       "resume_court": "Cet article examine les liens entre mondialisation et politiques sociales au Maroc. Il soutient que l'ouverture commerciale et les dynamiques de mondialisation réduisent certaines marges d'action de l'État dans la poursuite d'objectifs sociaux, ce qui renforce l'intérêt de politiques innovantes pour répondre aux défis sociaux et préserver la cohésion. L'étude prend l'Initiative nationale pour le développement humain comme exemple et analyse la manière dont ses piliers et objectifs sont présentés comme des instruments de transformation sociale et de reconstruction du lien collectif. Le résumé expose le cadre et l'argument de l'article sans préciser de méthode d'évaluation d'impact.",
       "statut_workflow": "verifiee",
-      "resume_traduction_statut": "a_verifier"
+      "resume_traduction_statut": "a_verifier",
+      "nature_document": "article_revue",
+      "verification_bibliographique": {
+        "statut": "verifiee",
+        "date_verification": "2026-12-13",
+        "source_url": "https://ijias.issr-journals.org/abstract.php?article=IJIAS-18-117-14",
+        "motif": "La page officielle de l’International Journal of Innovation and Applied Studies identifie l’article au volume 24, numéro 3, octobre 2018, pages 1028–1037."
+      }
     },
     {
       "id": "kitn_001fe77929aa9e45",
@@ -18234,7 +18264,14 @@
       "date_anomalie_motif": null,
       "resume_court": "Cet article, publié en 2012, cherche à expliquer pourquoi le Maroc n'a pas connu en 2011 un soulèvement de même ampleur que dans plusieurs autres pays de la région. Il examine les facteurs institutionnels et historiques souvent mobilisés pour expliquer cette trajectoire, tout en rappelant la persistance de problèmes de corruption, de pauvreté, de chômage et d'inégalités. L'auteur discute la résilience de la monarchie, les réformes politiques et l'évolution des rapports entre l'État et la société. Il s'agit d'une analyse rétrospective publiée dans le contexte immédiat du Printemps arabe, et non d'une description de la situation actuelle.",
       "statut_workflow": "verifiee",
-      "resume_traduction_statut": "a_verifier"
+      "resume_traduction_statut": "a_verifier",
+      "nature_document": "article_revue",
+      "verification_bibliographique": {
+        "statut": "verifiee",
+        "date_verification": "2026-12-13",
+        "source_url": "https://www.meforum.org/middle-east-quarterly/morocco-upheaval",
+        "motif": "La page officielle de Middle East Forum identifie le texte de Bruce Maddy-Weitzman comme article de Middle East Quarterly, volume 19, numéro 1, hiver 2012, pages 87–93."
+      }
     },
     {
       "id": "kitn_4368a3774eb51a6c",
@@ -18552,7 +18589,14 @@
       "date_anomalie_motif": null,
       "resume_court": "Cette étude examine les déterminants sociaux de la santé reproductive au Maroc à partir de données issues des recensements, des enquêtes démographiques et de santé, des enquêtes en grappes à indicateurs multiples et de rapports institutionnels. Elle met en évidence des disparités entre milieux urbain et rural, niveaux de revenu et territoires. Le résumé relève une baisse de la fécondité et de la mortalité infantile au cours des décennies étudiées, mais souligne la persistance de difficultés concernant la mortalité maternelle et l'accès aux services. Les auteurs recommandent d'améliorer l'accès à la planification familiale ainsi qu'aux soins prénatals et postnatals, en particulier pour les femmes des zones rurales défavorisées. Les constats sont historiques et se rapportent aux données disponibles au moment de l'étude.",
       "statut_workflow": "verifiee",
-      "resume_traduction_statut": "a_verifier"
+      "resume_traduction_statut": "a_verifier",
+      "nature_document": "article_revue",
+      "verification_bibliographique": {
+        "statut": "verifiee",
+        "date_verification": "2026-12-13",
+        "source_url": "https://pubmed.ncbi.nlm.nih.gov/22590893/",
+        "motif": "PubMed/NLM identifie explicitement ce document comme Journal Article dans African Journal of Reproductive Health, volume 15, numéro 2, pages 57–66, juin 2011."
+      }
     },
     {
       "id": "kitn_1103d7302fc3c745",

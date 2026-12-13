@@ -146,6 +146,12 @@ def audit_items(items: list[dict], generated_at: str | None = None) -> dict:
         if _text(item.get("lien_maroc")) and _text(item.get("lien_maroc")) not in LINK_VALUES
     ]
     science = [item for item in records if _text(item.get("espace")) == "science"]
+    science_publications = [
+        item for item in science if _text(item.get("type_document")) == "publication_scientifique"
+    ]
+    science_non_publications = [
+        item for item in science if _text(item.get("type_document")) != "publication_scientifique"
+    ]
 
     similar_titles = []
     for i, left in enumerate(veille):
@@ -179,7 +185,11 @@ def audit_items(items: list[dict], generated_at: str | None = None) -> dict:
         row["resume_fr_generic_placeholder"] += int(flags["generic_placeholder"])
         row["resume_original_available"] = row.get("resume_original_available", 0) + int(flags["original_available"])
         row["resume_fr_missing_with_original"] = row.get("resume_fr_missing_with_original", 0) + int(flags["french_missing_with_original"])
-        row["science_doi_missing"] = row.get("science_doi_missing", 0) + int(_text(item.get("espace")) == "science" and not _text(item.get("doi")))
+        row["science_doi_missing"] = row.get("science_doi_missing", 0) + int(
+            _text(item.get("espace")) == "science"
+            and _text(item.get("type_document")) == "publication_scientifique"
+            and not _text(item.get("doi"))
+        )
 
     return {
         "audit_version": 1,
@@ -204,7 +214,10 @@ def audit_items(items: list[dict], generated_at: str | None = None) -> dict:
                 for item in records
             ),
             "resume_court_empty": sum(not _text(item.get("resume_court")) for item in records),
-            "science_doi_missing": sum(not _text(item.get("doi")) for item in science),
+            "science_doi_missing": sum(not _text(item.get("doi")) for item in science_publications),
+            "science_non_publication_doi_not_applicable": sum(
+                not _text(item.get("doi")) for item in science_non_publications
+            ),
             "pole_missing": len(pole_missing),
             "veille_pole_outside_canonical_taxonomy": len(veille_unknown_poles),
             "lien_maroc_missing": len(link_missing),

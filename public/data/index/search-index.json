@@ -17565,7 +17565,14 @@
       "date_anomalie_motif": null,
       "resume_court": "En décembre 1920, Lyautey définissait un plan général (approuvé par la suite par le gouvernement français) destiné, «non pas [à] occuper ni même [à] pacifier tout le Maroc géographique», mais à étendre en trois ans Protectorat français «effectif» sur ce qu'il nomma alors le Maroc utile [à la colonisation]. L'expression connut par la suite un succès considérable qui ne s'est pas démenti jusqu'à nos jours, avec toutefois des définitions - et interprétations - variées. Ainsi, par exemple, la plus «convenue» consiste à circonscrire le Maroc utile au «[…] riche pays de plaines atlantiques et de plateaux, bien arrosés et peuplés de sédentaires» (Tinthoin, 1947), à savoir, en simplifiant, le triangle Fès-Casablanca-Marrakech. Notre communication cherchera à analyser le regard porté sur ce Maroc utile cher à Lyautey à partir d'un corpus d'écrits de toute nature publiés entre 1905 et 1939. Sans aucune prétention d'exhaustivité, nous mobiliserons les grands «classiques», à savoir les ouvrages des voyageurs français de cette époque (les André Chevrillon, Jean et Jérôme Tharaud, Marc de Mazières, Henriette Wilette, Christian Houel,…), mais aussi les témoignages des militaires (Jean Vial, Paul Chatinières, L.-T. Huot,…) et les écrits des géographes (Augustin Bernard, Louis Gentil, Georges Hardy, Jean Célérier,…).",
       "statut_workflow": "verifiee",
-      "resume_traduction_statut": "original_fr"
+      "resume_traduction_statut": "original_fr",
+      "nature_document": "communication_congres",
+      "verification_bibliographique": {
+        "statut": "verifiee",
+        "date_verification": "2026-12-13",
+        "source_url": "https://cv.hal.science/jean-yves-puyo",
+        "motif": "Le CV HAL de l'auteur classe explicitement « Le Maroc utile et sa mise en récit colonial » comme communication au workshop international « Regards croisés sur l’Anthropocène - paysages et récits », novembre 2016, Angers."
+      }
     },
     {
       "id": "kitn_3965f031d2d3df77",

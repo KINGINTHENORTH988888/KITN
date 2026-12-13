@@ -33,7 +33,16 @@ class Lot4DataQualityRegressionTests(unittest.TestCase):
             self.assertTrue(item["url_publication"].startswith("https://hal.science/"))
             self.assertTrue(item["url_source_originale"].startswith("https://www.academieoutremer.fr/"))
             self.assertEqual(item["verification_bibliographique"]["statut"], "verifiee")
-            self.assertEqual(item["verification_date_publication"]["statut"], "non_confirmee")
+            expected_dates = {
+                "kitn_b36c48fb0a9b351c": "2026-10",
+                "kitn_64e18d7a65e03c24": "2026-09",
+                "kitn_d892d1fff882faba": "2026-10",
+            }
+            self.assertEqual(item["date_publication"], expected_dates[item_id])
+            self.assertEqual(item["date"], expected_dates[item_id])
+            self.assertEqual(item["date_statut"], "date_partielle")
+            self.assertFalse(item["date_anomalie"])
+            self.assertEqual(item["verification_date_publication"]["statut"], "verifiee")
 
     def test_verified_online_publication_dates_override_future_issue_dates(self):
         root = Path(__file__).resolve().parents[1]

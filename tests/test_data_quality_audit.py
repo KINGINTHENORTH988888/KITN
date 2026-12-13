@@ -73,6 +73,19 @@ class AuditDataQualityTests(unittest.TestCase):
         self.assertEqual(veille["resume_fr_missing_with_original"], 1)
         self.assertEqual(veille["resume_original_empty"], 0)
 
+    def test_permanent_pages_are_not_counted_as_missing_publication_dates(self):
+        items = [{
+            "id": "page",
+            "espace": "veille",
+            "titre_original": "Biographie institutionnelle",
+            "date_statut": "non_applicable",
+            "nature_contenu": "page_permanente",
+        }]
+        report = audit_items(items)
+        self.assertEqual(report["totals"]["date_missing"], 0)
+        self.assertEqual(report["totals"]["date_non_applicable"], 1)
+        self.assertEqual(report["by_space"]["veille"]["date_missing"], 0)
+
     def test_audit_does_not_mutate_input_records(self):
         item = {"id": "a", "espace": "veille", "titre_original": "Titre", "resume_fr": ""}
         before = dict(item)

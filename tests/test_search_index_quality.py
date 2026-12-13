@@ -122,3 +122,17 @@ class SearchIndexQualityTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+    def test_rejects_classification_status_inconsistent_with_low_confidence(self):
+        item = {
+            "id": "classification-status", "titre_original": "Document",
+            "source_id": "source", "source_nom": "Source",
+            "pole": "institutions_gouvernance",
+            "url_publication": "https://example.org/item",
+            "confiance_classification": "faible",
+            "classification_statut": "classement_etaye",
+            "date_anomalie": False,
+        }
+        errors = validate_search_index({"total": 1, "items": [item]}, today=date(2026, 11, 28))
+        self.assertTrue(any("classification_statut does not match" in error for error in errors))

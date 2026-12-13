@@ -6,6 +6,7 @@ import re
 import shutil
 import time
 import traceback
+import unicodedata
 from datetime import date, datetime, timedelta, timezone
 from difflib import SequenceMatcher
 from pathlib import Path
@@ -735,8 +736,12 @@ def _crossref_candidate_matches_item(item: dict, candidate: dict, lang: str = ""
 
 
 def _contains_marker_phrase(text: str, phrase: str) -> bool:
-    normalized_text = clean_text(text).casefold()
-    normalized_phrase = clean_text(phrase).casefold()
+    def fold_accents(value: str) -> str:
+        decomposed = unicodedata.normalize("NFKD", value.casefold())
+        return "".join(char for char in decomposed if not unicodedata.combining(char))
+
+    normalized_text = fold_accents(clean_text(text))
+    normalized_phrase = fold_accents(clean_text(phrase))
     if not normalized_text or not normalized_phrase:
         return False
     # Arabic prepositions/conjunctions are commonly attached to the following

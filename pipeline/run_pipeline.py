@@ -353,7 +353,6 @@ DOMAINS_7: dict[str, dict[str, Any]] = {
             "migration internationale",
             "Tribunal arbitral du sport",
             "tribunal arbitral du sport",
-            "TAS",
         ],
         "ar": [
             "الدبلوماسية المغربية",

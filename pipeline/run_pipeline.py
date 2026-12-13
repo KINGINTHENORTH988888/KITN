@@ -900,9 +900,20 @@ def _apply_veille_classification(item: dict, is_official: bool, now_iso: str) ->
         and not lang.startswith("fr")
         and str(item.get("resume_traduction_statut") or "").strip() != "verifiee"
     )
+    # A national institution in an official source can establish a direct
+    # Morocco link, but that provenance signal alone must not inflate thematic
+    # classification confidence. High confidence requires explicit Morocco
+    # evidence in the collected text (or an editorial override).
+    explicit_morocco_evidence = has_morocco_marker(norm_title) or has_morocco_marker(norm_body)
+    has_editorial_link_override = raw_override in LIEN_MAROC_MAP
     computed_confidence = (
         "eleve"
-        if len(matched_keywords) >= 2 and lien_maroc != "aucun" and not fallback_translation_unverified
+        if (
+            len(matched_keywords) >= 2
+            and lien_maroc != "aucun"
+            and (explicit_morocco_evidence or has_editorial_link_override)
+            and not fallback_translation_unverified
+        )
         else ("moyen" if matched_keywords else "faible")
     )
     confidence_rank = {"faible": 0, "moyen": 1, "eleve": 2}

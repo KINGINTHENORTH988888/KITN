@@ -889,7 +889,8 @@ def _apply_veille_classification(item: dict, is_official: bool, now_iso: str) ->
     # computed_score is an internal weighted score on an approximately 0-10 scale.
     # Normalize before comparing to avoid writing values such as 3.15 into a
     # field whose existing values are typically 0-100.
-    final_score = max(base_score, _score_pertinence_0_100(computed_score))
+    calculated_score = _score_pertinence_0_100(computed_score)
+    final_score = max(base_score, calculated_score)
 
     if computed_score >= 4.5:
         priorite = "elevee"
@@ -990,6 +991,7 @@ def _apply_veille_classification(item: dict, is_official: bool, now_iso: str) ->
         "poles_secondaires": secondary_poles,
         "lien_maroc": lien_maroc,
         "score_pertinence": final_score,
+        "score_pertinence_calculee": calculated_score,
         "priorite_veille": priorite,
         "confiance_classification": confiance,
         "classification_statut": "a_revoir" if confiance == "faible" else "classement_etaye",
@@ -1222,6 +1224,7 @@ def _content_fingerprint(item: dict) -> str:
         "poles_secondaires": item.get("poles_secondaires"),
         "lien_maroc": item.get("lien_maroc"),
         "priorite_veille": item.get("priorite_veille"),
+        "score_pertinence_calculee": item.get("score_pertinence_calculee"),
         "confiance_classification": item.get("confiance_classification"),
         "url_publication": item.get("url_publication"),
         "doi": item.get("doi"),

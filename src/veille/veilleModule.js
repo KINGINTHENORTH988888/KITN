@@ -159,8 +159,8 @@ export function filterAndSortVeilleItems(items, filters = {}) {
 
   return filtered.sort((a, b) => {
     if (sortBy === "relevance") {
-      const sa = Number(a.score_pertinence || 0);
-      const sb = Number(b.score_pertinence || 0);
+      const sa = Number(a.score_pertinence_calculee ?? a.score_pertinence ?? 0);
+      const sb = Number(b.score_pertinence_calculee ?? b.score_pertinence ?? 0);
       if (sb !== sa) return sb - sa;
     } else if (sortBy === "official") {
       const oa = a.lien_maroc === "direct" && normalizePriority(a) === "elevee" ? 1 : 0;

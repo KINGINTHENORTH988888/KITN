@@ -108,7 +108,7 @@ class Lot4DataQualityRegressionTests(unittest.TestCase):
         root = Path(__file__).resolve().parents[1]
         payload = json.loads((root / "data" / "index" / "search-index.json").read_text(encoding="utf-8"))
         items = {item["id"]: item for item in payload["items"]}
-        for item_id in ("kitn_a9642d58537bc298", "kitn_0062b93edb00d8d6"):
+        for item_id in ("kitn_a9642d585738bb19", "kitn_0062b93edb00d8d6"):
             item = items[item_id]
             self.assertEqual(item["date_publication"], "2026-12-07")
             self.assertEqual(item["date_statut"], "date_confirmee")

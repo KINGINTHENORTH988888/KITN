@@ -18,6 +18,25 @@ class DocumentaryIntelligenceTests(unittest.TestCase):
         self.assertEqual(result["institutions_mentionnees"][0]["id"], "hcp")
         self.assertEqual(result["intelligence_statut"], "a_verifier")
 
+
+    def test_french_original_resume_fr_is_used_when_primary_resume_is_empty(self):
+        source = "Le HCP a publié les résultats. Le taux de chômage atteint 13,2 % au troisième trimestre."
+        result = build_documentary_intelligence({
+            "titre_original": "Le HCP publie les résultats",
+            "resume": "",
+            "resume_fr": source,
+            "resume_traduction_statut": "a_verifier",
+            "langue_originale": "fr",
+        })
+        self.assertTrue(result["resume_court"].startswith("Le HCP"))
+        self.assertEqual(result["resume_court_langue"], "fr")
+        self.assertEqual(result["intelligence_provenance"]["champ_source"], "resume_fr")
+        self.assertEqual(
+            result["intelligence_source_sha256"],
+            hashlib.sha256(source.encode("utf-8")).hexdigest(),
+        )
+        self.assertTrue(result["chiffres_cles"])
+
     def test_arabic_source_is_not_mislabeled_as_french(self):
         item = {
             "titre_original": "المندوبية السامية للتخطيط",

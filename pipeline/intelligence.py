@@ -70,13 +70,25 @@ def _extract_institutions(text: str) -> list[dict[str, str]]:
 
 def build_documentary_intelligence(item: dict[str, Any]) -> dict[str, Any]:
     """Extract summaries, candidate facts, figures and institutions from existing text only."""
-    original = str(item.get("resume") or "").strip()
     title = str(item.get("titre_original") or "").strip()
     language = str(item.get("langue_originale") or "").lower()[:2] or (
-        "ar" if re.search(r"[\u0600-\u06ff]", title + original) else "fr"
+        "ar" if re.search(r"[\u0600-\u06ff]", title + str(item.get("resume") or "")) else "fr"
     )
+    original = str(item.get("resume") or "").strip()
+    source_field = "resume"
+    if (
+        len(original) < 40
+        and language == "fr"
+        and str(item.get("resume_fr") or "").strip()
+        and not re.search(r"[\u0600-\u06ff]", str(item.get("resume_fr") or ""))
+    ):
+        # When the publication itself is French, resume_fr is an original-language
+        # fallback, not a translation. Do not apply this fallback to Arabic/English
+        # records or to unverified translations.
+        original = str(item.get("resume_fr") or "").strip()
+        source_field = "resume_fr"
     source_hash = hashlib.sha256(original.encode("utf-8")).hexdigest() if original else ""
-    provenance = {"champ_source": "resume", "langue_source": language, "methode": "extraction_locale_extractive"}
+    provenance = {"champ_source": source_field, "langue_source": language, "methode": "extraction_locale_extractive"}
     if len(original) < 40:
         return {
             "intelligence_methode": "extractive_v1",

@@ -56,6 +56,10 @@ def audit_veille_taxonomy(
         "records_with_sufficient_source_text": sum(
             row.get("intelligence_statut") == "a_verifier" for row in intelligence_rows
         ),
+        "records_using_french_original_fallback": sum(
+            row.get("intelligence_provenance", {}).get("champ_source") == "resume_fr"
+            for row in intelligence_rows
+        ),
         "records_with_insufficient_source_text": sum(
             row.get("intelligence_statut") == "texte_insuffisant" for row in intelligence_rows
         ),

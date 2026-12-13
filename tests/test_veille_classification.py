@@ -55,6 +55,26 @@ class VeilleMoroccoRelevanceTests(unittest.TestCase):
             "aucun",
         )
 
+    def test_accented_official_finance_commission_headline_is_direct(self):
+        self.assertEqual(
+            _detect_morocco_link(
+                "la commission des finances et du développement économique de la chambre des représentants adopte le PLF 2027",
+                "",
+                True,
+            ),
+            "direct",
+        )
+
+    def test_accented_official_parliament_headline_is_direct(self):
+        self.assertEqual(
+            _detect_morocco_link(
+                "la Chambre des représentants adopte le budget",
+                "",
+                True,
+            ),
+            "direct",
+        )
+
     def test_manual_or_non_official_foreign_topic_stays_unlinked(self):
         self.assertEqual(_detect_morocco_link("marine et tebboune", "", False), "aucun")
 

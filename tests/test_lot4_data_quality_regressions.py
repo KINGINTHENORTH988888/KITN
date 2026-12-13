@@ -581,5 +581,37 @@ class Lot4DataQualityRegressionTests(unittest.TestCase):
         self.assertEqual(item["verification_bibliographique"]["statut"], "verifiee")
 
 
+    def test_verified_no_doi_records_have_explicit_document_natures(self):
+        root = Path(__file__).resolve().parents[1]
+        payload = json.loads((root / "data" / "index" / "search-index.json").read_text(encoding="utf-8"))
+        items = {item["id"]: item for item in payload["items"]}
+        expected = {
+            "kitn_b36c48fb0a9b351c": "recension_ouvrage",
+            "kitn_64e18d7a65e03c24": "recension_ouvrage",
+            "kitn_d892d1fff882faba": "recension_ouvrage",
+            "kitn_4e98e9f0ac04c864": "these_doctorat",
+            "kitn_e59bd045873432cf": "these_doctorat",
+            "kitn_75d8196e4174b44c": "these_doctorat",
+            "kitn_f47bb0f69a6560a8": "these_doctorat",
+            "kitn_21bcfd06c254cec0": "these_doctorat",
+            "kitn_447a4c70536680c0": "these_doctorat",
+            "kitn_0147fc2c32a699b7": "atlas_scientifique",
+            "kitn_e756763756c1af9e": "projet_honours",
+        }
+        for item_id, nature in expected.items():
+            item = items[item_id]
+            self.assertEqual(item["nature_document"], nature)
+            self.assertEqual(item["verification_bibliographique"]["statut"], "verifiee")
+            self.assertEqual(item["verification_bibliographique"]["date_verification"], "2026-12-13")
+            self.assertFalse(item.get("doi"))
+
+    def test_verified_entrepreneurial_governance_article_has_matching_doi(self):
+        root = Path(__file__).resolve().parents[1]
+        payload = json.loads((root / "data" / "index" / "search-index.json").read_text(encoding="utf-8"))
+        item = next(entry for entry in payload["items"] if entry["id"] == "kitn_520309abdf56e024")
+        self.assertEqual(item["doi"], "10.5281/zenodo.8386597")
+        self.assertEqual(item["doi_statut"], "valide")
+        self.assertEqual(item["date_verification_humaine"], "2026-12-13")
+
 if __name__ == "__main__":
     unittest.main()

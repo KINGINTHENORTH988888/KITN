@@ -559,7 +559,7 @@ def _openalex_publication_date(work: dict) -> str:
     publication_year = clean_text(work.get("publication_year"))
     if (
         publication_date
-        and re.fullmatch(r"\\d{4}-01-01", publication_date)
+        and re.fullmatch(r"\d{4}-01-01", publication_date)
         and publication_year == publication_date[:4]
     ):
         return publication_year

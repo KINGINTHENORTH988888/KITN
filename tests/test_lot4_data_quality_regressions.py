@@ -6,7 +6,7 @@ from unittest.mock import patch
 
 from pipeline.collectors import _extract_date_hint, collect_html_links
 from pipeline.processors import validate_publication_date
-from pipeline.run_pipeline import _apply_veille_classification, _clear_generic_summary_placeholders, _is_doi_enrichment_candidate, _needs_crossref_enrichment
+from pipeline.run_pipeline import _apply_veille_classification, _clear_generic_summary_placeholders, _deduplicate_veille_items, _is_doi_enrichment_candidate, _needs_crossref_enrichment
 
 
 class Lot4DataQualityRegressionTests(unittest.TestCase):
@@ -404,6 +404,47 @@ class Lot4DataQualityRegressionTests(unittest.TestCase):
             self.assertEqual(item["doi_statut"], "valide")
             self.assertEqual(item["doi_verification_humaine"]["statut"], "verifiee")
             self.assertTrue(item["doi_verification_humaine"]["source_url"].startswith("https://"))
+
+
+    def test_distinct_plf_steps_and_russia_africa_activities_are_not_grouped_as_duplicates(self):
+        items = [
+            {
+                "id": "plf-plenary",
+                "espace": "veille",
+                "titre_original": "La Chambre des représentants adopte en deuxième lecture le Projet de Loi de Finances 2027",
+                "date_publication": "2026-12-07",
+                "url_publication": "https://www.finances.gov.ma/fr/Pages/detail-actualite.aspx?fiche=7909",
+                "source_id": "mef_maroc_actualites",
+            },
+            {
+                "id": "plf-commission",
+                "espace": "veille",
+                "titre_original": "Adoption du PLF 2027, en deuxième lecture par la Commission des finances et du développement économique de la chambre des Représentants",
+                "date_publication": "2026-12-07",
+                "url_publication": "https://www.finances.gov.ma/fr/Pages/detail-actualite.aspx?fiche=7904",
+                "source_id": "mef_maroc_actualites",
+            },
+            {
+                "id": "summit-plenary",
+                "espace": "veille",
+                "titre_original": "La Cheffe du gouvernement, Mme Fatima Ezzahra El Mansouri, participe à la séance plénière du troisième Sommet Russie-Afrique en tant que représentante de Sa Majesté le Roi Mohammed VI, que Dieu L'assiste.",
+                "date_publication": "2026-10-29",
+                "url_publication": "https://www.cg.gov.ma/fr/node/13068",
+                "source_id": "chefs_gouvernement_maroc",
+            },
+            {
+                "id": "summit-reception",
+                "espace": "veille",
+                "titre_original": "Mme El Mansouri prend part à la réception solennelle offerte par le Président russe en l'honneur des chefs d'Etat et de gouvernement participant au 3e Sommet Russie-Afrique",
+                "date_publication": "2026-10-28",
+                "url_publication": "https://www.cg.gov.ma/fr/node/13067",
+                "source_id": "chefs_gouvernement_maroc",
+            },
+        ]
+        grouped = _deduplicate_veille_items(items)
+        self.assertEqual(grouped, 0)
+        self.assertTrue(all("doublon_de" not in item for item in items))
+        self.assertTrue(all(len(item["sources_liees"]) == 1 for item in items))
 
 
 if __name__ == "__main__":

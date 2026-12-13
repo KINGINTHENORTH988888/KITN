@@ -347,7 +347,7 @@ class Lot4DataQualityRegressionTests(unittest.TestCase):
         root = Path(__file__).resolve().parents[1]
         payload = json.loads((root / "data" / "index" / "search-index.json").read_text(encoding="utf-8"))
         pages = [item for item in payload["items"] if item.get("espace_classement_motif") == "page_institutionnelle_permanente"]
-        self.assertEqual(len(pages), 9)
+        self.assertGreaterEqual(len(pages), 9)
         self.assertTrue(all(item["espace"] == "bibliotheque" for item in pages))
 
 

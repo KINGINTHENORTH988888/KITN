@@ -538,9 +538,36 @@ MOROCCO_MARKERS_FR = (
     "marocains",
     "rabat",
     "casablanca",
+    "marrakech",
+    "fes",
+    "fès",
+    "tanger",
+    "tetouan",
+    "tétouan",
+    "sale",
+    "salé",
+    "meknes",
+    "meknès",
+    "oujda",
+    "agadir",
+    "laayoune",
+    "laâyoune",
+    "dakhla",
+    "safi",
+    "kenitra",
+    "kénitra",
+    "nador",
+    "al hoceima",
+    "al-hoceima",
+    "beni mellal",
+    "béni mellal",
+    "settat",
+    "taza",
+    "errachidia",
+    "essaouira",
+    "taroudant",
     "mre",
     "dirham",
-    "mad",
     "hcp",
     "bank al-maghrib",
     "cg.gov.ma",
@@ -553,6 +580,26 @@ MOROCCO_MARKERS_AR = (
     "المغاربة",
     "الرباط",
     "الدار البيضاء",
+    "مراكش",
+    "فاس",
+    "طنجة",
+    "تطوان",
+    "سلا",
+    "مكناس",
+    "وجدة",
+    "أكادير",
+    "العيون",
+    "الداخلة",
+    "آسفي",
+    "القنيطرة",
+    "الناظور",
+    "الحسيمة",
+    "بني ملال",
+    "سطات",
+    "تازة",
+    "الرشيدية",
+    "الصويرة",
+    "تارودانت",
     "درهم",
     "بنك المغرب",
     "المندوبية السامية للتخطيط",
@@ -667,12 +714,14 @@ def _crossref_candidate_matches_item(item: dict, candidate: dict, lang: str = ""
 def _detect_morocco_link(full_text_norm: str, is_official_morocco: bool) -> str:
     if is_official_morocco:
         return "direct"
-    has_marker = any(m in full_text_norm for m in MOROCCO_MARKERS_FR) or any(
-        _normalize_arabic(m) in full_text_norm for m in MOROCCO_MARKERS_AR
+    # Match complete words/phrases: substring checks made "mad" match
+    # unrelated French words such as "Madame".
+    has_marker = any(_contains_phrase(full_text_norm, marker) for marker in MOROCCO_MARKERS_FR) or any(
+        _contains_phrase(full_text_norm, _normalize_arabic(marker)) for marker in MOROCCO_MARKERS_AR
     )
     if has_marker:
         return "direct"
-    if any(k in full_text_norm for k in ("comparaison", "international", "مقارنة", "دولي")):
+    if any(_contains_phrase(full_text_norm, k) for k in ("comparaison", "international", "مقارنة", "دولي")):
         return "indirect_comparatif"
     return "aucun"
 

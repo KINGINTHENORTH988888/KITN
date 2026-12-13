@@ -704,3 +704,32 @@ class Lot4DataQualityRegressionTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+    def test_current_veille_event_sequences_remain_separate_records(self):
+        root = Path(__file__).resolve().parents[1]
+        payload = json.loads((root / "data" / "index" / "search-index.json").read_text(encoding="utf-8"))
+        items = {item["id"]: item for item in payload["items"]}
+
+        # PLF: commission review and plenary adoption are different procedural steps.
+        # Russia-Africa: the official reception and summit plenary are distinct activities.
+        # TAS: the decision, the federation's appeal, and the request for clarification
+        # are separate developments, not interchangeable duplicate reports.
+        separate_groups = (
+            ("kitn_a9642d585738bb19", "kitn_0062b93edb00d8d6"),
+            ("kitn_b349ace1b58e720b", "kitn_e1fbb8c502ac5a59"),
+            ("kitn_7551cfa47217c47f", "kitn_258a8f77693582dd", "kitn_42c3f2bc688d145a"),
+        )
+        for group in separate_groups:
+            records = [items[item_id] for item_id in group]
+            self.assertEqual(len({item["url_publication"] for item in records}), len(records))
+            self.assertTrue(all(item.get("doublon_de") is None for item in records))
+            self.assertTrue(all(len(item.get("sources_liees") or []) == 1 for item in records))
+
+        # Abu Dhabi water-conference coverage distinguishes the royal representation
+        # at the conference opening from the minister's separate financing meetings.
+        water_opening = items["kitn_2df3b21eb431204f"]
+        minister_meetings = items["veille_6a584ee9a385ae"]
+        self.assertNotEqual(water_opening["url_publication"], minister_meetings["url_publication"])
+        self.assertIsNone(water_opening.get("doublon_de"))
+        self.assertIsNone(minister_meetings.get("doublon_de"))
+\n

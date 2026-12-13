@@ -570,6 +570,7 @@ def process_raw_item(raw: dict, source: dict, now_iso: str | None = None, bypass
         "pole": classification["pole"],
         "poles_secondaires": classification["poles_secondaires"],
         "confiance_classification": classification["confiance_classification"],
+        "classification_statut": "a_revoir" if classification["confiance_classification"] == "faible" else "classement_etaye",
         "lien_maroc": "direct" if bypass_relevance else relevance["lien_maroc"],
         "score_pertinence": int(raw["score_pertinence"]) if isinstance(raw.get("score_pertinence"), (int, float)) else (90 if bypass_relevance else relevance["score"]),
         "url_publication": url_pub,

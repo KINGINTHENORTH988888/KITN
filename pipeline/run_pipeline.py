@@ -716,7 +716,11 @@ def _contains_marker_phrase(text: str, phrase: str) -> bool:
     normalized_phrase = clean_text(phrase).casefold()
     if not normalized_text or not normalized_phrase:
         return False
-    pattern = r"(?<!\w)" + r"\s+".join(re.escape(part) for part in normalized_phrase.split()) + r"(?!\w)"
+    # Arabic prepositions/conjunctions are commonly attached to the following
+    # word (e.g. بالحسيمة, بالرباط, وبالمغرب). Accept up to two common
+    # proclitics before an Arabic marker while retaining token boundaries.
+    arabic_prefix = r"(?:[وفبكل]{1,2})?" if re.search(r"[\u0600-\u06FF]", normalized_phrase) else ""
+    pattern = r"(?<!\w)" + arabic_prefix + r"\s+".join(re.escape(part) for part in normalized_phrase.split()) + r"(?!\w)"
     return re.search(pattern, normalized_text, flags=re.UNICODE) is not None
 
 

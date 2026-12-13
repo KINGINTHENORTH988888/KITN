@@ -21,6 +21,7 @@ from pipeline.run_pipeline import (
     LIEN_MAROC_MAP,
     _apply_veille_classification,
     _contains_marker_phrase,
+    _detect_morocco_link,
     _normalize_arabic,
     _normalize_for_matching,
 )
@@ -38,7 +39,7 @@ def _classify_preview(item: dict, source_by_id: dict, now_iso: str) -> dict:
     before = copy.deepcopy(item)
     source = source_by_id.get(str(item.get("source_id") or ""), {})
     is_manual = str(item.get("origine") or "").strip().lower() == "manuel"
-    is_official = bool(source.get("official") or source.get("is_official_morocco") or is_manual)
+    is_official = bool(source.get("official") or source.get("is_official_morocco"))
 
     title = str(item.get("titre_original") or "")
     body = str(item.get("resume") or "").strip()
@@ -60,16 +61,17 @@ def _classify_preview(item: dict, source_by_id: dict, now_iso: str) -> dict:
         if _contains_marker_phrase(combined, _normalize_arabic(m))
     ]
     override = str(item.get("lien_maroc_override") or "").strip()
+    title_norm = _normalize_for_matching(title, lang)
+    body_norm = _normalize_for_matching(body, lang)
+    detected_link = _detect_morocco_link(title_norm, body_norm, is_official)
     if override and override in LIEN_MAROC_MAP:
         link_reason = "override_editorial"
-    elif is_official:
-        link_reason = "source_officielle_ou_entree_manuelle"
-    elif matched_fr or matched_ar:
-        link_reason = "marqueur_explicite"
-    elif any(_contains_marker_phrase(combined, term) for term in ("comparaison", "international", "مقارنة", "دولي")):
-        link_reason = "contexte_comparatif_ou_international"
+    elif detected_link == "direct":
+        link_reason = "marqueur_explicite_dans_le_titre"
+    elif detected_link == "indirect_comparatif":
+        link_reason = "marqueur_dans_le_corps_ou_contexte_comparatif"
     else:
-        link_reason = "aucun_marqueur_detecte"
+        link_reason = "aucune_preuve_marocaine_explicite_dans_le_texte_collecte"
 
     after = copy.deepcopy(item)
     after = _apply_veille_classification(after, is_official=is_official, now_iso=now_iso)
@@ -111,7 +113,7 @@ def _classify_preview(item: dict, source_by_id: dict, now_iso: str) -> dict:
         "id": str(item.get("id") or ""),
         "title": title,
         "source_id": str(item.get("source_id") or ""),
-        "official_source_or_manual": is_official,
+        "official_source_or_manual": bool(is_official or is_manual),
         "lien_maroc_reason": link_reason,
         "matched_morocco_markers_fr": matched_fr,
         "matched_morocco_markers_ar": matched_ar,

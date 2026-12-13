@@ -162,6 +162,7 @@ def main() -> int:
         "old_lien_maroc_counts": dict(old_links),
         "lien_maroc_transitions": dict(transitions),
         "records_with_any_classification_change": sum(bool(x["changes"]) for x in records),
+        "records_recommended_for_review": sum(bool(x["review_recommended"]) for x in records),
         "records_requiring_human_review": sum(bool(x["review_required"]) for x in records),
         "records": records,
         "safety": {

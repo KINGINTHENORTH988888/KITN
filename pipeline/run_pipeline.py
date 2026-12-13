@@ -375,6 +375,11 @@ def _normalize_for_matching(text: str, lang: str = "") -> str:
     return re.sub(r"\s+", " ", cleaned).strip()
 
 
+def _is_doi_enrichment_candidate(item: dict) -> bool:
+    """Only scientific publications are eligible for DOI lookup/enrichment."""
+    return str(item.get("type_document") or "").strip() == "publication_scientifique"
+
+
 def _crossref_candidate_matches_item(item: dict, candidate: dict, lang: str = "") -> bool:
     """Require bibliographic identity, not title similarity alone, before enrichment."""
     allowed_types = {"journal-article", "book-chapter", "proceedings-article"}
@@ -1837,9 +1842,9 @@ def run() -> dict:
         item = by_id.get(iid)
         if not item:
             continue
-        is_science = item.get("espace") == "science" or item.get("type_document") == "publication_scientifique"
+        is_scientific_publication = _is_doi_enrichment_candidate(item)
         doi = normalize_doi(item.get("doi"))
-        if not is_science:
+        if not is_scientific_publication:
             continue
         needs_metadata = (
             not str(item.get("resume") or "").strip()

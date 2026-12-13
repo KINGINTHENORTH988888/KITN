@@ -76,8 +76,20 @@ def audit_veille_taxonomy(
             and after.get("priorite_veille") == "faible"
         )
         no_classifier_keyword_match = not classifier_keywords
-        if changed_fields or weak or score_priority_mismatch or no_classifier_keyword_match:
+        attention_reasons = []
+        if no_classifier_keyword_match:
+            attention_reasons.append("no_classifier_keyword_match")
+        if weak:
+            attention_reasons.append("low_confidence")
+        if before.get("pole") and before.get("pole") != after.get("pole"):
+            attention_reasons.append("primary_domain_changed")
+        if before.get("lien_maroc") and before.get("lien_maroc") != after.get("lien_maroc"):
+            attention_reasons.append("morocco_link_changed")
+        if score_priority_mismatch:
+            attention_reasons.append("score_priority_mismatch")
+        if attention_reasons:
             changes.append({
+                "attention_reasons": attention_reasons,
                 "id": str(before.get("id") or ""),
                 "title": str(before.get("titre_original") or ""),
                 "source": str(before.get("source_nom") or before.get("source_id") or ""),

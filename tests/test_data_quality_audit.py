@@ -112,6 +112,43 @@ class AuditDataQualityTests(unittest.TestCase):
         self.assertEqual(report["totals"]["science_doi_missing"], 1)
         self.assertEqual(report["by_space"]["veille"]["date_missing"], 1)
 
+    def test_missing_ids_are_not_counted_as_duplicate_ids(self):
+        items = [
+            {"id": "same", "espace": "veille"},
+            {"id": "same", "espace": "veille"},
+            {"espace": "veille"},
+        ]
+        report = audit_items(items)
+        self.assertEqual(report["totals"]["duplicate_ids"], 1)
+        self.assertEqual(report["totals"]["missing_ids"], 1)
+        self.assertEqual(report["duplicates"]["ids"][0]["key"], "same")
+
+    def test_unknown_original_language_is_not_assumed_to_be_non_french(self):
+        items = [{
+            "id": "unknown-language",
+            "espace": "veille",
+            "resume": "An original summary.",
+            "resume_fr": "An original summary.",
+        }]
+        report = audit_items(items)
+        flags = report["review_queues"]["summary_quality"][0]["flags"]
+        self.assertFalse(flags["same_as_original_non_french"])
+        self.assertEqual(report["totals"]["resume_original_non_french_available"], 0)
+
+    def test_review_queues_expose_dates_dois_and_summary_quality_records(self):
+        items = [
+            {"id": "future", "espace": "science", "source_id": "crossref", "date_publication": "2027-01-01", "date_anomalie": True, "date_statut": "date_future_a_verifier", "type_document": "publication_scientifique"},
+            {"id": "missing-date", "espace": "veille", "source_id": "official", "titre_original": "Notice sans date"},
+            {"id": "missing-doi", "espace": "science", "source_id": "hal", "titre_original": "Étude", "type_document": "publication_scientifique", "doi": ""},
+            {"id": "empty-summary", "espace": "veille", "resume_fr": ""},
+        ]
+        report = audit_items(items)
+        self.assertEqual(report["review_queues"]["date_anomalies"][0]["id"], "future")
+        self.assertEqual(report["review_queues"]["missing_dates"][0]["id"], "missing-date")
+        self.assertEqual(report["review_queues"]["scientific_publications_missing_doi"][0]["id"], "future")
+        self.assertEqual(report["review_queues"]["scientific_publications_missing_doi"][1]["id"], "missing-doi")
+        self.assertIn("empty-summary", [item["id"] for item in report["review_queues"]["summary_quality"]])
+
 
 if __name__ == "__main__":
     unittest.main()

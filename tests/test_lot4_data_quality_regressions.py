@@ -73,6 +73,7 @@ class Lot4DataQualityRegressionTests(unittest.TestCase):
         self.assertEqual(_detect_morocco_link(_normalize_for_matching("اجتماع وبالمغرب حول التنمية", "ar"), False), "direct")
         self.assertEqual(_detect_morocco_link(_normalize_for_matching("لقاء بالرباط حول الاستثمار", "ar"), False), "direct")
         self.assertEqual(_detect_morocco_link("اجتماع بمدينة مراكش حول التنمية", False), "direct")
+        self.assertEqual(_detect_morocco_link(_normalize_for_matching("انتكاسة مغربية في الملف", "ar"), False), "direct")
         self.assertEqual(_detect_morocco_link("comparaison internationale des politiques publiques", False), "indirect_comparatif")
         self.assertEqual(_detect_morocco_link("une actualité sans lien territorial identifiable", False), "aucun")
         self.assertEqual(_detect_morocco_link("une actualité générale", True), "direct")

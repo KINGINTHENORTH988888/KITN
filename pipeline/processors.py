@@ -554,7 +554,7 @@ def process_raw_item(raw: dict, source: dict, now_iso: str | None = None, bypass
         "id": item_id,
         "titre_original": title,
         "auteurs": authors,
-        "revue_ou_institution": clean_text(raw.get("venue") or raw.get("source_name") or source.get("name") or source.get("id")),
+        "revue_ou_institution": clean_text(raw.get("venue") or raw.get("source_name")),
         "mots_cles": keywords,
         "date_publication": pub_date_raw,
         "collecte_le": clean_text(raw.get("collecte_le")) or stamp,
@@ -570,6 +570,7 @@ def process_raw_item(raw: dict, source: dict, now_iso: str | None = None, bypass
         "pole": classification["pole"],
         "poles_secondaires": classification["poles_secondaires"],
         "confiance_classification": classification["confiance_classification"],
+        "classification_statut": "a_revoir" if classification["confiance_classification"] == "faible" else "classement_etaye",
         "lien_maroc": "direct" if bypass_relevance else relevance["lien_maroc"],
         "score_pertinence": int(raw["score_pertinence"]) if isinstance(raw.get("score_pertinence"), (int, float)) else (90 if bypass_relevance else relevance["score"]),
         "url_publication": url_pub,
@@ -581,5 +582,22 @@ def process_raw_item(raw: dict, source: dict, now_iso: str | None = None, bypass
         "resume_fr": resume_fr,
         "resume_traduction_statut": resume_traduction_statut,
         "analyse_strategique": clean_text(raw.get("analyse_strategique")),
+        **({
+            "hal_metadata": {
+                key: value
+                for key, value in {
+                    "publication_date_calculated": clean_text(raw.get("hal_publication_date")),
+                    "produced_date": clean_text(raw.get("hal_produced_date")),
+                    "submitted_date": clean_text(raw.get("hal_submitted_date")),
+                    "released_date": clean_text(raw.get("hal_released_date")),
+                    "document_type": clean_text(raw.get("hal_doc_type")),
+                    "journal_title": clean_text(raw.get("hal_journal_title")),
+                }.items()
+                if value
+            }
+        } if any(raw.get(key) for key in (
+            "hal_publication_date", "hal_produced_date", "hal_submitted_date",
+            "hal_released_date", "hal_doc_type", "hal_journal_title"
+        )) else {}),
         "origine": clean_text(raw.get("origine")) or "automatique",
     }

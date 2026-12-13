@@ -6,6 +6,7 @@ import re
 import shutil
 import time
 import traceback
+import unicodedata
 from datetime import date, datetime, timedelta, timezone
 from difflib import SequenceMatcher
 from pathlib import Path
@@ -52,9 +53,22 @@ DOMAINS_7: dict[str, dict[str, Any]] = {
             "conseil des ministres",
             "fonction publique",
             "modernisation de l'administration",
+            "coopération institutionnelle",
+            "gouvernance des données",
             "gouvernance",
             "stratégie nationale",
             "dialogue social",
+            "élections législatives",
+            "conseil national de la presse",
+            "conseil provincial du parti",
+            "résultats des élections",
+            "résultats électoraux",
+            "loi 55.19",
+            "simplification des procédures",
+            "chambre des représentants",
+            "chambre des conseillers",
+            "commission parlementaire",
+            "adoption parlementaire",
         ],
         "ar": [
             "الحكومة",
@@ -71,6 +85,17 @@ DOMAINS_7: dict[str, dict[str, Any]] = {
             "الحكامة",
             "الاستراتيجية الوطنية",
             "الحوار الاجتماعي",
+            "الانتخابات التشريعية",
+            "نتائج الانتخابات",
+            "المجلس الوطني للصحافة",
+            "القانون 55.19",
+            "تبسيط المساطر",
+            "المجلس الإقليمي لحزب الاستقلال",
+            "حزب الاستقلال",
+            "مجلس النواب",
+            "مجلس المستشارين",
+            "لجنة برلمانية",
+            "المصادقة البرلمانية",
         ],
     },
     "economie_finances_publiques": {
@@ -84,6 +109,10 @@ DOMAINS_7: dict[str, dict[str, Any]] = {
             "pouvoir d'achat",
             "budget de l'état",
             "loi de finances",
+            "projet de loi de finances",
+            "plf",
+            "commission des finances",
+            "développement économique",
             "déficit budgétaire",
             "dette publique",
             "investissement public",
@@ -93,6 +122,41 @@ DOMAINS_7: dict[str, dict[str, Any]] = {
             "commerce extérieur",
             "exportations",
             "importations",
+            "tourisme",
+            "touristes",
+            "visiteurs internationaux",
+            "objectif de visiteurs",
+            "industries culturelles et créatives",
+            "industries culturelles",
+            "innovation technologique",
+            "intelligence artificielle",
+            "entreprises innovantes",
+            "restauration",
+            "gastronomie",
+            "hôtellerie",
+            "hospitalité touristique",
+            "entrepreneuriat",
+            "entrepreneurs",
+            "concours panafricain d'entrepreneurs",
+            "financement des projets",
+            "financement de projets",
+            "énergies renouvelables",
+            "hydrogène vert",
+            "raffinerie",
+            "raffinage pétrolier",
+            "géants technologiques",
+            "entreprises technologiques",
+            "acquisition internationale",
+            "diagnostic médical",
+            "productivité",
+            "économie marocaine",
+            "levage industriel",
+            "logistique industrielle",
+            "jeu vidéo",
+            "gamification",
+            "patrimoine culturel",
+            "groupe d'investissement",
+            "investissement dans le capital",
         ],
         "ar": [
             "النمو الاقتصادي",
@@ -101,15 +165,61 @@ DOMAINS_7: dict[str, dict[str, Any]] = {
             "القدرة الشرائية",
             "ميزانية الدولة",
             "قانون المالية",
+            "مشروع قانون المالية",
+            "لجنة المالية والتنمية الاقتصادية",
             "العجز المالي",
             "الدين العمومي",
             "الاستثمار العمومي",
             "الاستثمار الخاص",
             "الضرائب",
+            "ضريبة",
+            "الضريبة",
+            "ضريبة الخمور",
+            "الضريبة على الاستهلاك",
             "سعر الفائدة الرئيسي",
             "التجارة الخارجية",
             "الصادرات",
             "الواردات",
+            "السياحة",
+            "السياح",
+            "سائح",
+            "زوار دوليون",
+            "الصناعات الثقافية والإبداعية",
+            "الصناعات الثقافية",
+            "الذكاء الاصطناعي",
+            "الابتكار التكنولوجي",
+            "المطاعم",
+            "فن الطبخ",
+            "الفندقة",
+            "الصناعات الإبداعية",
+            "الفنون الحية",
+            "التظاهرات الثقافية",
+            "ريادة الأعمال",
+            "رواد الأعمال",
+            "تمويل المشاريع",
+            "تمويل مشاريع الماء",
+            "شراكات تمويل المياه",
+            "الطاقات المتجددة",
+            "الهيدروجين الأخضر",
+            "مصفاة النفط",
+            "تكرير النفط",
+            "الشركات التكنولوجية",
+            "الاستحواذ الدولي",
+            "التشخيص المخبري",
+            "آفاق الاقتصاد المغربي",
+            "الإنتاجية",
+            "المرشدين السياحيين",
+            "الاستثمارات الصناعية",
+            "الألعاب الإلكترونية",
+            "التراث الثقافي",
+            "مجموعة استثمارية",
+            "مجموعات استثمارية",
+            "رأسمال شركة",
+            "رأسمال",
+            "الاستثمار",
+            "استثمارية",
+            "رأس مال الشركة",
+            "رأسمال الشركة",
         ],
     },
     "administration_territoriale": {
@@ -127,6 +237,11 @@ DOMAINS_7: dict[str, dict[str, Any]] = {
             "programme de développement",
             "gouvernance locale",
             "finances locales",
+            "urbanisme",
+            "aménagement urbain",
+            "agence urbaine",
+            "aménagement du territoire",
+            "loi 34.21",
         ],
         "ar": [
             "الجهوية المتقدمة",
@@ -140,6 +255,10 @@ DOMAINS_7: dict[str, dict[str, Any]] = {
             "برنامج التنمية",
             "الحكامة المحلية",
             "المالية المحلية",
+            "التعمير",
+            "الوكالة الحضرية",
+            "إعداد التراب",
+            "القانون 34.21",
         ],
     },
     "emploi_travail": {
@@ -158,6 +277,12 @@ DOMAINS_7: dict[str, dict[str, Any]] = {
             "statut des fonctionnaires",
             "dialogue social",
             "salaire minimum",
+            "syndicats de l'enseignement",
+            "syndicats enseignants",
+            "hors échelle",
+            "avancement d'échelon",
+            "promotion administrative",
+            "augmentation salariale",
         ],
         "ar": [
             "التشغيل",
@@ -172,14 +297,38 @@ DOMAINS_7: dict[str, dict[str, Any]] = {
             "النظام الاساسي للموظفين",
             "الحوار الاجتماعي",
             "الحد الادنى للاجور",
+            "النقابات التعليمية",
+            "نقابات تعليمية",
+            "نقابات التعليم",
+            "ملف خارج السلم",
+            "خارج السلم",
+            "الترقية",
+            "زيادة الأجور",
+            "تعويضات جديدة",
+            "الشغيلة التعليمية",
+            "مساعدي الصحة",
+            "هيئة مساعدي الصحة",
         ],
     },
-    "interieur_securite": {
+    "securite_affaires_interieures": {
         "label_fr": "Intérieur et sécurité",
         "weight": 1.15,
         "fr": [
             "ministère de l'intérieur",
             "sécurité publique",
+            "sûreté nationale",
+            "sécurité régionale",
+            "famille de la sûreté nationale",
+            "forces de sécurité",
+            "gendarmerie royale",
+            "police nationale",
+            "direction générale de la sûreté nationale",
+            "fraude aux documents sécuritaires",
+            "documents sécuritaires",
+            "sécurité des citoyens",
+            "forces armées royales",
+            "exercice militaire",
+            "entraînement militaire",
             "protection civile",
             "administration territoriale",
             "prévention des risques",
@@ -191,6 +340,20 @@ DOMAINS_7: dict[str, dict[str, Any]] = {
         "ar": [
             "وزارة الداخلية",
             "الامن العمومي",
+            "الأمن الوطني",
+            "الأمن الجهوي",
+            "أسرة الأمن الوطني",
+            "مصالح الأمن",
+            "الدرك الملكي",
+            "الشرطة",
+            "المديرية العامة للأمن الوطني",
+            "تزوير الوثائق الأمنية",
+            "الوثائق الأمنية",
+            "عناصر الأمن",
+            "القوات المسلحة الملكية",
+            "الهندسة الأمنية",
+            "تمرين عسكري",
+            "تدريبات عسكرية",
             "الوقاية المدنية",
             "الادارة الترابية",
             "الوقاية من المخاطر",
@@ -207,6 +370,8 @@ DOMAINS_7: dict[str, dict[str, Any]] = {
             "diplomatie marocaine",
             "relations bilatérales",
             "coopération internationale",
+            "coopération statistique internationale",
+            "Statistics Denmark",
             "accord de coopération",
             "partenariat stratégique",
             "relations maroc-afrique",
@@ -214,6 +379,33 @@ DOMAINS_7: dict[str, dict[str, Any]] = {
             "sommet international",
             "diplomatie économique",
             "relations extérieures",
+            "relations franco-algériennes",
+            "relations France-Algérie",
+            "diplomatie franco-algérienne",
+            "relations algéro-françaises",
+            "Marine Le Pen",
+            "Tebboune",
+            "relations Maroc-Sénégal",
+            "relations Maroc-Émirats",
+            "diplomatie émiratie",
+            "alliance stratégique Maroc-Émirats",
+            "politique espagnole",
+            "extrême droite en Espagne",
+            "coopération militaire",
+            "coopération de défense",
+            "Assemblée générale des Nations Unies",
+            "Conseil de sécurité des Nations Unies",
+            "résolution 2797",
+            "Sahara marocain",
+            "déclaration conjointe",
+            "agence de presse algérienne",
+            "accusations algériennes",
+            "extrême droite espagnole",
+            "élections en Espagne",
+            "rapatriement de migrants",
+            "migration internationale",
+            "Tribunal arbitral du sport",
+            "tribunal arbitral du sport",
         ],
         "ar": [
             "الدبلوماسية المغربية",
@@ -226,6 +418,36 @@ DOMAINS_7: dict[str, dict[str, Any]] = {
             "قمة دولية",
             "الدبلوماسية الاقتصادية",
             "العلاقات الخارجية",
+            "العلاقات الفرنسية الجزائرية",
+            "العلاقات الجزائرية الفرنسية",
+            "الدبلوماسية الفرنسية الجزائرية",
+            "مارين لوبان",
+            "تبون",
+            "التعاون العسكري",
+            "التعاون الدفاعي",
+            "الجمعية العامة للأمم المتحدة",
+            "مجلس الأمن الدولي",
+            "القرار 2797",
+            "الصحراء المغربية",
+            "وكالة الأنباء الجزائرية",
+            "اتهامات الجزائر",
+            "إعادة المهاجرين",
+            "إعادة مهاجرين",
+            "مهاجرين سنغاليين",
+            "الهجرة الدولية",
+            "محكمة التحكيم الرياضي",
+            "الجامعة الملكية المغربية لكرة القدم",
+            "كأس إفريقيا للأمم",
+            "الدبلوماسية الإماراتية",
+            "المغرب والإمارات",
+            "تحالف استراتيجي",
+            "اليمين المتطرف في إسبانيا",
+            "اليمين المتطرف",
+            "حزب فوكس",
+            "الحزب الشعبي الإسباني",
+            "الانتخابات الإسبانية",
+            "الحكومة الإسبانية",
+            "إسبانيا",
         ],
     },
     "societe_developpement_humain": {
@@ -233,9 +455,30 @@ DOMAINS_7: dict[str, dict[str, Any]] = {
         "weight": 1.05,
         "fr": [
             "éducation nationale",
+            "spectacle vivant",
+            "arts de la scène",
+            "spectacle humoristique",
+            "événement culturel",
+            "théâtre",
+            "arts du spectacle",
+            "humoriste",
+            "humour",
             "réforme de l'enseignement",
             "enseignement supérieur",
             "santé publique",
+            "économie du care",
+            "économie de la prise en charge",
+            "violence contre les enseignants",
+            "violences contre les enseignants",
+            "agressions contre les enseignants",
+            "école publique",
+            "violence dans les établissements scolaires",
+            "protection de l'école publique",
+            "agressions contre le personnel éducatif",
+            "cadres pédagogiques",
+            "décrochage scolaire",
+            "économie sociale et solidaire",
+            "violence scolaire",
             "protection sociale",
             "couverture médicale",
             "démographie",
@@ -247,9 +490,35 @@ DOMAINS_7: dict[str, dict[str, Any]] = {
         ],
         "ar": [
             "التعليم الوطني",
+            "المسرح",
+            "مسرح",
+            "عرض فني",
+            "عرض كوميدي",
+            "كوميديا",
+            "فكاهة",
+            "فنان",
+            "الفنون",
             "اصلاح التعليم",
             "التعليم العالي",
             "الصحة العمومية",
+            "اقتصاد الرعاية",
+            "اقتصاد الرعاية الاجتماعية",
+            "العنف ضد الأساتذة",
+            "الاعتداءات على الأطر التعليمية",
+            "العنف المدرسي",
+            "المدرسة العمومية",
+            "العنف داخل المؤسسات التعليمية",
+            "الاعتداءات على الأطر التربوية",
+            "اعتداء على أطر التعليم",
+            "اعتداءات على أطر التعليم",
+            "الأطر التعليمية",
+            "أطر التعليم",
+            "الهدر المدرسي",
+            "هدر مدرسي",
+            "مدرسة عمومية",
+            "صفر انقطاع عن الدراسة",
+            "الانقطاع عن الدراسة",
+            "العدالة الاجتماعية والمجالية",
             "الحماية الاجتماعية",
             "التغطية الصحية",
             "الديموغرافيا",
@@ -269,8 +538,8 @@ POLE_LEGACY_MAP: dict[str, str] = {
     "institutions_gouvernance": "institutions_gouvernance",
     "economie_finances_publiques": "economie_finances_publiques",
     "emploi_travail": "emploi_travail",
-    "interieur_securite": "interieur_securite",
-    "securite_affaires_interieures": "interieur_securite",
+    "interieur_securite": "securite_affaires_interieures",
+    "securite_affaires_interieures": "securite_affaires_interieures",
     "relations_internationales_diplomatie": "relations_internationales_diplomatie",
     "relations_internationales_geopolitique": "relations_internationales_diplomatie",
     "societe_developpement_humain": "societe_developpement_humain",
@@ -290,9 +559,36 @@ MOROCCO_MARKERS_FR = (
     "marocains",
     "rabat",
     "casablanca",
+    "marrakech",
+    "fes",
+    "fès",
+    "tanger",
+    "tetouan",
+    "tétouan",
+    "sale",
+    "salé",
+    "meknes",
+    "meknès",
+    "oujda",
+    "agadir",
+    "laayoune",
+    "laâyoune",
+    "dakhla",
+    "safi",
+    "kenitra",
+    "kénitra",
+    "nador",
+    "al hoceima",
+    "al-hoceima",
+    "beni mellal",
+    "béni mellal",
+    "settat",
+    "taza",
+    "errachidia",
+    "essaouira",
+    "taroudant",
     "mre",
     "dirham",
-    "mad",
     "hcp",
     "bank al-maghrib",
     "cg.gov.ma",
@@ -303,8 +599,31 @@ MOROCCO_MARKERS_AR = (
     "المغربي",
     "المغربية",
     "المغاربة",
+    "مغربي",
+    "مغربية",
+    "مغاربة",
     "الرباط",
     "الدار البيضاء",
+    "مراكش",
+    "فاس",
+    "طنجة",
+    "تطوان",
+    "سلا",
+    "مكناس",
+    "وجدة",
+    "أكادير",
+    "العيون",
+    "الداخلة",
+    "آسفي",
+    "القنيطرة",
+    "الناظور",
+    "الحسيمة",
+    "بني ملال",
+    "سطات",
+    "تازة",
+    "الرشيدية",
+    "الصويرة",
+    "تارودانت",
     "درهم",
     "بنك المغرب",
     "المندوبية السامية للتخطيط",
@@ -361,6 +680,22 @@ def _normalize_for_matching(text: str, lang: str = "") -> str:
     return re.sub(r"\s+", " ", cleaned).strip()
 
 
+def _is_doi_enrichment_candidate(item: dict) -> bool:
+    """Only scientific publications are eligible for DOI lookup/enrichment."""
+    return str(item.get("type_document") or "").strip() == "publication_scientifique"
+
+
+def _needs_crossref_enrichment(item: dict) -> bool:
+    """Look up a DOI even when the publication's other metadata is already complete."""
+    return (
+        not normalize_doi(item.get("doi"))
+        or not str(item.get("resume") or "").strip()
+        or not (item.get("auteurs") or [])
+        or not str(item.get("revue_ou_institution") or "").strip()
+        or not str(item.get("date_publication") or "").strip()
+    )
+
+
 def _crossref_candidate_matches_item(item: dict, candidate: dict, lang: str = "") -> bool:
     """Require bibliographic identity, not title similarity alone, before enrichment."""
     allowed_types = {"journal-article", "book-chapter", "proceedings-article"}
@@ -400,26 +735,106 @@ def _crossref_candidate_matches_item(item: dict, candidate: dict, lang: str = ""
     return True
 
 
-def _detect_morocco_link(full_text_norm: str, is_official_morocco: bool) -> str:
-    if is_official_morocco:
-        return "direct"
-    has_marker = any(m in full_text_norm for m in MOROCCO_MARKERS_FR) or any(
-        _normalize_arabic(m) in full_text_norm for m in MOROCCO_MARKERS_AR
+def _contains_marker_phrase(text: str, phrase: str) -> bool:
+    def fold_accents(value: str) -> str:
+        decomposed = unicodedata.normalize("NFKD", value.casefold())
+        return "".join(char for char in decomposed if not unicodedata.combining(char))
+
+    normalized_text = fold_accents(clean_text(text))
+    normalized_phrase = fold_accents(clean_text(phrase))
+    if not normalized_text or not normalized_phrase:
+        return False
+    # Arabic prepositions/conjunctions are commonly attached to the following
+    # word (e.g. بالحسيمة, بالرباط, وبالمغرب). Accept up to two common
+    # proclitics before an Arabic marker while retaining token boundaries.
+    arabic_prefix = r"(?:[وفبكل]{1,2})?" if re.search(r"[\u0600-\u06FF]", normalized_phrase) else ""
+    pattern = r"(?<!\w)" + arabic_prefix + r"\s+".join(re.escape(part) for part in normalized_phrase.split()) + r"(?!\w)"
+    return re.search(pattern, normalized_text, flags=re.UNICODE) is not None
+
+
+def _has_morocco_marker(text: str) -> bool:
+    return any(_contains_marker_phrase(text, marker) for marker in MOROCCO_MARKERS_FR) or any(
+        _contains_marker_phrase(text, _normalize_arabic(marker)) for marker in MOROCCO_MARKERS_AR
     )
-    if has_marker:
+
+
+def _detect_morocco_link(title_norm: str, body_norm: str = "", is_official_morocco: bool = False) -> str:
+    """Classify Morocco relevance from editorial content, never source provenance alone.
+
+    A Morocco marker in the headline is strong evidence of a direct subject.
+    A marker found only in the body is retained as a cautious comparative/indirect
+    link until an editor or stronger title evidence establishes centrality.
+    """
+    comparative_terms = ("comparaison", "comparatif", "comparative", "benchmark", "مقارنة")
+    has_comparative_context = any(
+        _contains_marker_phrase(f"{title_norm} {body_norm}", term) for term in comparative_terms
+    )
+    title_has_marker = _has_morocco_marker(title_norm)
+    body_has_marker = _has_morocco_marker(body_norm)
+    # Official Moroccan institutions can establish national context even when
+    # the headline omits the country name. Provenance alone is never sufficient:
+    # require an explicit institution or constitutional-office marker in title.
+    official_institution_markers = (
+        "chambre des representants",
+        "chambre des conseillers",
+        "projet de loi de finances",
+        "commission des finances et du developpement economique",
+        "chef du gouvernement",
+        "cheffe du gouvernement",
+        "sa majeste le roi",
+        "le roi du maroc",
+        "مجلس النواب",
+        "مجلس المستشارين",
+        "رئيس الحكومة",
+        "رئيسة الحكومة",
+        "جلالة الملك",
+    )
+    title_has_official_institution = is_official_morocco and any(
+        _contains_marker_phrase(title_norm, marker) for marker in official_institution_markers
+    )
+
+    if (title_has_marker or title_has_official_institution) and has_comparative_context:
+        return "indirect_comparatif"
+    if title_has_marker or title_has_official_institution:
         return "direct"
-    if any(k in full_text_norm for k in ("comparaison", "international", "مقارنة", "دولي")):
+    if body_has_marker:
         return "indirect_comparatif"
     return "aucun"
 
 
+def _score_pertinence_0_100(computed_score: float) -> float:
+    """Convert the internal 0-10-ish classifier score to the index's 0-100 scale."""
+    return round(min(100.0, max(0.0, float(computed_score) * 10.0)), 2)
+
+
 def _apply_veille_classification(item: dict, is_official: bool, now_iso: str) -> dict:
     """Enrich a veille item with 7-domain classification, lien_maroc, keywords and resume_fr."""
-    if item.get("espace") != "veille" and item.get("type_document") != "article_presse":
+    doc_type = str(item.get("type_document") or "").strip()
+    content_nature = str(item.get("nature_contenu") or "").strip()
+    if item.get("espace") == "veille" and (
+        doc_type == "page_institutionnelle" or content_nature == "page_permanente"
+    ):
+        # Permanent institutional reference pages belong in the Library, not the
+        # current-affairs stream. Preserve the record and its stable identifier.
+        item["espace"] = "bibliotheque"
+        item["espace_classement_motif"] = "page_institutionnelle_permanente"
+        return item
+    if item.get("espace") != "veille" and doc_type != "article_presse":
         return item
 
     title = str(item.get("titre_original") or "").strip()
     body = str(item.get("resume") or "").strip()
+    resume_fr_candidate = str(item.get("resume_fr") or "").strip()
+    body_from_resume_fr = bool(
+        not body
+        and resume_fr_candidate
+        and not re.search(r"[\u0600-\u06FF]", resume_fr_candidate)
+    )
+    if body_from_resume_fr:
+        # Some official collectors store the usable French abstract only in
+        # resume_fr. Use it for classification rather than silently falling
+        # back to title-only scoring; translation confidence is handled below.
+        body = resume_fr_candidate
     lang = str(item.get("langue_originale") or ("ar" if re.search(r"[\u0600-\u06FF]", title + body) else "fr")).lower()
 
     norm_title = _normalize_for_matching(title, lang)
@@ -457,14 +872,22 @@ def _apply_veille_classification(item: dict, is_official: bool, now_iso: str) ->
             primary_pole = "institutions_gouvernance"
             secondary_poles = []
 
-    raw_lien = str(item.get("lien_maroc") or "").strip()
-    lien_maroc = LIEN_MAROC_MAP.get(raw_lien) or _detect_morocco_link(combined_norm, is_official)
+    # Recompute derived Morocco relevance on every pass. Previously, a valid
+    # legacy value ("indirect_comparatif", "direct", etc.) was treated as a
+    # permanent override and prevented improved evidence/markers from taking effect.
+    # Only an explicit editorial override is authoritative.
+    raw_override = str(item.get("lien_maroc_override") or "").strip()
+    lien_maroc = LIEN_MAROC_MAP.get(raw_override) or _detect_morocco_link(norm_title, norm_body, is_official)
 
     base_score = float(item.get("score_pertinence") or 0)
     computed_score = sum(domain_scores.values()) + (
         2.0 if lien_maroc == "direct" else (0.5 if lien_maroc == "indirect_comparatif" else -1.5)
     ) + (1.5 if is_official else 0.0)
-    final_score = max(base_score, round(max(0.0, computed_score), 2))
+    # score_pertinence is stored on a 0-100 scale across the search index;
+    # computed_score is an internal weighted score on an approximately 0-10 scale.
+    # Normalize before comparing to avoid writing values such as 3.15 into a
+    # field whose existing values are typically 0-100.
+    final_score = max(base_score, _score_pertinence_0_100(computed_score))
 
     if computed_score >= 4.5:
         priorite = "elevee"
@@ -473,11 +896,52 @@ def _apply_veille_classification(item: dict, is_official: bool, now_iso: str) ->
     else:
         priorite = "faible"
 
-    confiance = (
+    fallback_translation_unverified = bool(
+        body_from_resume_fr
+        and not lang.startswith("fr")
+        and str(item.get("resume_traduction_statut") or "").strip() != "verifiee"
+    )
+    # A national institution in an official source can establish a direct
+    # Morocco link, but that provenance signal alone must not inflate thematic
+    # classification confidence. High confidence requires explicit Morocco
+    # evidence in the collected text (or an editorial override).
+    explicit_morocco_evidence = _has_morocco_marker(norm_title) or _has_morocco_marker(norm_body)
+    has_editorial_link_override = raw_override in LIEN_MAROC_MAP
+    computed_confidence = (
         "eleve"
-        if len(matched_keywords) >= 2 and lien_maroc != "aucun"
+        if (
+            len(matched_keywords) >= 2
+            and lien_maroc != "aucun"
+            and (explicit_morocco_evidence or has_editorial_link_override)
+            and not fallback_translation_unverified
+        )
         else ("moyen" if matched_keywords else "faible")
     )
+    confidence_rank = {"faible": 0, "moyen": 1, "eleve": 2}
+    previous_confidence = str(item.get("confiance_classification") or "").strip()
+    previous_status = str(item.get("classification_statut") or "").strip()
+    previous_pole = str(item.get("pole") or "").strip()
+
+    # A keyword-only refresh must not revoke a previously evidenced editorial
+    # classification when its primary domain remains unchanged. Official
+    # Moroccan institutional sources also carry provenance evidence even when
+    # their short title/summary contains too few thematic keywords.
+    if (
+        previous_status == "classement_etaye"
+        and previous_pole == primary_pole
+        and previous_confidence in confidence_rank
+    ):
+        confiance = max(
+            (computed_confidence, previous_confidence),
+            key=lambda value: confidence_rank[value],
+        )
+    elif is_official:
+        confiance = max(
+            (computed_confidence, "moyen"),
+            key=lambda value: confidence_rank[value],
+        )
+    else:
+        confiance = computed_confidence
 
     resume_fr = str(item.get("resume_fr") or "").strip()
     translation_status = str(item.get("resume_traduction_statut") or "").strip()
@@ -526,6 +990,7 @@ def _apply_veille_classification(item: dict, is_official: bool, now_iso: str) ->
         "score_pertinence": final_score,
         "priorite_veille": priorite,
         "confiance_classification": confiance,
+        "classification_statut": "a_revoir" if confiance == "faible" else "classement_etaye",
         "mots_cles": merged_keywords,
         "resume_fr": resume_fr,
         "resume_traduction_statut": translation_status,
@@ -534,50 +999,43 @@ def _apply_veille_classification(item: dict, is_official: bool, now_iso: str) ->
     return item
 
 
-def _deduplicate_veille_items(items: list[dict], title_threshold: float = 0.88) -> int:
-    """Group duplicate veille articles across sources while keeping all items in index."""
-    clusters: list[dict[str, Any]] = []
-    seen_urls: dict[str, int] = {}
+def _deduplicate_veille_items(items: list[dict]) -> int:
+    """Link exact-URL duplicates only; title similarity remains a review candidate.
+
+    A similar title is not sufficient evidence that two notices describe the
+    same event. In particular, separate stages of a parliamentary process or
+    separate activities during one summit must remain independent records.
+    """
+    leaders_by_url: dict[str, dict[str, Any]] = {}
     duplicates_found = 0
 
     for it in items:
         if it.get("espace") != "veille":
             continue
+
         url = str(it.get("url_publication") or "").strip()
-        title = str(it.get("titre_original") or "").strip()
-        norm_t = _normalize_for_matching(title)
-        sig = hashlib.sha256(norm_t.encode("utf-8")).hexdigest()[:16]
-
-        matched_idx = None
-        if url and url in seen_urls:
-            matched_idx = seen_urls[url]
-        elif norm_t:
-            for idx, cl in enumerate(clusters):
-                if cl["sig"] == sig or SequenceMatcher(None, cl["norm_title"], norm_t).ratio() >= title_threshold:
-                    matched_idx = idx
-                    break
-
         entry = {
             "id": it.get("id"),
             "source": it.get("revue_ou_institution") or it.get("source_id"),
             "url": url,
             "date": it.get("date_publication"),
         }
-        if matched_idx is not None:
-            leader = clusters[matched_idx]["leader"]
+        leader = leaders_by_url.get(url) if url else None
+
+        if leader is not None:
             sources_liees = list(leader.get("sources_liees") or [])
-            if not any(s.get("url") == url and s.get("source") == entry["source"] for s in sources_liees):
+            if not any(s.get("id") == entry["id"] for s in sources_liees):
                 sources_liees.append(entry)
             leader["sources_liees"] = sources_liees
             leader["doublons_detectes"] = max(0, len(sources_liees) - 1)
             it["doublon_de"] = leader.get("id")
             duplicates_found += 1
-        else:
-            it["sources_liees"] = [entry]
-            it["doublons_detectes"] = 0
-            clusters.append({"sig": sig, "norm_title": norm_t, "leader": it})
-            if url:
-                seen_urls[url] = len(clusters) - 1
+            continue
+
+        it["sources_liees"] = [entry]
+        it["doublons_detectes"] = 0
+        if url:
+            leaders_by_url[url] = it
 
     return duplicates_found
 
@@ -645,6 +1103,25 @@ def _refresh_publication_date_status(items: list[dict], reference_date: date | N
         if changed:
             updated += 1
     return updated
+
+
+def _clear_generic_summary_placeholders(item: dict) -> bool:
+    """Remove known collector boilerplate while preserving the notice and its provenance."""
+    prefixes = (
+        "notice documentaire référencée par ",
+        "publication ou donnée statistique du haut-commissariat au plan (hcp):",
+    )
+    changed = False
+    for field in ("resume", "resume_fr", "resume_court", "resume_detaille"):
+        value = str(item.get(field) or "").strip()
+        if value and value.casefold().startswith(prefixes):
+            item[field] = ""
+            changed = True
+    if changed:
+        item["resume_traduction_statut"] = "absente"
+        item["resume_qualite_statut"] = "placeholder_rejete"
+        item["resume_qualite_motif"] = "texte_generique_collecteur"
+    return changed
 
 
 def _backfill_french_original_summaries(items: list[dict]) -> int:
@@ -859,7 +1336,7 @@ def _merge_preserving_rich_fields(existing: dict, incoming: dict, now_iso: str) 
     old_rank = confidence_rank.get(str(merged.get("confiance_classification") or ""), 0)
     new_rank = confidence_rank.get(str(incoming.get("confiance_classification") or ""), 0)
     if new_rank >= old_rank and new_rank > 0:
-        for field in ("type_document", "espace", "pole", "confiance_classification"):
+        for field in ("type_document", "espace", "pole", "confiance_classification", "classification_statut"):
             value = incoming.get(field)
             if value and merged.get(field) != value:
                 merged[field] = value
@@ -1444,6 +1921,7 @@ def run() -> dict:
         if not iid:
             continue
         normalized = dict(item)
+        _clear_generic_summary_placeholders(normalized)
         normalized["titre_original"] = _clean_index_text(normalized.get("titre_original"))
         normalized["resume"] = _clean_index_text(normalized.get("resume"))
         normalized["resume_fr"] = _clean_index_text(normalized.get("resume_fr"))
@@ -1498,7 +1976,7 @@ def run() -> dict:
         if not proc:
             continue
         proc["origine"] = "manuel"
-        proc = _apply_veille_classification(proc, is_official=True, now_iso=now_iso)
+        proc = _apply_veille_classification(proc, is_official=False, now_iso=now_iso)
         iid = proc["id"]
         td = _title_date_key(proc)
         url_key = _url_key(proc)
@@ -1789,9 +2267,9 @@ def run() -> dict:
             )
 
     try:
-        requested_enrichment_limit = int(os.environ.get("KITN_DOI_ENRICHMENT_LIMIT", "12"))
+        requested_enrichment_limit = int(os.environ.get("KITN_DOI_ENRICHMENT_LIMIT", "30"))
     except (TypeError, ValueError):
-        requested_enrichment_limit = 12
+        requested_enrichment_limit = 30
     enrichment_limit = max(0, min(30, requested_enrichment_limit))
     enrichment_attempted = 0
     doi_enrichment_attempted = 0
@@ -1803,16 +2281,11 @@ def run() -> dict:
         item = by_id.get(iid)
         if not item:
             continue
-        is_science = item.get("espace") == "science" or item.get("type_document") == "publication_scientifique"
+        is_scientific_publication = _is_doi_enrichment_candidate(item)
         doi = normalize_doi(item.get("doi"))
-        if not is_science:
+        if not is_scientific_publication:
             continue
-        needs_metadata = (
-            not str(item.get("resume") or "").strip()
-            or not (item.get("auteurs") or [])
-            or not str(item.get("revue_ou_institution") or "").strip()
-            or not str(item.get("date_publication") or "").strip()
-        )
+        needs_metadata = _needs_crossref_enrichment(item)
         if not needs_metadata:
             continue
 
@@ -1821,7 +2294,7 @@ def run() -> dict:
             try:
                 last_attempt_dt = datetime.fromisoformat(last_attempt.replace("Z", "+00:00"))
                 current_dt = datetime.fromisoformat(now_iso.replace("Z", "+00:00"))
-                if current_dt - last_attempt_dt < timedelta(days=7):
+                if current_dt - last_attempt_dt < timedelta(days=1 if not doi else 7):
                     continue
             except ValueError:
                 pass

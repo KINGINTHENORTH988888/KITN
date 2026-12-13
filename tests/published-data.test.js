@@ -174,6 +174,26 @@ test("document index only omits external URLs for explicitly manual contribution
 });
 
 
+test("Belkadi HAL record uses the publisher title, publication year and DOI", () => {
+  const item = (searchIndex.items || []).find((entry) => entry.id === "kitn_9149d92afaf9b7c3");
+  assert.ok(item, "Belkadi record should remain in the scientific index");
+  assert.equal(item.titre_original, "L’enseignement pour les sourds au Maroc : langue(s), surdité et représentation(s)");
+  assert.equal(item.langue_originale, "fr");
+  assert.equal(item.date_publication, "2023");
+  assert.equal(item.doi, "10.4000/remmm.20453");
+  assert.equal(item.doi_statut, "valide");
+  assert.equal(item.nature_document, "article_revue");
+});
+
+test("IRES solar and wind report uses its verified 2020 publication year", () => {
+  const item = (searchIndex.items || []).find((entry) => entry.id === "kitn_909786c8a6373ced");
+  assert.ok(item, "IRES report should remain in the documentary index");
+  assert.equal(item.date_publication, "2020");
+  assert.equal(item.date, "2020");
+  assert.equal(item.date_statut, "date_confirmee");
+  assert.equal(item.verification_bibliographique?.statut, "verifiee");
+});
+
 test("French summaries have explicit language and translation-review status", () => {
   const items = searchIndex.items || [];
   const allowedStatuses = new Set(["verifiee", "a_verifier", "absente", "original_fr"]);
@@ -189,7 +209,7 @@ test("French summaries have explicit language and translation-review status", ()
     " the ", " and ", " of ", " in ", " for ", " to ", " with ",
     " policy ", " economic ", " morocco ", " security ", " analysis ",
   ];
-  assert.ok(translationCandidates.length >= 167, "the 167 priority French translation candidates should remain available");
+  assert.ok(translationCandidates.length >= 166, "the 166 priority French translation candidates should remain available after correcting one HAL record language");
 
   for (const item of items) {
     assert.ok(

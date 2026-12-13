@@ -80,6 +80,17 @@ jobs:
       - name: Run unit tests
         run: PYTHONPATH=. python -m unittest discover -s tests -v
 
+      - name: Generate read-only Veille classification preview
+        run: PYTHONPATH=. python scripts/preview_veille_classification.py --output /tmp/kitn-veille-classification-preview.json
+
+      - name: Upload read-only Veille classification preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: kitn-veille-classification-preview
+          path: /tmp/kitn-veille-classification-preview.json
+          if-no-files-found: error
+          retention-days: 7
+
       - name: Validate current HCP regional PDF (read-only)
         run: PYTHONPATH=. python scripts/validate_hcp_emo_regional_live.py
 
@@ -171,7 +182,7 @@ jobs:
   collect-and-update:
     timeout-minutes: 20
     # Generated snapshots may only be collected/committed on main. Review branches stay read-only.
-    # Collection is temporarily manual-only while source and account activity are reviewed.
+    # Collection remains manual-only; PR and push validations are read-only.
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:

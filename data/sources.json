@@ -69,8 +69,35 @@
       "/Publications-Marche-du-travail_r425.html",
       "/Economie_r327.html",
       "/Population-demographie_r513.html",
-      "/Communiques-de-presse_r7.html",
       "/downloads/?tag=Derni%C3%A8res+parutions"
+    ]
+  },
+  {
+    "id": "hcp_press_releases",
+    "name": "HCP — Communiqués de presse",
+    "domain": "www.hcp.ma",
+    "target_space": "veille",
+    "type": "html_links",
+    "url": "https://www.hcp.ma/Communiques-de-presse_r7.html",
+    "enabled": true,
+    "lang_hint": "fr",
+    "default_doc_type": "article_presse",
+    "max_items": 20,
+    "listing_urls": [
+      "https://www.hcp.ma/Communiques-de-presse_r7.html"
+    ],
+    "fetch_details": true,
+    "official": true,
+    "exclude_title_exact": [
+      "Communiqués de presse",
+      "Concepts et définitions",
+      "Population & démographie",
+      "Publications",
+      "Calendrier des publications",
+      "Vidéothèque",
+      "Méthodologie d'enquêtes",
+      "Economie Comptes nationauxConjoncture et prévision économiquesConjoncture entreprise",
+      "Marché du travail ActivitéEmploiChômage"
     ]
   },
   {
@@ -368,7 +395,7 @@
     "domain": "api.archives-ouvertes.fr",
     "target_space": "science",
     "type": "hal_api",
-    "url": "https://api.archives-ouvertes.fr/search/?q=((title_t%3Amorocco%20OR%20title_t%3Amaroc)%20AND%20(title_t%3Agouvernance%20OR%20title_t%3A%C3%A9conomie%20OR%20title_t%3Apolitique%20OR%20title_t%3Aadministration%20OR%20title_t%3As%C3%A9curit%C3%A9%20OR%20title_t%3Aterritoire%20OR%20title_t%3Aemploi%20OR%20title_t%3Afinance))&wt=json&rows=20&fl=docid,title_s,authFullName_s,producedDateY_i,abstract_s,uri_s",
+    "url": "https://api.archives-ouvertes.fr/search/?q=((title_t%3Amorocco%20OR%20title_t%3Amaroc)%20AND%20(title_t%3Agouvernance%20OR%20title_t%3A%C3%A9conomie%20OR%20title_t%3Apolitique%20OR%20title_t%3Aadministration%20OR%20title_t%3As%C3%A9curit%C3%A9%20OR%20title_t%3Aterritoire%20OR%20title_t%3Aemploi%20OR%20title_t%3Afinance))&wt=json&rows=20&fl=docid,title_s,authFullName_s,producedDateY_i,producedDate_tdate,publicationDate_s,submittedDate_tdate,releasedDate_tdate,docType_s,journalTitle_s,abstract_s,uri_s",
     "enabled": true,
     "lang_hint": "fr",
     "default_doc_type": "publication_scientifique",
@@ -698,12 +725,24 @@
     "url": "https://www.cg.gov.ma/",
     "enabled": true,
     "lang_hint": "fr",
-    "default_doc_type": "rapport_institutionnel",
+    "default_doc_type": "article_presse",
     "max_items": 20,
     "listing_urls": [
       "https://www.cg.gov.ma/fr/communiques-de-presse"
     ],
-    "official": true
+    "official": true,
+    "fetch_details": true,
+    "exclude_title_exact": [
+      "Attributions de la cheffe du gouvernement",
+      "Biographie de la Cheffe du Gouvernement",
+      "Anciens Premiers ministres et Chefs du gouvernement",
+      "Messages de la Cheffe du Gouvernement",
+      "Attributions du gouvernement",
+      "Composition du gouvernement",
+      "Conseil de gouvernement",
+      "Interventions de la Cheffe du Gouvernement au parlement",
+      "Autres activités"
+    ]
   },
   {
     "id": "parlement_chambre_representants",
@@ -1434,12 +1473,12 @@
     "url": "https://www.finances.gov.ma/fr/news/Pages/index.aspx",
     "enabled": true,
     "lang_hint": "fr",
-    "default_doc_type": "rapport_institutionnel",
+    "default_doc_type": "article_presse",
     "max_items": 12,
     "listing_urls": [
       "https://www.finances.gov.ma/fr/news/Pages/index.aspx"
     ],
-    "fetch_details": false,
+    "fetch_details": true,
     "official": true,
     "include_title_tokens": [
       "loi de finances",

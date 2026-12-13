@@ -48,7 +48,7 @@ _NOISE_PATH_TOKENS = (
 )
 
 _DOC_EXT_RE = re.compile(r"\.(pdf|xlsx?|csv|docx?)($|\?)", re.IGNORECASE)
-_DATE_IN_TEXT_RE = re.compile(r"\b(20\d{2}[-/](?:0[1-9]|1[0-2])(?:[-/](?:0[1-9]|[12]\d|3[01]))?|20\d{2})\b")
+_DATE_IN_TEXT_RE = re.compile(r"\b(20\d{2}[-/](?:0[1-9]|1[0-2])(?:[-/](?:0[1-9]|[12]\d|3[01]))?)\b")
 
 _HCP_RELEVANT_TOKENS = (
     "note",
@@ -510,7 +510,16 @@ def collect_hal_api(source: dict) -> list[dict]:
             "authors": [clean_text(a) for a in authors if clean_text(a)],
             "venue": clean_text(doc.get("journalTitle_s") or ""),
             "keywords": [clean_text(k) for k in (doc.get("keyword_s") or []) if clean_text(k)],
+            # Keep the established publication-year field as the canonical KITN date.
+            # HAL's calculated publication date and its deposit/release timestamps are
+            # retained separately; a deposit timestamp must never replace publication.
             "published_date": str(year) if year else "",
+            "hal_publication_date": clean_text(doc.get("publicationDate_s") or ""),
+            "hal_produced_date": clean_text(doc.get("producedDate_tdate") or ""),
+            "hal_submitted_date": clean_text(doc.get("submittedDate_tdate") or ""),
+            "hal_released_date": clean_text(doc.get("releasedDate_tdate") or ""),
+            "hal_doc_type": clean_text(doc.get("docType_s") or ""),
+            "hal_journal_title": clean_text(doc.get("journalTitle_s") or ""),
             "url": doc.get("uri_s") or "",
             "source_lang_hint": source.get("lang_hint") or "fr",
             "default_doc_type": source.get("default_doc_type", "publication_scientifique"),
@@ -542,6 +551,19 @@ def _bam_monia_page_url(page_url: str, block_id: str, offset: int) -> str:
     ]
     query.extend((("limit", "0"), ("block", block_id), ("offset", str(max(0, offset)))))
     return urlunsplit((parts.scheme, parts.netloc, parts.path, urlencode(query), parts.fragment))
+
+
+def _openalex_publication_date(work: dict) -> str:
+    """Avoid treating OpenAlex's year-only January 1 placeholder as a precise date."""
+    publication_date = clean_text(work.get("publication_date"))
+    publication_year = clean_text(work.get("publication_year"))
+    if (
+        publication_date
+        and re.fullmatch(r"\d{4}-01-01", publication_date)
+        and publication_year == publication_date[:4]
+    ):
+        return publication_year
+    return publication_date or publication_year
 
 
 def collect_openalex(source: dict) -> list[dict]:
@@ -678,7 +700,7 @@ def collect_openalex(source: dict) -> list[dict]:
             "authors": authors,
             "venue": clean_text(source_obj.get("display_name")),
             "keywords": keywords,
-            "published_date": work.get("publication_date") or str(work.get("publication_year") or ""),
+            "published_date": _openalex_publication_date(work),
             "url": landing_url,
             "doi": work.get("doi"),
             "pdf_url": pdf_url,
@@ -1462,6 +1484,7 @@ def collect_html_links(source: dict) -> list[dict]:
     max_items = int(source.get("max_items", 20))
     min_anchor_length = int(source.get("min_anchor_length", 16))
     include_tokens = [str(token).lower() for token in (source.get("include_title_tokens") or [])]
+    exclude_titles = {clean_text(value).casefold() for value in (source.get("exclude_title_exact") or []) if clean_text(value)}
     listing_urls = source.get("listing_urls") or [base_url]
     seen_urls: set[str] = set()
     items: list[dict] = []
@@ -1508,6 +1531,8 @@ def collect_html_links(source: dict) -> list[dict]:
             title = clean_text(anchor_text)
             if len(title) < min_anchor_length:
                 continue
+            if title.casefold() in exclude_titles:
+                continue
             if include_tokens and not any(token in title.lower() for token in include_tokens):
                 continue
             abs_url = sanitize_url(urljoin(page_url, href))
@@ -1529,7 +1554,7 @@ def collect_html_links(source: dict) -> list[dict]:
             date_hint = _extract_date_hint(title, abs_url)
             item = {
                 "title": title,
-                "abstract": f"Notice documentaire référencée par {source.get('name') or base_host}. Consulter la page institutionnelle pour le résumé, les conclusions et le document intégral.",
+                "abstract": "",  # No source abstract was extracted; never manufacture a summary.
                 "authors": [],
                 "venue": source.get("name") or base_host,
                 "keywords": [],

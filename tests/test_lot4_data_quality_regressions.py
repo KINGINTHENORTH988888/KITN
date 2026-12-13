@@ -1,7 +1,11 @@
+import json
 import unittest
+from datetime import date
+from pathlib import Path
 from unittest.mock import patch
 
 from pipeline.collectors import _extract_date_hint, collect_html_links
+from pipeline.processors import validate_publication_date
 from pipeline.run_pipeline import _apply_veille_classification, _clear_generic_summary_placeholders
 
 
@@ -74,6 +78,46 @@ class Lot4DataQualityRegressionTests(unittest.TestCase):
         before = dict(item)
         self.assertFalse(_clear_generic_summary_placeholders(item))
         self.assertEqual(item, before)
+
+    def test_plf_terms_classify_as_public_finance(self):
+        item = {
+            "id": "kitn_test_plf",
+            "titre_original": "Adoption du PLF 2027 en deuxième lecture par la Commission des finances et du développement économique",
+            "resume": "",
+            "resume_fr": "",
+            "langue_originale": "fr",
+            "espace": "veille",
+            "type_document": "article_presse",
+            "pole": "institutions_gouvernance",
+            "lien_maroc": "direct",
+            "score_pertinence": 50,
+        }
+        _apply_veille_classification(item, is_official=True, now_iso="2026-12-13T00:00:00Z")
+        self.assertEqual(item["pole"], "economie_finances_publiques")
+        self.assertIn("institutions_gouvernance", item["poles_secondaires"])
+        self.assertEqual(item["confiance_classification"], "eleve")
+        self.assertEqual(item["priorite_veille"], "elevee")
+
+    def test_mef_actualites_source_uses_press_article_type(self):
+        root = Path(__file__).resolve().parents[1]
+        sources = json.loads((root / "data" / "sources.json").read_text(encoding="utf-8"))
+        source = next(item for item in sources if item.get("id") == "mef_maroc_actualites")
+        self.assertEqual(source["default_doc_type"], "article_presse")
+
+    def test_official_plf_dates_are_confirmed_with_provenance(self):
+        root = Path(__file__).resolve().parents[1]
+        payload = json.loads((root / "data" / "index" / "search-index.json").read_text(encoding="utf-8"))
+        items = {item["id"]: item for item in payload["items"]}
+        for item_id in ("kitn_a9642d58537bc298", "kitn_0062b93edb00d8d6"):
+            item = items[item_id]
+            self.assertEqual(item["date_publication"], "2026-12-07")
+            self.assertEqual(item["date_statut"], "date_confirmee")
+            self.assertFalse(item["date_anomalie"])
+            self.assertEqual(item["date_verification_humaine"]["statut"], "verifiee")
+            self.assertEqual(item["date_verification_humaine"]["source_url"], item["url_publication"])
+        validated = validate_publication_date("2026-12-07", reference_date=date(2026, 12, 13))
+        self.assertEqual(validated["date_statut"], "date_confirmee")
+        self.assertFalse(validated["date_anomalie"])
 
     def test_security_classification_uses_canonical_seven_domain_id(self):
         item = {

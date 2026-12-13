@@ -36,7 +36,7 @@ from pipeline.processors import (
     validate_publication_date,
 )
 from pipeline.veille_bot import clean_rss_text, run_veille_bot
-from pipeline.intelligence import build_documentary_intelligence
+from pipeline.intelligence import build_documentary_intelligence, link_similar_veille_publications
 
 DOMAINS_7: dict[str, dict[str, Any]] = {
     "institutions_gouvernance": {
@@ -1244,6 +1244,8 @@ def _content_fingerprint(item: dict) -> str:
         "intelligence_source_sha256": item.get("intelligence_source_sha256"),
         "intelligence_statut": item.get("intelligence_statut"),
         "intelligence_provenance": item.get("intelligence_provenance"),
+        "publications_similaires_auto": item.get("publications_similaires_auto"),
+        "similarite_evenement_statut": item.get("similarite_evenement_statut"),
         "analyse_strategique": item.get("analyse_strategique"),
     }
     raw = json.dumps(payload, ensure_ascii=False, sort_keys=True)
@@ -2395,6 +2397,7 @@ def run() -> dict:
 
     final_items = [by_id[iid] for iid in order_ids if iid in by_id]
     veille_duplicates_grouped = _deduplicate_veille_items(final_items)
+    similar_publication_links = link_similar_veille_publications(final_items)
     _refresh_publication_date_status(final_items)
     _normalize_legacy_editorial_fields(final_items)
     _backfill_french_original_summaries(final_items)

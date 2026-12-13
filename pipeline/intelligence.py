@@ -3,6 +3,8 @@ from __future__ import annotations
 import hashlib
 import re
 import unicodedata
+from datetime import date
+from difflib import SequenceMatcher
 from typing import Any
 
 _SENTENCE_RE = re.compile(r"(?<=[.!?؟؛])\s+")
@@ -139,3 +141,116 @@ def build_documentary_intelligence(item: dict[str, Any]) -> dict[str, Any]:
             ),
         },
     }
+
+
+_STOPWORDS = {
+    "a", "au", "aux", "avec", "ce", "ces", "dans", "de", "des", "du", "en",
+    "et", "la", "le", "les", "leur", "leurs", "pour", "sur", "un", "une",
+    "the", "and", "of", "in", "for", "to", "with", "from", "on",
+    "من", "في", "على", "إلى", "عن", "هذا", "هذه", "ذلك", "التي", "الذي",
+}
+
+def _title_tokens(title: str) -> set[str]:
+    normalized = _fold(title)
+    tokens = re.findall(r"[\w\u0600-\u06ff]+", normalized, flags=re.UNICODE)
+    return {token for token in tokens if len(token) > 2 and token not in _STOPWORDS}
+
+def _strict_publication_day(value: Any) -> date | None:
+    raw = str(value or "").strip()
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", raw):
+        return None
+    try:
+        return date.fromisoformat(raw)
+    except ValueError:
+        return None
+
+def link_similar_veille_publications(
+    items: list[dict[str, Any]],
+    *,
+    max_days_apart: int = 10,
+    max_candidates: int = 5,
+) -> int:
+    """Attach conservative review candidates; never merge or remove publications."""
+    records = [
+        item for item in items
+        if isinstance(item, dict)
+        and item.get("espace") == "veille"
+        and str(item.get("titre_original") or "").strip()
+    ]
+    prepared = []
+    for item in records:
+        prepared.append({
+            "item": item,
+            "tokens": _title_tokens(str(item.get("titre_original") or "")),
+            "day": _strict_publication_day(item.get("date_publication")),
+            "domains": {
+                value for value in [item.get("pole"), *(item.get("poles_secondaires") or [])]
+                if isinstance(value, str) and value
+            },
+            "institutions": {
+                entry.get("id") for entry in (item.get("institutions_mentionnees") or [])
+                if isinstance(entry, dict) and entry.get("id")
+            },
+            "url": str(item.get("url_publication") or "").strip(),
+        })
+
+    candidates: dict[str, list[dict[str, Any]]] = {
+        str(entry["item"].get("id") or ""): [] for entry in prepared
+    }
+    for index, left in enumerate(prepared):
+        for right in prepared[index + 1:]:
+            left_item, right_item = left["item"], right["item"]
+            left_id = str(left_item.get("id") or "")
+            right_id = str(right_item.get("id") or "")
+            if not left_id or not right_id or left_id == right_id:
+                continue
+            if left["url"] and left["url"] == right["url"]:
+                continue
+            if not left["day"] or not right["day"]:
+                continue
+            if abs((left["day"] - right["day"]).days) > max_days_apart:
+                continue
+            shared_domains = left["domains"] & right["domains"]
+            shared_institutions = left["institutions"] & right["institutions"]
+            if not shared_domains and not shared_institutions:
+                continue
+            union = left["tokens"] | right["tokens"]
+            if not union:
+                continue
+            jaccard = len(left["tokens"] & right["tokens"]) / len(union)
+            ratio = SequenceMatcher(
+                None,
+                " ".join(sorted(left["tokens"])),
+                " ".join(sorted(right["tokens"])),
+            ).ratio()
+            threshold_met = (
+                (ratio >= 0.82 and jaccard >= 0.50)
+                or (shared_institutions and ratio >= 0.72 and jaccard >= 0.42)
+            )
+            if not threshold_met:
+                continue
+            score = round(100 * (0.55 * ratio + 0.45 * jaccard))
+            for owner, other in ((left_item, right_item), (right_item, left_item)):
+                owner_id = str(owner.get("id") or "")
+                candidates[owner_id].append({
+                    "id": str(other.get("id") or ""),
+                    "titre_original": str(other.get("titre_original") or ""),
+                    "source": str(other.get("source_nom") or other.get("revue_ou_institution") or ""),
+                    "date_publication": str(other.get("date_publication") or ""),
+                    "url_publication": str(other.get("url_publication") or ""),
+                    "score_similarite": score,
+                    "motif": "titres_proches_date_proche_domaine_commun",
+                    "statut": "candidat_a_verifier",
+                })
+
+    total_links = 0
+    for entry in prepared:
+        item = entry["item"]
+        linked = sorted(
+            candidates.get(str(item.get("id") or ""), []),
+            key=lambda candidate: (-candidate["score_similarite"], candidate["date_publication"], candidate["id"]),
+        )[:max_candidates]
+        item["publications_similaires_auto"] = linked
+        item["similarite_evenement_statut"] = "candidats_a_verifier" if linked else "aucun_candidat_detecte"
+        total_links += len(linked)
+    return total_links

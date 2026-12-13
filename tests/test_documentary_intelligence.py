@@ -52,6 +52,33 @@ class DocumentaryIntelligenceTests(unittest.TestCase):
         self.assertNotIn("faits_cles", result)
         self.assertEqual(result["intelligence_statut"], "texte_insuffisant")
 
+
+    def test_similar_titles_become_review_candidates_not_merged_records(self):
+        first = {
+            "id": "a", "espace": "veille", "titre_original": "Le gouvernement annonce une réforme du marché du travail",
+            "date_publication": "2026-12-10", "pole": "emploi_travail",
+            "url_publication": "https://example.org/a", "source_nom": "Source A",
+        }
+        second = {
+            "id": "b", "espace": "veille", "titre_original": "Le gouvernement annonce la réforme du marché du travail",
+            "date_publication": "2026-12-12", "pole": "emploi_travail",
+            "url_publication": "https://example.org/b", "source_nom": "Source B",
+        }
+        far = {
+            "id": "c", "espace": "veille", "titre_original": "Le gouvernement annonce une réforme du marché du travail",
+            "date_publication": "2026-11-01", "pole": "emploi_travail",
+            "url_publication": "https://example.org/c",
+        }
+        from pipeline.intelligence import link_similar_veille_publications
+        linked = [first, second, far]
+        count = link_similar_veille_publications(linked)
+        self.assertEqual(count, 2)
+        self.assertEqual(first["publications_similaires_auto"][0]["id"], "b")
+        self.assertEqual(first["publications_similaires_auto"][0]["statut"], "candidat_a_verifier")
+        self.assertEqual(second["publications_similaires_auto"][0]["id"], "a")
+        self.assertEqual(far["publications_similaires_auto"], [])
+        self.assertEqual(len(linked), 3)
+
     def test_extraction_is_traceable_to_exact_source_text(self):
         source = "Le ministère annonce une réforme importante. Le texte sera publié prochainement."
         result = build_documentary_intelligence({"titre_original": "Réforme", "resume": source, "langue_originale": "fr"})

@@ -351,5 +351,40 @@ class Lot4DataQualityRegressionTests(unittest.TestCase):
         self.assertTrue(all(item["espace"] == "bibliotheque" for item in pages))
 
 
+    def test_fifteen_empty_veille_summaries_are_replaced_only_by_sourced_editorial_syntheses(self):
+        root = Path(__file__).resolve().parents[1]
+        payload = json.loads((root / "data" / "index" / "search-index.json").read_text(encoding="utf-8"))
+        items = {item["id"]: item for item in payload["items"]}
+        expected_ids = [
+        "kitn_a9642d585738bb19",
+        "kitn_0062b93edb00d8d6",
+        "kitn_2df3b21eb431204f",
+        "kitn_af6dd924d155ea7e",
+        "kitn_24aa4740f86634cf",
+        "kitn_8980673046cb93bd",
+        "kitn_515e14b96aa3c05f",
+        "kitn_d22dda68e9d3fa01",
+        "kitn_2e8a1a6db2b9dc3f",
+        "kitn_1e0e88acc0c0384b",
+        "kitn_eb399a08ec0c62ba",
+        "kitn_c5683c546d15c498",
+        "kitn_b349ace1b58e720b",
+        "kitn_e1fbb8c502ac5a59",
+        "kitn_99db608bca87ab56"
+]
+        for item_id in expected_ids:
+            item = items[item_id]
+            self.assertTrue(item["resume_fr"].strip())
+            self.assertTrue(item["resume_court"].strip())
+            self.assertEqual(item["resume_nature"], "synthese_editoriale")
+            self.assertEqual(item["resume_qualite_statut"], "synthese_source_verifiee")
+            self.assertEqual(item["resume_source_url"], item["url_publication"])
+            self.assertEqual(item["resume_verifie_le"], "2026-12-13")
+            self.assertFalse(item.get("resume", "").strip())
+        unresolved = items["kitn_64b4799b16b9554e"]
+        self.assertFalse(unresolved.get("resume_fr", "").strip())
+        self.assertEqual(unresolved.get("resume_qualite_statut"), "placeholder_rejete")
+
+
 if __name__ == "__main__":
     unittest.main()

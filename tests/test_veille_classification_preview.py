@@ -85,7 +85,7 @@ class TestVeilleClassificationPreview(unittest.TestCase):
         result = _classify_preview(item, {}, "2026-12-13T00:00:00+00:00")
 
         self.assertTrue(result["review_required"])
-        self.assertEqual(result["lien_maroc_reason"], "contexte_comparatif_ou_international")
+        self.assertEqual(result["lien_maroc_reason"], "aucune_preuve_marocaine_explicite_dans_le_texte_collecte")
 
 
 if __name__ == "__main__":

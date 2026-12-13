@@ -71,6 +71,34 @@ class VeilleTaxonomyAuditTests(unittest.TestCase):
         self.assertTrue(row["no_classifier_keyword_match"])
         self.assertEqual(report["records_without_classifier_keyword_match"], 1)
 
+
+    def test_audit_does_not_inherit_legacy_score_or_confidence(self):
+        index = {"items": [{
+            "id": "legacy-high-score",
+            "espace": "veille",
+            "type_document": "article_presse",
+            "titre_original": "Une actualité locale sans thème stratégique identifiable",
+            "resume": "Un événement local sans lien explicite avec les domaines suivis.",
+            "langue_originale": "fr",
+            "source_id": "press",
+            "pole": "economie_finances_publiques",
+            "score_pertinence": 95,
+            "priorite_veille": "elevee",
+            "confiance_classification": "eleve",
+            "classification_statut": "classement_etaye",
+            "mots_cles": ["ancien-tag-editorial"],
+            "lien_maroc": "aucun",
+        }]}
+        report = audit_veille_taxonomy(
+            index, [{"id": "press", "official": False}],
+            now_iso="2026-12-13T00:00:00Z",
+        )
+        row = next(row for row in report["records"] if row["id"] == "legacy-high-score")
+        self.assertEqual(row["confidence_after"], "faible")
+        self.assertEqual(row["score_after"], 0)
+        self.assertEqual(row["priority_after"], "faible")
+        self.assertTrue(row["no_classifier_keyword_match"])
+
     def test_audit_ignores_non_veille_and_keeps_source_configuration_read_only(self):
         index = {"items": [{"id": "x", "espace": "science"}]}
         sources = [{"id": "source", "official": True}]

@@ -48,9 +48,14 @@ def audit_veille_taxonomy(
         source = source_by_id.get(str(before.get("source_id") or ""), {})
         official = bool(source.get("official") or source.get("is_official_morocco"))
         audit_input = copy.deepcopy(before)
-        # Clear legacy keywords only on the diagnostic copy so the output
-        # reflects matches made by the current classifier, not historical tags.
+        # Rebuild classifier outputs from source evidence only. Historical tags,
+        # pole, confidence, status and score must not bias this diagnostic copy.
+        # Explicit editorial overrides (for example lien_maroc_override) remain.
         audit_input["mots_cles"] = []
+        audit_input["pole"] = ""
+        audit_input["score_pertinence"] = 0
+        audit_input["confiance_classification"] = ""
+        audit_input["classification_statut"] = ""
         after = _apply_veille_classification(
             audit_input, is_official=official, now_iso=now_iso
         )

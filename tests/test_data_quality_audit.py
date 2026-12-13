@@ -16,6 +16,19 @@ class AuditDataQualityTests(unittest.TestCase):
         self.assertEqual(report["by_space"]["veille"]["resume_fr_generic_placeholder"], 1)
         self.assertEqual(report["totals"]["veille_pole_outside_canonical_taxonomy"], 2)
 
+    def test_recognises_hcp_title_metadata_as_generic_not_a_summary(self):
+        items = [{
+            "id": "hcp",
+            "espace": "science",
+            "titre_original": "L'indice des prix du mois",
+            "langue_originale": "fr",
+            "resume": "Publication ou donnée statistique du Haut-Commissariat au Plan (HCP) : L'indice des prix du mois.",
+            "resume_fr": "Publication ou donnée statistique du Haut-Commissariat au Plan (HCP) : L'indice des prix du mois.",
+        }]
+        report = audit_items(items)
+        self.assertEqual(report["totals"]["resume_fr_generic_placeholder"], 1)
+        self.assertEqual(report["totals"]["resume_original_available"], 1)
+
     def test_recognises_canonical_veille_poles_and_link_values(self):
         items = [{
             "id": "a",

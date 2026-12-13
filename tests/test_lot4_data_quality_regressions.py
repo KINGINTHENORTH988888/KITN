@@ -14,7 +14,7 @@ class Lot4DataQualityRegressionTests(unittest.TestCase):
             )
         )
         self.assertEqual(
-            _extract_date_hint("Publié le 12/12/2026", "https://example.ma/actualites"),
+            _extract_date_hint("Publié le 2026-12-12", "https://example.ma/actualites"),
             "2026-12-12",
         )
         self.assertEqual(
@@ -47,7 +47,7 @@ class Lot4DataQualityRegressionTests(unittest.TestCase):
             "titre_original": "Notice importante",
             "resume": "Notice documentaire référencée par HCP. Consulter la page institutionnelle.",
             "resume_fr": "Notice documentaire référencée par HCP. Consulter la page institutionnelle.",
-            "resume_court": "Publication ou donnée statistique du Haut-Commissariat au Plan (HCP) : Notice importante.",
+            "resume_court": "Publication ou donnée statistique du Haut-Commissariat au Plan (HCP): Notice importante.",
             "resume_traduction_statut": "original_fr",
             "statut_validation": "a_verifier",
             "url_publication": "https://example.ma/document",

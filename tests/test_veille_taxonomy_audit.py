@@ -112,7 +112,7 @@ class VeilleTaxonomyAuditTests(unittest.TestCase):
                 "espace": "veille",
                 "type_document": "article_presse",
                 "titre_original": "Le HCP publie les résultats de l'emploi",
-                "resume": "Le Haut-Commissariat au Plan a publié les résultats. Le taux de chômage atteint 13,2 % en 2026.",
+                "resume": "Le Haut-Commissariat au Plan a publié les résultats. Le taux de chômage atteint 13,2 % au troisième trimestre.",
                 "langue_originale": "fr",
                 "source_id": "press",
             },

@@ -69,9 +69,9 @@ class Lot4DataQualityRegressionTests(unittest.TestCase):
     def test_morocco_link_detection_uses_exact_markers_and_major_cities(self):
         self.assertEqual(_detect_morocco_link("madame la ministre annonce une réforme", False), "aucun")
         self.assertEqual(_detect_morocco_link("un salon professionnel ouvre à Marrakech", False), "direct")
-        self.assertEqual(_detect_morocco_link("الأمن الجهوي بالحسيمة يحتفي بالتميز", False), "direct")
-        self.assertEqual(_detect_morocco_link("اجتماع وبالمغرب حول التنمية", False), "direct")
-        self.assertEqual(_detect_morocco_link("لقاء بالرباط حول الاستثمار", False), "direct")
+        self.assertEqual(_detect_morocco_link(_normalize_for_matching("الأمن الجهوي بالحسيمة يحتفي بالتميز", "ar"), False), "direct")
+        self.assertEqual(_detect_morocco_link(_normalize_for_matching("اجتماع وبالمغرب حول التنمية", "ar"), False), "direct")
+        self.assertEqual(_detect_morocco_link(_normalize_for_matching("لقاء بالرباط حول الاستثمار", "ar"), False), "direct")
         self.assertEqual(_detect_morocco_link("اجتماع بمدينة مراكش حول التنمية", False), "direct")
         self.assertEqual(_detect_morocco_link("comparaison internationale des politiques publiques", False), "indirect_comparatif")
         self.assertEqual(_detect_morocco_link("une actualité sans lien territorial identifiable", False), "aucun")

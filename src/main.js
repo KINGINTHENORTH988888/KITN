@@ -88,7 +88,7 @@ const THEMES = {
     {
       num: "03",
       symbol: "⊕",
-      poles: ["securite_affaires_interieures", "relations_internationales_geopolitique"],
+      poles: ["securite_affaires_interieures", "relations_internationales_diplomatie"],
       title: "Sécurité, territoires & géopolitique",
       desc: "Sécurité publique, prévention, territoires, ressources et enjeux stratégiques.",
       detail: "Suivi des affaires intérieures, de la sécurité publique, des dynamiques territoriales et du positionnement stratégique du Maroc.",
@@ -126,7 +126,7 @@ const THEMES = {
     {
       num: "03",
       symbol: "⊕",
-      poles: ["securite_affaires_interieures", "relations_internationales_geopolitique"],
+      poles: ["securite_affaires_interieures", "relations_internationales_diplomatie"],
       title: "الأمن والمجالات والجيوسياسة",
       desc: "الأمن العمومي، الوقاية، المجالات الترابية والموارد والقضايا الاستراتيجية.",
       detail: "تتبع الشؤون الداخلية والأمن العمومي والديناميات الترابية والموقع الاستراتيجي للمغرب.",
@@ -149,6 +149,7 @@ const POLE_LABELS = {
     institutions_gouvernance: "Institutions & gouvernance",
     economie_finances_publiques: "Économie & finances publiques",
     societe_developpement_humain: "Société & développement humain",
+    relations_internationales_diplomatie: "Relations internationales & diplomatie",
     relations_internationales_geopolitique: "Relations internationales & géopolitique",
     securite_affaires_interieures: "Sécurité & affaires intérieures",
     recherche_scientifique: "Recherche scientifique"
@@ -157,6 +158,7 @@ const POLE_LABELS = {
     institutions_gouvernance: "المؤسسات والحكامة",
     economie_finances_publiques: "الاقتصاد والمالية العمومية",
     societe_developpement_humain: "المجتمع والتنمية البشرية",
+    relations_internationales_diplomatie: "العلاقات الدولية والدبلوماسية",
     relations_internationales_geopolitique: "العلاقات الدولية والجيوسياسة",
     securite_affaires_interieures: "الأمن والشؤون الداخلية",
     recherche_scientifique: "البحث العلمي"
@@ -2864,7 +2866,7 @@ const EDITORIAL_SUBROUTES = {
   "/veille/actualites-institutions": { space: "veille", pole: "institutions_gouvernance", type: "article_presse" },
   "/veille/gouvernance": { space: "veille", pole: "institutions_gouvernance" },
   "/veille/securite-affaires-interieures": { space: "veille", pole: "securite_affaires_interieures" },
-  "/veille/relations-internationales": { space: "veille", pole: "relations_internationales_geopolitique" },
+  "/veille/relations-internationales": { space: "veille", pole: "relations_internationales_diplomatie" },
   "/etudes-recherche/recherche-scientifique": { space: "science", pole: "recherche_scientifique" },
   "/etudes-recherche/auteurs": { space: "science", directory: "authors" },
   "/etudes-recherche/disciplines": { space: "science", directory: "disciplines" },

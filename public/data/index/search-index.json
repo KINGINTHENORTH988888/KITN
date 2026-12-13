@@ -12419,7 +12419,14 @@
       "resume_court": "Effets de la gouvernance territoriale et des chaînes de valeur sur la sécurité alimentaire: exemples au Sénégal, au Maroc et en France",
       "statut_workflow": "verifiee",
       "resume_traduction_statut": "original_fr",
-      "metadata_enrichissement_tente_le": "2026-12-12T23:01:02Z"
+      "metadata_enrichissement_tente_le": "2026-12-12T23:01:02Z",
+      "nature_document": "chapitre_ouvrage",
+      "verification_bibliographique": {
+        "statut": "verifiee",
+        "date_verification": "2026-12-13",
+        "source_url": "https://agris.fao.org/search/en/providers/122653/records/65fc2188ce216acd4b80d7c0",
+        "motif": "La notice bibliographique FAO AGRIS qualifie explicitement ce document de Book Chapter / Book Part dans l’ouvrage « Durabilité des systèmes pour la sécurité alimentaire. Combiner les approches locales et globales », publié par Éditions Quae en 2024. Le chapitre et ses cinq auteurs sont également identifiés dans le PDF de l’ouvrage. Il s’agit d’un chapitre d’ouvrage, et non d’un article de revue."
+      }
     },
     {
       "id": "kitn_1220141300b37bf5",

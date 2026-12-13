@@ -504,5 +504,19 @@ class Lot4DataQualityRegressionTests(unittest.TestCase):
         self.assertEqual(item["doi_verification_humaine"]["statut"], "verifiee")
 
 
+
+    def test_rites_genre_et_pouvoir_uses_publisher_publication_date_not_hal_deposit_year(self):
+        root = Path(__file__).resolve().parents[1]
+        payload = json.loads((root / "data" / "index" / "search-index.json").read_text(encoding="utf-8"))
+        item = next(entry for entry in payload["items"] if entry["id"] == "kitn_578b4e240866e883")
+        self.assertEqual(item["date_publication"], "2022-12-15")
+        self.assertEqual(item["date"], "2022-12-15")
+        self.assertEqual(item["date_source_initiale"], "2025")
+        self.assertEqual(item["nature_document"], "ouvrage_scientifique")
+        self.assertEqual(item["revue_ou_institution"], "Éditions L'Harmattan")
+        self.assertEqual(item["archive_url"], "https://hal.science/hal-04879229v1")
+        self.assertEqual(item["verification_bibliographique"]["statut"], "verifiee")
+
+
 if __name__ == "__main__":
     unittest.main()

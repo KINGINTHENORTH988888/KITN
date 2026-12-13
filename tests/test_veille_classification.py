@@ -31,6 +31,9 @@ class VeilleMoroccoRelevanceTests(unittest.TestCase):
     def test_comparative_morocco_headline_is_indirect(self):
         self.assertEqual(_detect_morocco_link("comparaison des politiques publiques au maroc", "", False), "indirect_comparatif")
 
+    def test_international_morocco_headline_is_not_automatically_comparative(self):
+        self.assertEqual(_detect_morocco_link("cooperation internationale du maroc", "", False), "direct")
+
     def test_arabic_morocco_headline_is_direct(self):
         self.assertEqual(_detect_morocco_link("سوق الشغل بالمغرب", "", False), "direct")
 

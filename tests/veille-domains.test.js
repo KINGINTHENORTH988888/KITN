@@ -39,6 +39,18 @@ test("legacy poles map to the seven-domain taxonomy without rewriting source dat
   assert.deepEqual(getVeilleDomainIds({ pole: "societe", poles_secondaires: ["institutions_gouvernance"] }), ["societe_developpement_humain", "institutions_gouvernance"]);
 });
 
+
+test("relevance sorting prefers recalculated score while preserving the legacy score", () => {
+  const records = [
+    { id: "legacy-inflated", espace: "veille", score_pertinence: 95, score_pertinence_calculee: 10, priorite_veille: "faible" },
+    { id: "current-high", espace: "veille", score_pertinence: 50, score_pertinence_calculee: 80, priorite_veille: "elevee" },
+  ];
+  assert.deepEqual(
+    filterAndSortVeilleItems(records, { sortBy: "relevance" }).map((item) => item.id),
+    ["current-high", "legacy-inflated"],
+  );
+});
+
 test("French UI never presents an unverified translation as a French summary", () => {
   const item = { langue_originale: "ar", resume: "ملخص أصلي", resume_fr: "Résumé traduit", resume_traduction_statut: "a_verifier" };
   assert.equal(getVeilleSummary(item, "fr"), "");

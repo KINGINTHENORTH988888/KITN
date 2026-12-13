@@ -36,6 +36,7 @@ from pipeline.processors import (
     validate_publication_date,
 )
 from pipeline.veille_bot import clean_rss_text, run_veille_bot
+from pipeline.intelligence import build_documentary_intelligence, link_similar_veille_publications
 
 DOMAINS_7: dict[str, dict[str, Any]] = {
     "institutions_gouvernance": {
@@ -779,6 +780,7 @@ def _detect_morocco_link(title_norm: str, body_norm: str = "", is_official_moroc
         "chambre des conseillers",
         "projet de loi de finances",
         "commission des finances et du developpement economique",
+        "haut commissariat au plan",
         "chef du gouvernement",
         "cheffe du gouvernement",
         "sa majeste le roi",
@@ -887,7 +889,8 @@ def _apply_veille_classification(item: dict, is_official: bool, now_iso: str) ->
     # computed_score is an internal weighted score on an approximately 0-10 scale.
     # Normalize before comparing to avoid writing values such as 3.15 into a
     # field whose existing values are typically 0-100.
-    final_score = max(base_score, _score_pertinence_0_100(computed_score))
+    calculated_score = _score_pertinence_0_100(computed_score)
+    final_score = max(base_score, calculated_score)
 
     if computed_score >= 4.5:
         priorite = "elevee"
@@ -988,6 +991,7 @@ def _apply_veille_classification(item: dict, is_official: bool, now_iso: str) ->
         "poles_secondaires": secondary_poles,
         "lien_maroc": lien_maroc,
         "score_pertinence": final_score,
+        "score_pertinence_calculee": calculated_score,
         "priorite_veille": priorite,
         "confiance_classification": confiance,
         "classification_statut": "a_revoir" if confiance == "faible" else "classement_etaye",
@@ -996,6 +1000,8 @@ def _apply_veille_classification(item: dict, is_official: bool, now_iso: str) ->
         "resume_traduction_statut": translation_status,
         "date_verification_le": now_iso,
     })
+    if item.get("espace") == "veille":
+        item.update(build_documentary_intelligence(item))
     return item
 
 
@@ -1218,6 +1224,7 @@ def _content_fingerprint(item: dict) -> str:
         "poles_secondaires": item.get("poles_secondaires"),
         "lien_maroc": item.get("lien_maroc"),
         "priorite_veille": item.get("priorite_veille"),
+        "score_pertinence_calculee": item.get("score_pertinence_calculee"),
         "confiance_classification": item.get("confiance_classification"),
         "url_publication": item.get("url_publication"),
         "doi": item.get("doi"),
@@ -1229,6 +1236,20 @@ def _content_fingerprint(item: dict) -> str:
         "resume": item.get("resume"),
         "resume_fr": item.get("resume_fr"),
         "resume_traduction_statut": item.get("resume_traduction_statut"),
+        "resume_court": item.get("resume_court"),
+        "resume_detaille": item.get("resume_detaille"),
+        "resume_court_fr": item.get("resume_court_fr"),
+        "resume_court_langue": item.get("resume_court_langue"),
+        "resume_detaille_langue": item.get("resume_detaille_langue"),
+        "faits_cles": item.get("faits_cles"),
+        "chiffres_cles": item.get("chiffres_cles"),
+        "institutions_mentionnees": item.get("institutions_mentionnees"),
+        "intelligence_methode": item.get("intelligence_methode"),
+        "intelligence_source_sha256": item.get("intelligence_source_sha256"),
+        "intelligence_statut": item.get("intelligence_statut"),
+        "intelligence_provenance": item.get("intelligence_provenance"),
+        "publications_similaires_auto": item.get("publications_similaires_auto"),
+        "similarite_evenement_statut": item.get("similarite_evenement_statut"),
         "analyse_strategique": item.get("analyse_strategique"),
     }
     raw = json.dumps(payload, ensure_ascii=False, sort_keys=True)
@@ -1276,6 +1297,24 @@ def _merge_preserving_rich_fields(existing: dict, incoming: dict, now_iso: str) 
             if cur != val:
                 merged[sf] = val
                 changed = True
+
+    # Refresh only machine-generated fields; preserve human-authored overrides.
+    if incoming.get("intelligence_methode") == "extractive_v1":
+        machine_generated = merged.get("intelligence_methode") == "extractive_v1"
+        for field in (
+            "resume_court", "resume_detaille", "resume_court_fr",
+            "resume_court_langue", "resume_detaille_langue",
+            "faits_cles", "chiffres_cles", "institutions_mentionnees",
+            "intelligence_methode", "intelligence_source_sha256",
+            "intelligence_statut", "intelligence_provenance",
+        ):
+            value = incoming.get(field)
+            # Refresh prior machine output; only fill empty fields on legacy
+            # records so human-authored content is never silently replaced.
+            if value is not None and (machine_generated or not merged.get(field)):
+                if merged.get(field) != value:
+                    merged[field] = value
+                    changed = True
 
     incoming_translation_status = incoming.get("resume_traduction_statut")
     current_translation_status = merged.get("resume_traduction_statut")
@@ -2365,6 +2404,7 @@ def run() -> dict:
     _refresh_publication_date_status(final_items)
     _normalize_legacy_editorial_fields(final_items)
     _backfill_french_original_summaries(final_items)
+    link_similar_veille_publications(final_items)
     final_items.sort(key=lambda it: str(it.get("date_publication") or ""), reverse=True)
 
     INDEX_DIR.mkdir(parents=True, exist_ok=True)

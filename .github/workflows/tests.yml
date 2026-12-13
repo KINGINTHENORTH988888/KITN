@@ -19,7 +19,7 @@ on:
       - ".github/workflows/clean-index.yml"
       - ".github/workflows/tests.yml"
   push:
-    branches: [main, "audit/kitn-quality-review-2026-11", "audit/kitn-reconciled-main-2026-11-29"]
+    branches: [main, "audit/kitn-quality-review-2026-11", "audit/kitn-reconciled-main-2026-11-29", "fix/lot-4-data-quality-2026-12-13", "feat/lot-5-intelligence-documentaire-2026-12-13"]
     paths:
       - "docs/**"
       - "src/**"
@@ -56,6 +56,8 @@ jobs:
           fi
       - name: Run Python unit tests
         run: PYTHONPATH=. python -m unittest discover -s tests -v
+      - name: Run read-only Veille taxonomy audit
+        run: PYTHONPATH=. python scripts/audit_veille_taxonomy.py --output /tmp/kitn-veille-taxonomy-audit.json 
 
   frontend-tests:
     runs-on: ubuntu-latest

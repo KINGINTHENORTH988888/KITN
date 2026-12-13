@@ -1,6 +1,6 @@
 import unittest
 
-from pipeline.run_pipeline import _detect_morocco_link, _score_pertinence_0_100
+from pipeline.run_pipeline import _apply_veille_classification, _detect_morocco_link, _score_pertinence_0_100
 
 
 class VeillePertinenceScoreTests(unittest.TestCase):
@@ -15,6 +15,28 @@ class VeillePertinenceScoreTests(unittest.TestCase):
 
 
 
+
+class VeilleCalculatedScoreTests(unittest.TestCase):
+    def test_calculated_score_is_separate_from_preserved_legacy_score(self):
+        item = {
+            "id": "legacy-score-preserved",
+            "espace": "veille",
+            "type_document": "article_presse",
+            "titre_original": "Marine Le Pen et Tebboune",
+            "resume": "Relations franco-algériennes et diplomatie régionale.",
+            "langue_originale": "fr",
+            "score_pertinence": 90,
+            "priorite_veille": "faible",
+            "mots_cles": [],
+        }
+        result = _apply_veille_classification(
+            item, is_official=False, now_iso="2026-12-13T00:00:00Z"
+        )
+        self.assertEqual(result["score_pertinence"], 90)
+        self.assertEqual(result["score_pertinence_calculee"], 37.5)
+        self.assertEqual(result["priorite_veille"], "moyenne")
+
+
 class VeilleMoroccoRelevanceTests(unittest.TestCase):
     def test_official_source_alone_does_not_make_foreign_topic_direct(self):
         self.assertEqual(_detect_morocco_link("sommet international sur la cooperation", "", True), "aucun")
@@ -27,6 +49,27 @@ class VeilleMoroccoRelevanceTests(unittest.TestCase):
                 True,
             ),
             "direct",
+        )
+
+
+    def test_official_hcp_headline_is_direct_morocco_evidence(self):
+        self.assertEqual(
+            _detect_morocco_link(
+                "le haut commissariat au plan et statistics denmark renforcent leur cooperation",
+                "",
+                True,
+            ),
+            "direct",
+        )
+
+    def test_hcp_name_without_official_source_is_not_assumed_moroccan(self):
+        self.assertEqual(
+            _detect_morocco_link(
+                "le haut commissariat au plan et statistics denmark renforcent leur cooperation",
+                "",
+                False,
+            ),
+            "aucun",
         )
 
     def test_non_official_foreign_parliament_headline_is_not_assumed_moroccan(self):

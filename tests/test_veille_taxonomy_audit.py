@@ -104,6 +104,45 @@ class VeilleTaxonomyAuditTests(unittest.TestCase):
         self.assertEqual(report["score_priority_mismatch_before"], 1)
         self.assertEqual(report["score_priority_mismatch_after"], 0)
 
+
+    def test_audit_reports_documentary_intelligence_coverage_without_mutation(self):
+        index = {"items": [
+            {
+                "id": "fr-rich",
+                "espace": "veille",
+                "type_document": "article_presse",
+                "titre_original": "Le HCP publie les résultats de l'emploi",
+                "resume": "Le Haut-Commissariat au Plan a publié les résultats. Le taux de chômage atteint 13,2 % en 2026.",
+                "langue_originale": "fr",
+                "source_id": "press",
+            },
+            {
+                "id": "ar-short",
+                "espace": "veille",
+                "type_document": "article_presse",
+                "titre_original": "المغرب",
+                "resume": "قصير",
+                "langue_originale": "ar",
+                "resume_fr": "Traduction non vérifiée",
+                "resume_traduction_statut": "a_verifier",
+                "source_id": "press",
+            },
+        ]}
+        before = copy.deepcopy(index)
+        report = audit_veille_taxonomy(
+            index, [{"id": "press", "official": False}],
+            now_iso="2026-12-13T00:00:00Z",
+        )
+        metrics = report["documentary_intelligence"]
+        self.assertEqual(index, before)
+        self.assertEqual(metrics["records_with_sufficient_source_text"], 1)
+        self.assertEqual(metrics["records_with_insufficient_source_text"], 1)
+        self.assertEqual(metrics["short_summaries_generated"], 1)
+        self.assertEqual(metrics["candidate_facts_total"], 2)
+        self.assertEqual(metrics["key_numbers_total"], 1)
+        self.assertEqual(metrics["records_with_institutions"], 1)
+        self.assertEqual(metrics["unverified_translations_not_used_as_french"], 1)
+
     def test_audit_ignores_non_veille_and_keeps_source_configuration_read_only(self):
         index = {"items": [{"id": "x", "espace": "science"}]}
         sources = [{"id": "source", "official": True}]

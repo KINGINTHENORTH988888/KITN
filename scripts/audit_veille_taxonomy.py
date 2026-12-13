@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Any
 
 from pipeline.run_pipeline import _apply_veille_classification
+from pipeline.intelligence import build_documentary_intelligence
 
 ROOT = Path(__file__).resolve().parents[1]
 INDEX_PATH = ROOT / "data" / "index" / "search-index.json"
@@ -42,6 +43,39 @@ def audit_veille_taxonomy(
         if isinstance(item, dict) and item.get("espace") == "veille"
     ]
     before_items = copy.deepcopy(originals)
+    intelligence_rows = [
+        build_documentary_intelligence(copy.deepcopy(item))
+        for item in originals
+    ]
+    intelligence_status_counts = _counts(intelligence_rows, "intelligence_statut")
+    source_language_counts = _counts(
+        [{"langue_originale": str(item.get("langue_originale") or "(absent)").lower()[:2]} for item in originals],
+        "langue_originale",
+    )
+    intelligence_metrics = {
+        "records_with_sufficient_source_text": sum(
+            row.get("intelligence_statut") == "a_verifier" for row in intelligence_rows
+        ),
+        "records_with_insufficient_source_text": sum(
+            row.get("intelligence_statut") == "texte_insuffisant" for row in intelligence_rows
+        ),
+        "short_summaries_generated": sum(bool(row.get("resume_court")) for row in intelligence_rows),
+        "detailed_summaries_generated": sum(bool(row.get("resume_detaille")) for row in intelligence_rows),
+        "records_with_candidate_facts": sum(bool(row.get("faits_cles")) for row in intelligence_rows),
+        "candidate_facts_total": sum(len(row.get("faits_cles") or []) for row in intelligence_rows),
+        "records_with_key_numbers": sum(bool(row.get("chiffres_cles")) for row in intelligence_rows),
+        "key_numbers_total": sum(len(row.get("chiffres_cles") or []) for row in intelligence_rows),
+        "records_with_institutions": sum(bool(row.get("institutions_mentionnees")) for row in intelligence_rows),
+        "institution_mentions_total": sum(len(row.get("institutions_mentionnees") or []) for row in intelligence_rows),
+        "unverified_translations_not_used_as_french": sum(
+            str(item.get("langue_originale") or "").lower()[:2] not in ("", "fr")
+            and str(item.get("resume_traduction_statut") or "") != "verifiee"
+            and not row.get("resume_court_fr")
+            for item, row in zip(originals, intelligence_rows)
+        ),
+        "status_distribution": intelligence_status_counts,
+        "source_language_distribution": source_language_counts,
+    }
     after_items = []
     changes = []
     for before in before_items:
@@ -155,6 +189,7 @@ def audit_veille_taxonomy(
         "confidence_distribution_before": _counts(before_items, "confiance_classification"),
         "confidence_distribution_after": _counts(after_items, "confiance_classification"),
         "classification_status_after": _counts(after_items, "classification_statut"),
+        "documentary_intelligence": intelligence_metrics,
         "records_requiring_attention": len(changes),
         "records_without_classifier_keyword_match": sum(bool(x["no_classifier_keyword_match"]) for x in changes),
         "high_score_low_confidence": len(high_score_weak),

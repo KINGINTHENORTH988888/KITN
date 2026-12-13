@@ -6,7 +6,7 @@ from unittest.mock import patch
 
 from pipeline.collectors import _extract_date_hint, collect_html_links
 from pipeline.processors import process_raw_item, validate_publication_date
-from pipeline.run_pipeline import _apply_veille_classification, _clear_generic_summary_placeholders, _deduplicate_veille_items, _is_doi_enrichment_candidate, _needs_crossref_enrichment
+from pipeline.run_pipeline import _apply_veille_classification, _clear_generic_summary_placeholders, _deduplicate_veille_items, _is_doi_enrichment_candidate, _merge_preserving_rich_fields, _needs_crossref_enrichment
 
 
 class Lot4DataQualityRegressionTests(unittest.TestCase):
@@ -793,3 +793,52 @@ if __name__ == "__main__":
         self.assertIsNotNone(item)
         self.assertIn(item["confiance_classification"], ("moyen", "eleve"))
         self.assertEqual(item["classification_statut"], "classement_etaye")
+
+
+    def test_veille_low_confidence_classification_is_flagged_without_changing_editorial_status(self):
+        item = {
+            "id": "veille_low_confidence_test",
+            "titre_original": "Une rencontre locale autour de la vie associative",
+            "resume": "Un événement local décrit sans signal thématique institutionnel identifiable.",
+            "langue_originale": "fr",
+            "espace": "veille",
+            "type_document": "article_presse",
+            "pole": "institutions_gouvernance",
+            "statut_validation": "valide",
+            "lien_maroc": "direct",
+            "score_pertinence": 5,
+        }
+        result = _apply_veille_classification(item, is_official=False, now_iso="2026-12-13T00:00:00Z")
+        self.assertEqual(result["confiance_classification"], "faible")
+        self.assertEqual(result["classification_statut"], "a_revoir")
+        self.assertEqual(result["statut_validation"], "valide")
+
+    def test_veille_supported_classification_is_marked_as_sufficiently_supported(self):
+        item = {
+            "id": "veille_supported_classification_test",
+            "titre_original": "Le gouvernement annonce une réforme de la politique publique",
+            "resume": "La réforme administrative et la gouvernance sont au cœur de cette annonce.",
+            "langue_originale": "fr",
+            "espace": "veille",
+            "type_document": "article_presse",
+            "pole": "institutions_gouvernance",
+            "lien_maroc": "direct",
+        }
+        result = _apply_veille_classification(item, is_official=False, now_iso="2026-12-13T00:00:00Z")
+        self.assertIn(result["confiance_classification"], ("moyen", "eleve"))
+        self.assertEqual(result["classification_statut"], "classement_etaye")
+
+    def test_classification_review_status_survives_record_merge(self):
+        existing = {
+            "id": "veille_merge_classification_test",
+            "confiance_classification": "moyen",
+            "classification_statut": "classement_etaye",
+        }
+        incoming = {
+            "id": "veille_merge_classification_test",
+            "confiance_classification": "faible",
+            "classification_statut": "a_revoir",
+        }
+        merged, changed = _merge_preserving_rich_fields(existing, incoming, "2026-12-13T00:00:00Z")
+        self.assertTrue(changed)
+        self.assertEqual(merged["classification_statut"], "a_revoir")

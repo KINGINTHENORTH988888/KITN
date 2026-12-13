@@ -43,6 +43,28 @@ class TestVeilleClassificationPreview(unittest.TestCase):
         self.assertEqual(result["changes"]["lien_maroc"]["after"], "direct")
         self.assertEqual(result["lien_maroc_reason"], "source_officielle_ou_entree_manuelle")
 
+    def test_preview_uses_resume_fr_for_morocco_evidence_when_resume_is_empty(self):
+        item = {
+            "id": "preview-french-summary-1",
+            "espace": "veille",
+            "type_document": "article_presse",
+            "titre_original": "Analyse institutionnelle",
+            "resume": "",
+            "resume_fr": "Cette analyse concerne directement le Maroc.",
+            "langue_originale": "en",
+            "source_id": "non_official_test_source",
+            "origine": "collecte",
+            "lien_maroc": "indirect_comparatif",
+        }
+
+        result = _classify_preview(item, {}, "2026-12-13T00:00:00+00:00")
+
+        self.assertIn("maroc", result["matched_morocco_markers_fr"])
+        self.assertNotIn(
+            "aucune_preuve_marocaine_explicite_dans_le_texte_collecte",
+            result["review_reasons"],
+        )
+
     def test_preview_reports_unmarked_non_official_item_for_human_review(self):
         item = {
             "id": "preview-unmarked-1",

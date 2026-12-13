@@ -2397,10 +2397,10 @@ def run() -> dict:
 
     final_items = [by_id[iid] for iid in order_ids if iid in by_id]
     veille_duplicates_grouped = _deduplicate_veille_items(final_items)
-    link_similar_veille_publications(final_items)
     _refresh_publication_date_status(final_items)
     _normalize_legacy_editorial_fields(final_items)
     _backfill_french_original_summaries(final_items)
+    link_similar_veille_publications(final_items)
     final_items.sort(key=lambda it: str(it.get("date_publication") or ""), reverse=True)
 
     INDEX_DIR.mkdir(parents=True, exist_ok=True)

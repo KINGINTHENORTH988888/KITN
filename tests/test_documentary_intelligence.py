@@ -79,6 +79,20 @@ class DocumentaryIntelligenceTests(unittest.TestCase):
         self.assertEqual(far["publications_similaires_auto"], [])
         self.assertEqual(len(linked), 3)
 
+    def test_date_anomaly_is_not_linked_as_an_event_candidate(self):
+        first = {
+            "id": "a", "espace": "veille", "titre_original": "Le gouvernement annonce une réforme du marché du travail",
+            "date_publication": "2026-12-10", "pole": "emploi_travail",
+        }
+        second = {
+            "id": "b", "espace": "veille", "titre_original": "Le gouvernement annonce la réforme du marché du travail",
+            "date_publication": "2026-12-12", "date_anomalie": True, "pole": "emploi_travail",
+        }
+        from pipeline.intelligence import link_similar_veille_publications
+        self.assertEqual(link_similar_veille_publications([first, second]), 0)
+        self.assertEqual(first["publications_similaires_auto"], [])
+        self.assertEqual(second["publications_similaires_auto"], [])
+
     def test_extraction_is_traceable_to_exact_source_text(self):
         source = "Le ministère annonce une réforme importante. Le texte sera publié prochainement."
         result = build_documentary_intelligence({"titre_original": "Réforme", "resume": source, "langue_originale": "fr"})

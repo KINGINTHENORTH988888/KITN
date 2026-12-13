@@ -28,6 +28,9 @@ class VeilleMoroccoRelevanceTests(unittest.TestCase):
     def test_morocco_only_in_body_is_indirect_pending_editorial_confirmation(self):
         self.assertEqual(_detect_morocco_link("sommet regional", "le maroc participe a cette rencontre", False), "indirect_comparatif")
 
+    def test_official_source_does_not_upgrade_body_only_morocco_mention(self):
+        self.assertEqual(_detect_morocco_link("sommet regional", "le maroc participe a cette rencontre", True), "indirect_comparatif")
+
     def test_comparative_morocco_headline_is_indirect(self):
         self.assertEqual(_detect_morocco_link("comparaison des politiques publiques au maroc", "", False), "indirect_comparatif")
 

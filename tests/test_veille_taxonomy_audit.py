@@ -83,7 +83,7 @@ class VeilleTaxonomyAuditTests(unittest.TestCase):
             "source_id": "press",
             "pole": "economie_finances_publiques",
             "score_pertinence": 95,
-            "priorite_veille": "elevee",
+            "priorite_veille": "faible",
             "confiance_classification": "eleve",
             "classification_statut": "classement_etaye",
             "mots_cles": ["ancien-tag-editorial"],
@@ -100,7 +100,9 @@ class VeilleTaxonomyAuditTests(unittest.TestCase):
         self.assertTrue(row["no_classifier_keyword_match"])
         self.assertEqual(row["legacy_score_gap"], 95)
         self.assertIn("legacy_score_exceeds_recomputed", row["attention_reasons"])
-        self.assertFalse(row["score_priority_mismatch"])
+        self.assertTrue(row["score_priority_mismatch_before"])
+        self.assertEqual(report["score_priority_mismatch_before"], 1)
+        self.assertEqual(report["score_priority_mismatch_after"], 0)
 
     def test_audit_ignores_non_veille_and_keeps_source_configuration_read_only(self):
         index = {"items": [{"id": "x", "espace": "science"}]}

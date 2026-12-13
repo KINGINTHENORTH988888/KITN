@@ -80,6 +80,15 @@ def audit_veille_taxonomy(
             and after.get("priorite_veille") != expected_priority
         )
         legacy_score = before.get("score_pertinence")
+        legacy_priority = str(before.get("priorite_veille") or "")
+        expected_legacy_priority = (
+            "elevee" if isinstance(legacy_score, (int, float)) and legacy_score >= 45
+            else ("moyenne" if isinstance(legacy_score, (int, float)) and legacy_score >= 20 else "faible")
+        )
+        legacy_score_priority_mismatch = (
+            isinstance(legacy_score, (int, float))
+            and legacy_priority != expected_legacy_priority
+        )
         legacy_score_gap = (
             round(float(legacy_score) - float(score), 2)
             if isinstance(legacy_score, (int, float)) and isinstance(score, (int, float))
@@ -96,7 +105,9 @@ def audit_veille_taxonomy(
         if before.get("lien_maroc") and before.get("lien_maroc") != after.get("lien_maroc"):
             attention_reasons.append("morocco_link_changed")
         if score_priority_mismatch:
-            attention_reasons.append("score_priority_mismatch")
+            attention_reasons.append("score_priority_mismatch_after")
+        if legacy_score_priority_mismatch:
+            attention_reasons.append("score_priority_mismatch_before")
         if legacy_score_gap >= 5:
             attention_reasons.append("legacy_score_exceeds_recomputed")
         elif legacy_score_gap <= -5:
@@ -113,7 +124,9 @@ def audit_veille_taxonomy(
                 "secondary_after": after.get("poles_secondaires") or [],
                 "lien_maroc_before": before.get("lien_maroc"),
                 "lien_maroc_after": after.get("lien_maroc"),
-                "score_before": before.get("score_pertinence"),
+                "score_before": legacy_score,
+                "priority_before": legacy_priority,
+                "score_priority_mismatch_before": legacy_score_priority_mismatch,
                 "score_after": score,
                 "legacy_score_gap": legacy_score_gap,
                 "priority_after": after.get("priorite_veille"),
@@ -145,7 +158,8 @@ def audit_veille_taxonomy(
         "records_requiring_attention": len(changes),
         "records_without_classifier_keyword_match": sum(bool(x["no_classifier_keyword_match"]) for x in changes),
         "high_score_low_confidence": len(high_score_weak),
-        "score_priority_mismatch": sum(bool(x["score_priority_mismatch"]) for x in changes),
+        "score_priority_mismatch_before": sum(bool(x["score_priority_mismatch_before"]) for x in changes),
+        "score_priority_mismatch_after": sum(bool(x["score_priority_mismatch"]) for x in changes),
         "records": changes,
         "safety": {
             "index_mutated": False,

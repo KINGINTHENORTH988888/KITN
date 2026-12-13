@@ -106,7 +106,7 @@ def validate_search_index(index: Any, *, today: date | None = None) -> list[str]
             errors.append(f"{prefix}.confiance_classification is invalid")
 
         classification_status = item.get("classification_statut")
-        if classification_status not in {"a_revoir", "classement_etaye"}:
+        if not isinstance(classification_status, str) or classification_status not in {"a_revoir", "classement_etaye"}:
             errors.append(f"{prefix}.classification_statut is invalid")
         elif isinstance(confidence, str) and confidence in CONFIDENCE_LEVELS:
             expected_status = "a_revoir" if confidence == "faible" else "classement_etaye"

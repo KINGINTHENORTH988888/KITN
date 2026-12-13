@@ -12,19 +12,33 @@ from pipeline.run_pipeline import _apply_veille_classification, _clear_generic_s
 class Lot4DataQualityRegressionTests(unittest.TestCase):
     def test_editorial_taxonomy_recognizes_underrepresented_strategic_topics(self):
         cases = (
-            ("Le Maroc vise 26 millions de touristes en 2030", "article_presse", "economie_finances_publiques"),
-            ("Le FOMICC et les industries culturelles et créatives", "article_presse", "economie_finances_publiques"),
-            ("Urbanisme : l'agence urbaine examine la loi 34.21", "article_presse", "administration_territoriale"),
-            ("L'économie du care au Maroc", "article_presse", "societe_developpement_humain"),
-            ("Violence contre les enseignants dans l'école publique", "article_presse", "societe_developpement_humain"),
-            ("L'intelligence artificielle transforme les entreprises marocaines", "article_presse", "economie_finances_publiques"),
-            ("الأمن الجهوي يحتفي بأبناء أسرة الأمن الوطني", "article_presse", "securite_affaires_interieures"),
+            ("Le Maroc vise 26 millions de touristes en 2030", "fr", "economie_finances_publiques"),
+            ("Le FOMICC valorise les industries culturelles et créatives", "fr", "economie_finances_publiques"),
+            ("Urbanisme : l'agence urbaine examine la loi 34.21", "fr", "administration_territoriale"),
+            ("L'économie du care et la prise en charge sociale", "fr", "societe_developpement_humain"),
+            ("Violence contre les enseignants dans l'école publique", "fr", "societe_developpement_humain"),
+            ("L'intelligence artificielle stimule l'innovation technologique", "fr", "economie_finances_publiques"),
+            ("الأمن الجهوي يحتفي بأبناء أسرة الأمن الوطني", "ar", "securite_affaires_interieures"),
         )
-        for title, doc_type, expected_pole in cases:
+        for title, language, expected_pole in cases:
             with self.subTest(title=title):
-                result = classify_document(title, default_doc_type=doc_type)
+                item = {
+                    "id": "taxonomy_regression",
+                    "titre_original": title,
+                    "resume": title,
+                    "langue_originale": language,
+                    "espace": "veille",
+                    "type_document": "article_presse",
+                    "pole": "institutions_gouvernance",
+                    "lien_maroc": "direct",
+                    "score_pertinence": 10,
+                }
+                result = _apply_veille_classification(
+                    item, is_official=False, now_iso="2026-12-13T00:00:00Z"
+                )
                 self.assertEqual(result["pole"], expected_pole)
                 self.assertIn(result["confiance_classification"], ("moyen", "eleve"))
+                self.assertEqual(result["classification_statut"], "classement_etaye")
 
     def test_title_year_is_not_mistaken_for_publication_date(self):
         self.assertIsNone(

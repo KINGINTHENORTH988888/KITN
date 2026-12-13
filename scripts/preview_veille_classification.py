@@ -41,7 +41,7 @@ def _classify_preview(item: dict, source_by_id: dict, now_iso: str) -> dict:
 
     title = str(item.get("titre_original") or "")
     body = str(item.get("resume") or "")
-    lang = str(item.get("langue_originale") or ("ar" if any("\\u0600" <= c <= "\\u06ff" for c in title + body) else "fr")).lower()
+    lang = str(item.get("langue_originale") or ("ar" if any("\u0600" <= c <= "\u06ff" for c in title + body) else "fr")).lower()
     combined = " ".join(
         part for part in (
             _normalize_for_matching(title, lang),
@@ -122,11 +122,6 @@ def main() -> int:
     records = [_classify_preview(item, source_by_id, now_iso) for item in veille]
 
     old_links = Counter(str(x.get("lien_maroc") or "(absent)") for x in veille)
-    new_links = Counter(
-        str(x["changes"].get("lien_maroc", {}).get("after",
-            next((v for k, v in x["changes"].items() if k == "lien_maroc"), {}).get("after", "")) or "(absent)")
-        for x in records
-    )
     transitions = Counter()
     for record, original in zip(records, veille):
         before = str(original.get("lien_maroc") or "(absent)")
@@ -151,7 +146,7 @@ def main() -> int:
         },
     }
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({k: v for k, v in report.items() if k != "records"}, ensure_ascii=False, indent=2))
     print(f"PREVIEW_REPORT: {args.output}")
     return 0

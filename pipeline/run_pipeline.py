@@ -789,8 +789,12 @@ def _apply_veille_classification(item: dict, is_official: bool, now_iso: str) ->
             primary_pole = "institutions_gouvernance"
             secondary_poles = []
 
-    raw_lien = str(item.get("lien_maroc") or "").strip()
-    lien_maroc = LIEN_MAROC_MAP.get(raw_lien) or _detect_morocco_link(combined_norm, is_official)
+    # Recompute derived Morocco relevance on every pass. Previously, a valid
+    # legacy value ("indirect_comparatif", "direct", etc.) was treated as a
+    # permanent override and prevented improved evidence/markers from taking effect.
+    # Only an explicit editorial override is authoritative.
+    raw_override = str(item.get("lien_maroc_override") or "").strip()
+    lien_maroc = LIEN_MAROC_MAP.get(raw_override) or _detect_morocco_link(combined_norm, is_official)
 
     base_score = float(item.get("score_pertinence") or 0)
     computed_score = sum(domain_scores.values()) + (

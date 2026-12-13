@@ -554,7 +554,7 @@ def process_raw_item(raw: dict, source: dict, now_iso: str | None = None, bypass
         "id": item_id,
         "titre_original": title,
         "auteurs": authors,
-        "revue_ou_institution": clean_text(raw.get("venue") or raw.get("source_name") or source.get("name") or source.get("id")),
+        "revue_ou_institution": clean_text(raw.get("venue") or raw.get("source_name")),
         "mots_cles": keywords,
         "date_publication": pub_date_raw,
         "collecte_le": clean_text(raw.get("collecte_le")) or stamp,

@@ -490,5 +490,19 @@ class Lot4DataQualityRegressionTests(unittest.TestCase):
         )
 
 
+
+    def test_moroccan_economic_diplomacy_uses_publisher_doi_and_complete_authors(self):
+        root = Path(__file__).resolve().parents[1]
+        payload = json.loads((root / "data" / "index" / "search-index.json").read_text(encoding="utf-8"))
+        item = next(entry for entry in payload["items"] if entry["id"] == "kitn_cd3be40d6892392e")
+        self.assertEqual(item["doi"], "10.9790/0837-2407066574")
+        self.assertEqual(item["doi_statut"], "valide")
+        self.assertEqual(item["auteurs"], ["Mohammed ELKHALDI", "Radouane AZENNAR"])
+        self.assertEqual(item["revue_ou_institution"], "IOSR Journal of Humanities and Social Science")
+        self.assertEqual(item["url_publication"], "https://doi.org/10.9790/0837-2407066574")
+        self.assertEqual(item["archive_url"], "https://zenodo.org/records/3908777")
+        self.assertEqual(item["doi_verification_humaine"]["statut"], "verifiee")
+
+
 if __name__ == "__main__":
     unittest.main()

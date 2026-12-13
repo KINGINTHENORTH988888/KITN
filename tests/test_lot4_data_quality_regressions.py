@@ -1051,5 +1051,47 @@ class Lot4DataQualityRegressionTests(unittest.TestCase):
                 self.assertEqual(result["pole"], expected_pole)
                 self.assertIn(result["confiance_classification"], ("moyen", "eleve"))
 
+
+    def test_keyword_refresh_preserves_previously_evidenced_confidence_when_pole_is_unchanged(self):
+        item = {
+            "id": "kitn_test_preserve_evidenced_confidence",
+            "titre_original": "Notice de recherche au Maroc",
+            "resume": "Présentation générale d'une démarche documentaire.",
+            "resume_fr": "Présentation générale d'une démarche documentaire.",
+            "langue_originale": "fr",
+            "espace": "veille",
+            "type_document": "article_presse",
+            "pole": "institutions_gouvernance",
+            "poles_secondaires": [],
+            "lien_maroc": "direct",
+            "confiance_classification": "eleve",
+            "classification_statut": "classement_etaye",
+        }
+        result = _apply_veille_classification(
+            item, is_official=False, now_iso="2026-12-13T00:00:00Z"
+        )
+        self.assertEqual(result["pole"], "institutions_gouvernance")
+        self.assertEqual(result["confiance_classification"], "eleve")
+        self.assertEqual(result["classification_statut"], "classement_etaye")
+
+    def test_official_moroccan_source_has_minimum_medium_confidence_without_thematic_keywords(self):
+        item = {
+            "id": "kitn_test_official_source_confidence_floor",
+            "titre_original": "Une cérémonie institutionnelle au Maroc",
+            "resume": "Une cérémonie officielle est organisée.",
+            "resume_fr": "Une cérémonie officielle est organisée.",
+            "langue_originale": "fr",
+            "espace": "veille",
+            "type_document": "article_presse",
+            "pole": "institutions_gouvernance",
+            "lien_maroc": "direct",
+        }
+        result = _apply_veille_classification(
+            item, is_official=True, now_iso="2026-12-13T00:00:00Z"
+        )
+        self.assertIn(result["confiance_classification"], ("moyen", "eleve"))
+        self.assertEqual(result["classification_statut"], "classement_etaye")
+
+
 if __name__ == "__main__":
     unittest.main()

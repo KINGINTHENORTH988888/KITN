@@ -10,6 +10,14 @@ from pipeline.run_pipeline import _apply_veille_classification, _clear_generic_s
 
 
 class Lot4DataQualityRegressionTests(unittest.TestCase):
+    def test_repository_aggregators_are_not_presented_as_publication_venues(self):
+        root = Path(__file__).resolve().parents[1]
+        payload = json.loads((root / "data" / "index" / "search-index.json").read_text(encoding="utf-8"))
+        repository_sources = {"hal_maroc", "hal_science_morocco", "openalex_maroc", "openalex_morocco", "openalex_morocco_economy", "openalex_morocco_social"}
+        for item in payload["items"]:
+            if item.get("source_id") in repository_sources:
+                self.assertNotEqual(item.get("revue_ou_institution", ""), item.get("source_nom", ""))
+
     def test_collector_name_is_not_misrepresented_as_publication_venue(self):
         item = process_raw_item(
             {

@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import copy
 import json
+import re
 from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
@@ -40,7 +41,11 @@ def _classify_preview(item: dict, source_by_id: dict, now_iso: str) -> dict:
     is_official = bool(source.get("official") or source.get("is_official_morocco") or is_manual)
 
     title = str(item.get("titre_original") or "")
-    body = str(item.get("resume") or "")
+    body = str(item.get("resume") or "").strip()
+    if not body:
+        resume_fr = str(item.get("resume_fr") or "").strip()
+        if resume_fr and not re.search(r"[\\u0600-\\u06FF]", resume_fr):
+            body = resume_fr
     lang = str(item.get("langue_originale") or ("ar" if any("\u0600" <= c <= "\u06ff" for c in title + body) else "fr")).lower()
     combined = " ".join(
         part for part in (

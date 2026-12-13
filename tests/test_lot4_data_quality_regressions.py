@@ -5,7 +5,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from pipeline.collectors import _extract_date_hint, collect_html_links
-from pipeline.processors import validate_publication_date
+from pipeline.processors import process_raw_item, validate_publication_date
 from pipeline.run_pipeline import _apply_veille_classification, _clear_generic_summary_placeholders, _deduplicate_veille_items, _is_doi_enrichment_candidate, _needs_crossref_enrichment
 
 
@@ -636,6 +636,71 @@ class Lot4DataQualityRegressionTests(unittest.TestCase):
         self.assertEqual(item["doi"], "10.5281/zenodo.8386597")
         self.assertEqual(item["doi_statut"], "valide")
         self.assertEqual(item["date_verification_humaine"], "2026-12-13")
+
+    def test_hal_collector_keeps_publication_production_submission_and_release_dates_separate(self):
+        import json as json_module
+
+        payload = {
+            "response": {
+                "docs": [{
+                    "title_s": ["Recension de l'ouvrage : Exemple"],
+                    "abstract_s": ["Compte rendu de lecture."],
+                    "authFullName_s": ["Auteur Exemple"],
+                    "producedDateY_i": 2027,
+                    "producedDate_tdate": "2027-01-01T00:00:00Z",
+                    "publicationDate_s": "2027",
+                    "submittedDate_tdate": "2026-11-18T10:12:00Z",
+                    "releasedDate_tdate": "2026-11-18T10:12:00Z",
+                    "docType_s": "ART",
+                    "journalTitle_s": "Revue Exemple",
+                    "uri_s": "https://hal.science/hal-test-v1",
+                }]
+            }
+        }
+        source = {
+            "id": "hal_quality_test",
+            "name": "HAL test",
+            "url": "https://api.archives-ouvertes.fr/search/?wt=json",
+            "type": "hal_api",
+            "max_items": 5,
+            "lang_hint": "fr",
+            "default_doc_type": "publication_scientifique",
+        }
+        with patch("pipeline.collectors._fetch_text", return_value=json_module.dumps(payload)):
+            from pipeline.collectors import collect_hal_api
+            raw_items = collect_hal_api(source)
+        self.assertEqual(len(raw_items), 1)
+        raw = raw_items[0]
+        self.assertEqual(raw["published_date"], "2027")
+        self.assertEqual(raw["hal_produced_date"], "2027-01-01T00:00:00Z")
+        self.assertEqual(raw["hal_submitted_date"], "2026-11-18T10:12:00Z")
+        self.assertEqual(raw["hal_released_date"], "2026-11-18T10:12:00Z")
+        self.assertEqual(raw["hal_doc_type"], "ART")
+        processed = process_raw_item(raw, source, now_iso="2026-12-13T00:00:00Z", bypass_relevance=True)
+        self.assertEqual(processed["date_publication"], "2027")
+        self.assertEqual(processed["date_statut"], "date_future_a_verifier")
+        self.assertEqual(
+            processed["hal_metadata"]["submitted_date"],
+            "2026-11-18T10:12:00Z",
+        )
+        self.assertEqual(
+            processed["hal_metadata"]["produced_date"],
+            "2027-01-01T00:00:00Z",
+        )
+        self.assertEqual(processed["hal_metadata"]["document_type"], "ART")
+
+    def test_hal_source_requests_distinct_publication_and_deposit_metadata(self):
+        root = Path(__file__).resolve().parents[1]
+        sources = json.loads((root / "data" / "sources.json").read_text(encoding="utf-8"))
+        source = next(item for item in sources if item.get("id") == "hal_science_morocco")
+        url = source["url"]
+        self.assertIn("producedDateY_i", url)
+        self.assertIn("producedDate_tdate", url)
+        self.assertIn("publicationDate_s", url)
+        self.assertIn("submittedDate_tdate", url)
+        self.assertIn("releasedDate_tdate", url)
+        self.assertIn("docType_s", url)
+        self.assertIn("journalTitle_s", url)
 
 if __name__ == "__main__":
     unittest.main()

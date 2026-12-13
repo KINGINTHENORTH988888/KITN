@@ -830,11 +830,38 @@ def _apply_veille_classification(item: dict, is_official: bool, now_iso: str) ->
     else:
         priorite = "faible"
 
-    confiance = (
+    computed_confidence = (
         "eleve"
         if len(matched_keywords) >= 2 and lien_maroc != "aucun"
         else ("moyen" if matched_keywords else "faible")
     )
+    confidence_rank = {"faible": 0, "moyen": 1, "eleve": 2}
+    previous_confidence = str(item.get("confiance_classification") or "").strip()
+    previous_status = str(item.get("classification_statut") or "").strip()
+    previous_pole = str(item.get("pole") or "").strip()
+
+    # A keyword-only refresh must not revoke a previously evidenced editorial
+    # classification when its primary domain remains unchanged. Official
+    # Moroccan institutional sources also carry provenance evidence even when
+    # their short title/summary contains too few thematic keywords.
+    if lien_maroc == "aucun":
+        confiance = "faible"
+    elif (
+        previous_status == "classement_etaye"
+        and previous_pole == primary_pole
+        and previous_confidence in confidence_rank
+    ):
+        confiance = max(
+            (computed_confidence, previous_confidence),
+            key=lambda value: confidence_rank[value],
+        )
+    elif is_official:
+        confiance = max(
+            (computed_confidence, "moyen"),
+            key=lambda value: confidence_rank[value],
+        )
+    else:
+        confiance = computed_confidence
 
     resume_fr = str(item.get("resume_fr") or "").strip()
     translation_status = str(item.get("resume_traduction_statut") or "").strip()

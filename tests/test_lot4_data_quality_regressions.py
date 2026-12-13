@@ -1038,6 +1038,7 @@ class Lot4DataQualityRegressionTests(unittest.TestCase):
             "kitn_cfde4b80381705b1": "securite_affaires_interieures",
             "kitn_a7a44e9592a47485": "securite_affaires_interieures",
             "kitn_0014b05b8810e8b9": "emploi_travail",
+            "kitn_890022c59fc38e69": "emploi_travail",
             "kitn_79299331a8ee54b6": "securite_affaires_interieures",
             "kitn_29c8ecccb45aff06": "institutions_gouvernance",
             "kitn_29e017b09e13b132": "relations_internationales_diplomatie",

@@ -518,5 +518,19 @@ class Lot4DataQualityRegressionTests(unittest.TestCase):
         self.assertEqual(item["verification_bibliographique"]["statut"], "verifiee")
 
 
+
+    def test_moroccan_cultural_diplomacy_uses_correct_publisher_article_url(self):
+        root = Path(__file__).resolve().parents[1]
+        payload = json.loads((root / "data" / "index" / "search-index.json").read_text(encoding="utf-8"))
+        item = next(entry for entry in payload["items"] if entry["id"] == "kitn_1160575274473c34")
+        self.assertEqual(
+            item["url_publication"],
+            "https://www.rmprs.com/index.php/rmprs/en/article/view/374",
+        )
+        self.assertEqual(item["url_source_initiale"], "https://rmprs.com/index.php/rmprs/article/view/357")
+        self.assertEqual(item["date_publication"], "2026-07-30")
+        self.assertEqual(item["verification_bibliographique"]["statut"], "verifiee")
+
+
 if __name__ == "__main__":
     unittest.main()

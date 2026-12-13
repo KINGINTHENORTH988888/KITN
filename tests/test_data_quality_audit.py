@@ -86,6 +86,16 @@ class AuditDataQualityTests(unittest.TestCase):
         self.assertEqual(report["totals"]["date_non_applicable"], 1)
         self.assertEqual(report["by_space"]["veille"]["date_missing"], 0)
 
+    def test_scientific_doi_audit_excludes_statistics_and_institutional_pages(self):
+        items = [
+            {"id": "paper", "espace": "science", "type_document": "publication_scientifique", "doi": ""},
+            {"id": "dataset", "espace": "science", "type_document": "statistique", "doi": ""},
+            {"id": "page", "espace": "science", "type_document": "page_institutionnelle", "doi": ""},
+        ]
+        report = audit_items(items)
+        self.assertEqual(report["totals"]["science_doi_missing"], 1)
+        self.assertEqual(report["totals"]["science_non_publication_doi_not_applicable"], 2)
+
     def test_audit_does_not_mutate_input_records(self):
         item = {"id": "a", "espace": "veille", "titre_original": "Titre", "resume_fr": ""}
         before = dict(item)
@@ -95,7 +105,7 @@ class AuditDataQualityTests(unittest.TestCase):
     def test_missing_dates_and_dois_are_scoped_and_counted(self):
         items = [
             {"id": "a", "espace": "veille", "titre_original": "Article", "date_publication": None},
-            {"id": "b", "espace": "science", "titre_original": "Publication", "doi": ""},
+            {"id": "b", "espace": "science", "type_document": "publication_scientifique", "titre_original": "Publication", "doi": ""},
         ]
         report = audit_items(items)
         self.assertEqual(report["totals"]["date_missing"], 2)

@@ -83,6 +83,17 @@ jobs:
       - name: Run unit tests
         run: PYTHONPATH=. python -m unittest discover -s tests -v
 
+      - name: Generate read-only Veille classification preview
+        run: PYTHONPATH=. python scripts/preview_veille_classification.py --output /tmp/kitn-veille-classification-preview.json
+
+      - name: Upload read-only Veille classification preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: kitn-veille-classification-preview
+          path: /tmp/kitn-veille-classification-preview.json
+          if-no-files-found: error
+          retention-days: 7
+
       - name: Validate current HCP regional PDF (read-only)
         run: PYTHONPATH=. python scripts/validate_hcp_emo_regional_live.py
 

@@ -32,7 +32,8 @@ class Lot4DataQualityRegressionTests(unittest.TestCase):
             self.assertEqual(item["revue_ou_institution"], "Académie des sciences d'outre-mer (CaRASOM)")
             self.assertTrue(item["url_publication"].startswith("https://hal.science/"))
             self.assertTrue(item["url_source_originale"].startswith("https://www.academieoutremer.fr/"))
-            self.assertEqual(item["verification_bibliographique"]["statut"], "identite_confirmee_date_non_confirmee")
+            self.assertEqual(item["verification_bibliographique"]["statut"], "verifiee")
+            self.assertEqual(item["verification_date_publication"]["statut"], "non_confirmee")
 
     def test_verified_online_publication_dates_override_future_issue_dates(self):
         root = Path(__file__).resolve().parents[1]

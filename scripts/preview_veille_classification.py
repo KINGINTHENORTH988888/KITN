@@ -79,6 +79,29 @@ def _classify_preview(item: dict, source_by_id: dict, now_iso: str) -> dict:
         for field in fields
         if before.get(field) != after.get(field)
     }
+    review_reasons = []
+    if "pole" in changes:
+        review_reasons.append("pole_principal_modifie")
+    if "poles_secondaires" in changes:
+        review_reasons.append("poles_secondaires_modifies")
+    if "espace" in changes:
+        review_reasons.append("espace_documentaire_modifie")
+    if changes.get("lien_maroc", {}).get("after") == "aucun":
+        review_reasons.append("lien_maroc_reduit_a_aucun")
+    confidence_rank = {"faible": 0, "moyen": 1, "eleve": 2}
+    confidence_change = changes.get("confiance_classification", {})
+    if (
+        confidence_change
+        and confidence_rank.get(str(confidence_change.get("after")), -1)
+        < confidence_rank.get(str(confidence_change.get("before")), -1)
+    ):
+        review_reasons.append("confiance_reduite")
+    status_change = changes.get("classification_statut", {})
+    if status_change.get("before") == "classement_etaye" and status_change.get("after") == "a_revoir":
+        review_reasons.append("classement_precedemment_etaye_a_revoir")
+    if not (matched_fr or matched_ar or is_official or override):
+        review_reasons.append("aucune_preuve_marocaine_explicite_dans_le_texte_collecte")
+
     return {
         "id": str(item.get("id") or ""),
         "title": title,
@@ -88,7 +111,9 @@ def _classify_preview(item: dict, source_by_id: dict, now_iso: str) -> dict:
         "matched_morocco_markers_fr": matched_fr,
         "matched_morocco_markers_ar": matched_ar,
         "changes": changes,
-        "review_required": bool(changes) or not (matched_fr or matched_ar or is_official or override),
+        "review_recommended": bool(changes),
+        "review_required": bool(review_reasons),
+        "review_reasons": review_reasons,
     }
 
 

@@ -1093,5 +1093,33 @@ class Lot4DataQualityRegressionTests(unittest.TestCase):
         self.assertEqual(result["classification_statut"], "classement_etaye")
 
 
+
+    def test_classifier_uses_french_abstract_when_original_resume_is_empty(self):
+        item = {
+            "id": "kitn_test_hcp_statistics_denmark_abstract",
+            "titre_original": "Le Haut-Commissariat au Plan et Statistics Denmark consolident leur partenariat",
+            "resume": "",
+            "resume_fr": (
+                "Le HCP et Statistics Denmark ont évalué leur coopération institutionnelle "
+                "et confirmé une troisième phase pour 2027-2029."
+            ),
+            "resume_traduction_statut": "original_fr",
+            "langue_originale": "fr",
+            "espace": "veille",
+            "type_document": "article_presse",
+            "pole": "relations_internationales_diplomatie",
+            "poles_secondaires": ["institutions_gouvernance"],
+            "lien_maroc": "direct",
+            "confiance_classification": "eleve",
+            "classification_statut": "classement_etaye",
+        }
+        result = _apply_veille_classification(
+            item, is_official=True, now_iso="2026-12-13T00:00:00Z"
+        )
+        self.assertEqual(result["pole"], "relations_internationales_diplomatie")
+        self.assertIn("institutions_gouvernance", result["poles_secondaires"])
+        self.assertEqual(result["confiance_classification"], "eleve")
+
+
 if __name__ == "__main__":
     unittest.main()

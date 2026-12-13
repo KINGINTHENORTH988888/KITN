@@ -13,6 +13,7 @@ PUBLIC_INDEX_PATH = ROOT / "public" / "data" / "index" / "search-index.json"
 EDITORIAL_INDIRECT_IDS = {
     "kitn_d014b7f67a6379ea",
     "kitn_16f530cdb2f1c6e3",
+    "kitn_393a4657365a4a3f",
 }
 
 VERIFIED_DIRECT_IDS = {

@@ -174,7 +174,7 @@ DOMAINS_7: dict[str, dict[str, Any]] = {
             "الحد الادنى للاجور",
         ],
     },
-    "interieur_securite": {
+    "securite_affaires_interieures": {
         "label_fr": "Intérieur et sécurité",
         "weight": 1.15,
         "fr": [
@@ -269,8 +269,8 @@ POLE_LEGACY_MAP: dict[str, str] = {
     "institutions_gouvernance": "institutions_gouvernance",
     "economie_finances_publiques": "economie_finances_publiques",
     "emploi_travail": "emploi_travail",
-    "interieur_securite": "interieur_securite",
-    "securite_affaires_interieures": "interieur_securite",
+    "interieur_securite": "securite_affaires_interieures",
+    "securite_affaires_interieures": "securite_affaires_interieures",
     "relations_internationales_diplomatie": "relations_internationales_diplomatie",
     "relations_internationales_geopolitique": "relations_internationales_diplomatie",
     "societe_developpement_humain": "societe_developpement_humain",
@@ -645,6 +645,25 @@ def _refresh_publication_date_status(items: list[dict], reference_date: date | N
         if changed:
             updated += 1
     return updated
+
+
+def _clear_generic_summary_placeholders(item: dict) -> bool:
+    """Remove known collector boilerplate while preserving the notice and its provenance."""
+    prefixes = (
+        "notice documentaire référencée par ",
+        "publication ou donnée statistique du haut-commissariat au plan (hcp) :",
+    )
+    changed = False
+    for field in ("resume", "resume_fr", "resume_court", "resume_detaille"):
+        value = str(item.get(field) or "").strip()
+        if value and value.casefold().startswith(prefixes):
+            item[field] = ""
+            changed = True
+    if changed:
+        item["resume_traduction_statut"] = "absente"
+        item["resume_qualite_statut"] = "placeholder_rejete"
+        item["resume_qualite_motif"] = "texte_generique_collecteur"
+    return changed
 
 
 def _backfill_french_original_summaries(items: list[dict]) -> int:
@@ -1444,6 +1463,7 @@ def run() -> dict:
         if not iid:
             continue
         normalized = dict(item)
+        _clear_generic_summary_placeholders(normalized)
         normalized["titre_original"] = _clean_index_text(normalized.get("titre_original"))
         normalized["resume"] = _clean_index_text(normalized.get("resume"))
         normalized["resume_fr"] = _clean_index_text(normalized.get("resume_fr"))

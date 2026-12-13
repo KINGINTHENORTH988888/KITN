@@ -430,6 +430,55 @@ class Lot4DataQualityRegressionTests(unittest.TestCase):
             self.assertEqual(item["doi_verification_humaine"]["source_url"], source_url)
 
 
+    def test_identical_titles_with_distinct_urls_are_not_auto_grouped(self):
+        items = [
+            {
+                "id": "event-a",
+                "espace": "veille",
+                "titre_original": "Le gouvernement annonce une réforme importante",
+                "date_publication": "2026-12-01",
+                "url_publication": "https://example.ma/a",
+                "source_id": "source_a",
+            },
+            {
+                "id": "event-b",
+                "espace": "veille",
+                "titre_original": "Le gouvernement annonce une réforme importante",
+                "date_publication": "2026-12-01",
+                "url_publication": "https://example.ma/b",
+                "source_id": "source_b",
+            },
+        ]
+        grouped = _deduplicate_veille_items(items)
+        self.assertEqual(grouped, 0)
+        self.assertTrue(all("doublon_de" not in item for item in items))
+        self.assertTrue(all(len(item["sources_liees"]) == 1 for item in items))
+
+    def test_exact_url_duplicates_are_linked_without_removing_records(self):
+        items = [
+            {
+                "id": "source-a",
+                "espace": "veille",
+                "titre_original": "Annonce officielle",
+                "url_publication": "https://example.ma/actualite/123",
+                "source_id": "source_a",
+            },
+            {
+                "id": "source-b",
+                "espace": "veille",
+                "titre_original": "Titre reformulé par une autre source",
+                "url_publication": "https://example.ma/actualite/123",
+                "source_id": "source_b",
+            },
+        ]
+        grouped = _deduplicate_veille_items(items)
+        self.assertEqual(grouped, 1)
+        self.assertEqual(len(items), 2)
+        self.assertEqual(items[1]["doublon_de"], "source-a")
+        self.assertEqual(len(items[0]["sources_liees"]), 2)
+        self.assertEqual(items[0]["doublons_detectes"], 1)
+
+
     def test_distinct_plf_steps_and_russia_africa_activities_are_not_grouped_as_duplicates(self):
         items = [
             {

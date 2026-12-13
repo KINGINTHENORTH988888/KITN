@@ -88,6 +88,8 @@ class Lot4DataQualityRegressionTests(unittest.TestCase):
             ("L'intelligence artificielle stimule l'innovation technologique", "fr", "economie_finances_publiques"),
             ("Gastronomie et restauration touristique à Marrakech", "fr", "economie_finances_publiques"),
             ("Spectacle vivant et industries culturelles et créatives", "fr", "economie_finances_publiques"),
+            ("One-man-show humoristique à Rabat", "fr", "societe_developpement_humain"),
+            ("ضريبة الخمور تثير سجالا بالبرلمان.. بوانو يسخر ولقجع ينفي الضغوط", "ar", "economie_finances_publiques"),
             ("Les relations franco-algériennes et la diplomatie bilatérale", "fr", "relations_internationales_diplomatie"),
             ("الأمن الجهوي يحتفي بأبناء أسرة الأمن الوطني", "ar", "securite_affaires_interieures"),
             ("Marine Le Pen et Tebboune : relations franco-algériennes", "fr", "relations_internationales_diplomatie"),

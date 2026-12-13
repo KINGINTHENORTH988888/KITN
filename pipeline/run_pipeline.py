@@ -780,6 +780,7 @@ def _detect_morocco_link(title_norm: str, body_norm: str = "", is_official_moroc
         "chambre des conseillers",
         "projet de loi de finances",
         "commission des finances et du developpement economique",
+        "haut commissariat au plan",
         "chef du gouvernement",
         "cheffe du gouvernement",
         "sa majeste le roi",

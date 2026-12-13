@@ -29,6 +29,27 @@ class VeilleMoroccoRelevanceTests(unittest.TestCase):
             "direct",
         )
 
+
+    def test_official_hcp_headline_is_direct_morocco_evidence(self):
+        self.assertEqual(
+            _detect_morocco_link(
+                "le haut commissariat au plan et statistics denmark renforcent leur cooperation",
+                "",
+                True,
+            ),
+            "direct",
+        )
+
+    def test_hcp_name_without_official_source_is_not_assumed_moroccan(self):
+        self.assertEqual(
+            _detect_morocco_link(
+                "le haut commissariat au plan et statistics denmark renforcent leur cooperation",
+                "",
+                False,
+            ),
+            "aucun",
+        )
+
     def test_non_official_foreign_parliament_headline_is_not_assumed_moroccan(self):
         self.assertEqual(
             _detect_morocco_link("la chambre des representants adopte le budget", "", False),

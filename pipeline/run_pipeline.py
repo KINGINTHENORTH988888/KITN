@@ -762,6 +762,11 @@ def _detect_morocco_link(full_text_norm: str, is_official_morocco: bool) -> str:
     return "aucun"
 
 
+def _score_pertinence_0_100(computed_score: float) -> float:
+    """Convert the internal 0-10-ish classifier score to the index's 0-100 scale."""
+    return round(min(100.0, max(0.0, float(computed_score) * 10.0)), 2)
+
+
 def _apply_veille_classification(item: dict, is_official: bool, now_iso: str) -> dict:
     """Enrich a veille item with 7-domain classification, lien_maroc, keywords and resume_fr."""
     doc_type = str(item.get("type_document") or "").strip()
@@ -838,7 +843,11 @@ def _apply_veille_classification(item: dict, is_official: bool, now_iso: str) ->
     computed_score = sum(domain_scores.values()) + (
         2.0 if lien_maroc == "direct" else (0.5 if lien_maroc == "indirect_comparatif" else -1.5)
     ) + (1.5 if is_official else 0.0)
-    final_score = max(base_score, round(max(0.0, computed_score), 2))
+    # score_pertinence is stored on a 0-100 scale across the search index;
+    # computed_score is an internal weighted score on an approximately 0-10 scale.
+    # Normalize before comparing to avoid writing values such as 3.15 into a
+    # field whose existing values are typically 0-100.
+    final_score = max(base_score, _score_pertinence_0_100(computed_score))
 
     if computed_score >= 4.5:
         priorite = "elevee"

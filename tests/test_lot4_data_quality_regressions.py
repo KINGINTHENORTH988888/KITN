@@ -6,10 +6,18 @@ from unittest.mock import patch
 
 from pipeline.collectors import _extract_date_hint, collect_html_links
 from pipeline.processors import classify_document, process_raw_item, validate_publication_date
-from pipeline.run_pipeline import _apply_veille_classification, _clear_generic_summary_placeholders, _deduplicate_veille_items, _is_doi_enrichment_candidate, _merge_preserving_rich_fields, _needs_crossref_enrichment
+from pipeline.run_pipeline import _apply_veille_classification, _clear_generic_summary_placeholders, _deduplicate_veille_items, _detect_morocco_link, _is_doi_enrichment_candidate, _merge_preserving_rich_fields, _needs_crossref_enrichment
 
 
 class Lot4DataQualityRegressionTests(unittest.TestCase):
+    def test_morocco_link_detection_uses_exact_markers_and_major_cities(self):
+        self.assertEqual(_detect_morocco_link("madame la ministre annonce une réforme", False), "aucun")
+        self.assertEqual(_detect_morocco_link("un salon professionnel ouvre à Marrakech", False), "direct")
+        self.assertEqual(_detect_morocco_link("اجتماع بمدينة مراكش حول التنمية", False), "direct")
+        self.assertEqual(_detect_morocco_link("comparaison internationale des politiques publiques", False), "indirect_comparatif")
+        self.assertEqual(_detect_morocco_link("une actualité sans lien territorial identifiable", False), "aucun")
+        self.assertEqual(_detect_morocco_link("une actualité générale", True), "direct")
+
     def test_editorial_taxonomy_recognizes_underrepresented_strategic_topics(self):
         cases = (
             ("Le Maroc vise 26 millions de touristes en 2030", "fr", "economie_finances_publiques"),

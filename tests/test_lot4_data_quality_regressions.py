@@ -22,6 +22,20 @@ class Lot4DataQualityRegressionTests(unittest.TestCase):
             ("Spectacle vivant et industries culturelles et créatives", "fr", "economie_finances_publiques"),
             ("Les relations franco-algériennes et la diplomatie bilatérale", "fr", "relations_internationales_diplomatie"),
             ("الأمن الجهوي يحتفي بأبناء أسرة الأمن الوطني", "ar", "securite_affaires_interieures"),
+            ("Marine Le Pen et Tebboune : relations franco-algériennes", "fr", "relations_internationales_diplomatie"),
+            ("Assemblée générale des Nations Unies et résolution 2797", "fr", "relations_internationales_diplomatie"),
+            ("المديرية العامة للأمن الوطني تحقق في تزوير الوثائق الأمنية", "ar", "securite_affaires_interieures"),
+            ("المجلس الوطني للصحافة يحتفي بتجربة التنظيم الذاتي", "ar", "institutions_gouvernance"),
+            ("الانتخابات التشريعية ونتائج الانتخابات بالمغرب", "ar", "institutions_gouvernance"),
+            ("الطاقات المتجددة والهيدروجين الأخضر بالمغرب", "ar", "economie_finances_publiques"),
+            ("التعاون العسكري المغربي السنغالي وتبادل الخبرات", "ar", "relations_internationales_diplomatie"),
+            ("محكمة التحكيم الرياضي والجامعة الملكية المغربية لكرة القدم", "ar", "relations_internationales_diplomatie"),
+            ("المدرسة العمومية والاعتداءات على الأطر التربوية", "ar", "societe_developpement_humain"),
+            ("تمويل مشاريع الماء والشراكات المالية الدولية", "ar", "economie_finances_publiques"),
+            ("إعادة المهاجرين السنغاليين والهجرة الدولية", "ar", "relations_internationales_diplomatie"),
+            ("مصفاة النفط وتكرير النفط بالمغرب", "ar", "economie_finances_publiques"),
+            ("SOMALEV et la logistique industrielle de levage", "fr", "economie_finances_publiques"),
+            ("وكالة الأنباء الجزائرية واتهامات الجزائر للمغرب", "ar", "relations_internationales_diplomatie"),
         )
         for title, language, expected_pole in cases:
             with self.subTest(title=title):

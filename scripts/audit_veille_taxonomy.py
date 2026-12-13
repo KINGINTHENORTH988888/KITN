@@ -47,13 +47,15 @@ def audit_veille_taxonomy(
     for before in before_items:
         source = source_by_id.get(str(before.get("source_id") or ""), {})
         official = bool(source.get("official") or source.get("is_official_morocco"))
+        audit_input = copy.deepcopy(before)
+        # Clear legacy keywords only on the diagnostic copy so the output
+        # reflects matches made by the current classifier, not historical tags.
+        audit_input["mots_cles"] = []
         after = _apply_veille_classification(
-            copy.deepcopy(before), is_official=official, now_iso=now_iso
+            audit_input, is_official=official, now_iso=now_iso
         )
         after_items.append(after)
-        added_keywords = sorted(
-            set(after.get("mots_cles") or []) - set(before.get("mots_cles") or [])
-        )
+        classifier_keywords = sorted(set(after.get("mots_cles") or []))
         changed_fields = [
             field for field in (
                 "pole", "poles_secondaires", "lien_maroc",
@@ -68,8 +70,8 @@ def audit_veille_taxonomy(
             isinstance(score, (int, float)) and score >= 40
             and after.get("priorite_veille") == "faible"
         )
-        no_new_classifier_keywords = not added_keywords
-        if changed_fields or weak or score_priority_mismatch or no_new_classifier_keywords:
+        no_classifier_keyword_match = not classifier_keywords
+        if changed_fields or weak or score_priority_mismatch or no_classifier_keyword_match:
             changes.append({
                 "id": str(before.get("id") or ""),
                 "title": str(before.get("titre_original") or ""),
@@ -85,8 +87,8 @@ def audit_veille_taxonomy(
                 "priority_after": after.get("priorite_veille"),
                 "confidence_before": before.get("confiance_classification"),
                 "confidence_after": after.get("confiance_classification"),
-                "added_keywords": added_keywords,
-                "no_new_classifier_keywords": no_new_classifier_keywords,
+                "classifier_keywords": classifier_keywords,
+                "no_classifier_keyword_match": no_classifier_keyword_match,
                 "score_priority_mismatch": score_priority_mismatch,
                 "changed_fields": changed_fields,
             })
@@ -109,7 +111,7 @@ def audit_veille_taxonomy(
         "confidence_distribution_after": _counts(after_items, "confiance_classification"),
         "classification_status_after": _counts(after_items, "classification_statut"),
         "records_requiring_attention": len(changes),
-        "records_without_new_classifier_keywords": sum(bool(x["no_new_classifier_keywords"]) for x in changes),
+        "records_without_classifier_keyword_match": sum(bool(x["no_classifier_keyword_match"]) for x in changes),
         "high_score_low_confidence": len(high_score_weak),
         "score_priority_mismatch": sum(bool(x["score_priority_mismatch"]) for x in changes),
         "records": changes,

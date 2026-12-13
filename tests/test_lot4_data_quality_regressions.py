@@ -15,8 +15,12 @@ class Lot4DataQualityRegressionTests(unittest.TestCase):
         payload = json.loads((root / "data" / "index" / "search-index.json").read_text(encoding="utf-8"))
         repository_sources = {"hal_maroc", "hal_science_morocco", "openalex_maroc", "openalex_morocco", "openalex_morocco_economy", "openalex_morocco_social"}
         for item in payload["items"]:
+            venue = (item.get("revue_ou_institution") or "").casefold()
+            source_name = (item.get("source_nom") or "").casefold()
             if item.get("source_id") in repository_sources:
-                self.assertNotEqual(item.get("revue_ou_institution", ""), item.get("source_nom", ""))
+                self.assertFalse(venue.startswith(("hal archives ouvertes", "openalex -")))
+                self.assertNotEqual(venue.replace("—", "-").replace("–", "-"), source_name.replace("—", "-").replace("–", "-"))
+
 
     def test_verified_online_publication_dates_override_future_issue_dates(self):
         root = Path(__file__).resolve().parents[1]

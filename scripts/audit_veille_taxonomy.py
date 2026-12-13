@@ -71,9 +71,19 @@ def audit_veille_taxonomy(
         ]
         score = after.get("score_pertinence")
         weak = after.get("confiance_classification") == "faible"
+        expected_priority = (
+            "elevee" if isinstance(score, (int, float)) and score >= 45
+            else ("moyenne" if isinstance(score, (int, float)) and score >= 20 else "faible")
+        )
         score_priority_mismatch = (
-            isinstance(score, (int, float)) and score >= 40
-            and after.get("priorite_veille") == "faible"
+            isinstance(score, (int, float))
+            and after.get("priorite_veille") != expected_priority
+        )
+        legacy_score = before.get("score_pertinence")
+        legacy_score_gap = (
+            round(float(legacy_score) - float(score), 2)
+            if isinstance(legacy_score, (int, float)) and isinstance(score, (int, float))
+            else 0.0
         )
         no_classifier_keyword_match = not classifier_keywords
         attention_reasons = []
@@ -87,6 +97,10 @@ def audit_veille_taxonomy(
             attention_reasons.append("morocco_link_changed")
         if score_priority_mismatch:
             attention_reasons.append("score_priority_mismatch")
+        if legacy_score_gap >= 5:
+            attention_reasons.append("legacy_score_exceeds_recomputed")
+        elif legacy_score_gap <= -5:
+            attention_reasons.append("legacy_score_below_recomputed")
         if attention_reasons:
             changes.append({
                 "attention_reasons": attention_reasons,
@@ -101,6 +115,7 @@ def audit_veille_taxonomy(
                 "lien_maroc_after": after.get("lien_maroc"),
                 "score_before": before.get("score_pertinence"),
                 "score_after": score,
+                "legacy_score_gap": legacy_score_gap,
                 "priority_after": after.get("priorite_veille"),
                 "confidence_before": before.get("confiance_classification"),
                 "confidence_after": after.get("confiance_classification"),

@@ -759,7 +759,7 @@ def _detect_morocco_link(title_norm: str, body_norm: str = "", is_official_moroc
             _contains_marker_phrase(text, _normalize_arabic(marker)) for marker in MOROCCO_MARKERS_AR
         )
 
-    comparative_terms = ("comparaison", "international", "مقارنة", "دولي")
+    comparative_terms = ("comparaison", "comparatif", "comparative", "benchmark", "مقارنة")
     has_comparative_context = any(
         _contains_marker_phrase(f"{title_norm} {body_norm}", term) for term in comparative_terms
     )

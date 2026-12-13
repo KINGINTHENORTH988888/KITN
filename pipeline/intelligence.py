@@ -30,7 +30,7 @@ _INSTITUTIONS = (
     ("conseil_concurrence", "Conseil de la concurrence", "مجلس المنافسة", ("conseil de la concurrence", "مجلس المنافسة")),
     ("office_changes", "Office des changes", "مكتب الصرف", ("office des changes", "مكتب الصرف")),
     ("ammc", "Autorité marocaine du marché des capitaux", "الهيئة المغربية لسوق الرساميل", ("autorité marocaine du marché des capitaux", "ammc", "الهيئة المغربية لسوق الرساميل")),
-    ("map", "Agence Maghreb Arabe Presse", "وكالة المغرب العربي للأنباء", ("maghreb arabe presse", "map", "وكالة المغرب العربي للأنباء")),
+    ("map", "Agence Maghreb Arabe Presse", "وكالة المغرب العربي للأنباء", ("maghreb arabe presse", "وكالة المغرب العربي للأنباء")),
 )
 
 def _fold(value: str) -> str:

@@ -1235,11 +1235,15 @@ def _content_fingerprint(item: dict) -> str:
         "resume_court": item.get("resume_court"),
         "resume_detaille": item.get("resume_detaille"),
         "resume_court_fr": item.get("resume_court_fr"),
+        "resume_court_langue": item.get("resume_court_langue"),
+        "resume_detaille_langue": item.get("resume_detaille_langue"),
         "faits_cles": item.get("faits_cles"),
         "chiffres_cles": item.get("chiffres_cles"),
         "institutions_mentionnees": item.get("institutions_mentionnees"),
         "intelligence_methode": item.get("intelligence_methode"),
         "intelligence_source_sha256": item.get("intelligence_source_sha256"),
+        "intelligence_statut": item.get("intelligence_statut"),
+        "intelligence_provenance": item.get("intelligence_provenance"),
         "analyse_strategique": item.get("analyse_strategique"),
     }
     raw = json.dumps(payload, ensure_ascii=False, sort_keys=True)
@@ -1289,10 +1293,8 @@ def _merge_preserving_rich_fields(existing: dict, incoming: dict, now_iso: str) 
                 changed = True
 
     # Refresh only machine-generated fields; preserve human-authored overrides.
-    if incoming.get("intelligence_methode") == "extractive_v1" and (
-        not merged.get("intelligence_methode")
-        or merged.get("intelligence_methode") == "extractive_v1"
-    ):
+    if incoming.get("intelligence_methode") == "extractive_v1":
+        machine_generated = merged.get("intelligence_methode") == "extractive_v1"
         for field in (
             "resume_court", "resume_detaille", "resume_court_fr",
             "resume_court_langue", "resume_detaille_langue",
@@ -1301,9 +1303,12 @@ def _merge_preserving_rich_fields(existing: dict, incoming: dict, now_iso: str) 
             "intelligence_statut", "intelligence_provenance",
         ):
             value = incoming.get(field)
-            if value is not None and merged.get(field) != value:
-                merged[field] = value
-                changed = True
+            # Refresh prior machine output; only fill empty fields on legacy
+            # records so human-authored content is never silently replaced.
+            if value is not None and (machine_generated or not merged.get(field)):
+                if merged.get(field) != value:
+                    merged[field] = value
+                    changed = True
 
     incoming_translation_status = incoming.get("resume_traduction_statut")
     current_translation_status = merged.get("resume_traduction_statut")

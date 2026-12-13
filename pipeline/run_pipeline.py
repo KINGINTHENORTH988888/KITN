@@ -711,17 +711,26 @@ def _crossref_candidate_matches_item(item: dict, candidate: dict, lang: str = ""
     return True
 
 
+def _contains_marker_phrase(text: str, phrase: str) -> bool:
+    normalized_text = clean_text(text).casefold()
+    normalized_phrase = clean_text(phrase).casefold()
+    if not normalized_text or not normalized_phrase:
+        return False
+    pattern = r"(?<!\\w)" + r"\\s+".join(re.escape(part) for part in normalized_phrase.split()) + r"(?!\\w)"
+    return re.search(pattern, normalized_text, flags=re.UNICODE) is not None
+
+
 def _detect_morocco_link(full_text_norm: str, is_official_morocco: bool) -> str:
     if is_official_morocco:
         return "direct"
     # Match complete words/phrases: substring checks made "mad" match
     # unrelated French words such as "Madame".
-    has_marker = any(_contains_phrase(full_text_norm, marker) for marker in MOROCCO_MARKERS_FR) or any(
-        _contains_phrase(full_text_norm, _normalize_arabic(marker)) for marker in MOROCCO_MARKERS_AR
+    has_marker = any(_contains_marker_phrase(full_text_norm, marker) for marker in MOROCCO_MARKERS_FR) or any(
+        _contains_marker_phrase(full_text_norm, _normalize_arabic(marker)) for marker in MOROCCO_MARKERS_AR
     )
     if has_marker:
         return "direct"
-    if any(_contains_phrase(full_text_norm, k) for k in ("comparaison", "international", "مقارنة", "دولي")):
+    if any(_contains_marker_phrase(full_text_norm, k) for k in ("comparaison", "international", "مقارنة", "دولي")):
         return "indirect_comparatif"
     return "aucun"
 

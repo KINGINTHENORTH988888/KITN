@@ -801,9 +801,38 @@ class Lot4DataQualityRegressionTests(unittest.TestCase):
         items = [item for item in payload["items"] if item.get("espace") == "veille"]
         for item in items:
             french_summary = item.get("resume_fr") or ""
-            if item.get("langue_originale") == "ar":
-                self.assertFalse(french_summary.strip(), item.get("id"))
-            self.assertFalse(any("\\u0600" <= char <= "\\u06FF" for char in french_summary), item.get("id"))
+            if french_summary.strip():
+                self.assertFalse(any("\\u0600" <= char <= "\\u06FF" for char in french_summary), item.get("id"))
+                if item.get("langue_originale") == "ar":
+                    self.assertIn(
+                        item.get("resume_traduction_statut"),
+                        ("a_verifier", "verifiee"),
+                        item.get("id"),
+                    )
+
+    def test_valid_french_translation_of_an_arabic_notice_is_preserved_for_review(self):
+        item = {
+            "id": "kitn_test_arabic_translation",
+            "titre_original": "الحوار الاجتماعي بقطاع التعليم",
+            "resume": "قرارات مالية ومهنية تعيد ملفات الشغيلة التعليمية إلى الواجهة.",
+            "resume_fr": "Le dialogue social dans le secteur de l'éducation porte sur des mesures financières et professionnelles.",
+            "resume_traduction_statut": "a_verifier",
+            "langue_originale": "ar",
+            "espace": "veille",
+            "type_document": "article_presse",
+            "pole": "institutions_gouvernance",
+            "lien_maroc": "direct",
+            "score_pertinence": 10,
+        }
+        result = _apply_veille_classification(
+            item, is_official=False, now_iso="2026-12-13T00:00:00Z"
+        )
+        self.assertEqual(
+            result["resume_fr"],
+            "Le dialogue social dans le secteur de l'éducation porte sur des mesures financières et professionnelles.",
+        )
+        self.assertEqual(result["resume_traduction_statut"], "a_verifier")
+        self.assertFalse(any("\\u0600" <= char <= "\\u06FF" for char in result["resume_fr"]))
 
 
     def test_low_confidence_classification_is_flagged_separately_from_editorial_validation(self):

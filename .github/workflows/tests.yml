@@ -57,7 +57,7 @@ jobs:
       - name: Run Python unit tests
         run: PYTHONPATH=. python -m unittest discover -s tests -v
       - name: Run read-only Veille taxonomy audit
-        run: PYTHONPATH=. python scripts/audit_veille_taxonomy.py --output /tmp/kitn-veille-taxonomy-audit.json
+        run: PYTHONPATH=. python scripts/audit_veille_taxonomy.py --output /tmp/kitn-veille-taxonomy-audit.json --details
 
   frontend-tests:
     runs-on: ubuntu-latest

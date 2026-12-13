@@ -765,10 +765,30 @@ def _detect_morocco_link(title_norm: str, body_norm: str = "", is_official_moroc
     )
     title_has_marker = has_morocco_marker(title_norm)
     body_has_marker = has_morocco_marker(body_norm)
+    # Official Moroccan institutions can establish national context even when
+    # the headline omits the country name. Provenance alone is never sufficient:
+    # require an explicit institution or constitutional-office marker in title.
+    official_institution_markers = (
+        "chambre des representants",
+        "chambre des conseillers",
+        "projet de loi de finances",
+        "chef du gouvernement",
+        "cheffe du gouvernement",
+        "sa majeste le roi",
+        "le roi du maroc",
+        "مجلس النواب",
+        "مجلس المستشارين",
+        "رئيس الحكومة",
+        "رئيسة الحكومة",
+        "جلالة الملك",
+    )
+    title_has_official_institution = is_official_morocco and any(
+        _contains_marker_phrase(title_norm, marker) for marker in official_institution_markers
+    )
 
-    if title_has_marker and has_comparative_context:
+    if (title_has_marker or title_has_official_institution) and has_comparative_context:
         return "indirect_comparatif"
-    if title_has_marker:
+    if title_has_marker or title_has_official_institution:
         return "direct"
     if body_has_marker:
         return "indirect_comparatif"

@@ -18,6 +18,22 @@ class Lot4DataQualityRegressionTests(unittest.TestCase):
             if item.get("source_id") in repository_sources:
                 self.assertNotEqual(item.get("revue_ou_institution", ""), item.get("source_nom", ""))
 
+    def test_verified_online_publication_dates_override_future_issue_dates(self):
+        root = Path(__file__).resolve().parents[1]
+        payload = json.loads((root / "data" / "index" / "search-index.json").read_text(encoding="utf-8"))
+        by_id = {item["id"]: item for item in payload["items"]}
+        expected = {
+            "kitn_6781e69e5a1cb6c1": ("2026-09-29", "2027-04"),
+            "kitn_7f99c3295c5cc84c": ("2026-07-22", "2027-03"),
+        }
+        for item_id, (online_date, issue_date) in expected.items():
+            item = by_id[item_id]
+            self.assertEqual(item["date_publication"], online_date)
+            self.assertEqual(item["date_publication_en_ligne"], online_date)
+            self.assertEqual(item["date_publication_numero"], issue_date)
+            self.assertEqual(item["date_statut"], "date_confirmee")
+            self.assertFalse(item["date_anomalie"])
+
     def test_collector_name_is_not_misrepresented_as_publication_venue(self):
         item = process_raw_item(
             {

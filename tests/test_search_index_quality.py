@@ -120,9 +120,6 @@ class SearchIndexQualityTests(unittest.TestCase):
         self.assertTrue(any("date_publication is invalid" in error for error in errors))
 
 
-if __name__ == "__main__":
-    unittest.main()
-
 
     def test_rejects_classification_status_inconsistent_with_low_confidence(self):
         item = {
@@ -151,3 +148,7 @@ if __name__ == "__main__":
             }
             errors = validate_search_index({"total": 1, "items": [item]}, today=date(2026, 11, 28))
             self.assertTrue(any("classification_statut is invalid" in error for error in errors))
+
+
+if __name__ == "__main__":
+    unittest.main()

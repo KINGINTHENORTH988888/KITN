@@ -5,11 +5,27 @@ from pathlib import Path
 from unittest.mock import patch
 
 from pipeline.collectors import _extract_date_hint, collect_html_links
-from pipeline.processors import process_raw_item, validate_publication_date
+from pipeline.processors import classify_document, process_raw_item, validate_publication_date
 from pipeline.run_pipeline import _apply_veille_classification, _clear_generic_summary_placeholders, _deduplicate_veille_items, _is_doi_enrichment_candidate, _merge_preserving_rich_fields, _needs_crossref_enrichment
 
 
 class Lot4DataQualityRegressionTests(unittest.TestCase):
+    def test_editorial_taxonomy_recognizes_underrepresented_strategic_topics(self):
+        cases = (
+            ("Le Maroc vise 26 millions de touristes en 2030", "article_presse", "economie_finances_publiques"),
+            ("Le FOMICC et les industries culturelles et créatives", "article_presse", "economie_finances_publiques"),
+            ("Urbanisme : l'agence urbaine examine la loi 34.21", "article_presse", "administration_territoriale"),
+            ("L'économie du care au Maroc", "article_presse", "societe_developpement_humain"),
+            ("Violence contre les enseignants dans l'école publique", "article_presse", "societe_developpement_humain"),
+            ("L'intelligence artificielle transforme les entreprises marocaines", "article_presse", "economie_finances_publiques"),
+            ("الأمن الجهوي يحتفي بأبناء أسرة الأمن الوطني", "article_presse", "interieur_securite"),
+        )
+        for title, doc_type, expected_pole in cases:
+            with self.subTest(title=title):
+                result = classify_document(title, default_doc_type=doc_type)
+                self.assertEqual(result["pole"], expected_pole)
+                self.assertIn(result["confiance_classification"], ("moyen", "eleve"))
+
     def test_title_year_is_not_mistaken_for_publication_date(self):
         self.assertIsNone(
             _extract_date_hint(

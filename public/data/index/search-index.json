@@ -18695,10 +18695,10 @@
       ],
       "revue_ou_institution": "HAL Archives Ouvertes - Maroc",
       "mots_cles": [],
-      "date_publication": "2011",
+      "date_publication": "2008-06-03",
       "collecte_le": "2026-11-26T20:33:57Z",
       "mis_a_jour_le": "2026-12-12T00:34:07Z",
-      "date_statut": "date_partielle",
+      "date_statut": "date_confirmee",
       "date_anomalie": false,
       "statut_validation": "valide",
       "langue_originale": "fr",
@@ -18723,7 +18723,7 @@
       "origine": "automatique",
       "doi_statut": "valide",
       "resume_fr": "L'objet de cet article est de mettre en évidence le rôle crucial dans les réformes des facteurs d'économie politique très souvent négligés dans les pays en développement mais qui, ces dernières années, ont constitué un obstacle très important aux réformes de transition fiscale. Les auteurs ont considéré le cas du Maroc. Dans ce pays, les autorités utilisent de nombreux instruments pour agir sur des facteurs d'économie politique et créer un climat favorable à un programme ambitieux de réforme fiscale. Des constats de cette analyse peuvent certainement être tirées des leçons utiles pour les nombreux pays en développement s'engageant dans des réformes similaires.",
-      "date": "2011",
+      "date": "2008-06-03",
       "date_anomalie_motif": null,
       "resume_court": "L'objet de cet article est de mettre en évidence le rôle crucial dans les réformes des facteurs d'économie politique très souvent négligés dans les pays en développement mais qui, ces dernières années, ont constitué un obstacle très important aux réformes de transition fiscale. Les auteurs ont considéré le cas du Maroc. Dans ce pays, les autorités utilisent de nombreux instruments pour agir sur des facteurs d'économie politique et créer un climat favorable à un programme ambitieux de réforme fiscale. Des constats de cette analyse peuvent certainement être tirées des leçons utiles pour les nombreux pays en développement s'engageant dans des réformes similaires.",
       "statut_workflow": "verifiee",
@@ -18732,9 +18732,12 @@
       "date_verification_humaine": {
         "statut": "verifiee",
         "date_verification": "2026-12-13",
+        "date_publication_confirmee": "2008-06-03",
+        "date_publication_source_initiale": "2011",
         "source_url": "https://www.cairn.info/load_pdf.php?ID_ARTICLE=AFCO_223_0309&download=1",
-        "motif": "Le PDF officiel de l’éditeur Cairn.info indique explicitement le DOI 10.3917/afco.223.0309 pour l’article de Jean-François Brun, Gérard Chambas et Martial Laurent, publié dans Afrique contemporaine 2007/3-4, n° 223-224, p. 309–324. Le titre, les auteurs et les pages concordent avec la notice HAL."
-      }
+        "motif": "Le PDF officiel de l’éditeur Cairn.info identifie l’article dans Afrique contemporaine 2007/3-4, n° 223-224, p. 309–324, et indique explicitement une mise en ligne le 03/06/2008 ainsi que le DOI 10.3917/afco.223.0309. La date 2011 de la notice HAL correspond au dépôt/à la version HAL, non à la première publication de l’article. La date source initiale est conservée."
+      },
+      "date_source_initiale": "2011"
     },
     {
       "id": "kitn_fcd9514b7bf1be5f",

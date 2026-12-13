@@ -397,6 +397,7 @@ class Lot4DataQualityRegressionTests(unittest.TestCase):
             "kitn_95fc011cfd77faee": "10.5281/9wt8qz74",
             "kitn_77d8e499c2b8bf6f": "10.48395/IMIST.PRSM/rek-N32.70147",
             "kitn_6b4e3eb9fededf9c": "10.5281/zenodo.18729712",
+            "kitn_fc8d85fcd3af6230": "10.5281/zenodo.15394238",
         }
         for item_id, doi in expected.items():
             item = items[item_id]

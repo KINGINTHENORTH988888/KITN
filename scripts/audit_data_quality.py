@@ -84,14 +84,20 @@ def _summary_flags(item: dict) -> dict:
     summary_norm = _normalise(summary)
     original_norm = _normalise(item.get("resume"))
     prefix_match = summary.casefold().startswith(GENERIC_SUMMARY_PREFIXES)
+    original = _text(item.get("resume"))
+    original_lang = _text(item.get("langue_originale")).lower()
+    original_available = bool(original)
     return {
         "empty": not summary,
         "generic_placeholder": bool(summary and prefix_match),
         "title_only": bool(summary_norm and title and summary_norm == title),
         "same_as_original_non_french": bool(
             summary_norm and original_norm and summary_norm == original_norm
-            and not _text(item.get("langue_originale")).lower().startswith("fr")
+            and not original_lang.startswith("fr")
         ),
+        "original_available": original_available,
+        "original_non_french_available": bool(original_available and not original_lang.startswith("fr")),
+        "french_missing_with_original": bool(not summary and original_available),
     }
 
 
@@ -112,6 +118,9 @@ def audit_items(items: list[dict], generated_at: str | None = None) -> dict:
             "resume_fr_title_only": sum(flag["title_only"] for flag in summary_flags),
             "resume_fr_same_as_non_french_original": sum(flag["same_as_original_non_french"] for flag in summary_flags),
             "resume_original_empty": sum(not _text(item.get("resume")) for item in subset),
+            "resume_original_available": sum(flag["original_available"] for flag in summary_flags),
+            "resume_original_non_french_available": sum(flag["original_non_french_available"] for flag in summary_flags),
+            "resume_fr_missing_with_original": sum(flag["french_missing_with_original"] for flag in summary_flags),
             "resume_court_empty": sum(not _text(item.get("resume_court")) for item in subset),
             "source_url_missing": sum(not _text(item.get("url_publication")) for item in subset),
         }
@@ -158,6 +167,9 @@ def audit_items(items: list[dict], generated_at: str | None = None) -> dict:
         row["date_missing"] += int(not _text(item.get("date_publication") or item.get("date")))
         row["resume_fr_empty"] += int(flags["empty"])
         row["resume_fr_generic_placeholder"] += int(flags["generic_placeholder"])
+        row["resume_original_available"] = row.get("resume_original_available", 0) + int(flags["original_available"])
+        row["resume_fr_missing_with_original"] = row.get("resume_fr_missing_with_original", 0) + int(flags["french_missing_with_original"])
+        row["science_doi_missing"] = row.get("science_doi_missing", 0) + int(_text(item.get("espace")) == "science" and not _text(item.get("doi")))
 
     return {
         "audit_version": 1,
@@ -171,6 +183,15 @@ def audit_items(items: list[dict], generated_at: str | None = None) -> dict:
             "resume_fr_empty": sum(not _text(item.get("resume_fr")) for item in records),
             "resume_fr_generic_placeholder": sum(_summary_flags(item)["generic_placeholder"] for item in records),
             "resume_original_empty": sum(not _text(item.get("resume")) for item in records),
+            "resume_original_available": sum(bool(_text(item.get("resume"))) for item in records),
+            "resume_original_non_french_available": sum(
+                bool(_text(item.get("resume"))) and not _text(item.get("langue_originale")).lower().startswith("fr")
+                for item in records
+            ),
+            "resume_fr_missing_with_original": sum(
+                not _text(item.get("resume_fr")) and bool(_text(item.get("resume")))
+                for item in records
+            ),
             "resume_court_empty": sum(not _text(item.get("resume_court")) for item in records),
             "science_doi_missing": sum(not _text(item.get("doi")) for item in science),
             "pole_missing": len(pole_missing),

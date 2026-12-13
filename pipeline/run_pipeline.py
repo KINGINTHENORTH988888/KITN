@@ -574,50 +574,43 @@ def _apply_veille_classification(item: dict, is_official: bool, now_iso: str) ->
     return item
 
 
-def _deduplicate_veille_items(items: list[dict], title_threshold: float = 0.88) -> int:
-    """Group duplicate veille articles across sources while keeping all items in index."""
-    clusters: list[dict[str, Any]] = []
-    seen_urls: dict[str, int] = {}
+def _deduplicate_veille_items(items: list[dict]) -> int:
+    """Link exact-URL duplicates only; title similarity remains a review candidate.
+
+    A similar title is not sufficient evidence that two notices describe the
+    same event. In particular, separate stages of a parliamentary process or
+    separate activities during one summit must remain independent records.
+    """
+    leaders_by_url: dict[str, dict[str, Any]] = {}
     duplicates_found = 0
 
     for it in items:
         if it.get("espace") != "veille":
             continue
+
         url = str(it.get("url_publication") or "").strip()
-        title = str(it.get("titre_original") or "").strip()
-        norm_t = _normalize_for_matching(title)
-        sig = hashlib.sha256(norm_t.encode("utf-8")).hexdigest()[:16]
-
-        matched_idx = None
-        if url and url in seen_urls:
-            matched_idx = seen_urls[url]
-        elif norm_t:
-            for idx, cl in enumerate(clusters):
-                if cl["sig"] == sig or SequenceMatcher(None, cl["norm_title"], norm_t).ratio() >= title_threshold:
-                    matched_idx = idx
-                    break
-
         entry = {
             "id": it.get("id"),
             "source": it.get("revue_ou_institution") or it.get("source_id"),
             "url": url,
             "date": it.get("date_publication"),
         }
-        if matched_idx is not None:
-            leader = clusters[matched_idx]["leader"]
+        leader = leaders_by_url.get(url) if url else None
+
+        if leader is not None:
             sources_liees = list(leader.get("sources_liees") or [])
-            if not any(s.get("url") == url and s.get("source") == entry["source"] for s in sources_liees):
+            if not any(s.get("id") == entry["id"] for s in sources_liees):
                 sources_liees.append(entry)
             leader["sources_liees"] = sources_liees
             leader["doublons_detectes"] = max(0, len(sources_liees) - 1)
             it["doublon_de"] = leader.get("id")
             duplicates_found += 1
-        else:
-            it["sources_liees"] = [entry]
-            it["doublons_detectes"] = 0
-            clusters.append({"sig": sig, "norm_title": norm_t, "leader": it})
-            if url:
-                seen_urls[url] = len(clusters) - 1
+            continue
+
+        it["sources_liees"] = [entry]
+        it["doublons_detectes"] = 0
+        if url:
+            leaders_by_url[url] = it
 
     return duplicates_found
 

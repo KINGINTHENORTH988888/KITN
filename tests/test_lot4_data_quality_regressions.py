@@ -998,7 +998,7 @@ class Lot4DataQualityRegressionTests(unittest.TestCase):
             "kitn_a82ce519c4c7002a": "economie_finances_publiques",
             "kitn_551341cc4a8f6753": "administration_territoriale",
             "kitn_9a388152bae92e0e": "economie_finances_publiques",
-            "kitn_7a2db48a52d8a293": "economie_finances_publiques",
+            "kitn_7a2db48a52d8a293": "societe_developpement_humain",
             "kitn_9eba1702a53d3da9": "economie_finances_publiques",
             "kitn_40c3d4090cf06ccf": "relations_internationales_diplomatie",
             "kitn_0e83fdf4444db9ab": "institutions_gouvernance",

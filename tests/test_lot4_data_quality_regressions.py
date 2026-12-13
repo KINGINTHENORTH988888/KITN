@@ -6,7 +6,7 @@ from unittest.mock import patch
 
 from pipeline.collectors import _extract_date_hint, collect_html_links
 from pipeline.processors import validate_publication_date
-from pipeline.run_pipeline import _apply_veille_classification, _clear_generic_summary_placeholders
+from pipeline.run_pipeline import _apply_veille_classification, _clear_generic_summary_placeholders, _is_doi_enrichment_candidate
 
 
 class Lot4DataQualityRegressionTests(unittest.TestCase):
@@ -141,6 +141,12 @@ class Lot4DataQualityRegressionTests(unittest.TestCase):
         before = dict(item)
         self.assertFalse(_clear_generic_summary_placeholders(item))
         self.assertEqual(item, before)
+
+    def test_doi_enrichment_only_targets_scientific_publications(self):
+        self.assertTrue(_is_doi_enrichment_candidate({"espace": "science", "type_document": "publication_scientifique"}))
+        self.assertFalse(_is_doi_enrichment_candidate({"espace": "science", "type_document": "statistique"}))
+        self.assertFalse(_is_doi_enrichment_candidate({"espace": "science", "type_document": "page_institutionnelle"}))
+        self.assertFalse(_is_doi_enrichment_candidate({"espace": "bibliotheque", "type_document": "rapport_institutionnel"}))
 
     def test_plf_terms_classify_as_public_finance(self):
         item = {

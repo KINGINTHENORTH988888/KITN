@@ -1,0 +1,62 @@
+import hashlib
+import unittest
+from pipeline.intelligence import build_documentary_intelligence
+
+class DocumentaryIntelligenceTests(unittest.TestCase):
+    def test_french_extracts_summaries_facts_numbers_and_institutions(self):
+        item = {
+            "titre_original": "Le HCP publie les résultats de l'emploi au Maroc",
+            "resume": "Le Haut-Commissariat au Plan a publié les résultats de l'enquête. Le taux de chômage atteint 13,2 % au troisième trimestre 2026. Le gouvernement annonce une nouvelle mesure pour soutenir l'emploi.",
+            "langue_originale": "fr",
+        }
+        result = build_documentary_intelligence(item)
+        self.assertTrue(result["resume_court"].startswith("Le Haut-Commissariat"))
+        self.assertEqual(result["resume_court_fr"], result["resume_court"])
+        self.assertEqual(result["resume_court_langue"], "fr")
+        self.assertTrue(result["faits_cles"])
+        self.assertTrue(any("13,2 %" in row["valeur_extraite"] for row in result["chiffres_cles"]))
+        self.assertEqual(result["institutions_mentionnees"][0]["id"], "hcp")
+        self.assertEqual(result["intelligence_statut"], "a_verifier")
+
+    def test_arabic_source_is_not_mislabeled_as_french(self):
+        item = {
+            "titre_original": "المندوبية السامية للتخطيط",
+            "resume": "أعلنت المندوبية السامية للتخطيط عن نتائج جديدة لسوق الشغل بالمغرب. وبلغ معدل البطالة 13 بالمائة خلال سنة 2026.",
+            "langue_originale": "ar",
+        }
+        result = build_documentary_intelligence(item)
+        self.assertEqual(result["resume_court_langue"], "ar")
+        self.assertEqual(result["resume_court_fr"], "")
+        self.assertEqual(result["institutions_mentionnees"][0]["id"], "hcp")
+        self.assertTrue(result["chiffres_cles"])
+
+    def test_only_verified_translation_can_fill_french_summary(self):
+        item = {
+            "titre_original": "خبر",
+            "resume": "أعلنت الحكومة عن برنامج جديد لدعم التشغيل بالمغرب. وسيشمل البرنامج عدة مناطق.",
+            "langue_originale": "ar",
+            "resume_fr": "Le gouvernement annonce un nouveau programme de soutien à l'emploi.",
+            "resume_traduction_statut": "a_verifier",
+        }
+        self.assertEqual(build_documentary_intelligence(item)["resume_court_fr"], "")
+        item["resume_traduction_statut"] = "verifiee"
+        self.assertEqual(build_documentary_intelligence(item)["resume_court_fr"], "Le gouvernement annonce un nouveau programme de soutien à l'emploi.")
+
+    def test_no_source_text_never_creates_summary_from_title(self):
+        result = build_documentary_intelligence({
+            "titre_original": "Le gouvernement adopte un projet de loi",
+            "resume": "",
+            "langue_originale": "fr",
+        })
+        self.assertNotIn("resume_court", result)
+        self.assertNotIn("faits_cles", result)
+        self.assertEqual(result["intelligence_statut"], "texte_insuffisant")
+
+    def test_extraction_is_traceable_to_exact_source_text(self):
+        source = "Le ministère annonce une réforme importante. Le texte sera publié prochainement."
+        result = build_documentary_intelligence({"titre_original": "Réforme", "resume": source, "langue_originale": "fr"})
+        self.assertEqual(result["intelligence_source_sha256"], hashlib.sha256(source.encode("utf-8")).hexdigest())
+        self.assertEqual(result["intelligence_provenance"]["champ_source"], "resume")
+
+if __name__ == "__main__":
+    unittest.main()

@@ -32,6 +32,8 @@ LINK_VALUES = {"direct", "indirect_comparatif", "aucun"}
 GENERIC_SUMMARY_PREFIXES = (
     "notice documentaire referencee par ",
     "notice documentaire référencée par ",
+    "publication ou donnee statistique du haut-commissariat au plan",
+    "publication ou donnée statistique du haut-commissariat au plan",
 )
 
 

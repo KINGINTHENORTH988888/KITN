@@ -68,8 +68,8 @@ def audit_veille_taxonomy(
             isinstance(score, (int, float)) and score >= 40
             and after.get("priorite_veille") == "faible"
         )
-        no_keyword_match = not added_keywords
-        if changed_fields or weak or score_priority_mismatch or no_keyword_match:
+        no_new_classifier_keywords = not added_keywords
+        if changed_fields or weak or score_priority_mismatch or no_new_classifier_keywords:
             changes.append({
                 "id": str(before.get("id") or ""),
                 "title": str(before.get("titre_original") or ""),
@@ -86,7 +86,7 @@ def audit_veille_taxonomy(
                 "confidence_before": before.get("confiance_classification"),
                 "confidence_after": after.get("confiance_classification"),
                 "added_keywords": added_keywords,
-                "no_keyword_match": no_keyword_match,
+                "no_new_classifier_keywords": no_new_classifier_keywords,
                 "score_priority_mismatch": score_priority_mismatch,
                 "changed_fields": changed_fields,
             })
@@ -109,7 +109,7 @@ def audit_veille_taxonomy(
         "confidence_distribution_after": _counts(after_items, "confiance_classification"),
         "classification_status_after": _counts(after_items, "classification_statut"),
         "records_requiring_attention": len(changes),
-        "records_without_new_keyword_match": sum(bool(x["no_keyword_match"]) for x in changes),
+        "records_without_new_classifier_keywords": sum(bool(x["no_new_classifier_keywords"]) for x in changes),
         "high_score_low_confidence": len(high_score_weak),
         "score_priority_mismatch": sum(bool(x["score_priority_mismatch"]) for x in changes),
         "records": changes,

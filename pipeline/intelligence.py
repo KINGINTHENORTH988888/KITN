@@ -184,7 +184,10 @@ def link_similar_veille_publications(
             "tokens": _title_tokens(str(item.get("titre_original") or "")),
             "day": _strict_publication_day(item.get("date_publication")),
             "domains": {
-                value for value in [item.get("pole"), *(item.get("poles_secondaires") or [])]
+                value for value in [
+                    item.get("pole"),
+                    *(item.get("poles_secondaires") if isinstance(item.get("poles_secondaires"), list) else []),
+                ]
                 if isinstance(value, str) and value
             },
             "institutions": {
@@ -207,6 +210,8 @@ def link_similar_veille_publications(
             if left["url"] and left["url"] == right["url"]:
                 continue
             if not left["day"] or not right["day"]:
+                continue
+            if left_item.get("date_anomalie") is True or right_item.get("date_anomalie") is True:
                 continue
             if abs((left["day"] - right["day"]).days) > max_days_apart:
                 continue

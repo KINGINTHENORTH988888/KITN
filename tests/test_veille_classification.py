@@ -19,6 +19,22 @@ class VeilleMoroccoRelevanceTests(unittest.TestCase):
     def test_official_source_alone_does_not_make_foreign_topic_direct(self):
         self.assertEqual(_detect_morocco_link("sommet international sur la cooperation", "", True), "aucun")
 
+    def test_official_moroccan_parliament_headline_is_direct_without_country_name(self):
+        self.assertEqual(
+            _detect_morocco_link(
+                "la chambre des representants adopte le projet de loi de finances 2027",
+                "",
+                True,
+            ),
+            "direct",
+        )
+
+    def test_non_official_foreign_parliament_headline_is_not_assumed_moroccan(self):
+        self.assertEqual(
+            _detect_morocco_link("la chambre des representants adopte le budget", "", False),
+            "aucun",
+        )
+
     def test_manual_or_non_official_foreign_topic_stays_unlinked(self):
         self.assertEqual(_detect_morocco_link("marine et tebboune", "", False), "aucun")
 

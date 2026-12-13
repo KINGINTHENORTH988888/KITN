@@ -409,6 +409,27 @@ class Lot4DataQualityRegressionTests(unittest.TestCase):
             self.assertTrue(item["doi_verification_humaine"]["source_url"].startswith("https://"))
 
 
+    def test_six_additional_dois_are_added_only_with_human_source_provenance(self):
+        root = Path(__file__).resolve().parents[1]
+        payload = json.loads((root / "data" / "index" / "search-index.json").read_text(encoding="utf-8"))
+        items = {item["id"]: item for item in payload["items"]}
+        expected = {
+            "kitn_bff77b5e11418077": ("10.5281/zenodo.7630993", "https://www.ijafame.org/index.php/ijafame/article/download/936/839"),
+            "kitn_67278608baef2ef5": ("10.5281/zenodo.7892494", "https://mail.africanscientificjournal.com/index.php/AfricanScientificJournal/article/view/388"),
+            "kitn_b3efe7b762cfc477": ("10.5281/zenodo.10123771", "https://www.africanscientificjournal.com/index.php/AfricanScientificJournal/article/view/568"),
+            "kitn_7c07e9034f9363d3": ("10.5281/zenodo.10292264", "https://ijafame.org/index.php/ijafame/article/download/1205/1204/2542"),
+            "kitn_9cd2c957fcde58f7": ("10.48375/IMIST.PRSM/remses-v6i2.26451", "https://revues.imist.ma/index.php/REMSES/fr_CA/article/view/26451"),
+            "kitn_d9a1a9d576597fc8": ("10.3917/afco.223.0309", "https://www.cairn.info/load_pdf.php?ID_ARTICLE=AFCO_223_0309&download=1"),
+        }
+        for item_id, (doi, source_url) in expected.items():
+            item = items[item_id]
+            self.assertEqual(item["doi"], doi)
+            self.assertEqual(item["doi_statut"], "valide")
+            self.assertEqual(item["doi_source_url"], source_url)
+            self.assertEqual(item["doi_verification_humaine"]["statut"], "verifiee")
+            self.assertEqual(item["doi_verification_humaine"]["source_url"], source_url)
+
+
     def test_distinct_plf_steps_and_russia_africa_activities_are_not_grouped_as_duplicates(self):
         items = [
             {

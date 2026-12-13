@@ -44,14 +44,13 @@
       "mis_a_jour_le": "2026-11-27T00:31:18Z",
       "metadata_enrichie_le": "2026-11-27T00:31:18Z",
       "metadata_source_enrichissement": "Crossref",
-      "resume_fr": "Ce chapitre étudie la réponse d’Isaac Abravanel à la conquête portugaise d’Asilah et de Tanger, dans le contexte des relations entre expansionnisme portugais et Maroc musulman. Il replace cette réponse dans les débats politiques et intellectuels de la fin du XVe siècle. Il s’agit d’un chapitre d’ouvrage universitaire, et non d’un article de revue.",
-      "date": "2027-12-31",
+      "resume_fr": "",
+      "date": "2027-02-09",
       "date_anomalie_motif": "date_future_a_verifier",
       "resume_court": "Chapter 2. Between Portuguese Expansionism and Muslim Morocco: Abravanel's Response to the Conquest of Arzila and Tangier",
       "statut_workflow": "a_verifier",
-      "resume_traduction_statut": "a_verifier",
+      "resume_traduction_statut": "absente",
       "classification_statut": "a_revoir",
-      "resume_fr_source_url": "https://doi.org/10.9783/9781512830644-004",
       "nature_contenu": "chapitre_ouvrage"
     },
     {
@@ -198,14 +197,13 @@
       "mis_a_jour_le": "2026-11-27T00:31:18Z",
       "metadata_enrichie_le": "2026-11-27T00:31:18Z",
       "metadata_source_enrichissement": "Crossref",
-      "resume_fr": "Cette étude développe un cadre d’aide à la décision pour sélectionner des éoliennes adaptées aux conditions de différents sites marocains. Elle compare 40 modèles commerciaux dans 15 villes, en mobilisant des données météorologiques ERA5, des informations géospatiales et des critères techniques, économiques et environnementaux. Les résultats reposent sur des simulations et constituent un outil de planification, non la preuve d’installations effectivement réalisées.",
+      "resume_fr": "",
       "date": "2027-04",
       "date_anomalie_motif": "date_future_a_verifier",
       "resume_court": "Multi-objective optimization and decision-making for renewable energy production and enhancement of wind turbine selection in Morocco",
       "statut_workflow": "a_verifier",
-      "resume_traduction_statut": "a_verifier",
-      "classification_statut": "a_revoir",
-      "resume_fr_source_url": "https://doi.org/10.1016/j.epsr.2026.114269"
+      "resume_traduction_statut": "absente",
+      "classification_statut": "a_revoir"
     },
     {
       "id": "kitn_4fbd87339d91afa5",
@@ -241,14 +239,13 @@
       "mis_a_jour_le": "2026-11-27T00:31:18Z",
       "metadata_enrichie_le": "2026-11-27T00:31:18Z",
       "metadata_source_enrichissement": "Crossref",
-      "resume_fr": "Cette étude analyse 112 rostres de bélemnites provenant de trois affleurements du Rif externe occidental : Moulay Bouchta, Jbel Meguedrouz et Chrouf. Elle identifie 17 taxons appartenant à cinq genres et apporte de nouveaux éléments à la connaissance de la biodiversité marine du Crétacé inférieur dans le nord du Maroc.",
+      "resume_fr": "",
       "date": "2027-03",
       "date_anomalie_motif": "date_future_a_verifier",
       "resume_court": "Lower Cretaceous (Valanginian - Barremian) belemnites from the western External Rif (northwestern Morocco)",
       "statut_workflow": "a_verifier",
-      "resume_traduction_statut": "a_verifier",
-      "classification_statut": "a_revoir",
-      "resume_fr_source_url": "https://doi.org/10.1016/j.cretres.2026.106502"
+      "resume_traduction_statut": "absente",
+      "classification_statut": "a_revoir"
     },
     {
       "id": "kitn_14a588891d984fae",
@@ -410,14 +407,13 @@
       "mis_a_jour_le": "2026-11-27T00:31:18Z",
       "metadata_enrichie_le": "2026-11-27T00:31:18Z",
       "metadata_source_enrichissement": "Crossref",
-      "resume_fr": "Cette recherche propose une stratégie de gestion énergétique et de contrôle de puissance pour un système photovoltaïque autonome couplé à une batterie. Elle mobilise des données climatiques des stations d’Errachidia et d’Ifrane pour évaluer le dispositif. Les résultats présentés reposent sur des simulations et ne constituent pas une validation expérimentale sur une installation réelle.",
+      "resume_fr": "",
       "date": "2027-03",
       "date_anomalie_motif": "date_future_a_verifier",
       "resume_court": "Energy management and robust power control based bald eagle search optimizer of a standalone PV-battery system using real regional data: cases study (South eastern and Middle Atlas of Morocco)",
       "statut_workflow": "a_verifier",
-      "resume_traduction_statut": "a_verifier",
-      "classification_statut": "a_revoir",
-      "resume_fr_source_url": "https://doi.org/10.1016/j.epsr.2026.113682"
+      "resume_traduction_statut": "absente",
+      "classification_statut": "a_revoir"
     },
     {
       "id": "kitn_643b77341b694350",
@@ -455,14 +451,13 @@
       "mis_a_jour_le": "2026-11-27T00:31:18Z",
       "metadata_enrichie_le": "2026-11-27T00:31:18Z",
       "metadata_source_enrichissement": "Crossref",
-      "resume_fr": "Cette recherche propose une méthode géospatiale pour hiérarchiser les interventions de conservation et de restauration forestières dans la région Tanger-Tétouan-Al Hoceïma. En combinant des données sur les pertes et les gains de couvert forestier, elle identifie des zones prioritaires et distingue plusieurs stratégies d’intervention, de la protection urgente à la restauration active. L’étude estime les pertes de couvert arboré à 393 km² entre 2001 et 2021, contre 139,6 km² de gains.",
+      "resume_fr": "",
       "date": "2027-03",
       "date_anomalie_motif": "date_future_a_verifier",
       "resume_court": "A geospatial framework for prioritizing forest conservation and restoration in Northern Morocco",
       "statut_workflow": "a_verifier",
-      "resume_traduction_statut": "a_verifier",
-      "classification_statut": "a_revoir",
-      "resume_fr_source_url": "https://doi.org/10.1016/j.jnc.2026.127505"
+      "resume_traduction_statut": "absente",
+      "classification_statut": "a_revoir"
     },
     {
       "id": "kitn_3eea47cf75e66827",
@@ -673,14 +668,13 @@
       "mis_a_jour_le": "2026-11-27T00:47:35Z",
       "metadata_enrichie_le": "2026-11-27T00:47:35Z",
       "metadata_source_enrichissement": "Crossref",
-      "resume_fr": "Cette étude identifie la chanterelle Cantharellus pallens dans la forêt de Maâmora et caractérise ses conditions de fructification et son habitat. Les observations de terrain menées entre 2022 et 2026 décrivent des sites productifs rares, associés notamment au chêne-liège et à des conditions locales d’humidité. Les auteurs soulignent l’importance de préserver ces habitats face aux pressions anthropiques et aux évolutions climatiques.",
+      "resume_fr": "",
       "date": "2027-02",
       "date_anomalie_motif": "date_future_a_verifier",
       "resume_court": "The chanterelle (Cantharellus pallens) in the Maâmora Forest (Morocco): Identification, fruiting characteristics, ecological niche characterization, and conservation implications",
       "statut_workflow": "a_verifier",
-      "resume_traduction_statut": "a_verifier",
-      "classification_statut": "a_revoir",
-      "resume_fr_source_url": "https://doi.org/10.1016/j.funbio.2026.101893"
+      "resume_traduction_statut": "absente",
+      "classification_statut": "a_revoir"
     },
     {
       "id": "kitn_01050376a76f0b6b",

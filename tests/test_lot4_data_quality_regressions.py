@@ -18,7 +18,7 @@ class Lot4DataQualityRegressionTests(unittest.TestCase):
             ("L'économie du care au Maroc", "article_presse", "societe_developpement_humain"),
             ("Violence contre les enseignants dans l'école publique", "article_presse", "societe_developpement_humain"),
             ("L'intelligence artificielle transforme les entreprises marocaines", "article_presse", "economie_finances_publiques"),
-            ("الأمن الجهوي يحتفي بأبناء أسرة الأمن الوطني", "article_presse", "interieur_securite"),
+            ("الأمن الجهوي يحتفي بأبناء أسرة الأمن الوطني", "article_presse", "securite_affaires_interieures"),
         )
         for title, doc_type, expected_pole in cases:
             with self.subTest(title=title):

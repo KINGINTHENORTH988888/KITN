@@ -148,6 +148,8 @@ const POLE_LABELS = {
   fr: {
     institutions_gouvernance: "Institutions & gouvernance",
     economie_finances_publiques: "Économie & finances publiques",
+    administration_territoriale: "Administration territoriale & développement régional",
+    emploi_travail: "Emploi & travail",
     societe_developpement_humain: "Société & développement humain",
     relations_internationales_diplomatie: "Relations internationales & diplomatie",
     relations_internationales_geopolitique: "Relations internationales & géopolitique",
@@ -157,6 +159,8 @@ const POLE_LABELS = {
   ar: {
     institutions_gouvernance: "المؤسسات والحكامة",
     economie_finances_publiques: "الاقتصاد والمالية العمومية",
+    administration_territoriale: "الإدارة الترابية والتنمية الجهوية",
+    emploi_travail: "الشغل والعمل",
     societe_developpement_humain: "المجتمع والتنمية البشرية",
     relations_internationales_diplomatie: "العلاقات الدولية والدبلوماسية",
     relations_internationales_geopolitique: "العلاقات الدولية والجيوسياسة",

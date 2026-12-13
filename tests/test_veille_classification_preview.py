@@ -25,7 +25,7 @@ class TestVeilleClassificationPreview(unittest.TestCase):
         self.assertIn("الرباط", result["matched_morocco_markers_ar"])
         self.assertEqual(item, original, "Preview must not mutate the source index record.")
 
-    def test_preview_preserves_manual_editorial_source_as_direct(self):
+    def test_preview_does_not_infer_morocco_link_from_manual_origin_alone(self):
         item = {
             "id": "preview-manual-1",
             "espace": "veille",
@@ -40,8 +40,12 @@ class TestVeilleClassificationPreview(unittest.TestCase):
 
         result = _classify_preview(item, {}, "2026-12-13T00:00:00+00:00")
 
-        self.assertEqual(result["changes"]["lien_maroc"]["after"], "direct")
-        self.assertEqual(result["lien_maroc_reason"], "source_officielle_ou_entree_manuelle")
+        self.assertNotIn("lien_maroc", result["changes"])
+        self.assertEqual(
+            result["lien_maroc_reason"],
+            "aucune_preuve_marocaine_explicite_dans_le_texte_collecte",
+        )
+        self.assertTrue(result["official_source_or_manual"])
 
     def test_preview_uses_resume_fr_for_morocco_evidence_when_resume_is_empty(self):
         item = {

@@ -351,6 +351,7 @@ def _extract_date_hint(text: str, url: str = "") -> str | None:
     """Extract the strongest valid publication date, preferring page text over URL hints."""
     candidates = (text or "", url or "")
     complete: list[str] = []
+    invalid_complete_date = False
 
     for candidate in candidates:
         for match in _DATE_IN_TEXT_RE.finditer(candidate):
@@ -366,11 +367,14 @@ def _extract_date_hint(text: str, url: str = "") -> str | None:
                     day_text, month_text, year_text = raw.split()
                     parsed = date(int(year_text), _DATE_MONTHS[month_text.casefold()], int(day_text))
             except (TypeError, ValueError):
+                invalid_complete_date = True
                 continue
             complete.append(parsed.isoformat())
 
     if complete:
         return complete[0]
+    if invalid_complete_date:
+        return None
 
     for candidate in candidates:
         for match in _DATE_PARTIAL_RE.finditer(candidate):

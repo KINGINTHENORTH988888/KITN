@@ -1106,6 +1106,17 @@ def _apply_date_corrections(
         for value in (expected, corrected):
             if not re.fullmatch(r"20\d{2}(?:-(?:0[1-9]|1[0-2])(?:-(?:0[1-9]|[12]\d|3[01]))?)?", value):
                 raise RuntimeError(f"Date de correction invalide pour {item_id}: {value}")
+            try:
+                parts = [int(part) for part in value.split("-")]
+                if len(parts) == 1:
+                    if not 2000 <= parts[0] <= 2099:
+                        raise ValueError
+                elif len(parts) == 2:
+                    date(parts[0], parts[1], 1)
+                else:
+                    date(parts[0], parts[1], parts[2])
+            except ValueError as exc:
+                raise RuntimeError(f"Date de correction impossible pour {item_id}: {value}") from exc
 
         item = by_id.get(item_id)
         if item is None:
@@ -2409,7 +2420,7 @@ def run() -> dict:
 
     final_items = [by_id[iid] for iid in order_ids if iid in by_id]
     veille_duplicates_grouped = _deduplicate_veille_items(final_items)
-    date_corrections_result = _apply_date_corrections(final_items)
+    _apply_date_corrections(final_items)
     _refresh_publication_date_status(final_items)
     _normalize_legacy_editorial_fields(final_items)
     _backfill_french_original_summaries(final_items)

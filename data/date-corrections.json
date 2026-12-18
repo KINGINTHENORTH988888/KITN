@@ -1,0 +1,30 @@
+[
+  {
+    "id": "kitn_abe0401f4c9c3bfa",
+    "expected_date": "2027-10-12",
+    "corrected_date": "2026-10-12",
+    "evidence_url": "https://data.mendeley.com/datasets/yn282n5kr9/1",
+    "reason": "La fiche Mendeley indique la publication le 12 octobre 2026 ; 2027 correspond à l’embargo."
+  },
+  {
+    "id": "kitn_a07bf9ea8631e9ff",
+    "expected_date": "2027-09-07",
+    "corrected_date": "2026-09-09",
+    "evidence_url": "https://data.mendeley.com/datasets/d2zjdkhbg6/1",
+    "reason": "La fiche Mendeley indique la publication le 9 septembre 2026 ; 2027 correspond à l’embargo."
+  },
+  {
+    "id": "kitn_a9642d585738bb19",
+    "expected_date": "2027",
+    "corrected_date": "2026-12-07",
+    "evidence_url": "https://www.finances.gov.ma/fr/Pages/detail-actualite.aspx?fiche=7909",
+    "reason": "La fiche officielle du ministère des Finances porte la date du 7 décembre 2026."
+  },
+  {
+    "id": "kitn_0062b93edb00d8d6",
+    "expected_date": "2027",
+    "corrected_date": "2026-12-07",
+    "evidence_url": "https://www.finances.gov.ma/fr/Pages/detail-actualite.aspx?fiche=7904",
+    "reason": "La fiche officielle du ministère des Finances porte la date du 7 décembre 2026."
+  }
+]

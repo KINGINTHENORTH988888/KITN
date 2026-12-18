@@ -10,6 +10,7 @@ PUBLIC_DATA_DIR = PUBLIC_DIR / "data"
 
 SOURCES_FILE = DATA_DIR / "sources.json"
 MANUAL_CONTRIBUTIONS_FILE = DATA_DIR / "manual_contributions.json"
+DATE_CORRECTIONS_FILE = DATA_DIR / "date-corrections.json"
 INDEX_FILE = INDEX_DIR / "search-index.json"
 SOURCES_HEALTH_FILE = INDEX_DIR / "sources-health.json"
 STATISTICS_FILE = INDEX_DIR / "statistics.json"

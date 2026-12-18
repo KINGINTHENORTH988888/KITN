@@ -18,6 +18,7 @@ from pipeline.config import (
     INDEX_DIR,
     INDEX_FILE,
     MANUAL_CONTRIBUTIONS_FILE,
+    DATE_CORRECTIONS_FILE,
     PUBLIC_INDEX_FILE,
     PUBLIC_REGIONAL_STATISTICS_FILE,
     PUBLIC_STATISTICS_FILE,
@@ -1073,6 +1074,52 @@ def _load_existing_items(path: Path) -> list[dict]:
     except Exception:
         return []
     return []
+
+
+def _apply_date_corrections(
+    items: list[dict], corrections_file: Path | None = None
+) -> dict[str, int]:
+    """Apply explicitly evidenced date corrections without changing editorial status."""
+    path = corrections_file or DATE_CORRECTIONS_FILE
+    try:
+        corrections = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise RuntimeError(f"Impossible de charger le manifeste de corrections de dates: {path}") from exc
+    if not isinstance(corrections, list):
+        raise RuntimeError("Le manifeste de corrections de dates doit être une liste JSON.")
+
+    by_id = {
+        str(item.get("id")): item
+        for item in items
+        if isinstance(item, dict) and item.get("id")
+    }
+    result = {"applied": 0, "already_applied": 0, "conflicts": 0, "missing": 0}
+    for correction in corrections:
+        if not isinstance(correction, dict):
+            raise RuntimeError("Entrée invalide dans le manifeste de corrections de dates.")
+        item_id = str(correction.get("id") or "").strip()
+        expected = str(correction.get("expected_date") or "").strip()
+        corrected = str(correction.get("corrected_date") or "").strip()
+        evidence = str(correction.get("evidence_url") or "").strip()
+        if not item_id or not expected or not corrected or not evidence:
+            raise RuntimeError("Correction de date incomplète : id, dates et preuve sont obligatoires.")
+        for value in (expected, corrected):
+            if not re.fullmatch(r"20\d{2}(?:-(?:0[1-9]|1[0-2])(?:-(?:0[1-9]|[12]\d|3[01]))?)?", value):
+                raise RuntimeError(f"Date de correction invalide pour {item_id}: {value}")
+
+        item = by_id.get(item_id)
+        if item is None:
+            result["missing"] += 1
+            continue
+        current = str(item.get("date_publication") or "").strip()
+        if current == expected:
+            item["date_publication"] = corrected
+            result["applied"] += 1
+        elif current == corrected:
+            result["already_applied"] += 1
+        else:
+            result["conflicts"] += 1
+    return result
 
 
 def _refresh_publication_date_status(items: list[dict], reference_date: date | None = None) -> int:
@@ -2362,6 +2409,7 @@ def run() -> dict:
 
     final_items = [by_id[iid] for iid in order_ids if iid in by_id]
     veille_duplicates_grouped = _deduplicate_veille_items(final_items)
+    date_corrections_result = _apply_date_corrections(final_items)
     _refresh_publication_date_status(final_items)
     _normalize_legacy_editorial_fields(final_items)
     _backfill_french_original_summaries(final_items)

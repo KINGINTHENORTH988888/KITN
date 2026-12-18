@@ -48,7 +48,19 @@ _NOISE_PATH_TOKENS = (
 )
 
 _DOC_EXT_RE = re.compile(r"\.(pdf|xlsx?|csv|docx?)($|\?)", re.IGNORECASE)
-_DATE_IN_TEXT_RE = re.compile(r"\b(20\d{2}[-/](?:0[1-9]|1[0-2])(?:[-/](?:0[1-9]|[12]\d|3[01]))?)\b")
+_DATE_IN_TEXT_RE = re.compile(
+    r"(?P<iso>\b20\d{2}[-/](?:0[1-9]|1[0-2])[-/](?:0[1-9]|[12]\d|3[01])\b)"
+    r"|(?P<numeric>\b(?:0?[1-9]|[12]\d|3[01])[./-](?:0?[1-9]|1[0-2])[./-]20\d{2}\b)"
+    r"|(?P<month>\b(?:0?[1-9]|[12]\d|3[01])\s+(?:janvier|février|fevrier|mars|avril|mai|juin|juillet|août|aout|septembre|octobre|novembre|décembre|decembre)\s+20\d{2}\b)",
+    re.IGNORECASE,
+)
+_DATE_PARTIAL_RE = re.compile(r"\b20\d{2}[-/](?:0[1-9]|1[0-2])\b|\b20\d{2}\b")
+_DATE_MONTHS = {
+    "janvier": 1, "février": 2, "fevrier": 2, "mars": 3, "avril": 4,
+    "mai": 5, "juin": 6, "juillet": 7, "août": 8, "aout": 8,
+    "septembre": 9, "octobre": 10, "novembre": 11,
+    "décembre": 12, "decembre": 12,
+}
 
 _HCP_RELEVANT_TOKENS = (
     "note",
@@ -336,12 +348,45 @@ def _reconstruct_openalex_abstract(inverted_index: dict | None) -> str:
 
 
 def _extract_date_hint(text: str, url: str = "") -> str | None:
-    for candidate in (url, text):
-        m = _DATE_IN_TEXT_RE.search(candidate or "")
-        if m:
-            return m.group(1).replace("/", "-")
-    return None
+    """Extract the strongest valid publication date, preferring page text over URL hints."""
+    candidates = (text or "", url or "")
+    complete: list[str] = []
 
+    for candidate in candidates:
+        for match in _DATE_IN_TEXT_RE.finditer(candidate):
+            raw = match.group(0)
+            try:
+                if match.group("iso"):
+                    year, month, day = re.split(r"[-/]", raw)
+                    parsed = date(int(year), int(month), int(day))
+                elif match.group("numeric"):
+                    day, month, year = re.split(r"[./-]", raw)
+                    parsed = date(int(year), int(month), int(day))
+                else:
+                    day_text, month_text, year_text = raw.split()
+                    parsed = date(int(year_text), _DATE_MONTHS[month_text.casefold()], int(day_text))
+            except (TypeError, ValueError):
+                continue
+            complete.append(parsed.isoformat())
+
+    if complete:
+        return complete[0]
+
+    for candidate in candidates:
+        for match in _DATE_PARTIAL_RE.finditer(candidate):
+            raw = match.group(0).replace("/", "-")
+            parts = raw.split("-")
+            try:
+                year = int(parts[0])
+                if len(parts) == 2:
+                    month = int(parts[1])
+                    date(year, month, 1)
+                    return f"{year:04d}-{month:02d}"
+                date(year, 1, 1)
+                return f"{year:04d}"
+            except ValueError:
+                continue
+    return None
 
 
 def _crossref_date(item: dict) -> str:
@@ -816,11 +861,12 @@ def _extract_hcp_detail(page_url: str, source: dict) -> dict | None:
     if not title or len(excerpt) < 40:
         return None
 
+    full_text = " ".join(parser.all_text)
     published = (
         parser.meta.get("article:published_time")
-        or parser.meta.get("article:modified_time")
         or parser.published_time
-        or _extract_date_hint(body, page_url)
+        or _extract_date_hint(full_text, page_url)
+        or parser.meta.get("article:modified_time")
     )
     if not published:
         months = {

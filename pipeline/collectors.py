@@ -49,8 +49,8 @@ _NOISE_PATH_TOKENS = (
 
 _DOC_EXT_RE = re.compile(r"\.(pdf|xlsx?|csv|docx?)($|\?)", re.IGNORECASE)
 _DATE_IN_TEXT_RE = re.compile(
-    r"(?P<iso>\b20\d{2}[-/](?:0[1-9]|1[0-2])[-/](?:0[1-9]|[12]\d|3[01])\b)"
-    r"|(?P<numeric>\b(?:0?[1-9]|[12]\d|3[01])[./-](?:0?[1-9]|1[0-2])[./-]20\d{2}\b)"
+    r"(?P<iso>\b20\d{2}[-/]\d{1,2}[-/]\d{1,2}\b)"
+    r"|(?P<numeric>\b\d{1,2}[./-]\d{1,2}[./-]20\d{2}\b)"
     r"|(?P<month>\b(?:0?[1-9]|[12]\d|3[01])\s+(?:janvier|février|fevrier|mars|avril|mai|juin|juillet|août|aout|septembre|octobre|novembre|décembre|decembre)\s+20\d{2}\b)",
     re.IGNORECASE,
 )

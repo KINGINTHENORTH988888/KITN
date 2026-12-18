@@ -7,7 +7,7 @@ from pathlib import Path
 from urllib.error import URLError
 from unittest.mock import patch
 
-from pipeline.collectors import _fetch_text, collect_bank_al_maghrib, collect_bank_al_maghrib_api, collect_crossref_by_doi, collect_crossref_by_title, collect_from_source, collect_html_links, collect_world_bank_api
+from pipeline.collectors import _extract_date_hint, _fetch_text, collect_bank_al_maghrib, collect_bank_al_maghrib_api, collect_crossref_by_doi, collect_crossref_by_title, collect_from_source, collect_html_links, collect_world_bank_api
 from pipeline.processors import (
     build_stable_id,
     classify_document,
@@ -21,7 +21,7 @@ from pipeline.processors import (
     validate_publication_date,
 )
 pipeline_runner = importlib.import_module("pipeline.run_pipeline")
-from pipeline.run_pipeline import _content_fingerprint, _doi_key, _merge_preserving_rich_fields, _merge_statistics_series, _refresh_publication_date_status, _statistics_warning_stage, _veille_bot_options_from_env, run
+from pipeline.run_pipeline import _apply_date_corrections, _content_fingerprint, _doi_key, _merge_preserving_rich_fields, _merge_statistics_series, _refresh_publication_date_status, _statistics_warning_stage, _veille_bot_options_from_env, run
 
 
 class TestPipelineProcessors(unittest.TestCase):
@@ -340,6 +340,42 @@ class TestPipelineProcessors(unittest.TestCase):
             validate_publication_date("not-a-date", reference_date=ref),
             {"date_statut": "date_invalide", "date_anomalie": True},
         )
+
+    def test_extract_date_hint_prefers_page_text_and_valid_complete_dates(self):
+        self.assertEqual(_extract_date_hint("Publié le 07/12/2026", "https://example.org/2027"), "2026-12-07")
+        self.assertEqual(_extract_date_hint("Publication : 7 décembre 2026"), "2026-12-07")
+        self.assertEqual(_extract_date_hint("Date : 09.09.2026"), "2026-09-09")
+        self.assertEqual(_extract_date_hint("Date : 2026-10-12"), "2026-10-12")
+        self.assertEqual(_extract_date_hint("Aucune date", "https://example.org/2026/09"), "2026-09")
+        self.assertIsNone(_extract_date_hint("Date : 31/04/2026"))
+
+    def test_apply_date_corrections_is_idempotent_and_fail_closed(self):
+        with tempfile.TemporaryDirectory() as directory:
+            manifest = Path(directory) / "date-corrections.json"
+            manifest.write_text(json.dumps([
+                {"id": "known", "expected_date": "2027-10-12", "corrected_date": "2026-10-12",
+                 "evidence_url": "https://example.org/evidence", "reason": "Date officielle."},
+                {"id": "missing", "expected_date": "2027", "corrected_date": "2026-12-07",
+                 "evidence_url": "https://example.org/other", "reason": "Date officielle."},
+            ]), encoding="utf-8")
+            items = [
+                {"id": "known", "date_publication": "2027-10-12", "statut_validation": "a_verifier"},
+                {"id": "conflict", "date_publication": "2025", "statut_validation": "publiee"},
+            ]
+            first = _apply_date_corrections(items, manifest)
+            self.assertEqual(first, {"applied": 1, "already_applied": 0, "conflicts": 0, "missing": 1})
+            self.assertEqual(items[0]["date_publication"], "2026-10-12")
+            self.assertEqual(items[0]["statut_validation"], "a_verifier")
+            second = _apply_date_corrections(items, manifest)
+            self.assertEqual(second, {"applied": 0, "already_applied": 1, "conflicts": 0, "missing": 1})
+            conflict_manifest = Path(directory) / "conflict.json"
+            conflict_manifest.write_text(json.dumps([
+                {"id": "conflict", "expected_date": "2027", "corrected_date": "2026-12-07",
+                 "evidence_url": "https://example.org/evidence", "reason": "Date officielle."}
+            ]), encoding="utf-8")
+            conflict = _apply_date_corrections(items, conflict_manifest)
+            self.assertEqual(conflict["conflicts"], 1)
+            self.assertEqual(items[1]["date_publication"], "2025")
 
     def test_refresh_publication_date_status_clears_stale_future_flags(self):
         items = [

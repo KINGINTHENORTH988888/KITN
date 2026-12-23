@@ -1,0 +1,100 @@
+{
+  "generated_at": "2026-12-23T00:00:00Z",
+  "source": "Haut-Commissariat au Plan — Indice des prix à la consommation, novembre 2026",
+  "sources": [
+    "Haut-Commissariat au Plan — IPC de novembre 2026"
+  ],
+  "indicator_count": 3,
+  "indicators": [
+    {
+      "id": "HCP_IPC_YOY",
+      "indicator_code": "HCP_IPC_YOY",
+      "label_fr": "Variation annuelle de l’IPC",
+      "label_ar": "التغير السنوي للرقم الاستدلالي للأثمان عند الاستهلاك",
+      "description_fr": "Variation de l’indice des prix à la consommation national en glissement annuel, entre novembre 2025 et novembre 2026.",
+      "description_ar": "التغير السنوي للرقم الاستدلالي للأثمان عند الاستهلاك الوطني بين نونبر 2025 ونونبر 2026.",
+      "unit_fr": "%",
+      "unit_ar": "٪",
+      "scale_divisor": 1,
+      "precision": 1,
+      "category": "economie_finances_publiques",
+      "pole": "economie_finances_publiques",
+      "latest": {
+        "year": "Novembre 2026",
+        "value": 2.9
+      },
+      "history": [
+        {
+          "year": "Novembre 2026",
+          "value": 2.9
+        }
+      ],
+      "source_name": "Haut-Commissariat au Plan — IPC de novembre 2026",
+      "source_url": "https://m.hcp.ma/L-Indice-des-prix-a-la-consommation-IPC-du-mois-de-Novembre-2026_a4386.html",
+      "last_updated": "2026-12-21",
+      "last_successful_collection_at": "2026-12-23T00:00:00Z",
+      "collection_status": "manual_verified",
+      "methodology_note_fr": "Variation en glissement annuel. À distinguer de l’inflation annuelle moyenne publiée par la Banque mondiale ; les deux séries ne sont pas interchangeables."
+    },
+    {
+      "id": "HCP_IPC_MONTHLY_CHANGE",
+      "indicator_code": "HCP_IPC_MONTHLY_CHANGE",
+      "label_fr": "Variation mensuelle de l’IPC",
+      "label_ar": "التغير الشهري للرقم الاستدلالي للأثمان عند الاستهلاك",
+      "description_fr": "Variation de l’indice des prix à la consommation national entre octobre et novembre 2026.",
+      "description_ar": "التغير الشهري للرقم الاستدلالي للأثمان عند الاستهلاك الوطني بين أكتوبر ونونبر 2026.",
+      "unit_fr": "%",
+      "unit_ar": "٪",
+      "scale_divisor": 1,
+      "precision": 1,
+      "category": "economie_finances_publiques",
+      "pole": "economie_finances_publiques",
+      "latest": {
+        "year": "Novembre 2026",
+        "value": 0.4
+      },
+      "history": [
+        {
+          "year": "Novembre 2026",
+          "value": 0.4
+        }
+      ],
+      "source_name": "Haut-Commissariat au Plan — IPC de novembre 2026",
+      "source_url": "https://m.hcp.ma/L-Indice-des-prix-a-la-consommation-IPC-du-mois-de-Novembre-2026_a4386.html",
+      "last_updated": "2026-12-21",
+      "last_successful_collection_at": "2026-12-23T00:00:00Z",
+      "collection_status": "manual_verified",
+      "methodology_note_fr": "Variation d’un mois sur l’autre. Elle mesure le rythme mensuel, et non la hausse des prix sur un an."
+    },
+    {
+      "id": "HCP_IPC_CORE_YOY",
+      "indicator_code": "HCP_IPC_CORE_YOY",
+      "label_fr": "Inflation sous-jacente — variation annuelle",
+      "label_ar": "التضخم الأساسي — التغير السنوي",
+      "description_fr": "Variation annuelle de l’indicateur d’inflation sous-jacente, qui exclut les produits à prix volatiles et les produits à tarifs publics.",
+      "description_ar": "التغير السنوي لمؤشر التضخم الأساسي الذي يستثني المواد ذات الأسعار المتقلبة والمواد ذات الأسعار المحددة إداريا.",
+      "unit_fr": "%",
+      "unit_ar": "٪",
+      "scale_divisor": 1,
+      "precision": 1,
+      "category": "economie_finances_publiques",
+      "pole": "economie_finances_publiques",
+      "latest": {
+        "year": "Novembre 2026",
+        "value": 1.4
+      },
+      "history": [
+        {
+          "year": "Novembre 2026",
+          "value": 1.4
+        }
+      ],
+      "source_name": "Haut-Commissariat au Plan — IPC de novembre 2026",
+      "source_url": "https://m.hcp.ma/L-Indice-des-prix-a-la-consommation-IPC-du-mois-de-Novembre-2026_a4386.html",
+      "last_updated": "2026-12-21",
+      "last_successful_collection_at": "2026-12-23T00:00:00Z",
+      "collection_status": "manual_verified",
+      "methodology_note_fr": "Indicateur sous-jacent excluant les produits à prix volatiles et les produits à tarifs publics ; ne pas le confondre avec l’IPC global."
+    }
+  ]
+}
